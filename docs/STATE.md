@@ -4,15 +4,15 @@ Aktualizované 2026-12-22. Architekt (Opus/Fable) riadi, Sonnet implementuje (CL
 
 ## Práve teraz (2026-12-22, čítaj ako prvé)
 - Plán: `docs/PLAN-3D.md`, rozhodnutia o nápadoch: BACKLOG, sekcia „Rozhodnutia o návrhoch". Platí samostatný režim z CLAUDE.md.
-- **V1 Vianoce hotové** (f99129d, v51), skontrolované v prehliadači na letisku. Čakajú na Paľovo „zverejni", termín 24. 12. Ostrá verzia je v50.
+- **V1 Vianoce zverejnené** 2026-12-22: ostrá verzia je v51 (`master` = f99129d), bez priečinka `proto3d/`. Pri ďalšom zverejnení pozor: `proto3d/` má vlastný service worker, do `master` ho dať až po schválení brány.
 - **T0 prototyp 3D hotový** (9dab7d9, `proto3d/`, Three.js 0.185.1 vo `vendor/three/`), architekt ho videl v prehliadači a vzhľad je dobrý. **BRÁNA: čaká na test Paľa na tablete** (`/proto3d/?fps=1`, najmenej 30 snímok, a či sa to páči synovi). PC: 58 snímok/s podľa session, v skrytom paneli architekta tesne po načítaní len 13–20 (na tablete overiť pozorne), 14–33 vykreslení, 60–70 tis. trojuholníkov, ~237 kB. Poučenia pre balík 3: skrátiť let (dnes 91–110 s), okruh viesť bližšie ku kamere, kvalitu (tiene, stromy) uberať podľa zariadenia.
-- **Netlify:** `https://lietadlova-hra.netlify.app` beží verejne (vetva `master`, v50, každé zverejnenie ~15 z 300 kreditov mesačne). Paľo má ešte v Netlify povoliť Branch previews pre vetvu `test`, potom test pobeží na `https://test--lietadlova-hra.netlify.app` (22. 12. ešte 404; ak sa nespustí sama, pushni nový commit). Novinky tam: `git push origin HEAD:test`. Agenta Codex v Netlify nepoužívať.
+- **Netlify funguje** (overené 22. 12.): `https://lietadlova-hra.netlify.app` = vetva `master` (~15 z 300 kreditov za zverejnenie), `https://test--lietadlova-hra.netlify.app` = vetva `test`. Novinky na test: `git push origin HEAD:test`. Agenta Codex v Netlify nepoužívať.
 - Potom z balíka 1: T1 testovací robot, T2 rodičovský kútik (záloha, hlasitosti, prestávka, prehľad hrania).
 - Paľo ešte netestoval v50 (hlasy po viacerých letoch, posun veľkej mapy).
 
 ## Kde sme
 - Vetva `claude/architect-orchestrator-setup-7d8f3d` (worktree `.claude/worktrees/architect-orchestrator-setup-7d8f3d`). Hlavný priečinok projektu je na `master`.
-- `master` = 7963b65 (CACHE_VERSION v50, R1a–R5b), pushnutý 2026-11-11 na GitHub `pavolpastorcak-lab/lietadlova-hra`, Pages beží: https://pavolpastorcak-lab.github.io/lietadlova-hra/ (overené v50).
+- `master` = f99129d (v51, R1a–R5b + V1), GitHub `pavolpastorcak-lab/lietadlova-hra`, Pages: https://pavolpastorcak-lab.github.io/lietadlova-hra/ (overené v51).
 - Vetva je oproti master navyše len o zápisy v STATE.md.
 - Hotové úlohy 3g–8b (BACKLOG [x]). Neurobené z BACKLOG: 9a, 9b, 10, 11a–11d.
 - Obsah: 14 destinácií (bts, lon, ber, rim, par, dub, mad, lis, zur, ams, sto, ath, ist, fin), 8 hádaniek, počasie (par, lon, dub, ams, sto, fin), vietor (dub, mad, lis), doletové stupne 1500/2000/2600.
