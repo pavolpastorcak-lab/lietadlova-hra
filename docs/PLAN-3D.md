@@ -30,9 +30,10 @@ S = 1 úloha, M = 2–3, L = 4 a viac. Po každom balíku jeden test na tablete.
 4. **T2** rodičovský kútik: záloha a obnova, hlasitosti, prestávka po X letoch, prehľad hrania (M). Otvára sa podržaním 3 s na minciach.
 
 ### Balík 2: svieže minihry (nezávisí od brány)
-1. Kontrola kufrov nanovo: röntgen, veci skryté za sebou, rastúca náročnosť, viac druhov, zakaždým iná úloha (M)
-2. Váženie kufrov: rovnováha na váhe, ťažký kufor treba odľahčiť (S)
-3. Po pristátí skutočný čas letu a rýchlosť podľa typu lietadla (S)
+1. **Odbavenie kreslené kódom** (Paľo 2026-12-22: „chcem to inak cez kód, nech sa ľudia menia, nech tam máme iné kufre, pás, röntgen"). Namiesto spritov: cestujúci skladaní z častí (postava, vlasy, oblečenie, doplnky), pri každom lete iní; rôzne kufre a batohy; nový pás a röntgen. Návrh architekta: ide prvé, lebo body 2 a 3 na ňom stavajú. Štýl a rozdelenie na úlohy schváli Paľo pred briefom (M–L)
+2. Kontrola kufrov nanovo: röntgen, veci skryté za sebou, rastúca náročnosť, viac druhov, zakaždým iná úloha (M)
+3. Váženie kufrov: rovnováha na váhe, ťažký kufor treba odľahčiť (S)
+4. Po pristátí skutočný čas letu a rýchlosť podľa typu lietadla (S)
 
 ### Balík 3: domáce letisko v 3D ako domov hry
 1. Letisko nahradí štart hry: stojisko, terminál, dráha, hangár, vlastný názov, odtiaľ na mapu a let (M)
