@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="sk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <script>
+    // Bez lomky na konci by sa ./src/ hľadalo v hlavnej hre
+    if (!/(\/|\.html)$/.test(location.pathname)) {
+      document.write('<base href="' + location.pathname + '/">');
+      location.replace(location.pathname + '/' + location.search);
+    }
+  </script>
+  <meta name="theme-color" content="#3f9fe8">
+  <title>3D letisko (prototyp)</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="modulepreload" href="./src/main.js">
+  <link rel="modulepreload" href="../vendor/three/three.module.min.js">
+  <link rel="modulepreload" href="../vendor/three/three.core.min.js">
+</head>
+<body>
+  <canvas id="c"></canvas>
+  <div id="coins" aria-hidden="true"><i></i><b>0</b></div>
+  <pre id="fps" hidden></pre>
+  <div id="load" aria-hidden="true">
+    <svg viewBox="0 0 120 120" width="150" height="150"><g fill="#fff"><path d="M60 8c6 0 9 8 9 18v18l42 24v12L69 68v24l13 10v9l-22-6-22 6v-9l13-10V68L9 80V68l42-24V26c0-10 3-18 9-18z"/></g></svg>
+  </div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+html, body { margin: 0; height: 100%; overflow: hidden; background: #8fd0f7; overscroll-behavior: none; }
+body { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; font: 700 34px/1 "Trebuchet MS", system-ui, sans-serif; }
+#c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
+
+#coins {
+  position: fixed; top: max(16px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%) translateY(-120px);
+  display: flex; align-items: center; gap: 12px; padding: 8px 24px 8px 10px;
+  background: #fffaf0; color: #7a4b00; border-radius: 40px; box-shadow: 0 5px 0 #0002; pointer-events: none;
+  transition: transform .45s cubic-bezier(.3, 1.5, .5, 1);
+}
+#coins.show { transform: translateX(-50%); }
+#coins.bump { transform: translateX(-50%) scale(1.13); transition-duration: .09s; }
+#coins i { width: 46px; height: 46px; border-radius: 50%; background: radial-gradient(circle, #ffe27a 0 52%, #ffc928 54% 84%, #e9a800 86%); }
+#coins b { min-width: 1.2em; text-align: center; font-variant-numeric: tabular-nums; }
+
+#fps {
+  position: fixed; left: 8px; top: 8px; margin: 0; padding: 8px 12px; border-radius: 8px; pointer-events: none;
+  background: #0b1430cc; color: #d9f7e4; font: 600 15px/1.45 ui-monospace, Consolas, monospace;
+}
+
+#load { position: fixed; inset: 0; display: grid; place-items: center; background: #3f9fe8; transition: opacity .6s .1s; pointer-events: none; }
+#load svg { animation: fly 1.4s ease-in-out infinite alternate; }
+#load.gone { opacity: 0; }
+@keyframes fly { from { transform: translateY(14px) rotate(35deg); } to { transform: translateY(-14px) rotate(50deg); } }

@@ -1,0 +1,9 @@
+{
+  "seconds": { "day": 75, "toEvening": 14, "evening": 55, "toDay": 12 },
+  "sunDir": [-0.55, 0.78, 0.5],
+  "keys": {
+    "day":     { "top": "#3f9fe8", "mid": "#8fd0f7", "low": "#dff3fb", "fog": "#cfeaf6", "sun": "#fff1d2", "sunI": 2.75, "hemiSky": "#d6eeff", "hemiGround": "#c3cfae", "hemiI": 1.55, "night": 0 },
+    "sunset":  { "top": "#5b6fc4", "mid": "#f7a07a", "low": "#ffd9a0", "fog": "#f3bd9a", "sun": "#ffab66", "sunI": 2.1, "hemiSky": "#e2c3e6", "hemiGround": "#a58e86", "hemiI": 1.3, "night": 0.6 },
+    "evening": { "top": "#141d4f", "mid": "#33418c", "low": "#7a6bb0", "fog": "#4a4d8f", "sun": "#93a8ff", "sunI": 0.95, "hemiSky": "#8c9cf0", "hemiGround": "#5a5688", "hemiI": 1.5, "night": 1 }
+  }
+}

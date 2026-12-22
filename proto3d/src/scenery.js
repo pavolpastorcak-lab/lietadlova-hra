@@ -1,0 +1,102 @@
+// Statická scenéria: jedna spojená sieť pre krajinu a plochy, budovy zvlášť, svetlá zvlášť.
+import * as THREE from './three.js';
+import { Geo } from './geo.js';
+import { worldMat, uniforms, Lights } from './material.js';
+import { makeTerrain } from './terrain.js';
+import { addGround } from './ground.js';
+import { terminal, tower, radar, hangar } from './buildings.js';
+import { addTrees, addTown, addLamps, addProps } from './nature.js';
+import { rand, range } from './util.js';
+
+export function buildScenery(w) {
+  const { layout: L, pal, scene } = w;
+  const mesh = (geo, cast = true) => {
+    const m = new THREE.Mesh(geo, worldMat);
+    m.castShadow = cast; m.receiveShadow = true;
+    scene.add(m);
+    return m;
+  };
+  // Zem tieň len prijíma, veci na nej ho aj vrhajú
+  const ground = makeTerrain(L, pal);
+  addGround(ground, L, pal);
+  mesh(ground.build(), false);
+
+  const lights = []; const pools = [];
+  const things = new Geo();
+  const houses = addTown(things, L, pal);
+  addTrees(things, L, pal, houses);
+  addLamps(things, L, pal, lights, pools);
+  addProps(things, L, pal);
+  runwayLights(things, L, pal, lights);
+  mesh(things.build());
+
+  const place = (geo, p) => { const m = mesh(geo); m.position.set(p.x, 0, p.z); return m; };
+  w.buildings = {
+    terminal: place(terminal(L, pal), L.terminal),
+    tower: place(tower(L, pal), L.tower),
+    hangar: place(hangar(L, pal), L.hangar),
+  };
+  w.radar = new THREE.Mesh(radar(pal), worldMat);
+  w.radar.position.set(-1.1, 23.2, 0);
+  w.buildings.tower.add(w.radar);
+  lights.push({ x: L.tower.x + 0.9, y: 27.4, z: L.tower.z, color: pal.lightRed, size: 5, day: 0.35, blink: 0.5 });
+
+  w.lights = new Lights(lights);
+  scene.add(w.lights.mesh);
+  scene.add(w.pools = lightPools(pools, pal));
+  scene.add(w.clouds = clouds(pal));
+}
+
+function runwayLights(g, L, pal, lights) {
+  const r = L.runway; const hw = r.width / 2 + 0.5;
+  const lamp = (x, z, color, size = 2.4) => {
+    g.cyl(0.22, 0.16, 0.45, 6, pal.trim, { x, y: 0.3, z });
+    lights.push({ x, y: 0.65, z, color, size, day: 0 });
+  };
+  for (let x = r.x0; x <= r.x1 + 0.1; x += 14) for (const s of [-1, 1]) lamp(x, r.z + s * hw, pal.lightWhite, 2.8);
+  for (let i = 0; i < 5; i++) { // zelený prah, červený koniec
+    const z = r.z - 5.6 + i * 2.8;
+    lights.push({ x: r.x0 - 1.5, y: 0.4, z, color: pal.lightGreen, size: 2.6 }, { x: r.x1 + 1.5, y: 0.4, z, color: pal.lightRed, size: 2.6 });
+  }
+  const t = L.taxiway;
+  for (let x = t.x0 + 9; x <= t.x1 - 8; x += 12) {
+    lamp(x, t.z + t.width / 2 + 0.4, pal.lightBlue, 1.9);
+    if (x < L.apron.x0 - 2 || x > L.apron.x1 + 2) lamp(x, t.z - t.width / 2 - 0.4, pal.lightBlue, 1.9);
+  }
+}
+
+/** Teplé kruhy svetla pod lampami, viditeľné len večer. */
+function lightPools(list, pal) {
+  const pos = []; const col = []; const c = new THREE.Color(pal.lightWarm); const n = 18;
+  for (const p of list) {
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2; const b = ((i + 1) / n) * Math.PI * 2;
+      pos.push(p.x, 0.2, p.z, p.x + Math.sin(a) * p.r, 0.2, p.z + Math.cos(a) * p.r, p.x + Math.sin(b) * p.r, 0.2, p.z + Math.cos(b) * p.r);
+      col.push(c.r, c.g, c.b, 0, 0, 0, 0, 0, 0);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('tint', new THREE.Float32BufferAttribute(col, 3));
+  const m = new THREE.Mesh(g, new THREE.ShaderMaterial({
+    uniforms: { uNight: uniforms.night }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false,
+    vertexShader: 'attribute vec3 tint; varying vec3 vC; void main() { vC = tint; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'uniform float uNight; varying vec3 vC; void main() { gl_FragColor = vec4(vC * vC * 0.5 * uNight, 1.0); }',
+  }));
+  m.renderOrder = 2;
+  return m;
+}
+
+function clouds(pal) {
+  const g = new Geo();
+  for (let k = 0; k < 16; k++) {
+    const a = (k / 16) * Math.PI * 2 + rand() * 0.3; const r = range(150, 330); const y = range(78, 125); const s = range(0.8, 1.5);
+    const n = 3 + Math.floor(rand() * 3);
+    for (let i = 0; i < n; i++) {
+      const q = range(5, 9) * s * (1 - Math.abs(i - (n - 1) / 2) * 0.18);
+      g.ball(q, 1, pal.cloud, { x: Math.cos(a) * r + (i - n / 2) * 8 * s, y: y + rand() * 2, z: Math.sin(a) * r + range(-4, 4), s: [1.15, 0.62, 1], jitter: 0.02 });
+    }
+  }
+  const m = new THREE.Mesh(g.build(), new THREE.MeshLambertMaterial({ vertexColors: true, fog: false, emissive: pal.cloud, emissiveIntensity: 0.4 }));
+  return m;
+}

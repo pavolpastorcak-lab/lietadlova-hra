@@ -1,0 +1,85 @@
+// Čo robí dotyk: rozhodne, či prst otáča alebo zbiera, a čo sa stane po ťuknutí.
+import * as THREE from './three.js';
+import { Input } from './input.js';
+
+const v = new THREE.Vector3();
+const ndc = new THREE.Vector2();
+const UP = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+
+export class Play {
+  constructor(w) {
+    this.w = w; this.ray = new THREE.Raycaster(); this.collecting = false;
+    const L = w.layout; const { terminal: T, tower: O, hangar: H } = L;
+    const b = (x, z, w2, d2, h) => new THREE.Box3(new THREE.Vector3(x - w2 / 2, 0, z - d2 / 2), new THREE.Vector3(x + w2 / 2, h, z + d2 / 2));
+    this.houses = [
+      { id: 'terminal', box: b(T.x, T.z, T.width, T.depth + 2, 11), focus: { x: T.x, y: 4, z: T.z + 6, dist: 66, pitch: 0.42 } },
+      { id: 'tower', box: b(O.x, O.z, 13, 13, 28), focus: { x: O.x, y: 12, z: O.z + 2, dist: 58, pitch: 0.34 } },
+      { id: 'hangar', box: b(H.x, H.z, H.width, H.depth + 3, 12), focus: { x: H.x - 26, y: 3, z: H.z + 15, dist: 86, pitch: 0.46 } },
+    ];
+    this.input = new Input(w.canvas, {
+      begin: (x, y) => this.begin(x, y),
+      orbit: (dx, dy) => w.rig.rotate(dx, dy, innerHeight),
+      collect: (a, c, d, e) => this.collect(a, c, d, e),
+      pinch: (k) => w.rig.zoom(k),
+      tap: (x, y) => this.tap(x, y),
+      end: () => { this.collecting = false; },
+    });
+    this.project = (p) => { // bod sveta → pixely; scale = koľko pixelov má jeden meter
+      const cam = w.rig.cam; const d = p.distanceTo(cam.position);
+      p.project(cam);
+      return { x: (p.x + 1) / 2 * innerWidth, y: (1 - p.y) / 2 * innerHeight, scale: innerHeight / (2 * d * Math.tan(cam.fov * Math.PI / 360)) };
+    };
+  }
+
+  aim(x, y) {
+    ndc.set(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2);
+    this.ray.setFromCamera(ndc, this.w.rig.cam);
+    return this.ray.ray;
+  }
+
+  ground(x, y) { return this.aim(x, y).intersectPlane(UP, v); }
+
+  /** Dotyk na parkovisku s mincami zbiera, všade inde otáča kameru. */
+  begin(x, y) {
+    const p = this.ground(x, y);
+    this.collecting = !!p && this.w.lots.some((l) => l.waiting && l.contains(p));
+    return this.collecting ? 'collect' : 'orbit';
+  }
+
+  collect(x0, y0, x1, y1) {
+    for (const l of this.w.lots) l.sweep(x0, y0, x1, y1, this.project);
+    const p = this.ground(x1, y1);
+    if (p && p.length() < 200) this.w.fx.spark(p.setY(2.4)); // zlatá stopa za prstom
+  }
+
+  tap(x, y) {
+    const { w } = this; const ray = this.aim(x, y); const hits = [];
+    const test = (box, fn, bonus = 0) => { const p = ray.intersectBox(box, v); if (p) hits.push([p.distanceTo(ray.origin) - bonus, fn]); };
+    for (const s of w.builds.sites) if (!s.done) test(w.builds.box(s), () => this.build(s), 12);
+    for (const h of this.houses) test(h.box, () => this.house(h));
+    test(this.planeBox(), () => this.plane(), 15);
+    // Kladivko a lietadlo sa dajú trafiť aj „okolo" (malý prst, malé lietadlo)
+    const near = (p, fn, r) => { const s = this.project(p); const d = Math.hypot(s.x - x, s.y - y); if (d < Math.max(r, s.scale * 3)) hits.push([d - 5000, fn]); };
+    for (const s of w.builds.sites) if (!s.done) near(v.copy(s.m.position), () => this.build(s), 46);
+    near(v.copy(w.hero.pos).setY(w.hero.pos.y + 2), () => this.plane(), 40);
+    if (hits.length) hits.sort((a, b) => a[0] - b[0])[0][1]();
+    else if (w.rig.focused || w.rig.follow) w.rig.home(); // ťuk do trávy = späť na celé letisko
+  }
+
+  planeBox() {
+    const h = this.w.hero; const r = Math.max(6, h.cur.P.length * 0.5);
+    return new THREE.Box3().setFromCenterAndSize(v.set(h.pos.x, h.pos.y + 2.5, h.pos.z + (h.state === 'stand' ? -h.cur.mid : 0)), new THREE.Vector3(r * 1.7, 7, r * 2));
+  }
+
+  plane() { this.w.hero.fly(); this.w.rig.followPlane(this.w.hero); }
+
+  house(h) {
+    this.w.bounce(h.id); this.w.rig.focus(h.focus);
+    if (h.id === 'hangar') this.w.hero.next();
+  }
+
+  build(s) {
+    this.w.rig.focus({ x: s.x, y: 3, z: s.z, dist: Math.max(46, s.w * 1.35), pitch: 0.42 });
+    this.w.builds.build(s);
+  }
+}
