@@ -29,6 +29,9 @@
   "terrain": { "radius": 430, "cell": 13, "flat": { "x0": -162, "x1": 128, "z0": -112, "z1": 74 } },
   "camera": {
     "fov": 42, "home": { "x": -29, "y": 5, "z": 2, "dist": 152, "yaw": 0.52, "pitch": 0.33 },
-    "minDist": 20, "maxDist": 180, "minPitch": 0.2, "maxPitch": 1.25
+    "minDist": 20, "maxDist": 180, "minPitch": 0.2, "maxPitch": 1.25,
+    "pitchByDist": [[20, 0.27], [50, 0.27], [152, 0.33], [180, 0.5]],
+    "turnStep": 45, "twistMin": 10,
+    "pan": { "x0": -115, "x1": 100, "z0": -70, "z1": 60, "soft": 22, "minDip": 0.15, "glide": 5 }
   }
 }

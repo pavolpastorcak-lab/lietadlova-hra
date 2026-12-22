@@ -18,6 +18,14 @@ body { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color
   background: #0b1430cc; color: #d9f7e4; font: 600 15px/1.45 ui-monospace, Consolas, monospace;
 }
 
+#turn {
+  position: fixed; right: max(18px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom));
+  width: 112px; height: 112px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center;
+  background: #fffaf0; color: #1f6fb8; box-shadow: 0 6px 0 #0002; touch-action: none; cursor: pointer;
+}
+#turn:active { transform: translateY(4px) scale(.95); box-shadow: 0 2px 0 #0002; }
+#turn svg { pointer-events: none; }
+
 #load { position: fixed; inset: 0; display: grid; place-items: center; background: #3f9fe8; transition: opacity .6s .1s; pointer-events: none; }
 #load svg { animation: fly 1.4s ease-in-out infinite alternate; }
 #load.gone { opacity: 0; }

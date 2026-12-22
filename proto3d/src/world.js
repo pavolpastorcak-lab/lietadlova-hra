@@ -102,7 +102,7 @@ export class World {
     this.hero.update(dt);
     this.traffic.update(dt);
     for (const l of this.lots) l.update(dt, time, this.play.collecting);
-    this.rig.update(dt, this.play.input.dragging);
+    this.rig.update(dt);
     const { cam } = this.rig;
     cam.updateMatrixWorld();
     this.builds.update(time, cam);

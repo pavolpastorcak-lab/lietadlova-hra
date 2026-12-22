@@ -1,4 +1,4 @@
-// Čo robí dotyk: rozhodne, či prst otáča alebo zbiera, a čo sa stane po ťuknutí.
+// Čo robí dotyk: rozhodne, či prst posúva alebo zbiera, a čo sa stane po ťuknutí.
 import * as THREE from './three.js';
 import { Input } from './input.js';
 
@@ -18,12 +18,16 @@ export class Play {
     ];
     this.input = new Input(w.canvas, {
       begin: (x, y) => this.begin(x, y),
-      orbit: (dx, dy) => w.rig.rotate(dx, dy, innerHeight),
       collect: (a, c, d, e) => this.collect(a, c, d, e),
-      pinch: (k) => w.rig.zoom(k),
+      grab: (x, y, one) => w.rig.grab(x, y, one),
+      move: (x, y) => w.rig.move(x, y),
+      pinch: (k, a, x, y) => w.rig.pinch(k, a, x, y),
+      release: () => w.rig.release(),
+      wheel: (k, x, y) => w.rig.wheel(k, x, y),
       tap: (x, y) => this.tap(x, y),
-      end: () => { this.collecting = false; },
-    });
+      end: () => { this.collecting = false; w.rig.release(); },
+    }, L.camera.twistMin * Math.PI / 180);
+    document.getElementById('turn').addEventListener('pointerdown', () => w.rig.turn());
     this.project = (p) => { // bod sveta → pixely; scale = koľko pixelov má jeden meter
       const cam = w.rig.cam; const d = p.distanceTo(cam.position);
       p.project(cam);
@@ -39,11 +43,12 @@ export class Play {
 
   ground(x, y) { return this.aim(x, y).intersectPlane(UP, v); }
 
-  /** Dotyk na parkovisku s mincami zbiera, všade inde otáča kameru. */
+  /** Dotyk na parkovisku s mincami zbiera, všade inde posúva letisko. */
   begin(x, y) {
+    this.w.rig.halt();
     const p = this.ground(x, y);
     this.collecting = !!p && this.w.lots.some((l) => l.waiting && l.contains(p));
-    return this.collecting ? 'collect' : 'orbit';
+    return this.collecting ? 'collect' : 'pan';
   }
 
   collect(x0, y0, x1, y1) {
