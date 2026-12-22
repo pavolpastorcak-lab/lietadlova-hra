@@ -933,7 +933,7 @@ Idú po jednej: **T1a → T1b → T2a → T2b → T2c → T0b**. Od T1b platí p
 **Akceptačné kritériá:** Node testy (dni, polnoc, 60 dní, posun hodín, vynulovanie); robot s prestávkou po 1 lete (nastavenie v `localStorage`): scéna sa ukáže, po obnovení stránky trvá, po uplynutí času pustí ďalej, rodič ju vie zrušiť; s vypnutou prestávkou je hra bez zmeny.
 **Nesmie sa zmeniť:** save, výplata, slučka letu.
 
-## [ ] T0b: Posúvanie 3D letiska jedným prstom (prototyp)
+## [x] T0b: Posúvanie 3D letiska jedným prstom (prototyp)
 **Cieľ:** Letisko sa posúva potiahnutím jedného prsta (Paľo po teste na tablete: pri veľkom letisku bude inak navigácia problém).
 
 **Súbory:** `proto3d/src/input.js`, `camera.js`, `play.js`, `proto3d/data/layout.json` (hranice, čísla), `proto3d/index.html`/`style.css` (tlačidlo), `proto3d/sw.js`, docs. Hra mimo `proto3d/` sa nemení.

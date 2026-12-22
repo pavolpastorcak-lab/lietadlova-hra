@@ -88,7 +88,7 @@ Zvuky v hre (4c), všetky v `assets/audio/sfx/`, hlasitosť je v `data/voice.jso
 | `cruise.mp3` | slučka počas celého letu (motory veľkého lietadla), výška tónu sleduje pohyb do strán |
 | `star.mp3` | zber hviezdičky v lete |
 | `coins.mp3` | ťuk na kôpku mincí pri výplate |
-| `fuel.mp3` | **CHÝBA**; čerpanie paliva ~1 s (`sfx_fuel`, hlasitosť 0,8), hrá pri tankovaní na mape; do dodania je ticho |
+| `fuel.mp3` | čerpanie paliva ~1 s (`sfx_fuel`, hlasitosť 0,8), hrá pri tankovaní na mape |
 | `upgrade.mp3` | úspešná kúpa upgradu v hangári (pneumatický uťahovák) |
 | `airport.mp3` | slučka, šum haly počas celej scény Letisko (potichu) |
 | `belt.mp3` | slučka, kým je aktívna stanica batožiny (pás) |
@@ -230,3 +230,4 @@ Všetky kľúče z `data/voice.json` majú súbor. Hlasové zástupky sú TTS, k
 - **Dávka 7 (2026-11-11):** `st_fuel_need.mp3`, `st_fuel_full.mp3` (hlas, `eleven_v4`, 8 kreditov) a `sfx/fuel.mp3` (čerpanie paliva, 1 s, 5 kreditov) pre úlohu R3b.
 - **Dávka 8 (2026-11-12):** 66 pokynov staníc v 11 jazykoch pre R4a (`voice/<lang>/st_*.mp3`, `eleven_v4`, ~410 kreditov). Hlasy rodených hovoriacich: en Ava Jordan (29), de Heike Lindemann (1288), fr Claire Laval (147), it Elisa Fontana (84), es Casilda Quintana (1367), pt Tomás Oliveira (616, lisabonská výslovnosť), nl Anouk Janssen (139), sv Lina Sundström (123), el Niki Papadopoulos (109), tr Elif Kaya (203), fi Jukka Virtanen (803).
 - **Dávka 9 (2026-11-12):** 24 hlasov `dest_*`, `land_*` pre 12 nových miest R4b (Katarína, `eleven_v4`, ~115 kreditov). Spolu s 11 vlajkami (~590 kreditov) dávka R4b2 ≈ 705 kreditov.
+- **Dávka 10 (2026-12-22):** `st_rest.mp3` „Lietadielko si teraz oddýchne. Oddýchni si aj ty.“ (Katarína, `eleven_v4`, 14 kreditov, 5 s) pre prestávku T2c. Nikto ju zatiaľ nepočul.

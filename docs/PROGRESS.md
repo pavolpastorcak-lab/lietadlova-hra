@@ -294,3 +294,7 @@ v1.1 dolet + nové destinácie · v1.2 bezpečnostná kontrola · v1.3 hádanka 
   - Rozhodnuté pri práci: krivka posuvníka je druhá mocnina (50 % = zosilnenie 0,25); ukladá sa poloha posuvníka, nie zosilnenie. Poradie, prerušovanie a načítavanie hlasov sa nezmenili.
   - Otestované: všetky `tests/*.test.mjs` (audio rozšírený, nový `settings.test.mjs` vrátane zálohy bez nastavení), robot 17 z 17 (nový `hlasitost`: ťah dotykom, obnovenie, záloha a obnova), robot zlyhá bez `audio.init` v `Preload` aj bez stíšenia pri zatvorení, snímky 1280×800 v `tests/robot/out/kutik-*.png`.
   - NEOTESTOVANÉ: tablet (ťah posuvníka skutočným prstom, či je krivka pre ucho dobrá, počuť rozdiel), Browser panel (port 8090 držal iný chat), zmena hlasitosti počas letu so skutočnou slučkou motora (kryje ju len Node test).
+- **Úloha T0b: posúvanie 3D letiska jedným prstom (prototyp)** (2026-12-22, fe7fb44, `proto3d-v2`)
+  - Jeden prst posúva (bod zeme ostáva pod prstom, na okraji spomalí, po pustení dobehne), dva prsty približujú k miestu medzi nimi a pootočením nad 10° otáčajú, tlačidlo vpravo dole otočí o 45°. Sklon ide sám podľa priblíženia. Ťuk na lietadlo ho sleduje ďalej, posun sledovanie skončí. Čísla sú v `proto3d/data/layout.json`.
+  - Otestované: `node proto3d/tests/pan.test.mjs` (skutočné dotyky, odchýlka pod prstom 0 px), vykreslenia a trojuholníky bez zmeny (32, 62 553).
+  - NEOTESTOVANÉ: tablet (snímky za sekundu, skutočné prsty, prah 10°), offline po zmene cache. Na posúdenie Paľom: náhodný ťuk do trávy po posune vráti pohľad na celé letisko.

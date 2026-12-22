@@ -7,9 +7,9 @@ Aktualizované 2026-12-22. Architekt (Opus/Fable) riadi, Sonnet implementuje (CL
 - **V1 Vianoce zverejnené** 2026-12-22: ostrá verzia je v51 (`master` = f99129d), bez priečinka `proto3d/`. Pri ďalšom zverejnení pozor: `proto3d/` má vlastný service worker, do `master` ho dať až po schválení brány.
 - **T0 prototyp 3D hotový** (9dab7d9, `proto3d/`, Three.js 0.185.1 vo `vendor/three/`), architekt ho videl v prehliadači a vzhľad je dobrý. **BRÁNA SPLNENÁ 2026-12-22:** Paľo asi 2 minúty na tablete, všetky rozšírenia, let aj pristátie, „vyzerá to perfektne“, minimum 30 (zoom na prvé parkovisko) a 33 snímok/s. Páči sa mu sledovanie lietadla po ťuku (zachovať). Chýba mu posúvanie jedným prstom → T0b. Výkon je na hranici: pri väčšom letisku v balíku 3 strážiť rezervu (tiene a stromy podľa zariadenia). Neoverené: názor syna, dlhšie hranie. PC: 58 snímok/s podľa session, v skrytom paneli architekta tesne po načítaní len 13–20 (na tablete overiť pozorne), 14–33 vykreslení, 60–70 tis. trojuholníkov, ~237 kB. Poučenia pre balík 3: skrátiť let (dnes 91–110 s), okruh viesť bližšie ku kamere, kvalitu (tiene, stromy) uberať podľa zariadenia.
 - **Netlify funguje** (overené 22. 12.): `https://lietadlova-hra.netlify.app` = vetva `master` (~15 z 300 kreditov za zverejnenie), `https://test--lietadlova-hra.netlify.app` = vetva `test`. Novinky na test: `git push origin HEAD:test`. Agenta Codex v Netlify nepoužívať.
-- **Beží balík 1** (briefy v BACKLOG): T1a ✔ (a6a26c9), T1b ✔ (a794f5b, 14 scenárov, ~90 s; doplnok: opakovanie pri `ERR_NO_BUFFER_SPACE`, výpadok siete Windows), potom T2a → T2b → T2c → T0b. Na konci push na `test` (robot aj s `--url`), jeden návod na test.
-- **Kontrola po každej úlohe:** `node tests/robot/run.mjs`, `node tests/audio.test.mjs`, `node tests/precache.test.mjs`.
-- Hlas `st_rest` pre T2c je vyrobený (Magnific „Lietadielko si teraz oddýchne", 14 kreditov), do repozitára ho vloží architekt pri T2c.
+- **Beží balík 1** (briefy v BACKLOG): T1a ✔ a6a26c9, T1b ✔ a794f5b + c41e586, T2a ✔ ed696e2 (v52), T2b ✔ 86642b5 (v53), T0b ✔ fe7fb44 (`proto3d-v2`); architekt všetko overil vlastným behom (robot 17/17). Ostáva **T2c**, potom push na `test` (robot aj s `--url`) a jeden návod na test.
+- **Kontrola po každej úlohe:** naraz `node tests/robot/run.mjs` a všetky `tests/*.test.mjs`; pri zmene 3D aj `node proto3d/tests/pan.test.mjs`.
+- Hlas `st_rest` pre T2c je v `assets/audio/voice/sk/` (14 kreditov), zapojí ho T2c. Kredity balíka: 173 z 500.
 - Paľo ešte netestoval v50 (hlasy po viacerých letoch, posun veľkej mapy).
 
 ## Kde sme
