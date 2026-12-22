@@ -47,6 +47,7 @@ Rad 6 až 7 lietadiel od malého po veľké, obzeranie v hangári, prenos dnešn
 Pamiatky pri pristátí, počasie, svetlá dráhy (L). Riadiaca veža bez zrážok (M). Zvláštne lety (M).
 
 ### Kedykoľvek
+- **Mapa sveta kódom** (Paľo 2026-12-22: „nezabudnime na pregenerovanie cez kód aj mapu sveta"). Dnes sú mapy obrázky (`map_01_europa.jpg`, `map_03_europa_azia_afrika.jpg`), tá svetová sa v hre zväčšuje 2×. Poradie a štýl (pastelky ako dnes, alebo vzhľad 3D letiska) určí Paľo pred briefom. Miesta, ceny a save sa nemenia.
 - Aktuálne počasie nad letiskom z Open-Meteo, len keď je internet, inak vymyslené. Hra musí ďalej fungovať offline. Posielajú sa iba súradnice letiska.
 - R4b3: pokyny v 6 jazykoch (36 hlasov, asi 230 kreditov).
 - Schválené skôr: dúhové prstence, vlastné farby lietadla (v 3D takmer zadarmo).
