@@ -16,6 +16,7 @@ Aktualizované 2026-12-22. Architekt (Opus/Fable) riadi, Sonnet implementuje (CL
 - **D1a hotové** (b12ce16, v56): hra začína na 3D letisku. **D1c hotové** (179f395, v57): rozrobené odbavenie, ikona cestujúcich nad terminálom. Obe na vetve `test`, NEZVEREJNENÉ. Architekt: diff, snímky, všetky testy, robot 26/26.
 - **Neoverené na D1a a D1c:** tablet (snímky/s, dva prsty, uspatie, či syn ikone rozumie), WebGL chýbajúce od začiatku, nový hlas `st_home`.
 - **Aktualizácia:** nová verzia sa ukáže až pri druhom otvorení hry (prvé ide zo starej cache, tak to bolo vždy). Overené z v51, v55, v56 na v57, postup ostáva. **Pred zverejnením treba opraviť** `sw.js`: na ostrej adrese (`max-age=600`) môže nová verzia uložiť staré súbory. Je v briefe D2a.
+- **Robot na testovacej adrese:** púšťať najviac 1–2 scenáre naraz. Pri rýchlom opakovanom načítaní hosting odpovedá robotovi 403 (`rozrobene-zahod`), bežné otvorenie je v poriadku. `letisko` tam raz zo 2 behov nezarátal hlas správne, zrejme pre pomalšie sťahovanie zvuku.
 - **Občas padá test** `prestavka-rodic` („podržanie 1 s"): raz zo 4 celých behov, sám prejde. Príčina neznáma. Beh `letisko` sa session D1a dvakrát zasekol pri výstupe cez rúru: výstup robota smerovať do súboru.
 - **ĎALEJ (nový chat začni tu):**
   1. Čaká na Paľa: 2 minúty na tablete, testovacia adresa s `?fps=1`, prečítať snímky/s a „kvalita x/5", spolu s počasím z P1.
