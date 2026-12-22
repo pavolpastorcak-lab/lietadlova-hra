@@ -840,7 +840,7 @@ Inšpirácia: https://atenynadtorysou.sk/ (šikmý pohľad kreslený kódom, ot�
 
 **Balík 1, strop 500 kreditov:** V1 Vianoce, potom prototyp 3D letiska, testovací robot, záloha postupu.
 
-## [ ] V1: Vianoce a zima (balík 1, TERMÍN 24. 12.)
+## [x] V1: Vianoce a zima (balík 1, TERMÍN 24. 12.)
 **Cieľ:** Od 1. 12. do 6. 1. hra vyzerá vianočne. Potom sa to samo vypne.
 
 **Súbory:** `data/sprites.json` (`fx.season`), nový `src/ui/season.js` (dátum, sneh), `src/scenes/Airport.js` + `src/scenes/airport/bags.js`/`shapes.js`, `Takeoff.js`, `Touchdown.js`, `Flight.js`, `src/systems/data.js`, `sw.js`, docs.

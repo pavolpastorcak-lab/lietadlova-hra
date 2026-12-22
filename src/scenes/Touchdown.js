@@ -10,6 +10,7 @@ import { addScenery } from './touchdown/scenery.js';
 import { addVeil } from '../ui/haze.js';
 import { createLandingRain } from './touchdown/rain.js';
 import * as daytime from '../ui/daytime.js';
+import { addSnow, addSnowStrip } from '../ui/snow.js';
 
 const RUNWAY_Y = 540;                         // horný okraj dráhy
 const STAND_Y = 735;                          // stred stojísk pod dráhou
@@ -40,6 +41,8 @@ export default class Touchdown extends Phaser.Scene {
       this.add.rectangle(640, 760, 1280, 560, 0x6aa84f),
       this.add.rectangle(640, RUNWAY_Y + 50, 1280, 100, 0x5f6b73),
     ]);
+    addSnowStrip(this, this.world, this.args.to, [{ y: 524, h: 16, up: true }, { y: 640, h: 16, up: false }]);   // Vianoce: sneh v cieli
+    this.snow = addSnow(this, this.args.to);
     const rainA = raining && this.cfg.rain ? this.cfg.rain.veilAlpha : 0;      // dážď má vlastný závoj: neprikrývame dvakrát
     daytime.addGroundVeil(this, this.world, t, { x: 640, y: 767, w: 1280, h: 546 }, rainA);
     this.scenery = addScenery(this, this.world, dest, 480, RUNWAY_Y, this.cfg.lights, MARK_GAP, 8, this.cfg.parallax, t);
@@ -97,6 +100,7 @@ export default class Touchdown extends Phaser.Scene {
   update(time, delta) {
     const dt = delta / 1000;
     if (this.rain) this.rain.update(dt);
+    if (this.snow) this.snow.update(dt);
     this.sky.update(dt);
     if (this.state === 'descend' || this.state === 'brake') {
       // Rýchlosť dobieha polohu páky (nikdy skokom, žiadny trest).

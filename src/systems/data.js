@@ -121,8 +121,24 @@ function checkWeather(dests, sprites, errors) {
     if (!w || !(w.stormCloudEvery > 0)) errors.push(`destinations ${d.id}: flightWeather.stormCloudEvery má byť > 0`);
   });
   checkTime(sprites, errors);
+  checkSeason(sprites, errors);
   const st = sprites && sprites.fx && sprites.fx.storm;
   if (list.length && (!st || !st.rain || !(st.rampSec > 0))) errors.push('sprites.fx.storm: chýba blok (rampSec, rain)');
+}
+
+// Vianoce (V1, voliteľné): sprites.fx.season.xmas = rozsah dátumov, sneh, stromček, darčeky. Bez bloku sa sezóna nikdy nezapne.
+function checkSeason(sprites, errors) {
+  const x = sprites && sprites.fx && sprites.fx.season && sprites.fx.season.xmas;
+  if (!x) return;
+  const md = /^\d\d-\d\d$/, e = (m) => errors.push('sprites.fx.season.xmas: ' + m);
+  if (!md.test(x.from) || !md.test(x.to)) e('from a to majú byť "MM-DD"');
+  const s = x.snow, t = x.tree, g = x.gifts;
+  if (!s || typeof s.minLat !== 'number' || !(s.max > 0 && s.max <= 60) || !Array.isArray(s.size) || !Array.isArray(s.vy) || !s.strip
+    || !(s.strip.bumps > 0)) e('snow: chýba minLat, max (1 až 60), size, vy alebo strip');
+  if (!t || !t.sprite || typeof t.x !== 'number' || typeof t.y !== 'number' || !(t.h > 0) || !t.lights || !(t.lights.count > 0)
+    || !(t.lights.blinkMs > 0) || !Array.isArray(t.lights.colors)) e('tree: chýba sprite, x, y, h alebo lights (count, blinkMs, colors)');
+  if (!g || !(g.share > 0 && g.share <= 1) || !Array.isArray(g.sprites) || !g.sprites.length || !Array.isArray(g.colors) || !g.colors.length
+    || g.ribbon === undefined) e('gifts: chýba share (0 až 1), sprites, colors alebo ribbon');
 }
 
 // Čas dňa (R2d): sprites.fx.time má farby pre day/dusk/night, hviezdy, okná a svetielko krídla.

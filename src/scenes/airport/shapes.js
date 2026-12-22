@@ -12,11 +12,17 @@ export function makePerson(scene, x, y, color, spriteKey) {
   return c;
 }
 
-// Vráti objekt, ktorý sa dá ťahať a mazať (sprite alebo kontajner).
-export function makeBag(scene, x, y, color, spriteKey) {
-  const spr = addSprite(scene, spriteKey, x, y);
+// Vráti objekt, ktorý sa dá ťahať a mazať (sprite alebo kontajner). gift = vzhľad darčeka (V1 Vianoce, season.gift) alebo null.
+export function makeBag(scene, x, y, color, spriteKey, gift = null) {
+  const spr = addSprite(scene, spriteKey, x, y, gift && gift.w ? { w: gift.w } : {});   // darček: šírka z dát (kufor má mierku z dát)
   if (spr) return spr;
   const c = scene.add.container(x, y);
+  if (gift) {   // záložný darček: farebná krabica, žltá stuha krížom a mašľa
+    c.add([scene.add.rectangle(0, 0, 46, 38, gift.color).setStrokeStyle(3, 0x333333),
+      scene.add.rectangle(0, 0, 8, 38, gift.ribbon), scene.add.rectangle(0, 0, 46, 8, gift.ribbon),
+      scene.add.circle(-7, -23, 7, gift.ribbon).setStrokeStyle(2, 0x333333), scene.add.circle(7, -23, 7, gift.ribbon).setStrokeStyle(2, 0x333333)]);
+    return c;
+  }
   c.add([scene.add.rectangle(0, -20, 18, 8, 0x333333), scene.add.rectangle(0, 0, 44, 34, color).setStrokeStyle(3, 0x333333)]);
   return c;
 }

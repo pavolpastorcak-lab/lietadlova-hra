@@ -2,6 +2,7 @@ import { makeBag, addSmile } from './shapes.js';
 import * as fx from '../../ui/fx.js';
 import * as audio from '../../systems/audio.js';
 import { bagKey } from '../../systems/sprites.js';
+import * as season from '../../ui/season.js';
 
 const BAG_COLORS = [0x27ae60, 0xc0392b, 0x2980b9, 0xf1c40f, 0x8e44ad, 0xd35400, 0x16a085, 0x7f8c8d];
 
@@ -16,7 +17,8 @@ export function bags(ctx, done) {
   scene.events.once('shutdown', () => beltSnd.stop());
 
   people.forEach((p, i) => {
-    p.bag = makeBag(scene, p.x + 45, p.y + 25, BAG_COLORS[i % BAG_COLORS.length], bagKey(i));
+    const gift = season.gift(i);   // Vianoce: približne tretina kufrov je darček (inak null, nič sa nemení)
+    p.bag = makeBag(scene, p.x + 45, p.y + 25, BAG_COLORS[i % BAG_COLORS.length], gift ? gift.key : bagKey(i), gift);
     p.bag.home = { x: p.bag.x, y: p.bag.y };
   });
 

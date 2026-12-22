@@ -7,6 +7,7 @@ import * as fx from '../ui/fx.js';
 import { addPlane } from '../systems/sprites.js';
 import { makeLever } from './takeoff/lever.js';
 import * as daytime from '../ui/daytime.js';
+import { addSnow, addSnowStrip } from '../ui/snow.js';
 
 const RUNWAY_Y = 660;          // horný okraj dráhy
 const START_X = 200, END_X = 300, END_Y = 400;   // END_* = štart lietadla vo Flight
@@ -33,7 +34,9 @@ export default class Takeoff extends Phaser.Scene {
       this.add.rectangle(640, 760, 1280, 240, 0x6aa84f),
       this.add.rectangle(640, RUNWAY_Y + 50, 1280, 100, 0x5f6b73),
     ]);
+    addSnowStrip(this, this.world, this.args.from, [{ y: 644, h: 16, up: true }, { y: 760, h: 16, up: false }]);   // Vianoce: sneh v meste odletu
     daytime.addGroundVeil(this, this.world, t, { x: 640, y: 760, w: 1280, h: 240 });
+    this.snow = addSnow(this, this.args.from);
     this.marks = [];
     for (let i = 0; i < 8; i++) {
       const m = this.add.rectangle(i * MARK_GAP, RUNWAY_Y + 50, 110, 14, daytime.dim(0xffffff, t));
@@ -67,6 +70,7 @@ export default class Takeoff extends Phaser.Scene {
 
   update(time, delta) {
     const dt = delta / 1000;
+    if (this.snow) this.snow.update(dt);
     // Rýchlosť plynulo dobieha polohu páky (0..1), nikdy neklesá rýchlo = žiadny trest.
     this.speed += (this.throttle - this.speed) * (1 - Math.exp(-dt / this.cfg.accelTauSec));
     this.engine.setRate(0.7 + this.speed * 0.9);

@@ -1,7 +1,7 @@
 // Service worker: offline-first. Všetky cesty relatívne k umiestneniu sw.js (podpriečinok na GitHub Pages).
 // CACHE_VERSION zvýš pri KAŽDEJ zmene cachovaného súboru. Nový asset doplň do PRECACHE.
 
-const CACHE_VERSION = 'v50';
+const CACHE_VERSION = 'v51';
 const CACHE_NAME = `lietadla-${CACHE_VERSION}`;
 
 const PRECACHE = [
@@ -45,6 +45,8 @@ const PRECACHE = [
   './assets/sprites/bag/bag_velky_modry.png',
   './assets/sprites/bag/bag_velky_zeleny.png',
   './assets/sprites/bag/bag_velky_zlty.png',
+  './assets/sprites/bag/bag_darcek_cerveny.png',
+  './assets/sprites/bag/bag_darcek_modry.png',
   './assets/sprites/bg/bg_letisko_den.png',
   './assets/sprites/bg/bg_pristatie_den.png',
   './assets/sprites/bld/bld_checkin.png',
@@ -63,6 +65,7 @@ const PRECACHE = [
   './assets/sprites/env/env_skyline_pustatina.png',
   './assets/sprites/env/env_strom_ihlicnaty.png',
   './assets/sprites/env/env_strom_listnaty.png',
+  './assets/sprites/env/env_vianoce_stromcek.png',
   './assets/sprites/env/env_svetlo_drahy_vyp.png',
   './assets/sprites/env/env_svetlo_drahy_zap.png',
   './assets/sprites/flag/flag_at.png',
@@ -142,6 +145,7 @@ const PRECACHE = [
   './src/scenes/airport/shapes.js',
   './src/scenes/airport/checkin.js',
   './src/scenes/airport/bags.js',
+  './src/scenes/airport/xmasTree.js',
   './src/scenes/airport/stairs.js',
   './src/scenes/airport/gate.js',
   './src/scenes/airport/security.js',
@@ -164,6 +168,8 @@ const PRECACHE = [
   './src/ui/fx-particles.js',
   './src/ui/haze.js',
   './src/ui/daytime.js',
+  './src/ui/season.js',
+  './src/ui/snow.js',
   './src/ui/home.js',
   './src/ui/flagShape.js',
   './src/scenes/Boot.js',

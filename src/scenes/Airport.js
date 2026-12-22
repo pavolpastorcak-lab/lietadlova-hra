@@ -14,6 +14,7 @@ import { stairs } from './airport/stairs.js';
 import { gate } from './airport/gate.js';
 import { pickLevel } from './apron/pick.js';
 import { security } from './airport/security.js';
+import { addXmasTree } from './airport/xmasTree.js';
 import { addPlane, addSprite, role, personKey } from '../systems/sprites.js';
 import { makePerson, makeScanner, PERSON_COLORS } from './airport/shapes.js';
 
@@ -37,6 +38,7 @@ export default class Airport extends Phaser.Scene {
       const s = addSprite(this, b.sprite, b.x, b.y, { w: b.w, h: b.h, origin: [0.5, 1] });
       if (s) { s.setDepth(b.depth || -10); desaturate(s, 'airportBackdrop'); }
     });
+    addXmasTree(this);   // Vianoce: stromček pri termináli (mimo sezóny nič)
     const ctx = { scene: this, buildings: {}, smiles: 0, from: args && args.from };
 
     stations.forEach((s) => {

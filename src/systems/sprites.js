@@ -2,6 +2,7 @@
 // Chýbajúci sprite = addSprite vráti null a scéna nakreslí pôvodný záložný tvar.
 import * as data from './data.js';
 import * as economy from './economy.js';   // economy neimportuje sprites.js (bez kruhu)
+import * as season from '../ui/season.js';
 
 const cfg = () => data.get('sprites') || { dir: './assets/sprites/', roles: {}, scale: {}, people: [], bags: { sizes: [], colors: [] } };
 const catOf = (key) => key.split('_')[0];
@@ -36,6 +37,7 @@ export function allKeys() {
     if (d.scenery) { add(d.scenery.skyline); (d.scenery.trees || []).forEach((t) => add(t.sprite)); }
   });
   (((data.get('economy') || {}).quiz || {}).extraFlags || []).forEach(add);   // kvíz: doplnkové vlajky
+  season.spriteKeys().forEach(add);   // Vianoce: stromček a darčeky (len v sezóne)
   return [...keys];
 }
 

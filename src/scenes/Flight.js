@@ -11,6 +11,7 @@ import { createWeather } from './flight/weather.js';
 import { createWind } from './flight/wind.js';
 import { createFaces } from './flight/faces.js';
 import { startTime, createSky, wingLight } from '../ui/daytime.js';
+import { addSnow } from '../ui/snow.js';
 import { makePlane, makeCloud, makeStormCloud, makeBird, makeStar, makeHud } from './flight/shapes.js';
 
 const MAKERS = { cloud: makeCloud, stormCloud: makeStormCloud, bird: makeBird, star: makeStar };
@@ -47,6 +48,7 @@ export default class Flight extends Phaser.Scene {
     this.far = fx.farClouds(this);
     this.trail = fx.trail(this);
     this.weather = createWeather(this, this.flight, this.spawner, this.far);
+    this.snow = addSnow(this, this.args.to);   // Vianoce: sneh podľa cieľa (ako dážď)
     this.wind = createWind(this, this.flight, this.spawner, this.speed, { minY: cfg.minY, maxY: cfg.maxY });
     const time = this.flight.time || 'day', tc = fx.fxCfg().time || {}, storm = fx.fxCfg().storm;
     this.blend = [tc.blendFrom ?? 0.3, tc.blendTo ?? 0.8];
@@ -87,6 +89,7 @@ export default class Flight extends Phaser.Scene {
     this.far.update(dt, this.speed);
     this.trail.update(dt, this.plane.x, this.plane.y);
     this.weather.update(dt, this.elapsed);
+    if (this.snow) this.snow.update(dt);
     this.sky.setK(Phaser.Math.Clamp((this.elapsed / this.flight.durationSec - this.blend[0]) / (this.blend[1] - this.blend[0]), 0, 1), this.weather.t);
     this.sky.update(dt);
     this.wind.update(dt, this.elapsed);
