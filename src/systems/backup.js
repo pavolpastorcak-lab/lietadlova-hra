@@ -4,6 +4,7 @@
 //  - dnešný stav sa najprv odloží do UNDO_KEY, save sa zapisuje ako posledný,
 //  - pri chybe zápisu sa všetko vráti a po úspechu ostane zámok zápisov až do obnovenia stránky.
 import * as save from './save.js';
+import { KEY as PENDING_KEY } from './pending.js';   // rozrobený let: nezálohuje sa, obnova ho zmaže
 
 export const APP = 'lietadla';
 export const BACKUP_VERSION = 1;
@@ -94,7 +95,7 @@ export function restore(parsed, now = new Date()) {
   let before = null;
   try {
     const current = readKeys();
-    before = { ...current, [UNDO_KEY]: get(UNDO_KEY) };
+    before = { ...current, [UNDO_KEY]: get(UNDO_KEY), [PENDING_KEY]: get(PENDING_KEY) };
     const next = JSON.stringify(parsed.save);
     // Ak sa od poslednej obnovy nehralo, odklad ostáva pôvodný: dve obnovy po sebe ho nezmažú.
     const prev = slot(before[UNDO_KEY]);
@@ -103,6 +104,7 @@ export function restore(parsed, now = new Date()) {
     put(UNDO_KEY, text);
     if (get(UNDO_KEY) !== text) throw new Error('odklad sa nezapísal');
     Object.entries(parsed.extra).forEach(([k, v]) => put(k, v));
+    put(PENDING_KEY, null);
     put(save.KEY, next);   // posledný zápis: dovtedy platí celý starý postup
     return true;
   } catch (e) {
@@ -124,19 +126,21 @@ export function undoInfo(data) {
 // „Vrátiť späť": odložený stav ↔ dnešný. Save sa zapisuje prvý, odklad posledný, takže sa nestratí ani jeden.
 export function undo(now = new Date()) {
   save.lockWrites(true);
-  let before = null;
+  let before = null, record = null;
   try {
     const u = slot(get(UNDO_KEY));
     if (!u) throw new Error('niet čo vrátiť');
     before = readKeys();
+    record = get(PENDING_KEY);
     put(save.KEY, u.keys[save.KEY]);
     EXTRA_KEYS.forEach((k) => put(k, typeof u.keys[k] === 'string' ? u.keys[k] : null));
+    put(PENDING_KEY, null);
     try { put(UNDO_KEY, JSON.stringify({ created: now.toISOString(), after: null, keys: before })); }
     catch (e) { console.warn('[backup] vrátený stav sa neodložil', e); }   // odklad ostal = práve vrátený stav
     return true;
   } catch (e) {
     console.warn('[backup] vrátenie zlyhalo', e);
-    if (before) rollback(before);
+    if (before) rollback({ ...before, [PENDING_KEY]: record });
     save.lockWrites(false);
     return false;
   }

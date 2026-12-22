@@ -2,14 +2,22 @@ import * as voiceLocal from '../../systems/voiceLocal.js';
 
 // Spúšťa stanice po poradí podľa airport.json. Naraz svieti (pulzuje) len aktuálna.
 // Každý runner: (ctx, done) a eventy registruje cez ctx.on (flow ich po dokončení odpojí).
-export function runFlow(ctx, stations, runners, onDone) {
+// Pokračovanie: done = id už hotových staníc (začiatok poradia), finished[id](ctx) im dá konečný vzhľad.
+// onStation(id) po každej dohranej stanici.
+export function runFlow(ctx, stations, runners, onDone, { done = [], finished = {}, onStation } = {}) {
   const subs = [];
   ctx.on = (ev, fn) => { ctx.input.on(ev, fn); subs.push([ev, fn]); };
   const clear = () => { subs.forEach(([ev, fn]) => ctx.input.off(ev, fn)); subs.length = 0; };
 
   Object.values(ctx.buildings).forEach((b) => b.setAlpha(0.35));
 
-  let i = 0;
+  const skip = done.length;
+  stations.slice(0, skip).forEach((st) => {
+    ctx.buildings[st.id].setAlpha(1);
+    if (finished[st.id]) finished[st.id](ctx);
+  });
+
+  let i = skip;
   const next = () => {
     if (i >= stations.length) { onDone(); return; }
     const st = stations[i++];
@@ -28,6 +36,7 @@ export function runFlow(ctx, stations, runners, onDone) {
       pulse.stop();
       b.setScale(bx, by);
       if (br) br.start();
+      if (onStation) onStation(st.id);
       next();
     });
   };

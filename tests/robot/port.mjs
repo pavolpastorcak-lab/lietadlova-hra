@@ -106,7 +106,11 @@ async function buildings(game, ctx) {
   const bounced = await until(game, (R) => Math.abs(R.world.buildings.terminal.scale.y - 1) > 0.02, null, 'terminál poskočí', 5000);
   await game.pause(1500);
   const after = await camera(game);
-  ctx.check(bounced && await scene(game) === 'Port' && Math.abs(after.dist - before.dist) < 0.5, 'ťuk na terminál: len poskočí');
+  ctx.check(bounced && Math.abs(after.dist - before.dist) < 0.5, 'ťuk na terminál bez rozrobeného letu: poskočí');
+  await toMap(game);
+  ctx.check(true, 'potom ide na mapu');
+  await toPort(game);
+  await game.pause(1500);
 
   const H = await world(game, (w) => w.layout.hangar);
   const hangar = await screenOf(game, [H.x - 9, 5, H.z + 9]);

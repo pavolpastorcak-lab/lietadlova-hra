@@ -58,6 +58,8 @@ export function createBrowser({ show = false } = {}) {
       `--user-data-dir=${profile}`, '--remote-debugging-port=0', '--no-first-run', '--no-default-browser-check',
       '--disable-extensions', '--mute-audio', '--autoplay-policy=no-user-gesture-required', '--window-size=1280,800',
       '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows',
+      // Bez tohto prehliadač po obnovení stránky (dva prsty, potom reload) neposiela dotyky: letisko --url padá.
+      '--disable-features=BackForwardCache',
       ...(show ? [] : ['--headless=new']), 'about:blank',
     ];
     proc = spawn(exe, args, { stdio: 'ignore' });

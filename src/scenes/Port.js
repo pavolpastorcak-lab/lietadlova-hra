@@ -5,9 +5,11 @@ import * as audio from '../systems/audio.js';
 import * as rest from '../systems/rest.js';
 import * as port3d from '../systems/port3d.js';
 import * as fx from '../ui/fx.js';
+import * as pending from '../systems/pending.js';
+import { resume as resumeFlight } from './airport/departure.js';
 
 // Domov: 3D letisko (src/three) pod vlastným plátnom. Ťuk na lietadlo → mapa, na hangár → Hangar,
-// ostatné budovy len poskočia. Kreslí sa zo slučky Phasera, takže naraz beží len jedna. Čísla: data/port/game.json.
+// na terminál → rozrobené odbavenie (vtedy je nad ním ikona), inak mapa; veža len poskočí. Kreslí sa zo slučky Phasera, takže naraz beží len jedna. Čísla: data/port/game.json.
 let greeted = false;              // hlas pri prvom otvorení po spustení
 
 export default class Port extends Phaser.Scene {
@@ -17,17 +19,24 @@ export default class Port extends Phaser.Scene {
     this.world = null;
     // Prestávka má prednosť ako na mape.
     if (rest.check(Date.now())) { this.scene.start('Rest'); return; }
+    const rec = pending.read();   // neplatný rozrobený let sa tu zahodí
     if (!port3d.ready()) { this.scene.start('Map'); return; }
     const { world, overlay } = port3d.get();
     const cfg = this.cfg = data.get('port/game');
     this.world = world;
     this.overlay = overlay;
     this.busy = false;
+    this.zooming = false;
+    this.rec = rec;
     this.idle = 0;
     this.said = 0;
     world.hero.show(Math.max(0, data.get('planes').indexOf(economy.activePlane())));
     world.tapPlane = () => this.openMap();
-    world.tapHouse = (id) => { if (id === 'hangar') this.openHangar(); };
+    world.tapHouse = (id) => {
+      if (id === 'hangar') this.openHangar();
+      else if (id === 'terminal') this.openTerminal();
+    };
+    world.iconHit = (x, y) => overlay.icon.hit(x, y);
     overlay.setCoins(save.get().coins);
     overlay.show();
     this.game.canvas.style.visibility = 'hidden';
@@ -47,7 +56,7 @@ export default class Port extends Phaser.Scene {
       off();
       overlay.root.removeEventListener('pointerdown', touched);
       this.game.events.off('visible', resume);
-      world.tapPlane = world.tapHouse = null;
+      world.tapPlane = world.tapHouse = world.iconHit = null;
       this.world = null;
       world.play.input.reset();
       overlay.hide();
@@ -55,7 +64,8 @@ export default class Port extends Phaser.Scene {
       audio.stopVoice();
     });
     // Pred prvým dotykom môže prehliadač zvuk pozdržať; dohrá sa po ňom.
-    if (!greeted) { greeted = true; audio.play(cfg.voice.key); }
+    // Pri rozrobenom lete sa hlas neozýva: posielal by na lietadlo.
+    if (!greeted) { greeted = true; if (!rec) audio.play(cfg.voice.key); }
   }
 
   openCurtain() {
@@ -74,6 +84,7 @@ export default class Port extends Phaser.Scene {
   openMap() {
     if (this.busy) return;
     this.busy = true;
+    this.zooming = true;
     const { world } = this, z = this.cfg.zoom, h = world.hero;
     world.locked = true;
     world.rig.focus({ x: h.pos.x, y: 3, z: h.pos.z - h.cur.mid, dist: z.dist + h.cur.P.length * z.lengthK, pitch: z.pitch });
@@ -87,6 +98,22 @@ export default class Port extends Phaser.Scene {
     this.time.delayedCall(this.cfg.hangarDelayMs, () => fx.go(this, 'Hangar'));
   }
 
+  // Terminál poskočí a potom pokračuje rozrobený let, bez neho mapa.
+  openTerminal() {
+    if (this.busy) return;
+    this.busy = true;
+    this.world.locked = true;
+    const next = this.rec ? resumeFlight(this.rec) : ['Map'];
+    this.time.delayedCall(this.cfg.terminalDelayMs, () => fx.go(this, ...next));
+  }
+
+  // Ikona cestujúcich nad terminálom; počas približovania k lietadlu je skrytá.
+  placeIcon() {
+    const { icon } = this.overlay;
+    const spot = this.rec && !this.zooming && this.world.play.iconSpot(this.cfg.hud.pending.anchor);
+    if (spot) icon.place(spot.tip, spot.avoid); else icon.hide();
+  }
+
   /** Kde je na obrazovke lietadlo (testovací robot); null, kým sa naň nedá ťuknúť. */
   planePoint() {
     if (this.busy || !this.world) return null;
@@ -98,7 +125,7 @@ export default class Port extends Phaser.Scene {
 
   frame(time) {
     try {
-      this.world.frame(time);
+      if (this.world.frame(time)) this.placeIcon();
     } catch (error) {
       port3d.fail(error);
     }
@@ -108,7 +135,7 @@ export default class Port extends Phaser.Scene {
     if (!this.world || !port3d.ready()) return;
     this.frame(time);
     const v = this.cfg.voice;
-    if (this.busy || this.said >= v.repeats) return;
+    if (this.busy || this.rec || this.said >= v.repeats) return;
     this.idle += delta;
     if (this.idle < v.idleMs) return;
     this.idle = 0;

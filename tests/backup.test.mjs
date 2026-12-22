@@ -23,6 +23,7 @@ const backup = await import('../src/systems/backup.js');
 const json = (name) => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url)));
 const data = { planes: json('planes'), flights: json('flights'), economy: json('economy'), destinations: json('destinations') };
 
+const PENDING = 'lietadla.pending';   // rozrobený let (systems/pending.js)
 const KEY = save.KEY, UNDO = backup.UNDO_KEY, [SETTINGS, STATS] = backup.EXTRA_KEYS;
 const dump = () => Object.fromEntries(store);
 const reset = () => { store = new Map(); writes = 0; failAt = 0; failKey = null; history = []; };
@@ -152,13 +153,15 @@ function ready() {
   start(child, { [SETTINGS]: 'a', [STATS]: 'b' });
   assert.equal(backup.restore(parsed(backupOf(other))), true);
   reload(); save.addCoins(3);   // hralo sa, takže ďalšia obnova prepíše aj odklad
+  store.set(PENDING, 'rozrobené');
   history = []; writes = 0;
 }
 const incoming = () => parsed(backupOf(save5({ coins: 42 }), { [SETTINGS]: 'c', [STATS]: 'd' }));
 ready();
 assert.equal(backup.restore(incoming()), true);
 const steps = writes;
-assert.equal(steps, 4, 'odklad, dva kľúče navyše, save');
+assert.equal(steps, 5, 'odklad, dva kľúče navyše, rozrobený let, save');
+assert.ok(!store.has(PENDING), 'obnova zmaže rozrobený let');
 for (let n = 1; n <= steps; n++) {
   ready();
   const was = dump(), res2 = incoming();
@@ -181,11 +184,12 @@ history.forEach((state, i) => {
 });
 
 // 10) To isté pre „Vrátiť späť".
-function undoReady() { start(child); assert.equal(backup.restore(parsed(backupOf(other))), true); reload(); history = []; writes = 0; }
+function undoReady() { start(child); assert.equal(backup.restore(parsed(backupOf(other))), true); reload(); store.set(PENDING, 'rozrobené'); history = []; writes = 0; }
 undoReady();
 const current = store.get(KEY), target = JSON.parse(store.get(UNDO)).keys[KEY];
 assert.equal(backup.undo(), true);
 const undoHistory = history, undoSteps = writes;
+assert.ok(!store.has(PENDING), '„Vrátiť späť“ zmaže rozrobený let');
 undoHistory.forEach((state, i) => {
   store = new Map(state);
   reload();

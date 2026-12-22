@@ -1017,7 +1017,7 @@ Idú po jednej: **T1a → T1b → T2a → T2b → T2c → T0b**. Od T1b platí p
 
 **Nesmie sa zmeniť:** save, ceny, výplata, dolet, obtiažnosť, ostatné scény okrem ciest vyššie. Žiadne nové obrázky.
 
-## [ ] D1c: Rozrobené odbavenie a terminál
+## [x] D1c: Rozrobené odbavenie a terminál
 **Cieľ (Paľo 2026-12-22):** Ťuk na lietadlo → mapa → destinácia → odbavenie. Keď hráč z odbavenia odíde na letisko, nad terminálom je ikona cestujúcich a ťuk na terminál ho vráti tam, kde skončil.
 
 **Súbory:** nový `src/systems/pending.js` (vzor `rest.js`), `Airport.js`, `airport/flow.js`, `airport/*.js` (len konečný vzhľad hotovej stanice), `Apron.js`, `Takeoff.js`, `Port.js`, `three/play.js`, nová ikona nad terminálom, `data/port/game.json`, `sw.js`, testy, docs. **Najprv plán architektovi.**

@@ -9,6 +9,8 @@ import { letisko, bez3d, portSave } from './port.mjs';
 import { kutik, zaloha, backupSave } from './parent.mjs';
 import { hlasitost } from './volume.mjs';
 import { prestavka, prestavkaRodic, restStore, parentStore, parentSave } from './rest.mjs';
+import { rozrobene, rozrobeneBez3d } from './pending.mjs';
+import { rozrobeneZahod } from './pendingIcon.mjs';
 import { OLD_SAVES, save5 } from './saves.mjs';
 
 const home = save5();
@@ -39,4 +41,7 @@ export const SCENARIOS = [
   { name: 'offline', weight: 50, save: home, sw: true, run: offline },
   { name: 'letisko', weight: 70, save: portSave, run: letisko },
   { name: 'bez-3d', weight: 15, save: home, block: ['*vendor/three/*'], run: bez3d },
+  { name: 'rozrobene', weight: 90, save: home, run: rozrobene },
+  { name: 'rozrobene-zahod', weight: 80, save: home, run: rozrobeneZahod },
+  { name: 'rozrobene-bez3d', weight: 20, save: home, block: ['*vendor/three/*'], run: rozrobeneBez3d },
 ];

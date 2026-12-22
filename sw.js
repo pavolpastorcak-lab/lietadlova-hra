@@ -1,7 +1,7 @@
 // Service worker: offline-first. Všetky cesty relatívne k umiestneniu sw.js (podpriečinok na GitHub Pages).
 // CACHE_VERSION zvýš pri KAŽDEJ zmene cachovaného súboru. Nový asset doplň do PRECACHE.
 
-const CACHE_VERSION = 'v56';
+const CACHE_VERSION = 'v57';
 const CACHE_NAME = `lietadla-${CACHE_VERSION}`;
 
 const PRECACHE = [
@@ -19,6 +19,7 @@ const PRECACHE = [
   './src/systems/settings.js',
   './src/systems/stats.js',
   './src/systems/rest.js',
+  './src/systems/pending.js',
   './src/systems/audio.js',
   './src/systems/voiceLocal.js',
   './src/systems/economy.js',
@@ -156,6 +157,8 @@ const PRECACHE = [
   './src/scenes/airport/stairs.js',
   './src/scenes/airport/gate.js',
   './src/scenes/airport/security.js',
+  './src/scenes/airport/departure.js',
+  './src/scenes/airport/finished.js',
   './src/scenes/Apron.js',
   './src/scenes/apron/board.js',
   './src/scenes/apron/pick.js',
@@ -219,7 +222,7 @@ const PRECACHE = [
   './src/three/plane.js', './src/three/play.js', './src/three/scenery.js', './src/three/terrain.js',
   './src/three/three.js', './src/three/util.js', './src/three/world.js',
   './src/scenes/Port.js', './src/systems/port3d.js', './src/systems/portData.js',
-  './src/ui/portOverlay.js', './src/ui/airportButton.js',
+  './src/ui/portOverlay.js', './src/ui/portIcon.js', './src/ui/airportButton.js',
   './data/port/game.json', './data/port/layout.json', './data/port/models.json',
   './data/port/palette.json', './data/port/day.json',
 ];

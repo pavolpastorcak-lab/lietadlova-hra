@@ -14,10 +14,12 @@ import { addPan, centerOn } from './map/pan.js';
 import { openParentPage } from '../ui/parent/page.js';
 import * as rest from '../systems/rest.js';
 import { addAirportButton } from '../ui/airportButton.js';
+import * as pending from '../systems/pending.js';
+import { resume } from './airport/departure.js';
 
 const PIN_COLORS = { sk: 0x2b5fd6, gb: 0xd62b2b };       // zástupka za vlajku
 
-// Mapa zhora: špendlíky destinácií, ťuk na cieľ → letisko.
+// Mapa zhora: špendlíky destinácií, ťuk na cieľ → letisko. Ten istý cieľ ako v rozrobenom lete = pokračovanie.
 // Pozadie = vrstva zvolenej mapy (sprites.json → maps), špendlík ui_pin s vlajkou nad ním; polohy v destinations.json → maps[view].
 // Veľká mapa (sprites.json → mapZoom) je zväčšená v súradniciach (pozadie aj polohy ×zoom, špendlíky nie) a posúva sa jedným prstom (map/pan.js).
 // Špendlíky žijú vo svete (zásahová plocha = svet), HUD (glóbus, nádrž, mince, závoj, tiene) je pripnutý k obrazovke (scrollFactor 0).
@@ -29,6 +31,7 @@ export default class MapScene extends Phaser.Scene {
     // Jediný vstup do prestávky (aj po obnovení stránky). Pred kreslením, aby mapa nepreblesla.
     if (rest.check(Date.now())) { this.scene.start('Rest'); return; }
     this.cameras.main.setBackgroundColor('#4aa3df');
+    pending.read();                                   // neplatný rozrobený let zahodí aj hra bez 3D
     const here = save.get().location;                 // tu lietadlo stojí, odtiaľ sa letí
     const dests = data.get('destinations').filter((d) => d.maps[this.pickView(args, here)]);
     const view = this.pickView(args, here);
@@ -101,7 +104,9 @@ export default class MapScene extends Phaser.Scene {
         return;
       }
       fx.press(this, pin);
-      fx.go(this, 'Airport', { from: here, to: d.id });
+      const rec = pending.read();
+      if (rec && rec.to === d.id) fx.go(this, ...resume(rec));
+      else fx.go(this, 'Airport', { from: here, to: d.id });
     });
     if (!(args && args.switched)) fx.dropPins(this, drops);
   }

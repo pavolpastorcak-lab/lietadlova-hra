@@ -12,7 +12,9 @@ import { checkin } from './airport/checkin.js';
 import { bags } from './airport/bags.js';
 import { stairs } from './airport/stairs.js';
 import { gate } from './airport/gate.js';
-import { pickLevel } from './apron/pick.js';
+import * as pending from '../systems/pending.js';
+import { departure } from './airport/departure.js';
+import { FINISHED } from './airport/finished.js';
 import { security } from './airport/security.js';
 import { addXmasTree } from './airport/xmasTree.js';
 import { addPlane, addSprite, role, personKey } from '../systems/sprites.js';
@@ -21,8 +23,16 @@ import { makePerson, makeScanner, PERSON_COLORS } from './airport/shapes.js';
 const COLORS = { checkin: 0xf0ad4e, bags: 0x5bc0de, gate: 0x9b59b6 };
 const RUNNERS = { checkin, bags, security, boarding: stairs, gate };
 
+// Záznam tohto letu (rovnaké odkiaľ a kam), inak nový. Bez trasy (test z URL) sa nič nepamätá.
+function openRecord(args) {
+  if (!args || !args.from || !args.to) return null;
+  const rec = pending.read();
+  return rec && rec.from === args.from && rec.to === args.to ? rec : pending.start(args.from, args.to);
+}
+
 // Letisko zboku: stanice z airport.json idú po poradí (check-in, batožina, schody, gate) → let.
 // Sprity (pozadie, budovy, ľudia) idú z dát; keď chýbajú, kreslia sa zástupné tvary.
+// Rozrobené odbavenie sa pamätá (systems/pending.js): po návrate pokračuje prvou nehotovou stanicou.
 export default class Airport extends Phaser.Scene {
   constructor() { super('Airport'); }
 
@@ -92,11 +102,17 @@ export default class Airport extends Phaser.Scene {
     const hall = audio.loop('sfx_airport');
     this.events.once('shutdown', () => hall.stop());
 
-    runFlow(ctx, stations, RUNNERS, () => {
-      const next = { ...args, passengers: n, smiles: ctx.smiles };
-      const level = pickLevel(args && args.from, args && args.to);   // trasa bez hádanky ide rovno do Takeoff
-      if (level) fx.go(this, 'Apron', { level, next: 'Takeoff', args: next });
-      else fx.go(this, 'Takeoff', next);
+    const rec = openRecord(args);
+    ctx.smiles = rec ? rec.smiles : 0;
+    runFlow(ctx, stations, RUNNERS, () => fx.go(this, ...departure({ ...args, passengers: n, smiles: ctx.smiles })), {
+      done: rec ? rec.done : [],
+      finished: FINISHED,
+      onStation: (id) => {
+        if (!rec) return;
+        rec.done.push(id);
+        rec.smiles = ctx.smiles;
+        pending.write(rec);
+      },
     });
   }
 }

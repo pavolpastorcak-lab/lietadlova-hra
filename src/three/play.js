@@ -5,6 +5,21 @@ import { Input } from './input.js';
 const v = new THREE.Vector3();
 const ndc = new THREE.Vector2();
 const UP = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+const q = new THREE.Vector3();
+// 26 smerov: z každého najkrajnejší bod trupu s krídlami stačí na obrys lietadla na obrazovke.
+const DIRS = [-1, 0, 1].flatMap((x) => [-1, 0, 1].flatMap((y) => [-1, 0, 1].map((z) => [x, y, z]))).filter((d) => d.some(Boolean));
+
+function corners(geo) {
+  const at = geo.attributes.position;
+  return DIRS.map(([x, y, z]) => {
+    let best = 0, max = -Infinity;
+    for (let i = 0; i < at.count; i++) {
+      const k = at.getX(i) * x + at.getY(i) * y + at.getZ(i) * z;
+      if (k > max) { max = k; best = i; }
+    }
+    return new THREE.Vector3().fromBufferAttribute(at, best);
+  });
+}
 
 export class Play {
   constructor(w) {
@@ -58,8 +73,39 @@ export class Play {
     if (p && p.length() < 200) this.w.fx.spark(p.setY(2.4)); // zlatá stopa za prstom
   }
 
+  /** Bod sveta na obrazovke; null, keď je za kamerou. */
+  screen(p) {
+    const c = this.w.rig.cam;
+    q.copy(p).applyMatrix4(c.matrixWorldInverse);
+    if (q.z > -c.near) return null;
+    q.applyMatrix4(c.projectionMatrix);
+    return { x: (q.x + 1) / 2 * innerWidth, y: (1 - q.y) / 2 * innerHeight };
+  }
+
+  /** Obdĺžnik stojaceho lietadla na obrazovke, alebo null. */
+  planeRect() {
+    const h = this.w.hero; const k = h.cur;
+    k.corners ||= corners(k.shadow.geometry); // tieň kreslí tú istú geometriu ako trup
+    let r = null;
+    for (const local of k.corners) {
+      const s = this.screen(local.clone().applyMatrix4(k.g.matrixWorld));
+      if (!s) continue;
+      r = r ? { x0: Math.min(r.x0, s.x), y0: Math.min(r.y0, s.y), x1: Math.max(r.x1, s.x), y1: Math.max(r.y1, s.y) } : { x0: s.x, y0: s.y, x1: s.x, y1: s.y };
+    }
+    return r;
+  }
+
+  /** Kam patrí ikona nad terminálom: { tip (bod nad strechou), avoid (lietadlo) } alebo null. */
+  iconSpot(at) {
+    const T = this.w.layout.terminal;
+    const tip = this.screen(new THREE.Vector3(T.x + at.x, at.y, T.z + at.z));
+    return tip && { tip, avoid: this.planeRect() };
+  }
+
   tap(x, y) {
-    const { w } = this; const ray = this.aim(x, y); const hits = [];
+    const { w } = this;
+    if (w.iconHit?.(x, y)) { this.house(this.houses.find((h) => h.id === 'terminal')); return; } // ikona má prednosť aj pred lietadlom
+    const ray = this.aim(x, y); const hits = [];
     const test = (box, fn, bonus = 0) => { const p = ray.intersectBox(box, v); if (p) hits.push([p.distanceTo(ray.origin) - bonus, fn]); };
     for (const s of w.builds.sites) if (!s.done) test(w.builds.box(s), () => this.build(s), 12);
     for (const h of this.houses) test(h.box, () => this.house(h));
@@ -77,7 +123,7 @@ export class Play {
     return new THREE.Box3().setFromCenterAndSize(v.set(h.pos.x, h.pos.y + 2.5, h.pos.z + (h.state === 'stand' ? -h.cur.mid : 0)), new THREE.Vector3(r * 1.7, 7, r * 2));
   }
 
-  // w.tapPlane a w.tapHouse nastavuje hra; bez nich platí správanie prototypu
+  // w.tapPlane, w.tapHouse a w.iconHit nastavuje hra; bez nich platí správanie prototypu
   plane() {
     if (this.w.tapPlane) { this.w.tapPlane(); return; }
     this.w.hero.fly(); this.w.rig.followPlane(this.w.hero);

@@ -1,5 +1,6 @@
 // Plátno 3D letiska a to málo, čo je nad ním: mince, tlačidlo otočenia, meranie (?fps=1) a opona prechodu.
 // Kreslí sa kódom, čísla a farby sú v data/port/game.json → hud.
+import { createPortIcon } from './portIcon.js';
 
 const CSS = `
 #port { position: fixed; inset: 0; z-index: 10; display: none; touch-action: none; }
@@ -29,6 +30,7 @@ export function createOverlay(hud) {
   add(document.head, 'style', { textContent: CSS });
   const root = add(document.body, 'div', { id: 'port' });
   const canvas = add(root, 'canvas');
+  const icon = createPortIcon(root, hud.pending);   // pred mincami a tlačidlom: tie ostanú navrchu
   const coins = add(root, 'div', { className: 'coins' }, { background: hud.coins.bg, color: hud.coins.text });
   add(coins, 'i', {}, { background: hud.coins.coinInner, borderColor: hud.coins.coin });
   const num = add(coins, 'b');
@@ -39,10 +41,10 @@ export function createOverlay(hud) {
   root.addEventListener('contextmenu', (e) => e.preventDefault());
 
   return {
-    root, canvas, turn, fps,
+    root, canvas, turn, fps, icon,
     get shown() { return root.style.display === 'block'; },
     show() { root.style.display = 'block'; },
-    hide() { root.style.display = 'none'; curtain.style.display = 'none'; },
+    hide() { root.style.display = 'none'; curtain.style.display = 'none'; icon.hide(); },
     setCoins(n) { num.textContent = n; },
     /** a = 0 (nie je) .. 1 (zakrýva všetko), farba ako [r, g, b]. */
     curtain(a, [r, g, b]) {

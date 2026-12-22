@@ -6,7 +6,7 @@ export function checkPort(store, errors) {
   const nums = (obj, name, keys) => keys.forEach((k) => {
     if (!obj || typeof obj[k] !== 'number') errors.push(`port/game.${name}: chýba číslo "${k}"`);
   });
-  nums(g, 'koreň', ['loadTimeoutMs', 'hangarDelayMs']);
+  nums(g, 'koreň', ['loadTimeoutMs', 'hangarDelayMs', 'terminalDelayMs']);
   nums(g && g.contextLoss, 'contextLoss', ['repeatMs']);
   nums(g && g.zoom, 'zoom', ['ms', 'dist', 'lengthK', 'pitch']);
   nums(g && g.voice, 'voice', ['idleMs', 'repeats']);
@@ -16,6 +16,13 @@ export function checkPort(store, errors) {
   if (!Array.isArray(steps) || !steps.length || steps.some((s) => !(s.ratio > 0))) errors.push('port/game.quality.steps: očakávam stupne {ratio, lite}');
   if (!g || !g.voice || !store.voice || !store.voice[g.voice.key]) errors.push('port/game.voice.key: chýba kľúč vo voice.json');
   if (!g || !g.hud || !g.hud.coins || !g.hud.turn) errors.push('port/game.hud: chýba coins alebo turn');
+  const p = g && g.hud && g.hud.pending;
+  nums(p, 'hud.pending', ['size', 'bob', 'bobMs']);
+  nums(p && p.anchor, 'hud.pending.anchor', ['x', 'y', 'z']);
+  if (p && p.size < 96) errors.push('port/game.hud.pending.size: aspoň 96 px');
+  if (!p || ['bg', 'edge', 'line', 'skin', 'case'].some((k) => typeof p[k] !== 'string') || !Array.isArray(p.people) || p.people.length !== 3) {
+    errors.push('port/game.hud.pending: chýba farba (bg, edge, line, skin, case) alebo tri farby people');
+  }
   const models = store['port/models'] || [];
   (store.planes || []).forEach((p) => {
     const m = p.model;
