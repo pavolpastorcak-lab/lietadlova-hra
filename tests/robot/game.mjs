@@ -1,14 +1,16 @@
 // Jedna stránka s hrou: otvorenie, zber chýb, čítanie stavu, skutočné dotyky (Input.dispatchTouchEvent)
 // vrátane druhého prsta (dlaň), obnovenie stránky a vypnutie siete.
 import { pageSetup } from './inject.mjs';
+import { LoadFail, loadFail } from './netfail.mjs';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const AUDIO_404 = /\/assets\/audio\/[^?]*\.mp3(\?|$)/;   // chýbajúci mp3 = ticho, hra to dovoľuje
 export const PROBE = 'robot-sonda-';                      // zámerne necachovaná cesta: jej zlyhanie nie je chyba
 const OFFLINE = { offline: true, latency: 0, downloadThroughput: -1, uploadThroughput: -1 };
 
-// season = hodnota ?season= (aby výsledok nezávisel od dátumu), sw = nechať bežať service worker.
-export async function openGame(browser, { url, seed, speed, save, season = 'none', sw = false, query = {} }) {
+// season = hodnota ?season= (aby výsledok nezávisel od dátumu), sw = nechať bežať service worker,
+// own = server na adrese `url` spustil robot.
+export async function openGame(browser, { url, own = true, seed, speed, save, season = 'none', sw = false, query = {} }) {
   const { targetInfos } = await browser.send('Target.getTargets');
   const target = targetInfos.find((t) => t.type === 'page');
   const targetId = target ? target.targetId : (await browser.send('Target.createTarget', { url: 'about:blank' })).targetId;
@@ -19,12 +21,32 @@ export async function openGame(browser, { url, seed, speed, save, season = 'none
   const warnings = [];    // chýbajúce mp3
   const responses = [];   // { url, sw } – či odpoveď prišla zo service workera
   const requests = new Map();
-  const badFile = (u, why) => {
+  let fatal = null;       // zlyhané načítanie, po ktorom scenár nemá čo robiť (netfail.mjs)
+  const stopOn = (u, why, type) => {
+    const f = fatal || u.includes(PROBE) ? null : loadFail(u, why, { base: url, own, type });
+    if (f) fatal = Object.assign(f, { clean: !problems.length });   // clean = predtým nebola iná chyba
+  };
+  const badFile = (u, why, type) => {
     if (u.includes(PROBE)) return;
     if (AUDIO_404.test(u) && why === '404') warnings.push(`chýba zvuk: ${u}`);
-    else problems.push(`${why}: ${u}`);
+    else { stopOn(u, why, type); problems.push(`${why}: ${u}`); }
+  };
+  // Service worker (offline scenár) sťahuje sám: jeho zlyhania stránka nevidí. Ostatné (mp3) sa mu tolerujú.
+  const workers = new Set();
+  const workerEvent = (method, p, sid) => {
+    const key = sid + p.requestId;
+    if (method === 'Network.requestWillBeSent') requests.set(key, p.request.url);
+    else if (method === 'Network.responseReceived' && p.response.status >= 400) stopOn(p.response.url, String(p.response.status), p.type);
+    else if (method === 'Network.loadingFailed' && !p.canceled) stopOn(requests.get(key) || '?', `sieťová chyba ${p.errorText}`, p.type);
   };
   browser.on((method, p, sid) => {
+    if (sw && method === 'Target.attachedToTarget' && p.targetInfo.type === 'service_worker') {
+      workers.add(p.sessionId);
+      const toWorker = (m) => browser.send(m, {}, p.sessionId).catch(() => {});
+      toWorker('Network.enable');                     // bez čakania: zastavený worker odpovie až po spustení
+      toWorker('Runtime.runIfWaitingForDebugger');
+    }
+    if (workers.has(sid)) workerEvent(method, p, sid);
     if (sid !== sessionId) return;
     if (method === 'Runtime.exceptionThrown') {
       const d = p.exceptionDetails;
@@ -37,12 +59,15 @@ export async function openGame(browser, { url, seed, speed, save, season = 'none
       requests.set(p.requestId, p.request.url);
     } else if (method === 'Network.responseReceived') {
       responses.push({ url: p.response.url, sw: !!p.response.fromServiceWorker });
-      if (p.response.status >= 400) badFile(p.response.url, String(p.response.status));
+      if (p.response.status >= 400) badFile(p.response.url, String(p.response.status), p.type);
     } else if (method === 'Network.loadingFailed' && !p.canceled) {
-      badFile(requests.get(p.requestId) || '?', `sieťová chyba ${p.errorText}`);
+      badFile(requests.get(p.requestId) || '?', `sieťová chyba ${p.errorText}`, p.type);
     }
   });
 
+  if (sw) {
+    await browser.send('Target.setAutoAttach', { autoAttach: true, waitForDebuggerOnStart: true, flatten: true, filter: [{ type: 'service_worker' }] });
+  }
   await send('Page.enable');
   await send('Runtime.enable');
   await send('Log.enable');
@@ -60,16 +85,26 @@ export async function openGame(browser, { url, seed, speed, save, season = 'none
     return u.href;
   };
 
+  // Po zlyhanom načítaní skončí každé čítanie hry, takže scenár nečaká do stropu.
+  const guard = () => { if (fatal) throw fatal; };
+
   // Spustí funkciu v stránke: fn(robot, arg). Výsledok musí ísť do JSON.
   async function run(fn, arg) {
+    guard();
     const r = await send('Runtime.evaluate', {
       expression: `(${fn})(window.__robot, ${JSON.stringify(arg ?? null)})`, awaitPromise: true, returnByValue: true,
     });
+    guard();
     if (r.exceptionDetails) throw new Error(`čítanie stavu: ${(r.exceptionDetails.exception && r.exceptionDetails.exception.description) || r.exceptionDetails.text}`);
     return r.result.value;
   }
 
-  const snap = () => run((R) => (R ? R.snap() : { scene: null, going: false, now: 0, frame: 0 }));
+  let started = false, loadFrom = 0;   // hra sa po načítaní dostala na hernú scénu; problémy od načítania
+  async function snap() {
+    const s = await run((R) => (R ? R.snap() : { scene: null, going: false, now: 0, frame: 0 }));
+    if (s.scene && s.scene !== 'Boot' && s.scene !== 'Preload') started = true;
+    return s;
+  }
 
   // Herné súradnice (1280×800) → body stránky podľa skutočnej polohy plátna.
   let rect = null;
@@ -104,7 +139,11 @@ export async function openGame(browser, { url, seed, speed, save, season = 'none
   }
 
   async function navigate(q) {
+    started = false;
+    loadFrom = problems.length;
     const nav = await send('Page.navigate', { url: address(q) });
+    if (nav.errorText) stopOn(address(q), `sieťová chyba ${nav.errorText}`, 'Document');
+    guard();
     if (nav.errorText) throw new Error(`stránka sa nenačítala: ${nav.errorText} (${address(q)})`);
   }
 
@@ -120,7 +159,9 @@ export async function openGame(browser, { url, seed, speed, save, season = 'none
     fingers.clear();
     await navigate(q);
     for (let i = 0; i < 1000; i++) {
-      try { if (await run(() => !window.__stara && !!window.__robot)) return; } catch { /* stránka sa práve mení */ }
+      try { if (await run(() => !window.__stara && !!window.__robot)) return; } catch (e) {
+        if (e instanceof LoadFail) throw e;   // inak: stránka sa práve mení
+      }
       await sleep(10);
     }
     throw new Error('stránka sa po obnovení neozvala');
@@ -144,6 +185,9 @@ export async function openGame(browser, { url, seed, speed, save, season = 'none
   return {
     problems, warnings, responses, run, snap, pause, down, move, up, palm, palmUp, goto, cutNetwork,
     get touching() { return fingers.has(1); },
+    get fatal() { return fatal; },
+    // Výnimka skôr, než sa hra vôbec rozbehla (zlý skript alebo dáta).
+    get loadError() { return started ? null : problems.slice(loadFrom).find((p) => p.startsWith('výnimka:')) || null; },
     async tap(x, y) { await down(x, y); await up(); },
     async drag(x1, y1, x2, y2, steps = 8) {
       await down(x1, y1);

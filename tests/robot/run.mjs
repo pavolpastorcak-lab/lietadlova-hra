@@ -8,6 +8,7 @@ import { startServer } from './server.mjs';
 import { createBrowser } from './cdp.mjs';
 import { openGame } from './game.mjs';
 import { SCENARIOS } from './scenarios.mjs';
+import { LoadFail } from './netfail.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..', '..');
@@ -47,13 +48,16 @@ function random(seed) {
 }
 
 const unique = (list) => [...new Set(list)];
+const REPEATED = ' (opakované: sieť Windows)';
+const status = (r) => `${r.ok ? 'OK' : 'CHYBA'}${r.retried ? REPEATED : ''}`;
 const open = new Set();   // upratanie rozbehnutých scenárov (prehliadač + server)
 
+// Jeden pokus o scenár. outage = skončil len na výpadku siete Windows a smie sa zopakovať.
 async function runScenario(sc, opt) {
   const started = Date.now();
   const lines = [];
   const log = (line) => lines.push(line);
-  let failed = 0, game = null, server = null, failure = null;
+  let failed = 0, game = null, server = null, failure = null, thrown = null;
   const browser = createBrowser({ show: opt.show });
   const cleanup = async () => { await browser.close(); if (server) server.close(); };
   open.add(cleanup);
@@ -61,7 +65,7 @@ async function runScenario(sc, opt) {
     if (!opt.url) server = await startServer(ROOT);
     await browser.start();
     game = await openGame(browser, {
-      url: opt.url || server.url, seed: opt.seed, speed: opt.speed, save: sc.save, season: sc.season, sw: sc.sw, query: sc.query,
+      url: opt.url || server.url, own: !opt.url, seed: opt.seed, speed: opt.speed, save: sc.save, season: sc.season, sw: sc.sw, query: sc.query,
     });
     const ctx = {
       log, server, entries: {}, gameSec: 0, realSec: 0, rng: random(opt.seed),
@@ -71,8 +75,13 @@ async function runScenario(sc, opt) {
     if (failed) failure = `neprešlo kontrol: ${failed}`;
     else if (game.problems.length) failure = 'scenár prešiel, ale hra hlásila chyby';
   } catch (e) {
+    thrown = e;
     failure = e.scene ? `v scéne ${e.scene}: ${e.message}` : e.stack || e.message;
   }
+  // Zlyhané načítanie je príčina: má prednosť pred tým, čo spadlo po ňom.
+  const fatal = (game && game.fatal) || (thrown instanceof LoadFail ? thrown : null);
+  if (fatal) failure = fatal.message;
+  const outage = !!fatal && fatal.outage && fatal.clean !== false && !failed;
   if (game) {
     unique(game.warnings).forEach((w) => log(`  Varovanie: ${w}`));
     unique(game.problems).forEach((p) => log(`  Problém: ${p}`));
@@ -80,7 +89,7 @@ async function runScenario(sc, opt) {
   if (failure) {
     log(`  CHYBA ${failure}`);
     log(`  Zopakuj: node tests/robot/run.mjs --only=${sc.name} --seed=${opt.seed} --speed=${opt.speed}${opt.url ? ` --url=${opt.url}` : ''}`);
-    if (game) {
+    if (game && !outage) {
       try {
         mkdirSync(OUT, { recursive: true });
         const file = join(OUT, `${sc.name}-${opt.seed}.png`);
@@ -91,7 +100,7 @@ async function runScenario(sc, opt) {
   }
   await cleanup();
   open.delete(cleanup);
-  return { name: sc.name, ok: !failure, lines, sec: (Date.now() - started) / 1000 };
+  return { name: sc.name, ok: !failure, failure, outage, lines, sec: (Date.now() - started) / 1000 };
 }
 
 async function main() {
@@ -118,11 +127,18 @@ async function main() {
   let next = 0;
   const worker = async () => {
     while (next < list.length && !stopping) {
-      const r = await runScenario(list[next++], opt);
+      const sc = list[next++];
+      let r = await runScenario(sc, opt);
+      if (r.outage && !stopping) {   // jediné opakovanie: nový prehliadač aj server, rovnaký seed
+        const first = r;
+        console.log(`\n[výpadok] ${sc.name}: ${first.failure} → opakujem`);
+        r = await runScenario(sc, opt);
+        r = { ...r, retried: true, sec: r.sec + first.sec, lines: [...first.lines, '  --- opakovanie ---', ...r.lines] };
+      }
       if (stopping) return;
       results.push(r);
-      console.log(`\n[${r.ok ? 'OK' : 'CHYBA'}] ${r.name} (${r.sec.toFixed(1)} s)`);
-      if (!r.ok || opt.only || opt.verbose) r.lines.forEach((l) => console.log(l));
+      console.log(`\n[${status(r)}] ${r.name} (${r.sec.toFixed(1)} s)`);
+      if (!r.ok || r.retried || opt.only || opt.verbose) r.lines.forEach((l) => console.log(l));
     }
   };
   await Promise.all(Array.from({ length: jobs }, worker));
@@ -130,10 +146,12 @@ async function main() {
 
   const order = SCENARIOS.map((s) => s.name);
   results.sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name));
-  console.log(`\n${'Scenár'.padEnd(18)}Výsledok  Čas`);
-  results.forEach((r) => console.log(`${r.name.padEnd(18)}${(r.ok ? 'OK' : 'CHYBA').padEnd(10)}${r.sec.toFixed(1)} s`));
+  const width = Math.max(10, ...results.map((r) => status(r).length + 2));
+  console.log(`\n${'Scenár'.padEnd(18)}${'Výsledok'.padEnd(width)}Čas`);
+  results.forEach((r) => console.log(`${r.name.padEnd(18)}${status(r).padEnd(width)}${r.sec.toFixed(1)} s`));
   const bad = results.filter((r) => !r.ok).length;
-  console.log(`${bad ? `NEPREŠLO: ${bad} z ${results.length}` : `OK: ${results.length} z ${results.length}`}, spolu ${((Date.now() - started) / 1000).toFixed(1)} s, --jobs=${jobs}`);
+  const again = results.filter((r) => r.retried).length;
+  console.log(`${bad ? `NEPREŠLO: ${bad} z ${results.length}` : `OK: ${results.length} z ${results.length}`}, spolu ${((Date.now() - started) / 1000).toFixed(1)} s, --jobs=${jobs}${again ? `, opakované pre sieť: ${again}` : ''}`);
   process.exitCode = bad ? 1 : 0;
 }
 

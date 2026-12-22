@@ -1,5 +1,6 @@
 // Jazda hrou: hrá scénu za scénou, kým nedôjde na cieľovú, a kontroly po lete.
 import { PLAYERS } from './play.mjs';
+import { LoadFail } from './netfail.mjs';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const STALL_MS = 15000;          // hra nekreslí snímky (skutočný čas)
@@ -21,6 +22,9 @@ const SCENES = {
 export class RobotFail extends Error {
   constructor(scene, message) { super(message); this.scene = scene; }
 }
+
+// Hra sa po načítaní nerozbehla pre chybu v skripte alebo dátach: nečaká sa do stropu.
+const checkStart = (game) => { if (game.loadError) throw new RobotFail('Preload', `hra sa nenačítala: ${game.loadError}`); };
 
 export const readSave = (game) => game.run(async (R) => { await R.load(); return JSON.parse(JSON.stringify(R.mods.save.get())); });
 
@@ -44,6 +48,7 @@ export async function waitScene(game, scene, ms = LOAD_MS) {
   while (Date.now() - start < ms) {
     const s = await game.snap();
     if (s.scene === scene && !s.going) { await loadMods(game); return s; }
+    checkStart(game);
     await sleep(30);
   }
   throw new RobotFail('Preload', `hra sa nedostala na scénu ${scene} do ${ms / 1000} s`);
@@ -55,7 +60,7 @@ export async function waitScene(game, scene, ms = LOAD_MS) {
 // Výsledky (časy, argumenty a save pri vstupe do scén) sa zbierajú do ctx.
 export async function drive(game, ctx, { to, hook, next = {} }) {
   let s = await game.snap();
-  for (let i = 0; !SCENES[s.scene] && i < 2000; i++) { await sleep(30); s = await game.snap(); }
+  for (let i = 0; !SCENES[s.scene] && i < 2000; i++) { checkStart(game); await sleep(30); s = await game.snap(); }
   if (!SCENES[s.scene]) throw new RobotFail('Preload', 'hra sa nespustila');
   await loadMods(game);
   let scene = s.scene, since = s.now, waiting = `začiatok scény ${scene}`, lastFrame = -1, frameAt = Date.now();
@@ -88,7 +93,7 @@ export async function drive(game, ctx, { to, hook, next = {} }) {
       if (hook && await hook(scene)) continue;
       waiting = await PLAYERS[scene](game, ctx) || waiting;
     } catch (e) {   // scéna sa mohla zmeniť uprostred čítania: rozhodne ďalší snímok
-      if (e instanceof RobotFail) throw e;
+      if (e instanceof RobotFail || e instanceof LoadFail) throw e;
       const now = await game.snap();
       if (now.scene === scene && !now.going) throw new RobotFail(scene, `${e.message} (čakal som: ${waiting})`);
     }
