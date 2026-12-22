@@ -7,7 +7,9 @@ Aktualizované 2026-12-22. Architekt (Opus/Fable) riadi, Sonnet implementuje (CL
 - **V1 Vianoce zverejnené** 2026-12-22: ostrá verzia je v51 (`master` = f99129d), bez priečinka `proto3d/`. Pri ďalšom zverejnení pozor: `proto3d/` má vlastný service worker, do `master` ho dať až po schválení brány.
 - **T0 prototyp 3D hotový** (9dab7d9, `proto3d/`, Three.js 0.185.1 vo `vendor/three/`), architekt ho videl v prehliadači a vzhľad je dobrý. **BRÁNA SPLNENÁ 2026-12-22:** Paľo asi 2 minúty na tablete, všetky rozšírenia, let aj pristátie, „vyzerá to perfektne“, minimum 30 (zoom na prvé parkovisko) a 33 snímok/s. Páči sa mu sledovanie lietadla po ťuku (zachovať). Chýba mu posúvanie jedným prstom → T0b. Výkon je na hranici: pri väčšom letisku v balíku 3 strážiť rezervu (tiene a stromy podľa zariadenia). Neoverené: názor syna, dlhšie hranie. PC: 58 snímok/s podľa session, v skrytom paneli architekta tesne po načítaní len 13–20 (na tablete overiť pozorne), 14–33 vykreslení, 60–70 tis. trojuholníkov, ~237 kB. Poučenia pre balík 3: skrátiť let (dnes 91–110 s), okruh viesť bližšie ku kamere, kvalitu (tiene, stromy) uberať podľa zariadenia.
 - **Netlify funguje** (overené 22. 12.): `https://lietadlova-hra.netlify.app` = vetva `master` (~15 z 300 kreditov za zverejnenie), `https://test--lietadlova-hra.netlify.app` = vetva `test`. Novinky na test: `git push origin HEAD:test`. Agenta Codex v Netlify nepoužívať.
-- **Beží balík 1:** T1a (session t1a-robot) → T1b → T2a → T2b → T2c (briefy v BACKLOG) → T0b (posúvanie jedným prstom v `proto3d/`, dva prsty zoom a otáčanie, tlačidlo otáčania; brief napísať). Na konci push na `test`, hlas `st_rest` (Magnific) a jeden návod na test.
+- **Beží balík 1** (briefy v BACKLOG): T1a ✔ (a6a26c9), T1b ✔ (a794f5b, 14 scenárov, ~90 s; doplnok: opakovanie pri `ERR_NO_BUFFER_SPACE`, výpadok siete Windows), potom T2a → T2b → T2c → T0b. Na konci push na `test` (robot aj s `--url`), jeden návod na test.
+- **Kontrola po každej úlohe:** `node tests/robot/run.mjs`, `node tests/audio.test.mjs`, `node tests/precache.test.mjs`.
+- Hlas `st_rest` pre T2c je vyrobený (Magnific „Lietadielko si teraz oddýchne", 14 kreditov), do repozitára ho vloží architekt pri T2c.
 - Paľo ešte netestoval v50 (hlasy po viacerých letoch, posun veľkej mapy).
 
 ## Kde sme
@@ -52,7 +54,7 @@ Minihry ostávajú ako sú, priorita je obsah a progres.
 4. Po každej úlohe Paľovi návod na test (pravidlo 11; server `hra-worktree` port 8090 v `.claude/launch.json`).
 
 ## Trvalé pravidlá od Paľa
-- **Od 2026-12-22 platí samostatný režim** (CLAUDE.md): balíky úloh, strop kreditov na balík, jeden test na konci. **Plán: `docs/PLAN-3D.md`** (schválený 2026-12-22, skutočné 3D postupne, vymyslené letisko, Netlify na test). **Balík 1** (strop 500 kreditov, minuté 159). Bežia sessions V1 (Vianoce, Sonnet) a T0 (prototyp 3D v `proto3d/`, Opus): V1 Vianoce (termín 24. 12.), prototyp 3D letiska, testovací robot, záloha postupu.
+- **Od 2026-12-22 platí samostatný režim** (CLAUDE.md): balíky úloh, strop kreditov na balík, jeden test na konci. **Plán: `docs/PLAN-3D.md`** (schválený 2026-12-22, skutočné 3D postupne, vymyslené letisko, Netlify na test). **Balík 1** (strop 500 kreditov, minuté 173). Bežia sessions V1 (Vianoce, Sonnet) a T0 (prototyp 3D v `proto3d/`, Opus): V1 Vianoce (termín 24. 12.), prototyp 3D letiska, testovací robot, záloha postupu.
 - Magnific (hlasy, sfx, obrázky) len v rámci stropu schváleného balíka, inak po schválení dávky. Hlas: Katarína Horváthová (id 357), eleven_v4; obrázky Nano Banana 2.1 + remove_background, štýl „Cute children's drawing style, thick black marker outline…"; orezanie skriptom trim.ps1 cez PowerShell tool.
 - Merge do master a push len na výslovné „zlúč do master" / „zverejni" (postup: docs/NASADENIE.md, časť C).
 - Na tablete nikdy neradiť mazanie údajov stránky (zmaže save).
