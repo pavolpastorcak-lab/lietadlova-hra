@@ -22,6 +22,15 @@ export class Rig {
     this.follow = null;
   }
 
+  /** Hneď celé letisko, bez dobiehania (pri návrate zo scény). */
+  reset() {
+    const h = this.c.home;
+    Object.assign(this.goal, { x: h.x, y: h.y, z: h.z, dist: h.dist, yaw: h.yaw, pitch: h.pitch });
+    Object.assign(this.now, this.goal);
+    this.vel[0] = this.vel[1] = 0; this.push = 0; this.grip.on = false;
+    this.follow = null; this.focused = false; this.sink = false; this.yawK = 14;
+  }
+
   resize(aspect) {
     this.cam.aspect = aspect;
     this.fit = clamp(1.55 / aspect, 0.92, 1.7); // na úzkom displeji ustúpi ďalej

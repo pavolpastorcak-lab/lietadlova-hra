@@ -8,7 +8,8 @@ const LOAD_MS = 60000;           // načítanie hry (skutočný čas)
 
 // Strop herného času na scénu (s) a kam smie scéna prejsť.
 const SCENES = {
-  Map: { sec: 40, next: ['Airport'] },
+  Port: { sec: 40, next: ['Map', 'Hangar'] },   // 3D letisko (domov)
+  Map: { sec: 40, next: ['Airport', 'Port'] },
   Airport: { sec: 120, next: ['Apron', 'Takeoff'] },
   Apron: { sec: 60, next: ['Takeoff'] },
   Takeoff: { sec: 40, next: ['Flight'] },
@@ -16,8 +17,8 @@ const SCENES = {
   Touchdown: { sec: 60, next: ['Landing'] },
   Landing: { sec: 60, next: ['Payout'] },
   Payout: { sec: 30, next: ['Hangar'] },
-  Hangar: { sec: 30, next: ['Map'] },
-  Rest: { sec: 60, next: ['Map'] },   // prestávka (rest.mjs), prechod do nej povolí scenár cez `next`
+  Hangar: { sec: 30, next: ['Port'] },
+  Rest: { sec: 60, next: ['Port'] },   // prestávka (rest.mjs), prechod do nej povolí scenár cez `next`
 };
 
 export class RobotFail extends Error {
@@ -43,12 +44,14 @@ export async function until(game, fn, arg, what, ms = 20000) {
 // Moduly hry pre čítanie stavu (po obnovení stránky ich treba načítať znova).
 const loadMods = (game) => game.run(async (R) => { await R.load(); });
 
-// Počká na scénu (po načítaní alebo obnovení stránky).
+// Počká na scénu (po načítaní alebo obnovení stránky). Keď sa čaká na mapu a hra stojí na 3D letisku,
+// ťukne na lietadlo tak ako dieťa.
 export async function waitScene(game, scene, ms = LOAD_MS) {
   const start = Date.now();
   while (Date.now() - start < ms) {
     const s = await game.snap();
     if (s.scene === scene && !s.going) { await loadMods(game); return s; }
+    if (scene === 'Map' && s.scene === 'Port' && !s.going) await PLAYERS.Port(game);
     checkStart(game);
     await sleep(30);
   }

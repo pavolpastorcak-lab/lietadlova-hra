@@ -13,6 +13,7 @@ import { flagShape } from '../ui/flagShape.js';
 import { addPan, centerOn } from './map/pan.js';
 import { openParentPage } from '../ui/parent/page.js';
 import * as rest from '../systems/rest.js';
+import { addAirportButton } from '../ui/airportButton.js';
 
 const PIN_COLORS = { sk: 0x2b5fd6, gb: 0xd62b2b };       // zástupka za vlajku
 
@@ -74,7 +75,8 @@ export default class MapScene extends Phaser.Scene {
     const counter = addCoinCounter(this, save.get().coins);
     const tank = addFuelTank(this, input, plane, counter, () => zones.forEach((z) => this.applyState(z, plane)));
     [globe.box, tank.box, ...counter.objs].forEach((o) => o.setScrollFactor(0));   // HUD stojí na mieste
-    const hud = [globe.zone, tank.zone, counter.zone];
+    const airport = addAirportButton(this, input);
+    const hud = [globe.zone, tank.zone, counter.zone, airport.zone];
     const hereZ = zones.find((z) => z.d.id === here);
     const c0 = hereZ ? { x: hereZ.cx, y: hereZ.cy } : { x: W / 2, y: H / 2 };
     const s0 = centerOn(c0.x, c0.y, W, H);

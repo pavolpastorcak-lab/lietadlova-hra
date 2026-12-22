@@ -31,7 +31,8 @@ function freeFor(L) {
     && Math.hypot(x - L.lake.x, (z - L.lake.z) * 1.2) > L.lake.r * 1.55;
 }
 
-export function addTrees(g, L, pal, houses) {
+/** extra = druhá sieť pre každý druhý strom v hájikoch (poradie náhody sa nemení). */
+export function addTrees(g, L, pal, houses, extra = g) {
   const free = freeFor(L);
   const ok = (x, z) => free(x, z) && !houses.some((h) => Math.hypot(h.x - x, h.z - z) < 7);
   let n = 0;
@@ -42,7 +43,8 @@ export function addTrees(g, L, pal, houses) {
     const y = heightAt(x, z);
     if (y > 38 || y < -0.3) continue;
     const s = range(0.9, 1.6) * (r > 150 ? 1.35 : 1);
-    if (noise(x * 0.02, z * 0.02 + 50) > 0.5) pine(g, x, z, s, pal); else round(g, x, z, s, pal);
+    const to = n % 2 ? extra : g;
+    if (noise(x * 0.02, z * 0.02 + 50) > 0.5) pine(to, x, z, s, pal); else round(to, x, z, s, pal);
     n++;
   }
   // Aleja pri ceste k terminálu

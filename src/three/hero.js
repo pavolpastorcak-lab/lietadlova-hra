@@ -11,11 +11,16 @@ const GROUND = 0.12; // výška betónu nad trávou
 export class Hero {
   constructor(w) {
     this.w = w; this.i = 0; this.state = 'stand';
-    this.planes = w.planes.map((P) => this.make(P));
+    this.planes = [];
     this.shadowMat = planarShadowMat;
     this.shadowM = shadowMatrix(w.day.sun, 0.2);
     this.ring = ringMesh(w.pal); w.scene.add(this.ring);
     this.pos = new THREE.Vector3(); this.bank = 0; this.pitch = 0; this.gearK = 1; this.pop = 1; this.wave = 0;
+  }
+
+  /** Postaví všetky lietadlá (po jednom, aby sa stránka nezasekla) a ukáže prvé. */
+  *build() {
+    for (const P of this.w.planes) { this.planes.push(this.make(P)); yield; }
     this.show(0);
   }
 

@@ -65,7 +65,7 @@ async function runScenario(sc, opt) {
     if (!opt.url) server = await startServer(ROOT);
     await browser.start();
     game = await openGame(browser, {
-      url: opt.url || server.url, own: !opt.url, seed: opt.seed, speed: opt.speed, save: sc.save, season: sc.season, sw: sc.sw, query: sc.query, store: sc.store,
+      url: opt.url || server.url, own: !opt.url, seed: opt.seed, speed: opt.speed, save: sc.save, season: sc.season, sw: sc.sw, query: sc.query, store: sc.store, block: sc.block,
     });
     const ctx = {
       log, server, entries: {}, gameSec: 0, realSec: 0, rng: random(opt.seed),

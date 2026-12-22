@@ -1,7 +1,8 @@
 import { addSprite, role } from '../systems/sprites.js';
 import * as fx from './fx.js';
+import { homeScene } from '../systems/port3d.js';
 
-// Ikona domov vľavo hore (jediné stále tlačidlo v hre). Ťuk → mapa.
+// Ikona domov vľavo hore (jediné stále tlačidlo v hre). Ťuk → letisko (bez 3D mapa).
 export function addHome(scene, input) {
   const x = 70, y = 70;
   const spr = addSprite(scene, role('home'), x, y, { w: 104 });
@@ -13,5 +14,5 @@ export function addHome(scene, input) {
     g.fillStyle(0x8a5a2b).fillRect(x - 22, y - 2, 44, 30);                      // dom
     g.fillStyle(0xffffff).fillRect(x - 7, y + 10, 14, 18);                       // dvere
   }
-  input.onTapIn(input.hitZone(x, y, 110, 110), () => { if (spr) fx.press(scene, spr); fx.go(scene, 'Map'); });
+  input.onTapIn(input.hitZone(x, y, 110, 110), () => { if (spr) fx.press(scene, spr); fx.go(scene, homeScene()); });
 }

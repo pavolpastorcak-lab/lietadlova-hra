@@ -63,7 +63,7 @@ export const hangarStart = { scene: 'Apron', level: 'p1', next: 'Hangar' };
 export const hangarSave = save5({ planes: { zelene: { capacity: 0, range: 0, engine: 0 } }, fuel: 900 });
 
 // Polohy panelov a lietadiel v hangári (z hry).
-const hangarSpots = (game) => game.run((R) => {
+export const hangarSpots = (game) => game.run((R) => {
   const panels = R.mods.data.get('sprites').hangarPanels;
   const picker = R.scene().children.list.filter((o) => o.type === 'Container' && o.y === 120);
   const planes = R.mods.data.get('planes');
@@ -102,7 +102,7 @@ export async function hangar(game, ctx) {
     at = await toHangar();
     await game.tap(at[key].x, at[key].y);
     await game.tap(at[key].x, at[key].y);   // dvojťuk: kúpiť sa smie len raz
-    await drive(game, ctx, { to: 'Map', hook: async () => true });   // odchod po kúpe robí hra sama
+    await drive(game, ctx, { to: 'Port', hook: async () => true });   // odchod po kúpe robí hra sama, na letisko
     const s = owned(await readSave(game));
     ctx.check(same(s, want), `${what}: mince ${s.coins}, palivo ${s.fuel}, zelené ${JSON.stringify(s.zelene)}`);
     await game.goto(hangarStart);

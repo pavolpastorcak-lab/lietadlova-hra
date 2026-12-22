@@ -34,6 +34,8 @@ export async function offline(game, ctx) {
 
   game.responses.length = 0;
   await game.goto();
+  await waitScene(game, 'Port');
+  ctx.check(true, 'bez siete sa otvorilo 3D letisko');
   await waitScene(game, 'Map');
   ctx.check(await game.run(() => !!navigator.serviceWorker.controller), 'po obnovení stránku obsluhuje service worker');
   await game.run((R) => R.listen());

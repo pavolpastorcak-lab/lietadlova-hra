@@ -5,6 +5,7 @@ import * as trips from './trips.mjs';
 import * as shop from './shop.mjs';
 import { pocasie, pocasieSneh } from './weather.mjs';
 import { offline } from './offline.mjs';
+import { letisko, bez3d, portSave } from './port.mjs';
 import { kutik, zaloha, backupSave } from './parent.mjs';
 import { hlasitost } from './volume.mjs';
 import { prestavka, prestavkaRodic, restStore, parentStore, parentSave } from './rest.mjs';
@@ -36,4 +37,6 @@ export const SCENARIOS = [
   { name: 'prestavka', weight: 35, save: home, store: restStore, run: prestavka },
   { name: 'prestavka-rodic', weight: 20, save: parentSave, store: parentStore, run: prestavkaRodic },
   { name: 'offline', weight: 50, save: home, sw: true, run: offline },
+  { name: 'letisko', weight: 70, save: portSave, run: letisko },
+  { name: 'bez-3d', weight: 15, save: home, block: ['*vendor/three/*'], run: bez3d },
 ];

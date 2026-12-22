@@ -1,4 +1,4 @@
-// Zostaví celý prototyp a točí hlavnú slučku.
+// Zostaví 3D letisko po krokoch a kreslí ho. Slučku točí ten, kto ho použije (hra Phaserom, proto3d sám).
 import * as THREE from './three.js';
 import { uniforms, paintMaterials } from './material.js';
 import { Rig } from './camera.js';
@@ -8,42 +8,87 @@ import { heightAt } from './terrain.js';
 import { Anims, clamp } from './util.js';
 import { Hero } from './hero.js';
 import { Fleet, Traffic } from './cars.js';
-import { Fx, Hud } from './fx.js';
+import { Fx } from './fx.js';
 import { Lot } from './parking.js';
 import { Builds } from './builds.js';
 import { Play } from './play.js';
 import { Perf } from './perf.js';
 
-const MAX_RATIO = 1.5; // viac bodov už na tablete nevidno, len brzdí
 const MIN_FRAME = 1000 / 75; // na 120 Hz displeji sa kreslí každá druhá snímka (menej tepla)
 
 export class World {
-  constructor(canvas, data, q) {
-    Object.assign(this, data);
-    this.canvas = canvas; this.q = q;
+  /**
+   * data: { pal, layout, planes (modely v poradí hry), day, quality }
+   * opt: { turn, fps (prvky stránky), hud ({ add(n) }), builds, coins (false = bez stavieb a mincí) }
+   */
+  constructor(canvas, data, q, opt = {}) {
+    const { day, ...rest } = data;
+    Object.assign(this, rest); this.dayData = day;
+    this.canvas = canvas; this.q = q; this.opt = opt; this.coins = opt.coins !== false;
     const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, stencil: true, powerPreference: 'high-performance' });
     r.shadowMap.enabled = q.get('tiene') !== '0';
     r.shadowMap.autoUpdate = false; // tieň budov sa počíta len pri zmene, nie každú snímku
     r.shadowMap.needsUpdate = true; // prvá snímka ho musí mať, inak grafika hlási chyby
+  }
+
+  /** Stavba po krokoch, aby medzi nimi mohol bežať ukazovateľ načítania. */
+  *steps() {
+    const { q, opt } = this;
     paintMaterials(this.pal);
     this.scene = new THREE.Scene();
     this.anims = new Anims();
-    this.day = new Day(this.scene, data.day, q);
-    buildScenery(this);
-    this.fx = new Fx(this.scene, this.pal, new Hud());
+    this.day = new Day(this.scene, this.dayData, q);
+    yield* buildScenery(this);
+    this.fx = new Fx(this.scene, this.pal, opt.hud ?? { add() {} });
     this.fleet = new Fleet(this.scene, this.pal, { small: 24, van: 16, bus: 4 });
     this.traffic = new Traffic(this.layout, this.fleet);
     this.lots = [new Lot(this, this.layout.lots[0])];
     this.lots[0].fill(false);
+    yield;
     this.hero = new Hero(this);
+    yield* this.hero.build();
     this.onPlane = () => this.bridge?.dock();
-    this.builds = new Builds(this);
+    this.builds = opt.builds === false ? { sites: [], update() {} } : new Builds(this);
     this.play = new Play(this);
     this.rig = new Rig(this.layout, (x, z) => this.floorAt(x, z));
-    this.perf = new Perf(this);
-    this.setRatio(Number(q.get('ratio')) || Math.min(devicePixelRatio || 1, MAX_RATIO));
+    this.perf = new Perf(this, this.quality, opt.fps);
+    this.applyQuality(this.perf.current);
     addEventListener('resize', () => this.setRatio(this.ratio));
-    document.addEventListener('visibilitychange', () => (document.hidden ? this.stop() : this.start()));
+    yield;
+  }
+
+  /** Celá stavba naraz (proto3d a testy). */
+  buildAll() { for (const _ of this.steps()); return this; }
+
+  /** Pripraví programy grafiky dopredu a nakreslí jednu snímku so všetkými lietadlami. */
+  async warm() {
+    const seen = this.hero.planes.map((p) => [p.g.visible, p.shadow.visible]);
+    for (const p of this.hero.planes) p.g.visible = p.shadow.visible = true;
+    this.rig.update(0.016);
+    await this.renderer.compileAsync(this.scene, this.rig.cam);
+    this.shadows();
+    this.renderer.render(this.scene, this.rig.cam);
+    this.hero.planes.forEach((p, i) => { [p.g.visible, p.shadow.visible] = seen[i]; });
+  }
+
+  /** Stupeň kvality: rozlíšenie a úsporný režim (menej stromov, bez tieňov). */
+  applyQuality({ ratio, lite }) {
+    this.lite = !!lite;
+    this.day.sun.castShadow = !this.lite;
+    if (this.lite) { this.day.sun.shadow.map?.dispose(); this.day.sun.shadow.map = null; }
+    this.extraTrees.visible = !this.lite;
+    this.shadows();
+    this.setRatio(Number(this.q.get('ratio')) || ratio);
+  }
+
+  /** Návrat na letisko: čas neposkočí, kamera je na celom letisku, prvé snímky sa nemerajú. */
+  wake() {
+    this.last = 0; this.locked = false;
+    this.play.input.reset();
+    this.rig.reset();
+    this.perf.settle();
+    this.setRatio(this.ratio);
+    this.shadows();
   }
 
   get night() { return uniforms.night.value; }
@@ -80,6 +125,7 @@ export class World {
     }, () => { m.scale.setScalar(1); m.position.y = 0; });
   }
 
+  /** Vlastná slučka, len pre proto3d. V hre volá frame() Phaser. */
   start() {
     if (this.running) return;
     this.running = true; this.last = 0; this.shadows();
@@ -87,12 +133,14 @@ export class World {
   }
   stop() { this.running = false; this.renderer.setAnimationLoop(null); }
 
+  /** t = čas v ms. Vráti true, keď sa snímka naozaj nakreslila. */
   frame(t) {
     const ms = this.last ? t - this.last : 16;
-    if (this.last && ms < MIN_FRAME) return;
+    if (this.last && ms < MIN_FRAME) return false;
     this.last = t;
     this.step(Math.min(0.05, ms / 1000));
     this.perf.tick(ms);
+    return true;
   }
 
   step(dt) {

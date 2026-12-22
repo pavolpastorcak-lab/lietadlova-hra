@@ -1,0 +1,118 @@
+import * as data from '../systems/data.js';
+import * as save from '../systems/save.js';
+import * as economy from '../systems/economy.js';
+import * as audio from '../systems/audio.js';
+import * as rest from '../systems/rest.js';
+import * as port3d from '../systems/port3d.js';
+import * as fx from '../ui/fx.js';
+
+// Domov: 3D letisko (src/three) pod vlastným plátnom. Ťuk na lietadlo → mapa, na hangár → Hangar,
+// ostatné budovy len poskočia. Kreslí sa zo slučky Phasera, takže naraz beží len jedna. Čísla: data/port/game.json.
+let greeted = false;              // hlas pri prvom otvorení po spustení
+
+export default class Port extends Phaser.Scene {
+  constructor() { super('Port'); }
+
+  create() {
+    this.world = null;
+    // Prestávka má prednosť ako na mape.
+    if (rest.check(Date.now())) { this.scene.start('Rest'); return; }
+    if (!port3d.ready()) { this.scene.start('Map'); return; }
+    const { world, overlay } = port3d.get();
+    const cfg = this.cfg = data.get('port/game');
+    this.world = world;
+    this.overlay = overlay;
+    this.busy = false;
+    this.idle = 0;
+    this.said = 0;
+    world.hero.show(Math.max(0, data.get('planes').indexOf(economy.activePlane())));
+    world.tapPlane = () => this.openMap();
+    world.tapHouse = (id) => { if (id === 'hangar') this.openHangar(); };
+    overlay.setCoins(save.get().coins);
+    overlay.show();
+    this.game.canvas.style.visibility = 'hidden';
+    world.wake();
+    this.frame(this.time.now);
+    this.openCurtain();
+
+    const off = port3d.onChange((state) => { if (state !== 'ok') this.scene.start('Map'); });
+    const touched = () => {       // po dotyku sa hlas pri nečinnosti zase smie ozvať
+      this.idle = 0;
+      this.said = 0;
+    };
+    const resume = () => { world.last = 0; world.perf.settle(); };   // po skrytí čas neposkočí
+    overlay.root.addEventListener('pointerdown', touched);
+    this.game.events.on('visible', resume);
+    this.events.once('shutdown', () => {
+      off();
+      overlay.root.removeEventListener('pointerdown', touched);
+      this.game.events.off('visible', resume);
+      world.tapPlane = world.tapHouse = null;
+      this.world = null;
+      world.play.input.reset();
+      overlay.hide();
+      this.game.canvas.style.visibility = '';
+      audio.stopVoice();
+    });
+    // Pred prvým dotykom môže prehliadač zvuk pozdržať; dohrá sa po ňom.
+    if (!greeted) { greeted = true; audio.play(cfg.voice.key); }
+  }
+
+  openCurtain() {
+    const t = fx.fxCfg().transition;
+    if (!t) return;
+    this.overlay.curtain(1, t.color);
+    this.tweens.addCounter({ from: 1, to: 0, duration: t.ms, onUpdate: (tw) => this.overlay.curtain(tw.getValue(), t.color) });
+  }
+
+  // Volá fx.go pri odchode: opona cez 3D (kamera Phasera ho nezakryje).
+  closeCurtain(ms, color, done) {
+    this.tweens.addCounter({ from: 0, to: 1, duration: ms, onUpdate: (tw) => this.overlay.curtain(tw.getValue(), color), onComplete: done });
+  }
+
+  // Kamera sa plynulo priblíži k lietadlu a otvorí sa mapa.
+  openMap() {
+    if (this.busy) return;
+    this.busy = true;
+    const { world } = this, z = this.cfg.zoom, h = world.hero;
+    world.locked = true;
+    world.rig.focus({ x: h.pos.x, y: 3, z: h.pos.z - h.cur.mid, dist: z.dist + h.cur.P.length * z.lengthK, pitch: z.pitch });
+    this.time.delayedCall(z.ms, () => fx.go(this, 'Map'));
+  }
+
+  openHangar() {
+    if (this.busy) return;
+    this.busy = true;
+    this.world.locked = true;
+    this.time.delayedCall(this.cfg.hangarDelayMs, () => fx.go(this, 'Hangar'));
+  }
+
+  /** Kde je na obrazovke lietadlo (testovací robot); null, kým sa naň nedá ťuknúť. */
+  planePoint() {
+    if (this.busy || !this.world) return null;
+    const h = this.world.hero;
+    const p = h.pos.clone();
+    p.y += 2;
+    return this.world.play.project(p);
+  }
+
+  frame(time) {
+    try {
+      this.world.frame(time);
+    } catch (error) {
+      port3d.fail(error);
+    }
+  }
+
+  update(time, delta) {
+    if (!this.world || !port3d.ready()) return;
+    this.frame(time);
+    const v = this.cfg.voice;
+    if (this.busy || this.said >= v.repeats) return;
+    this.idle += delta;
+    if (this.idle < v.idleMs) return;
+    this.idle = 0;
+    this.said += 1;
+    audio.play(v.key);
+  }
+}

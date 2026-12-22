@@ -991,7 +991,7 @@ Idú po jednej: **T1a → T1b → T2a → T2b → T2c → T0b**. Od T1b platí p
 
 ## Balík 2 v 3D (schválený 2026-12-22, prehľad a rozhodnutia v `docs/PLAN-3D.md`)
 
-## [ ] D1a: 3D základ v hre a letisko ako domov
+## [x] D1a: 3D základ v hre a letisko ako domov
 **Cieľ:** Hra sa po načítaní otvorí na 3D letisku z prototypu. Stojí na ňom synovo lietadlo, ťuk naň otvorí mapu a ďalej je všetko ako dnes. Najmenší kúsok, ktorý ukáže, či 3D v hre funguje na tablete.
 
 **Súbory:** `proto3d/src/*` a `proto3d/data/*` (zdroj), nové `src/three/`, nová scéna `src/scenes/Port.js` (kľúč `Port`), `Preload.js`, `Map.js`, `Hangar.js`, `Rest.js`, `ui/home.js`, `main.js`, `index.html`, `data/`, `sw.js`, `tests/`, docs. **Najprv plán architektovi.**

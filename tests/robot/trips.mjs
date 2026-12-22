@@ -132,12 +132,13 @@ export async function domov(game, ctx) {
   const home = async (where) => {
     await game.up();
     await game.tap(70, 70);
+    await waitScene(game, 'Port', 15000);   // domov je 3D letisko
     await waitScene(game, 'Map', 15000);
     await game.pause(1500);
     const s = await readSave(game);
     const loops = await game.run((R) => R.mods.audio.activeLoops());
     ctx.check(s.coins === start.coins && s.location === start.location && s.fuel === start.fuel && loops === 0,
-      `domov ${where}: na mape, mince ${s.coins}, poloha ${s.location}, palivo ${s.fuel}, slučky ${loops}`);
+      `domov ${where}: na letisku a z neho na mape, mince ${s.coins}, poloha ${s.location}, palivo ${s.fuel}, slučky ${loops}`);
   };
   await drive(game, ctx, { to: 'Airport' });
   await game.pause(500);

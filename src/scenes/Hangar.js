@@ -3,6 +3,7 @@ import * as data from '../systems/data.js';
 import * as save from '../systems/save.js';
 import * as economy from '../systems/economy.js';
 import { addHome } from '../ui/home.js';
+import { homeScene } from '../systems/port3d.js';
 import * as fx from '../ui/fx.js';
 import { addPlane, addSprite, role } from '../systems/sprites.js';
 import { addCoinCounter } from '../ui/coins.js';
@@ -43,7 +44,7 @@ export default class Hangar extends Phaser.Scene {
 
     // Upgrade: ikona + sedadlá, cena s mincou. Bez mincí zašednutý.
     const state = { busy: false };
-    const leave = () => this.time.delayedCall(1600, () => fx.go(this, 'Map'));
+    const leave = () => this.time.delayedCall(1600, () => fx.go(this, homeScene()));
     const pulse = (o) => this.tweens.add({ targets: o, scale: o.scale * 1.6, duration: 250, yoyo: true, repeat: 2 });
     // Tri panely nad lietadlom: kapacita a dolet hore, motor pod nimi (polohy v data/sprites.json → hangarPanels).
     addUpgradePanel(this, input, { kind: 'capacity', plane, counter, state, onBought: (inf, up) => {
@@ -69,7 +70,7 @@ export default class Hangar extends Phaser.Scene {
     this.add.triangle(gx, gy, -50, -60, -50, 60, 60, 0, 0xffffff);
     this.tweens.add({ targets: door, scale: 1.04, duration: 800, yoyo: true, repeat: -1 });
     input.onTapIn(input.hitZone(gx, gy, 260, 340), () => {
-      if (!busy()) fx.go(this, 'Map');
+      if (!busy()) fx.go(this, homeScene());
     });
   }
 }

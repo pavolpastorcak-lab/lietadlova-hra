@@ -101,7 +101,9 @@ export function go(scene, key, args, opts = {}) {
   const [r, g, b] = cfg.color;
   const target = scene.scene.get(key);
   if (target) target.events.once('create', () => target.cameras.main.fadeIn(cfg.ms, r, g, b));
-  scene.cameras.main.once('camerafadeoutcomplete', () => scene.scene.start(key, args));
+  const done = () => scene.scene.start(key, args);
+  if (scene.closeCurtain) { scene.closeCurtain(cfg.ms, cfg.color, done); return; }   // 3D letisko: kamera ho nezakryje
+  scene.cameras.main.once('camerafadeoutcomplete', done);
   scene.cameras.main.fadeOut(cfg.ms, r, g, b);
 }
 

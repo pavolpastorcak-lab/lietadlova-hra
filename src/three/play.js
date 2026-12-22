@@ -26,8 +26,9 @@ export class Play {
       wheel: (k, x, y) => w.rig.wheel(k, x, y),
       tap: (x, y) => this.tap(x, y),
       end: () => { this.collecting = false; w.rig.release(); },
+      locked: () => w.locked, // kým sa kamera približuje k lietadlu
     }, L.camera.twistMin * Math.PI / 180);
-    document.getElementById('turn').addEventListener('pointerdown', () => w.rig.turn());
+    w.opt.turn?.addEventListener('pointerdown', () => { if (!w.locked) w.rig.turn(); });
     this.project = (p) => { // bod sveta → pixely; scale = koľko pixelov má jeden meter
       const cam = w.rig.cam; const d = p.distanceTo(cam.position);
       p.project(cam);
@@ -66,7 +67,7 @@ export class Play {
     // Kladivko a lietadlo sa dajú trafiť aj „okolo" (malý prst, malé lietadlo)
     const near = (p, fn, r) => { const s = this.project(p); const d = Math.hypot(s.x - x, s.y - y); if (d < Math.max(r, s.scale * 3)) hits.push([d - 5000, fn]); };
     for (const s of w.builds.sites) if (!s.done) near(v.copy(s.m.position), () => this.build(s), 46);
-    near(v.copy(w.hero.pos).setY(w.hero.pos.y + 2), () => this.plane(), 40);
+    near(v.copy(w.hero.pos).setY(w.hero.pos.y + 2), () => this.plane(), 56); // priemer aspoň 112 px
     if (hits.length) hits.sort((a, b) => a[0] - b[0])[0][1]();
     else if (w.rig.focused || w.rig.follow) w.rig.home(); // ťuk do trávy = späť na celé letisko
   }
@@ -76,10 +77,16 @@ export class Play {
     return new THREE.Box3().setFromCenterAndSize(v.set(h.pos.x, h.pos.y + 2.5, h.pos.z + (h.state === 'stand' ? -h.cur.mid : 0)), new THREE.Vector3(r * 1.7, 7, r * 2));
   }
 
-  plane() { this.w.hero.fly(); this.w.rig.followPlane(this.w.hero); }
+  // w.tapPlane a w.tapHouse nastavuje hra; bez nich platí správanie prototypu
+  plane() {
+    if (this.w.tapPlane) { this.w.tapPlane(); return; }
+    this.w.hero.fly(); this.w.rig.followPlane(this.w.hero);
+  }
 
   house(h) {
-    this.w.bounce(h.id); this.w.rig.focus(h.focus);
+    this.w.bounce(h.id);
+    if (this.w.tapHouse) { this.w.tapHouse(h.id); return; }
+    this.w.rig.focus(h.focus);
     if (h.id === 'hangar') this.w.hero.next();
   }
 

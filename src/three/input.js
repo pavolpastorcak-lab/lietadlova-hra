@@ -19,8 +19,11 @@ export class Input {
     addEventListener('blur', () => { this.p.clear(); this.finish(); });
   }
 
+  /** Zabudne na prsty (odchod z letiska uprostred dotyku). */
+  reset() { this.p.clear(); this.finish(); }
+
   down(e, el) {
-    if (e.button > 0 || this.p.size >= 2) return;      // tretí prst alebo dlaň sa ignoruje
+    if (this.h.locked?.() || e.button > 0 || this.p.size >= 2) return;      // tretí prst alebo dlaň sa ignoruje
     if (this.p.size === 1 && this.mode === 'collect') return; // pri zbere druhý prst nič nerobí
     try { el.setPointerCapture(e.pointerId); } catch { /* syntetický dotyk */ }
     this.p.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -40,7 +43,7 @@ export class Input {
 
   move(e) {
     const q = this.p.get(e.pointerId);
-    if (!q) return;
+    if (!q || this.h.locked?.()) return;
     const x0 = q.x; const y0 = q.y; q.x = e.clientX; q.y = e.clientY;
     if (this.mode === 'pinch') { this.two(); return; }
     if (this.mode === 'collect') { this.h.collect(x0, y0, q.x, q.y); return; }

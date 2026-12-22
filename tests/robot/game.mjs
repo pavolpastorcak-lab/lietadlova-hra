@@ -10,7 +10,8 @@ const OFFLINE = { offline: true, latency: 0, downloadThroughput: -1, uploadThrou
 
 // season = hodnota ?season= (aby výsledok nezávisel od dátumu), sw = nechať bežať service worker,
 // own = server na adrese `url` spustil robot.
-export async function openGame(browser, { url, own = true, seed, speed, save, season = 'none', sw = false, query = {}, store }) {
+// block = adresy, ktoré sa schválne nenačítajú (scenár bez 3D): ich zlyhanie nie je chyba.
+export async function openGame(browser, { url, own = true, seed, speed, save, season = 'none', sw = false, query = {}, store, block = [] }) {
   const { targetInfos } = await browser.send('Target.getTargets');
   const target = targetInfos.find((t) => t.type === 'page');
   const targetId = target ? target.targetId : (await browser.send('Target.createTarget', { url: 'about:blank' })).targetId;
@@ -28,7 +29,7 @@ export async function openGame(browser, { url, own = true, seed, speed, save, se
     if (f) fatal = Object.assign(f, { clean: !problems.length });   // clean = predtým nebola iná chyba
   };
   const badFile = (u, why, type) => {
-    if (u.includes(PROBE)) return;
+    if (u.includes(PROBE) || block.some((b) => u.includes(b.replaceAll('*', '')))) return;
     if (AUDIO_404.test(u) && why === '404') warnings.push(`chýba zvuk: ${u}`);
     else { stopOn(u, why, type); problems.push(`${why}: ${u}`); }
   };
@@ -74,6 +75,7 @@ export async function openGame(browser, { url, own = true, seed, speed, save, se
   await send('Runtime.enable');
   await send('Log.enable');
   await send('Network.enable');
+  if (block.length) await send('Network.setBlockedURLs', { urls: block });
   if (!sw) await send('Network.setBypassServiceWorker', { bypass: true });   // testuje sa aktuálny kód
   await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
   await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });

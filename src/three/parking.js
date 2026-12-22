@@ -20,8 +20,8 @@ export class Lot {
       const c = { ...s, car, hop: 0, ready: false, wait: pop ? 0.9 + i * 0.12 : 0, coin: { p: new THREE.Vector3(s.x, 4.1, s.z), s: 0, phase: i * 0.8 } };
       car.set(s.x, 0.1, s.z, s.ry, pop ? 0.001 : 1);
       this.cars.push(c);
-      this.w.fx.hover.add(c.coin);
-      const show = () => this.refill(c);
+      if (this.w.coins) this.w.fx.hover.add(c.coin);
+      const show = () => { if (this.w.coins) this.refill(c); };
       if (pop) this.w.anims.add(0.5, (u) => car.set(s.x, 0.1 + Math.sin(u * Math.PI) * 2.4, s.z, s.ry, Math.max(0.001, easeOutBack(u))), show, c.wait);
       else show();
     });

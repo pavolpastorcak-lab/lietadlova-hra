@@ -8,6 +8,7 @@ import { addPlane } from '../systems/sprites.js';
 import { createSky } from '../ui/daytime.js';
 import { counterZone } from '../ui/coins.js';
 import * as fx from '../ui/fx.js';
+import { homeScene } from '../systems/port3d.js';
 
 // Prestávka: noc, hviezdy a spiace lietadlo, bez textu, čísel a odpočítavania. Po uplynutí svitá
 // a ťuk na lietadlo vráti na mapu. Rodič ju skončí podržaním tam, kde sú na mape mince.
@@ -100,6 +101,6 @@ export default class Rest extends Phaser.Scene {
   leave() {
     if (this.__going) return;
     rest.end(Date.now());
-    fx.go(this, 'Map');
+    fx.go(this, homeScene());
   }
 }

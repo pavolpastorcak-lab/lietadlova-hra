@@ -1,0 +1,25 @@
+// Kontrola dát 3D letiska (data/port/*.json a model lietadla v data/planes.json). Chyby pridá do zoznamu.
+const LIVERY = ['body', 'belly', 'stripe', 'tail', 'wing', 'tip', 'engine'];
+
+export function checkPort(store, errors) {
+  const g = store['port/game'];
+  const nums = (obj, name, keys) => keys.forEach((k) => {
+    if (!obj || typeof obj[k] !== 'number') errors.push(`port/game.${name}: chýba číslo "${k}"`);
+  });
+  nums(g, 'koreň', ['loadTimeoutMs', 'hangarDelayMs']);
+  nums(g && g.contextLoss, 'contextLoss', ['repeatMs']);
+  nums(g && g.zoom, 'zoom', ['ms', 'dist', 'lengthK', 'pitch']);
+  nums(g && g.voice, 'voice', ['idleMs', 'repeats']);
+  nums(g && g.mapButton, 'mapButton', ['x', 'y', 'size']);
+  nums(g && g.quality, 'quality', ['fpsMin', 'slowSeconds', 'settleMs']);
+  const steps = g && g.quality && g.quality.steps;
+  if (!Array.isArray(steps) || !steps.length || steps.some((s) => !(s.ratio > 0))) errors.push('port/game.quality.steps: očakávam stupne {ratio, lite}');
+  if (!g || !g.voice || !store.voice || !store.voice[g.voice.key]) errors.push('port/game.voice.key: chýba kľúč vo voice.json');
+  if (!g || !g.hud || !g.hud.coins || !g.hud.turn) errors.push('port/game.hud: chýba coins alebo turn');
+  const models = store['port/models'] || [];
+  (store.planes || []).forEach((p) => {
+    const m = p.model;
+    if (!m || !models.some((x) => x.id === m.type)) errors.push(`planes.${p.id}.model.type: neznámy 3D model`);
+    else if (LIVERY.some((k) => typeof (m.livery || {})[k] !== 'string')) errors.push(`planes.${p.id}.model.livery: chýba farba (${LIVERY.join(', ')})`);
+  });
+}

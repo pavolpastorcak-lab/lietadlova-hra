@@ -45,7 +45,7 @@ async function spritePaths() {
 const manifest = JSON.parse(read('manifest.json'));
 const sprites = await spritePaths();
 const needed = [
-  'index.html', 'manifest.json', 'vendor/phaser.min.js',
+  'index.html', 'manifest.json', 'vendor/phaser.min.js', ...walk('vendor/three', '.js'),
   ...manifest.icons.map((i) => i.src.replace(/^\.\//, '')),
   ...walk('src', '.js'), ...walk('data', '.json'), ...sprites,
 ];

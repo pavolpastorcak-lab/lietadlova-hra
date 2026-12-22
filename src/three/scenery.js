@@ -8,7 +8,7 @@ import { terminal, tower, radar, hangar } from './buildings.js';
 import { addTrees, addTown, addLamps, addProps } from './nature.js';
 import { rand, range } from './util.js';
 
-export function buildScenery(w) {
+export function* buildScenery(w) {
   const { layout: L, pal, scene } = w;
   const mesh = (geo, cast = true) => {
     const m = new THREE.Mesh(geo, worldMat);
@@ -20,15 +20,20 @@ export function buildScenery(w) {
   const ground = makeTerrain(L, pal);
   addGround(ground, L, pal);
   mesh(ground.build(), false);
+  yield;
 
   const lights = []; const pools = [];
   const things = new Geo();
   const houses = addTown(things, L, pal);
-  addTrees(things, L, pal, houses);
+  const extra = new Geo(); // polovica stromov zvlášť: úsporný režim ju skryje
+  addTrees(things, L, pal, houses, extra);
+  yield;
   addLamps(things, L, pal, lights, pools);
   addProps(things, L, pal);
   runwayLights(things, L, pal, lights);
   mesh(things.build());
+  w.extraTrees = mesh(extra.build());
+  yield;
 
   const place = (geo, p) => { const m = mesh(geo); m.position.set(p.x, 0, p.z); return m; };
   w.buildings = {
@@ -36,6 +41,7 @@ export function buildScenery(w) {
     tower: place(tower(L, pal), L.tower),
     hangar: place(hangar(L, pal), L.hangar),
   };
+  yield;
   w.radar = new THREE.Mesh(radar(pal), worldMat);
   w.radar.position.set(-1.1, 23.2, 0);
   w.buildings.tower.add(w.radar);

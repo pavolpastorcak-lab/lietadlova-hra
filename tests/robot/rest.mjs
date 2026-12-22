@@ -36,7 +36,12 @@ export async function prestavka(game, ctx) {
     R.mapDraws = [];
     map.events.on('render', () => R.mapDraws.push(map.children.length));
   });
-  await drive(game, ctx, { to: 'Rest', next: { Hangar: ['Rest'], Map: ['Rest'] } });
+  await game.run((R) => {   // ani letisko sa nesmie pred prestávkou ukázať
+    const root = document.getElementById('port');
+    R.portShown = 0;
+    new MutationObserver(() => { if (root.style.display === 'block') R.portShown += 1; }).observe(root, { attributes: true });
+  });
+  await drive(game, ctx, { to: 'Rest', next: { Hangar: ['Rest'], Port: ['Rest'] } });
   const resting = await pageNow(game);
 
   const pay = await game.run((R, p) => {
@@ -47,7 +52,7 @@ export async function prestavka(game, ctx) {
   ctx.check(now.coins - before.coins === pay && now.location === 'lon', `prestávka až po výplate: mince ${before.coins} → ${now.coins}`);
   const state = await stored(game, 'lietadla.rest');
   ctx.check(!!state.rest && state.flights === 0 && state.rest.ms === 30000, 'prestávka beží, počítadlo letov je od nuly');
-  ctx.check((await game.run((R) => R.mapDraws)).every((n) => n === 0), 'mapa pred prestávkou nepreblesla');
+  ctx.check((await game.run((R) => R.mapDraws)).every((n) => n === 0) && await game.run((R) => R.portShown) === 0, 'mapa ani letisko pred prestávkou nepreblesli');
   await until(game, (R) => R.played.includes('st_rest'), null, 'hlas st_rest');
   await game.pause(1500);
   shot('prestavka-noc.png', await game.screenshot());
@@ -66,9 +71,10 @@ export async function prestavka(game, ctx) {
   shot('prestavka-svitanie.png', await game.screenshot());
   const left = await pageNow(game);
   await tapPlane(game);
-  await waitScene(game, 'Map');
+  await waitScene(game, 'Port');
   const after = await stored(game, 'lietadla.rest');
-  ctx.check(after.rest === null && after.flights === 0, 'ťuk na lietadlo vrátil na mapu, prestávka je preč');
+  ctx.check(after.rest === null && after.flights === 0, 'ťuk na lietadlo vrátil na letisko, prestávka je preč');
+  await waitScene(game, 'Map');
   ctx.check(await game.run((R) => R.scene().zones.length > 0 && R.mods.audio.activeLoops() === 0), 'mapa funguje');
 
   // Prehľad: jeden let a čas hrania bez prestávky (otvorenie stránky zapíše aktuálne čísla).
@@ -178,6 +184,6 @@ export async function prestavkaRodic(game, ctx) {
     '„Vypnutá" sa uložila a priebeh sa zmazal');
   await closePage(game);
   await game.goto();
-  await waitScene(game, 'Map');
-  ctx.check(await scene(game) === 'Map', 'vypnutá prestávka: hra ide rovno na mapu');
+  await waitScene(game, 'Port');
+  ctx.check(await scene(game) === 'Port', 'vypnutá prestávka: hra ide rovno na letisko');
 }

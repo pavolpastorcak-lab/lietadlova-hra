@@ -82,7 +82,20 @@ export const leverHandle = (game) => game.run((R) => {
   return h ? { x: h.x, y: h.y, value: lever.value } : null;
 });
 
+// Kde je na 3D letisku lietadlo (body obrazovky 1280×800); null, kým sa naň nedá ťuknúť.
+export const planePoint = (game) => game.run((R) => {
+  const s = R.scene();
+  return s && s.sys.settings.key === 'Port' ? s.planePoint() : null;
+});
+
 export const PLAYERS = {
+  async Port(game) {
+    const at = await planePoint(game);
+    if (at) await game.tap(at.x, at.y);
+    await game.pause(400);
+    return 'letisko: ťuk na lietadlo otvorí mapu';
+  },
+
   async Map(game, ctx) {
     const z = await mapPin(game, ctx.to);
     if (!z) {

@@ -4,6 +4,7 @@ import * as audio from '../systems/audio.js';
 import * as settings from '../systems/settings.js';
 import * as stats from '../systems/stats.js';
 import * as rest from '../systems/rest.js';
+import * as port3d from '../systems/port3d.js';
 import { queuePlaneSprites, queueSprites } from '../systems/sprites.js';
 
 // Načíta JSON dáta, overí ich a načíta save (predvolené hodnoty berie z dát).
@@ -13,7 +14,10 @@ export default class Preload extends Phaser.Scene {
   preload() {
     const bar = this.add.rectangle(340, 400, 0, 40, 0xffffff).setOrigin(0, 0.5);
     this.add.rectangle(640, 400, 604, 48).setStrokeStyle(4, 0xffffff);
-    this.load.on('progress', (v) => { bar.width = 600 * v; });
+    // Jeden pás cez tri fázy: dáta 0–10 %, obrázky 10–60 %, 3D letisko 60–100 %.
+    this.span = [0, 0.1];
+    this.bar = (v) => { bar.width = 600 * (this.span[0] + v * (this.span[1] - this.span[0])); };
+    this.load.on('progress', this.bar);
     data.queueLoad(this);
   }
 
@@ -30,7 +34,12 @@ export default class Preload extends Phaser.Scene {
     audio.setMasterVolumes(settings.volume());
     stats.start(rest.beat);   // čas hrania pre rodiča
     // Sprity lietadiel: mená až z načítaných dát. Chýbajúci súbor hru nezhodí (záložný tvar).
-    const go = () => this.scene.start(...startTarget());
+    const go = async () => {
+      this.span = [0.6, 1];
+      await port3d.load(this.bar);   // keď 3D zlyhá, pokračuje sa na mapu
+      this.scene.start(...startTarget());
+    };
+    this.span = [0.1, 0.6];
     queuePlaneSprites(this, data.get('planes'));
     queueSprites(this);
     if (!this.load.list.size) { go(); return; }
@@ -39,11 +48,11 @@ export default class Preload extends Phaser.Scene {
   }
 }
 
-// Test hádanky (zatiaľ nie je v slučke): ?scene=Apron&level=p1&next=Map. Iné scény sa z URL nespúšťajú.
+// Domov je 3D letisko, bez neho mapa. Test hádanky (zatiaľ nie je v slučke): ?scene=Apron&level=p1&next=Map. Iné scény sa z URL nespúšťajú.
 const NEXT_OK = ['Map', 'Airport', 'Hangar'];
 function startTarget() {
   const q = new URLSearchParams(location.search);
-  if (q.get('scene') !== 'Apron') return ['Map'];
+  if (q.get('scene') !== 'Apron') return [port3d.homeScene()];
   const next = q.get('next');
   return ['Apron', { level: q.get('level') || undefined, next: NEXT_OK.includes(next) ? next : undefined, args: {} }];
 }

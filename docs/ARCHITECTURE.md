@@ -41,12 +41,15 @@ index.html            # vstup, <script type="module" src="src/main.js">
 manifest.json         # PWA manifest
 sw.js                 # service worker (CACHE_VERSION, precache zoznam)
 vendor/phaser.min.js
+vendor/three/         # Three.js 0.185.1
 src/
   main.js             # Phaser config, zoznam scén
-  scenes/             # Boot, Preload, Map, Airport, Takeoff, Flight, Landing, Hangar, Rest (prestávka)
+  scenes/             # Boot, Preload, Port (3D letisko = domov), Map, Airport, Takeoff, Flight, Landing, Hangar, Rest (prestávka)
     airport/          # flow.js (poradie staníc), checkin, bags, security, stairs, gate, shapes (zástupná grafika)
     landing/          # kvíz s vlajkami, backdrop.js (pozadie kreslené kódom pri daždi, snehu a v noci)
+  three/              # 3D svet (Three.js), spoločný pre hru aj prototyp proto3d/, pozri časť 9
   systems/
+    port3d.js         # načítanie a stav 3D letiska; portData.js = kontrola data/port
     input.js          # jediný input modul (1 pointer, ťuk + ťahanie)
     save.js           # localStorage, saveVersion, migrácie
     economy.js        # výpočet výplaty a cien
@@ -61,6 +64,7 @@ src/
   ui/                 # ikona domov, mince, hviezdičky (bez textu); weatherFx.js (dážď a sneh), winter.js (zimné textúry)
     parent/           # stránka pre rodiča (HTML vrstva, jediné miesto s textom): page, kit, play/rest/volume/backupSection
 data/                 # destinations, planes, airport, flights, economy, voice, sprites, parent
+  port/               # 3D letisko: game (kamera, HUD, kvalita), layout, models, palette, day
 assets/
   sprites/<kategoria>/
   audio/voice/sk/     # Paľove mp3 (TTS len zástupka)
@@ -192,14 +196,14 @@ Stupeň `byKm` má aj `time` (`day` | `dusk` | `night`, bez poľa = `day`): `rou
 - Test: `?scene=Apron&level=p1&next=Map` (Preload; `next` len Map/Airport/Hangar), `?test=1` spustí samotest `board.js`.
 
 ## 7. Testovací robot (`tests/robot/`, úlohy T1a a T1b)
-- Spustenie: `node tests/robot/run.mjs` (`--only=a,b`; `--jobs=1..14`, predvolene 4; `--speed=1..16`, predvolene 4; `--seed=N`; `--verbose`; `--show`; `--url=…`), celý beh asi 1,5 minúty. Bez závislostí (Node ≥ 22, Chrome, záložne Edge; iná cesta: `CHROME_PATH`). Kód 0 = OK, 1 = chyba; snímka pri chybe v `tests/robot/out/` (v `.gitignore`). `node tests/precache.test.mjs` overí, že `PRECACHE` v `sw.js` je úplný.
+- Spustenie: `node tests/robot/run.mjs` (`--only=a,b`; `--jobs=1..14`, predvolene 4; `--speed=1..16`, predvolene 4; `--seed=N`; `--verbose`; `--show`; `--url=…`), celý beh asi 2,5 minúty. Bez závislostí (Node ≥ 22, Chrome, záložne Edge; iná cesta: `CHROME_PATH`). Kód 0 = OK, 1 = chyba; snímka pri chybe v `tests/robot/out/` (v `.gitignore`). `node tests/precache.test.mjs` overí, že `PRECACHE` v `sw.js` je úplný.
 - Scenáre: zoznam v `scenarios.mjs`, pripravené save v `saves.mjs`; `trips.mjs` (`londyn`, `nova-hra`, `zahranicie-*`, `mapa`, `chyby`, `domov`, `vianoce-*`), `shop.mjs` (`palivo`, `hangar`, `stare-save`, `hadanky`), `weather.mjs` (`pocasie`, `pocasie-sneh`: 10 trás od vzletu po Landing; snímky `out/pocasie-*.png` len s `ROBOT_SHOTS=1`, po jednom scenári), `offline.mjs`. Každý má vlastný prehliadač, profil a server, bežia naraz.
 - Jadro: `run.mjs` (voľby, súbežnosť, správa, tabuľka, upratanie), `server.mjs` (statický server na voľnom porte), `cdp.mjs` (prehliadač cez DevTools protokol, dočasný profil; zatvára len vlastný proces), `game.mjs` (stránka, zber chýb, dotyky vrátane dlane, obnovenie, vypnutie siete), `inject.mjs` (skript pred kódom hry), `play.mjs` (ako hrať každú scénu), `drive.mjs` (priebeh, stropy času, kontroly po lete), `chaos.mjs` (zlé ťuky a náhodné ťukanie podľa seedu).
 - Hru nemení. Stav číta cez obalený `Phaser.Game` a `import()` modulov hry; hrá len `Input.dispatchTouchEvent`. Zrýchlenie = virtuálne hodiny s krokom 1/60 s (`performance.now`, `Date.now`, rAF, časovače); pri `--speed=1` sa nič nemení. Zvuk a sieť bežia v skutočnom čase. Aby výsledok nezávisel od dátumu, scenáre bežia s `?season=none` (okrem `vianoce-ano`).
 - Service worker sa obchádza, okrem `offline`: po inštalácii cache sa zastaví server (pri `--url` sa vypne sieť stránke aj workeru), sonda na necachovanú cestu musí zlyhať a po obnovení musí každú odpoveď dať worker.
 - Zlyhanie: neprejdená kontrola, výnimka, `console.error`, odpoveď 404 (okrem mp3 v `assets/audio/`, tá je varovanie), prekročený strop scény, zamrznutá hra, neočakávaný prechod scén.
 - Zlyhané načítanie skriptu alebo dát hry a výnimka pred štartom hry ukončia scenár hneď (`netfail.mjs`). Jediné opakovanie: `ERR_NO_BUFFER_SPACE` na vlastnom serveri (prechodný výpadok siete Windows), raz, nový prehliadač a server, rovnaký seed, v tabuľke označené; nie pri `--url` a nie, ak pred výpadkom už bola iná chyba.
-- `parent.mjs` (`kutik`, `zaloha`; `exportCheck` volá aj `offline`): podržanie 3 s na minciach a stránka pre rodiča so stiahnutím do dočasného priečinka a s výberom súboru. `volume.mjs` (`hlasitost`): zvuk na mape pred prvým letom, posuvníky potiahnuté dotykom (`game.dragSlider`), obnovenie stránky, záloha a obnova. `rest.mjs` (`prestavka`, `prestavka-rodic`): prestávka po lete, svitanie, zrušenie rodičom, prehľad a posun stránky prstom; snímky `prestavka-*.png` a `kutik-cely.png` (`game.fullShot`) ukladá do `out/`. Scenár s `store` dostane pred štartom ďalšie kľúče `localStorage`. Spolu 21 scenárov. Pred commitom bežia aj všetky `tests/*.test.mjs`.
+- `parent.mjs` (`kutik`, `zaloha`; `exportCheck` volá aj `offline`): podržanie 3 s na minciach a stránka pre rodiča so stiahnutím do dočasného priečinka a s výberom súboru. `volume.mjs` (`hlasitost`): zvuk na mape pred prvým letom, posuvníky potiahnuté dotykom (`game.dragSlider`), obnovenie stránky, záloha a obnova. `rest.mjs` (`prestavka`, `prestavka-rodic`): prestávka po lete, svitanie, zrušenie rodičom, prehľad a posun stránky prstom; snímky `prestavka-*.png` a `kutik-cely.png` (`game.fullShot`) ukladá do `out/`. Scenár s `store` dostane pred štartom ďalšie kľúče `localStorage`. `port.mjs` (`letisko`: hlas, prsty, hangár, 10× na mapu a späť, 120 Hz, strata grafiky, úsporná kvalita, snímky `letisko-*.png` len s `ROBOT_SHOTS=1`; `bez-3d`: Three zablokované). Spolu 23 scenárov. Kde scenár čaká na mapu a hra stojí na letisku, `waitScene` ťukne na lietadlo. Pred commitom bežia aj všetky `tests/*.test.mjs`.
 - **Pri zmene hry:** robot hľadá objekty podľa textúr, hĺbky a verejných polí scén (`Map.zones`, `Apron.board`, `lever`, `stands`, `Flight.items`). Ak sa zmenia (nová stanica, scéna, prvok), uprav `play.mjs` / `drive.mjs`. Ceny, palivo a tvary starých save sú v `shop.mjs` a `saves.mjs` napísané natvrdo: pri zmene `data/planes.json` či `economy.json` uprav aj tam. Nový scenár pridaj do `scenarios.mjs`.
 
 ## 8. Rodičovský kútik, záloha, hlasitosti, prehľad a prestávka (T2a–T2c)
@@ -213,3 +217,13 @@ Stupeň `byKm` má aj `time` (`day` | `dusk` | `night`, bez poľa = `day`): `rou
 - **Zvuková reťaz:** zdroj → gain kľúča (`voice.json` `volume`, `setVolume` slučky) → spoločný gain hlasov alebo `sfx_*` (druhá mocnina polohy) → výstup. Spoločné gainy vznikajú pre aktuálny `AudioContext` (aj po `resetCtx`). `audio.sample(key)` je ukážka, ktorú stránka pri zatvorení stíši; kľúče v `parent.json` → `preview`.
 - **Prehľad (T2c):** `systems/stats.js`, `{ version, since, days: { "RRRR-MM-DD": { flights, sec } }, total }`, 60 dní podľa miestneho času. Časovač sa spúšťa v `Preload` (`stats.start`), ráta len viditeľnú stránku mimo scény `Rest`, medzera medzi tikmi max. 5 s, zápis raz za 15 s, pri lete a pri skrytí. Let sa ráta v `Payout`. Navštívené miesta = trasy v `bestStars` + poloha + Bratislava (let bez jedinej hviezdičky `bestStars` nezapíše).
 - **Prestávka (T2c):** `systems/rest.js`, kľúč `lietadla.rest` (v zálohe nie je): lety od poslednej prestávky, posledná aktivita, bežiaca `{ start, seen, ms }`. Jediný vstup je začiatok `Map.create` → scéna `Rest` (čísla v `parent.json` → `rest.scene`). Keď sa `minutes` nehralo alebo sa zmení nastavenie, počítadlo sa vynuluje; hodiny posunuté dozadu prestávku nepredĺžia. Rodič ju skončí podržaním 3 s na mieste mincí (`coins.counterZone`). Prestávka, ktorá uplynula so zatvorenou hrou, sa už neukáže.
+
+## 9. 3D letisko ako domov (D1a)
+- **Vrstvy:** scéna `Port` ukáže DOM vrstvu `#port` (`ui/portOverlay.js`: vlastné plátno Three, mince, tlačidlo otočenia, `?fps=1`, opona) a plátno Phaseru skryje. Kreslí sa z `Port.update`, takže beží jediná slučka (Phaserova); mimo letiska sa 3D nekreslí. `setAnimationLoop` používa len `proto3d/`.
+- **Jeden svet na celý beh:** `systems/port3d.js` ho postaví v `Preload` po krokoch (`World.steps()` v `three/world.js`) so všetkými tromi lietadlami a predkompiluje shadery (`warm`). Scéna len ukáže aktívne lietadlo (`hero.show`) a zavolá `wake()`.
+- **Poistka:** Three sa načíta cez `import()` až za behu. Chyba alebo limit `loadTimeoutMs` → 3D je vypnuté a domovom je mapa. `webglcontextlost` → mapa, po obnovení grafiky sa 3D vráti; druhá strata do `contextLoss.repeatMs` ho vypne do obnovenia stránky. Cesty domov idú vždy cez `port3d.homeScene()`.
+- **Ovládanie:** jediná výnimka z `systems/input.js`: dvojprstové `three/input.js` na plátne 3D. Ťuk na lietadlo → priblíženie → mapa; hangár → `Hangar`; iné budovy poskočia. Späť z mapy: tlačidlo `ui/airportButton.js` (`mapButton`).
+- **Dáta:** `data/planes.json` → `model { type, livery }` (typ z `data/port/models.json`); `data/port/game.json`: domáci pohľad (prepisuje `layout.camera.home`), priblíženie, hlas pri nečinnosti, farby HUD, stupne kvality.
+- **Kvalita (`three/perf.js`):** 1,5 → 1,25 → 1,0 → úsporná (bez tieňov, polovica stromov) → 0,75. Meria sa len ustálený obraz (nie prvé 2 s, priblíženie ani opona), dosiahnutý stupeň drží do obnovenia stránky. `?fps=1` ukazuje aj stupeň, `?kvalita=1..5` ho vynúti. Kreslenie je obmedzené na `MIN_FRAME` (aj na 120 Hz), čas animácií ostáva v sekundách.
+- **V hre zatiaľ nie:** stavebné miesta, mince na zemi, druhé parkovisko, počasie a okolie miest (D1b). Prototyp `proto3d/` ich má ďalej; číta `../src/three` a `../data/port`.
+- **Pri zmene 3D** spusti robota (`--only=letisko,bez-3d`) aj `node proto3d/tests/pan.test.mjs`.
