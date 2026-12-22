@@ -1,3 +1,17 @@
 { "holdMs": 3000,
+  "rest": {
+    "after": [3, 5, 8],
+    "minutes": [5, 10, 20],
+    "voiceRepeatMs": 20000,
+    "scene": {
+      "fadeMs": 700, "dawnMs": 5000, "hopEveryMs": 3000,
+      "plane": { "x": 640, "w": 520, "sink": 12 },
+      "groundY": 650, "ground": "0x6fb35f", "nightVeil": "0x0a1530", "nightVeilAlpha": 0.6,
+      "moon": { "x": 250, "y": 190, "r": 58, "color": "0xfff1c1", "spot": "0xf0dc9c" },
+      "sun": { "x": 1000, "r": 80, "toY": 440, "color": "0xffd75e" },
+      "planeTint": "0x93a5d8",
+      "breathe": { "scale": 0.025, "ms": 2300 }
+    }
+  },
   "preview": { "voice": "st_gate", "sfx": "sfx_coins" },
   "planeNames": { "zelene": "zelené", "modre": "modré", "cervene": "červené" } }

@@ -1,7 +1,7 @@
 // Service worker: offline-first. Všetky cesty relatívne k umiestneniu sw.js (podpriečinok na GitHub Pages).
 // CACHE_VERSION zvýš pri KAŽDEJ zmene cachovaného súboru. Nový asset doplň do PRECACHE.
 
-const CACHE_VERSION = 'v53';
+const CACHE_VERSION = 'v54';
 const CACHE_NAME = `lietadla-${CACHE_VERSION}`;
 
 const PRECACHE = [
@@ -17,6 +17,8 @@ const PRECACHE = [
   './src/systems/save.js',
   './src/systems/backup.js',
   './src/systems/settings.js',
+  './src/systems/stats.js',
+  './src/systems/rest.js',
   './src/systems/audio.js',
   './src/systems/voiceLocal.js',
   './src/systems/economy.js',
@@ -176,6 +178,8 @@ const PRECACHE = [
   './src/ui/flagShape.js',
   './src/ui/parent/kit.js',
   './src/ui/parent/page.js',
+  './src/ui/parent/playSection.js',
+  './src/ui/parent/restSection.js',
   './src/ui/parent/backupSection.js',
   './src/ui/parent/volumeSection.js',
   './src/scenes/Boot.js',
@@ -191,6 +195,7 @@ const PRECACHE = [
   './src/scenes/Landing.js',
   './src/scenes/Payout.js',
   './src/scenes/Hangar.js',
+  './src/scenes/Rest.js',
   './src/scenes/hangar/upgradePanel.js',
   './src/scenes/hangar/planePicker.js',
   './data/destinations.json',

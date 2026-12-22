@@ -20,6 +20,11 @@ export function pageSetup(cfg) {
     localStorage.setItem('lietadla.save', JSON.stringify(cfg.save));
   }
 
+  // Ďalšie kľúče (nastavenia, prehľad, prestávka): tiež len ak ešte nie sú.
+  if (cfg.store && location.protocol.startsWith('http')) {
+    Object.entries(cfg.store).forEach(([k, v]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify(v)); });
+  }
+
   // 3) Zrýchlenie: virtuálne hodiny s pevným krokom 1/60 s. Hra vidí rovnaké snímky na každom počítači,
   //    `speed` určuje len koľko krokov prebehne za skutočnú sekundu. Pri speed = 1 sa nemení nič.
   if (cfg.speed !== 1) {

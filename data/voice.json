@@ -6,6 +6,7 @@
   "st_apron": {"file":"voice/sk/st_apron.mp3","text":"Uvoľni cestu. Ťukni na auto, ktoré môže odísť."},
   "st_fuel_need": {"file":"voice/sk/st_fuel_need.mp3","text":"Natankuj lietadlo."},
   "st_fuel_full": {"file":"voice/sk/st_fuel_full.mp3","text":"Nádrž je plná."},
+  "st_rest": {"file":"voice/sk/st_rest.mp3","text":"Lietadielko si teraz oddýchne. Oddýchni si aj ty."},
   "st_gate": {"file":"voice/sk/st_gate.mp3","text":"Otvor bránu."},
   "quiz_flag": {"file":"voice/sk/quiz_flag.mp3","text":"Ktorá vlajka sem patrí?"},
   "dest_lon": {"file":"voice/sk/dest_lon.mp3","text":"Letíme do Londýna."},

@@ -43,7 +43,7 @@ sw.js                 # service worker (CACHE_VERSION, precache zoznam)
 vendor/phaser.min.js
 src/
   main.js             # Phaser config, zoznam scén
-  scenes/             # Boot, Preload, Map, Airport, Takeoff, Flight, Landing, Hangar
+  scenes/             # Boot, Preload, Map, Airport, Takeoff, Flight, Landing, Hangar, Rest (prestávka)
     airport/          # flow.js (poradie staníc), checkin, bags, security, stairs, gate, shapes (zástupná grafika)
   systems/
     input.js          # jediný input modul (1 pointer, ťuk + ťahanie)
@@ -53,9 +53,11 @@ src/
     data.js           # načítanie a validácia JSON
     sprites.js        # sprity z dát: queueSprites/addSprite/role (mená z data/sprites.json, airport.json, destinations.json, planes.json); chýbajúci sprite = null → scéna nakreslí záložný tvar
     backup.js         # záloha a obnova postupu (bez DOM), pozri časť 8
-    settings.js       # nastavenia rodiča (lietadla.settings: hlasitosti), pozri časť 8
+    settings.js       # nastavenia rodiča (lietadla.settings: hlasitosti, prestávka), pozri časť 8
+    stats.js          # prehľad hrania (lietadla.stats), pozri časť 8
+    rest.js           # priebeh prestávky po X letoch (lietadla.rest), pozri časť 8
   ui/                 # ikona domov, mince, hviezdičky (bez textu)
-    parent/           # stránka pre rodiča (HTML vrstva, jediné miesto s textom): page, kit, backupSection
+    parent/           # stránka pre rodiča (HTML vrstva, jediné miesto s textom): page, kit, play/rest/volume/backupSection
 data/                 # destinations, planes, airport, flights, economy, voice, sprites, parent
 assets/
   sprites/<kategoria>/
@@ -193,15 +195,17 @@ Stupeň `byKm` má aj `time` (`day` | `dusk` | `night`, bez poľa = `day`): `rou
 - Service worker sa obchádza, okrem `offline`: po inštalácii cache sa zastaví server (pri `--url` sa vypne sieť stránke aj workeru), sonda na necachovanú cestu musí zlyhať a po obnovení musí každú odpoveď dať worker.
 - Zlyhanie: neprejdená kontrola, výnimka, `console.error`, odpoveď 404 (okrem mp3 v `assets/audio/`, tá je varovanie), prekročený strop scény, zamrznutá hra, neočakávaný prechod scén.
 - Zlyhané načítanie skriptu alebo dát hry a výnimka pred štartom hry ukončia scenár hneď (`netfail.mjs`). Jediné opakovanie: `ERR_NO_BUFFER_SPACE` na vlastnom serveri (prechodný výpadok siete Windows), raz, nový prehliadač a server, rovnaký seed, v tabuľke označené; nie pri `--url` a nie, ak pred výpadkom už bola iná chyba.
-- `parent.mjs` (`kutik`, `zaloha`; `exportCheck` volá aj `offline`): podržanie 3 s na minciach a stránka pre rodiča so stiahnutím do dočasného priečinka a s výberom súboru. `volume.mjs` (`hlasitost`): zvuk na mape pred prvým letom, posuvníky potiahnuté dotykom (`game.dragSlider`), obnovenie stránky, záloha a obnova. Spolu 17 scenárov. Pred commitom bežia aj všetky `tests/*.test.mjs`.
+- `parent.mjs` (`kutik`, `zaloha`; `exportCheck` volá aj `offline`): podržanie 3 s na minciach a stránka pre rodiča so stiahnutím do dočasného priečinka a s výberom súboru. `volume.mjs` (`hlasitost`): zvuk na mape pred prvým letom, posuvníky potiahnuté dotykom (`game.dragSlider`), obnovenie stránky, záloha a obnova. `rest.mjs` (`prestavka`, `prestavka-rodic`): prestávka po lete, svitanie, zrušenie rodičom, prehľad a posun stránky prstom; snímky `prestavka-*.png` a `kutik-cely.png` (`game.fullShot`) ukladá do `out/`. Scenár s `store` dostane pred štartom ďalšie kľúče `localStorage`. Spolu 19 scenárov. Pred commitom bežia aj všetky `tests/*.test.mjs`.
 - **Pri zmene hry:** robot hľadá objekty podľa textúr, hĺbky a verejných polí scén (`Map.zones`, `Apron.board`, `lever`, `stands`, `Flight.items`). Ak sa zmenia (nová stanica, scéna, prvok), uprav `play.mjs` / `drive.mjs`. Ceny, palivo a tvary starých save sú v `shop.mjs` a `saves.mjs` napísané natvrdo: pri zmene `data/planes.json` či `economy.json` uprav aj tam. Nový scenár pridaj do `scenarios.mjs`.
 
-## 8. Rodičovský kútik, záloha a hlasitosti (T2a, T2b)
-- **Otvorenie:** 3 s prst na počítadle mincí na mape (`data/parent.json` → `holdMs`). `ui/parent/page.js` pozastaví scénu a zobrazí HTML vrstvu; „Späť do hry" ju zavrie a scénu spustí. Časti stránky sú v zozname `SECTIONS` ako `section(page)` (hlasitosť, záloha; T2c pridá prestávku). `page.onClose(fn)` a `page.onLock(fn)` = upratanie pri zatvorení a po obnove zálohy.
+## 8. Rodičovský kútik, záloha, hlasitosti, prehľad a prestávka (T2a–T2c)
+- **Otvorenie:** 3 s prst na počítadle mincí na mape (`data/parent.json` → `holdMs`). `ui/parent/page.js` pozastaví scénu a zobrazí HTML vrstvu; „Späť do hry" ju zavrie a scénu spustí. Časti stránky sú v zozname `SECTIONS` ako `section(page)` (hranie, prestávka, hlasitosť, záloha); stránka sa posúva prstom, sekcia zálohy sa po zmene obsahu sama posunie do okna. `page.onClose(fn)` a `page.onLock(fn)` = upratanie pri zatvorení a po obnove zálohy.
 - **Súbor:** `lietadla-zaloha-RRRR-MM-DD.json` = `{ app: "lietadla", backupVersion: 1, created, save, extra }`; `extra` = kľúče zo zoznamu `backup.EXTRA_KEYS` (`lietadla.settings`, `lietadla.stats`). Mená lietadiel v súhrne: `parent.json` → `planeNames`, bez mena sa ukáže id.
 - **Kontrola:** `backup.read` ide tou istou cestou ako `load` (`save.normalize`), navyše odmietne cudzí súbor, novšiu verziu a nezmyselné hodnoty. Pred potvrdením nič nezapisuje.
 - **Obnova:** dnešný stav sa odloží do `lietadla.save.pred-obnovou` („Vrátiť späť"), save sa zapíše posledný, pri chybe sa všetko vráti. Dátum poslednej zálohy: `lietadla.backup.last`.
-- **Zámok zápisov:** po obnove aj po „Vrátiť späť" drží hra v pamäti starý stav, preto `save.lockWrites(true)` až do obnovenia stránky. **Zápisy `lietadla.settings` a `lietadla.stats` (T2b, T2c) musia tiež rešpektovať `save.writesLocked()`**, aj pri skrytí stránky.
+- **Zámok zápisov:** po obnove aj po „Vrátiť späť" drží hra v pamäti starý stav, preto `save.lockWrites(true)` až do obnovenia stránky. **Zápisy `lietadla.settings`, `lietadla.stats` a `lietadla.rest` rešpektujú `save.writesLocked()`**, aj pri skrytí stránky.
 - **Nové lietadlá:** `normalize` vyradí z `owned` lietadlo, ktoré hra nepozná (rovnako ako `load`). Kto pridá lietadlá, zváži zvýšenie `SAVE_VERSION`, aby staršia hra novšiu zálohu odmietla.
-- **Hlasitosti (T2b):** `lietadla.settings` = `{ version: 1, volume: { voice, sfx } }`, čísla 0..1 = poloha posuvníka. `systems/settings.js` číta s orezaním (chýbajúce alebo poškodené = 1), pri zápise zachová neznáme polia (T2c sem pridá prestávku) a rešpektuje zámok. `Preload` volá `audio.init` a `audio.setMasterVolumes`, preto zvuky hrajú aj na mape pred prvým letom.
+- **Hlasitosti (T2b):** `lietadla.settings` = `{ version: 1, volume: { voice, sfx } }`, čísla 0..1 = poloha posuvníka. `systems/settings.js` číta s orezaním (chýbajúce alebo poškodené = 1), pri zápise zachová neznáme polia a rešpektuje zámok. Od T2c aj `rest: { after, minutes }` (after 0 = vypnutá, predvolené; ponuka je v `parent.json` → `rest`). `Preload` volá `audio.init` a `audio.setMasterVolumes`, preto zvuky hrajú aj na mape pred prvým letom.
 - **Zvuková reťaz:** zdroj → gain kľúča (`voice.json` `volume`, `setVolume` slučky) → spoločný gain hlasov alebo `sfx_*` (druhá mocnina polohy) → výstup. Spoločné gainy vznikajú pre aktuálny `AudioContext` (aj po `resetCtx`). `audio.sample(key)` je ukážka, ktorú stránka pri zatvorení stíši; kľúče v `parent.json` → `preview`.
+- **Prehľad (T2c):** `systems/stats.js`, `{ version, since, days: { "RRRR-MM-DD": { flights, sec } }, total }`, 60 dní podľa miestneho času. Časovač sa spúšťa v `Preload` (`stats.start`), ráta len viditeľnú stránku mimo scény `Rest`, medzera medzi tikmi max. 5 s, zápis raz za 15 s, pri lete a pri skrytí. Let sa ráta v `Payout`. Navštívené miesta = trasy v `bestStars` + poloha + Bratislava (let bez jedinej hviezdičky `bestStars` nezapíše).
+- **Prestávka (T2c):** `systems/rest.js`, kľúč `lietadla.rest` (v zálohe nie je): lety od poslednej prestávky, posledná aktivita, bežiaca `{ start, seen, ms }`. Jediný vstup je začiatok `Map.create` → scéna `Rest` (čísla v `parent.json` → `rest.scene`). Keď sa `minutes` nehralo alebo sa zmení nastavenie, počítadlo sa vynuluje; hodiny posunuté dozadu prestávku nepredĺžia. Rodič ju skončí podržaním 3 s na mieste mincí (`coins.counterZone`). Prestávka, ktorá uplynula so zatvorenou hrou, sa už neukáže.

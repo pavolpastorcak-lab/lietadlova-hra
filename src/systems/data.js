@@ -216,6 +216,11 @@ export function collect(scene) {
   if (!pv || !store.voice || !store.voice[pv.voice] || !store.voice[pv.sfx] || pv.voice.startsWith('sfx_') || !pv.sfx.startsWith('sfx_')) {
     errors.push('parent: preview.voice (hlas) a preview.sfx (sfx_*) musia byť kľúče z voice.json');
   }
+  const rs = pa && pa.rest;       // prestávka: ponuka pre rodiča a kreslenie scény Rest
+  if (!rs || !Array.isArray(rs.after) || !Array.isArray(rs.minutes) || !(rs.voiceRepeatMs > 0)
+    || !rs.scene || !rs.scene.plane || !rs.scene.moon || !rs.scene.sun || !rs.scene.breathe) {
+    errors.push('parent.rest: chýba after, minutes, voiceRepeatMs alebo scene (plane, moon, sun, breathe)');
+  }
   checkPuzzles(store.puzzles, store.flights, errors);
   checkMaps(store.destinations, store.sprites, errors);
   checkWeather(store.destinations, store.sprites, errors);

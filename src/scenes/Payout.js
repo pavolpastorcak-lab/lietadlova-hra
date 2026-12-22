@@ -8,6 +8,8 @@ import * as audio from '../systems/audio.js';
 import * as fx from '../ui/fx.js';
 import { coinFly } from '../ui/fx-particles.js';
 import { makeCoin, addCoinCounter } from '../ui/coins.js';
+import * as stats from '../systems/stats.js';
+import * as rest from '../systems/rest.js';
 
 // Výplata: kôpka za cestujúcich (základ) a kôpka prepitného. Ťuk = mince do počítadla.
 // Mince sa uložia hneď pri vstupe (nič sa nestratí ani pri odchode cez domov),
@@ -25,6 +27,7 @@ export default class Payout extends Phaser.Scene {
     if (f) save.setBestStars(`${f.from}-${f.to}`, stars);
     const before = save.get().coins;
     save.addCoins(pay.total);
+    if (f) { stats.addFlight(Date.now()); rest.flight(Date.now()); }   // prehľad pre rodiča a počítadlo prestávky
 
     const input = createInput(this);
     addHome(this, input);

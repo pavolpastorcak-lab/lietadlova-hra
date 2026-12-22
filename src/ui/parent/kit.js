@@ -41,4 +41,12 @@ export const CSS = `
 #parent-page .msg { background: #e7f4e4; border-radius: 10px; padding: 12px 14px; margin-top: 14px; }
 #parent-page .msg.bad { background: #fdeed8; }
 #parent-page [hidden] { display: none; }
+#parent-page h3 { font-size: 20px; margin: 16px 0 0; }
+#parent-page .choice button { min-width: 150px; }
+#parent-page button[aria-pressed=true] { background: #2b5fd6; color: #fff; border: 5px solid #102a66; }
+#parent-page button:disabled { opacity: 0.45; }
+#parent-page .bars { display: flex; gap: 10px; margin: 14px 0; }
+#parent-page .bar { flex: 1; display: flex; flex-direction: column; align-items: center; font-size: 17px; white-space: nowrap; }
+#parent-page .bar .col { display: flex; align-items: flex-end; width: 100%; height: 120px; border-bottom: 2px solid #55677a; }
+#parent-page .bar i { display: block; width: 100%; background: #2b5fd6; border-radius: 6px 6px 0 0; }
 `;

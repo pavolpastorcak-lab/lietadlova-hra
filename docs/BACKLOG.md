@@ -919,7 +919,7 @@ Idú po jednej: **T1a → T1b → T2a → T2b → T2c → T0b**. Od T1b platí p
 **Akceptačné kritériá:** audio test rozšírený (0 % = zosilnenie 0, 100 % = bez zmeny, nový kontext zachová nastavenie); robot prejde; nastavenia sú v zálohe z T2a.
 **Nesmie sa zmeniť:** poradie, prerušovanie a načítavanie hlasov (oprava R5a).
 
-## [ ] T2c: Prestávka a prehľad hrania
+## [x] T2c: Prestávka a prehľad hrania
 **Cieľ:** Paľo vidí, koľko syn hrá, a môže zapnúť pokojnú prestávku po X letoch. Predvolene je **vypnutá**.
 
 **Súbory:** nový `src/systems/stats.js` (kľúč `lietadla.stats`), nová scéna `src/scenes/Rest.js`, `settings.js`, `src/ui/parent/`, `Hangar.js`/`Map.js` (vstup do prestávky), `Payout.js` (započítanie letu), `main.js`, `data/` (čísla), `voice.json`, `sw.js`, robot, docs. **Plán najprv pošli architektovi.**

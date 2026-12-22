@@ -16,6 +16,7 @@ Každý riadok = jeden mp3 súbor. **Názov súboru musí byť presne ako v tabu
 | `st_gate.mp3` | Otvor bránu. |
 | `st_fuel_need.mp3` | Natankuj lietadlo. (ťuk na špendlík, na ktorý treba natankovať) |
 | `st_fuel_full.mp3` | Nádrž je plná. (ťuk na plnú nádrž) |
+| `st_rest.mp3` | Lietadielko si teraz oddýchne. Oddýchni si aj ty. (začiatok prestávky, ťuk na spiace lietadlo ho zopakuje) |
 | `st_takeoff.mp3` | Potiahni páku hore. |
 | `st_brake.mp3` | Potiahni páku dole. |
 | `st_stand.mp3` | Nájdi stojisko číslo. |

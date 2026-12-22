@@ -12,6 +12,7 @@ import { addGlobe } from './map/globe.js';
 import { flagShape } from '../ui/flagShape.js';
 import { addPan, centerOn } from './map/pan.js';
 import { openParentPage } from '../ui/parent/page.js';
+import * as rest from '../systems/rest.js';
 
 const PIN_COLORS = { sk: 0x2b5fd6, gb: 0xd62b2b };       // zástupka za vlajku
 
@@ -24,6 +25,8 @@ export default class MapScene extends Phaser.Scene {
   constructor() { super('Map'); }
 
   create(args) {
+    // Jediný vstup do prestávky (aj po obnovení stránky). Pred kreslením, aby mapa nepreblesla.
+    if (rest.check(Date.now())) { this.scene.start('Rest'); return; }
     this.cameras.main.setBackgroundColor('#4aa3df');
     const here = save.get().location;                 // tu lietadlo stojí, odtiaľ sa letí
     const dests = data.get('destinations').filter((d) => d.maps[this.pickView(args, here)]);

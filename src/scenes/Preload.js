@@ -2,6 +2,8 @@ import * as data from '../systems/data.js';
 import * as save from '../systems/save.js';
 import * as audio from '../systems/audio.js';
 import * as settings from '../systems/settings.js';
+import * as stats from '../systems/stats.js';
+import * as rest from '../systems/rest.js';
 import { queuePlaneSprites, queueSprites } from '../systems/sprites.js';
 
 // Načíta JSON dáta, overí ich a načíta save (predvolené hodnoty berie z dát).
@@ -26,6 +28,7 @@ export default class Preload extends Phaser.Scene {
     // Zvuk už tu: hlasitosti z rodičovského kútika a zvuky na mape aj pred prvým letom.
     audio.init(data.get('voice'));
     audio.setMasterVolumes(settings.volume());
+    stats.start(rest.beat);   // čas hrania pre rodiča
     // Sprity lietadiel: mená až z načítaných dát. Chýbajúci súbor hru nezhodí (záložný tvar).
     const go = () => this.scene.start(...startTarget());
     queuePlaneSprites(this, data.get('planes'));

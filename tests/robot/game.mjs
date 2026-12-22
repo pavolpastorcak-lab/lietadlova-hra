@@ -10,7 +10,7 @@ const OFFLINE = { offline: true, latency: 0, downloadThroughput: -1, uploadThrou
 
 // season = hodnota ?season= (aby výsledok nezávisel od dátumu), sw = nechať bežať service worker,
 // own = server na adrese `url` spustil robot.
-export async function openGame(browser, { url, own = true, seed, speed, save, season = 'none', sw = false, query = {} }) {
+export async function openGame(browser, { url, own = true, seed, speed, save, season = 'none', sw = false, query = {}, store }) {
   const { targetInfos } = await browser.send('Target.getTargets');
   const target = targetInfos.find((t) => t.type === 'page');
   const targetId = target ? target.targetId : (await browser.send('Target.createTarget', { url: 'about:blank' })).targetId;
@@ -78,7 +78,7 @@ export async function openGame(browser, { url, own = true, seed, speed, save, se
   await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
   await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
   await send('Emulation.setFocusEmulationEnabled', { enabled: true });
-  await send('Page.addScriptToEvaluateOnNewDocument', { source: `(${pageSetup})(${JSON.stringify({ seed, speed, save, sw })});` });
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: `(${pageSetup})(${JSON.stringify({ seed, speed, save, sw, store })});` });
 
   const address = (q) => {
     const u = new URL(url);
@@ -263,6 +263,16 @@ export async function openGame(browser, { url, own = true, seed, speed, save, se
     async screenshot() {
       const r = await send('Page.captureScreenshot', { format: 'png' });
       return Buffer.from(r.data, 'base64');
+    },
+    // Celá výška stránky pre rodiča: na chvíľu sa zväčší emulované okno.
+    async fullShot(height) {
+      const size = (h) => send('Emulation.setDeviceMetricsOverride', { width: 1280, height: h, deviceScaleFactor: 1, mobile: false });
+      await size(height);
+      await sleep(400);
+      const shot = await this.screenshot();
+      await size(800);
+      rect = null;
+      return shot;
     },
   };
 }

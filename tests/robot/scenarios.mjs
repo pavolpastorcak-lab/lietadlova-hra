@@ -1,10 +1,12 @@
 // Zoznam scenárov. weight = približný čas (s), dlhšie sa púšťajú prvé. save null = úplne nová hra.
-// season: ?season= (predvolene none, aby výsledok nezávisel od dátumu), sw: nechať service worker.
+// season: ?season= (predvolene none, aby výsledok nezávisel od dátumu), sw: nechať service worker,
+// store: ďalšie kľúče localStorage pred štartom hry.
 import * as trips from './trips.mjs';
 import * as shop from './shop.mjs';
 import { offline } from './offline.mjs';
 import { kutik, zaloha, backupSave } from './parent.mjs';
 import { hlasitost } from './volume.mjs';
+import { prestavka, prestavkaRodic, restStore, parentStore, parentSave } from './rest.mjs';
 import { OLD_SAVES, save5 } from './saves.mjs';
 
 const home = save5();
@@ -28,5 +30,7 @@ export const SCENARIOS = [
   { name: 'kutik', weight: 25, save: home, run: kutik },
   { name: 'zaloha', weight: 20, save: backupSave, run: zaloha },
   { name: 'hlasitost', weight: 15, save: home, run: hlasitost },
+  { name: 'prestavka', weight: 35, save: home, store: restStore, run: prestavka },
+  { name: 'prestavka-rodic', weight: 20, save: parentSave, store: parentStore, run: prestavkaRodic },
   { name: 'offline', weight: 50, save: home, sw: true, run: offline },
 ];

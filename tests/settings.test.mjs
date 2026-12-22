@@ -68,6 +68,24 @@ assert.equal(writes, 0);
 assert.equal(store.get(settings.KEY), '{"volume":{"voice":0.7}}');
 save.lockWrites(false);
 
+// 6b) Prestávka: predvolená vypnutá 10 min, orezanie, zápis nezmaže hlasitosť.
+for (const text of ['', '{"rest":null}', '{"rest":{"after":-1,"minutes":0}}', '{"rest":{"after":2.5,"minutes":"5"}}']) {
+  put(text);
+  assert.deepEqual(settings.rest(), { after: 0, minutes: 10 }, text);
+}
+put('{"rest":{"after":1000,"minutes":0.5}}');
+assert.deepEqual(settings.rest(), { after: 99, minutes: 0.5 });
+put('{"rest":{"after":3,"minutes":9999}}');
+assert.deepEqual(settings.rest(), { after: 3, minutes: 180 });
+put('{"volume":{"voice":0.7,"sfx":1}}');
+assert.equal(settings.setRest({ after: 5 }), true);
+assert.equal(settings.setRest({ minutes: 20 }), true);
+assert.deepEqual(raw(), { version: 1, volume: { voice: 0.7, sfx: 1 }, rest: { after: 5, minutes: 20 } });
+save.lockWrites(true);
+assert.equal(settings.setRest({ after: 0 }), false);
+save.lockWrites(false);
+assert.equal(settings.rest().after, 5);
+
 // 7) Záloha: nastavenia idú tam a späť; staršia záloha bez nich nechá dnešné.
 store = new Map([[save.KEY, JSON.stringify(save5({ coins: 9 }))]]);
 save.load(data);

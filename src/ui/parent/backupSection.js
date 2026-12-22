@@ -38,7 +38,11 @@ const button = (id, text, onclick, main = false) => h('button', { type: 'button'
 
 export function backupSection(page) {
   const box = h('section', { id: 'backup' });
-  const show = (...parts) => box.replaceChildren(h('h2', {}, 'Záloha postupu'), ...parts.filter(Boolean));
+  // Sekcia je na konci dlhej stránky: po zmene obsahu (súhrn, hláška) sa sama ukáže celá.
+  const show = (...parts) => {
+    box.replaceChildren(h('h2', {}, 'Záloha postupu'), ...parts.filter(Boolean));
+    if (box.isConnected) box.scrollIntoView({ block: 'nearest' });
+  };
 
   function home(message, bad = false) {
     // Bez accept: Android niekedy .json zašedne. O platnosti rozhoduje kontrola obsahu.

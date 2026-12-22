@@ -17,6 +17,7 @@ const SCENES = {
   Landing: { sec: 60, next: ['Payout'] },
   Payout: { sec: 30, next: ['Hangar'] },
   Hangar: { sec: 30, next: ['Map'] },
+  Rest: { sec: 60, next: ['Map'] },   // prestávka (rest.mjs), prechod do nej povolí scenár cez `next`
 };
 
 export class RobotFail extends Error {

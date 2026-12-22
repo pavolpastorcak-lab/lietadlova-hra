@@ -26,7 +26,7 @@ const message = (game, text) => until(game, (R, t) => {
 }, text, `hláška „${text}"`);
 
 // Prst na počítadle mincí s drobným chvením; čísla sú ďaleko od hranice 3 s.
-async function holdCoins(game, ms = 3500) {
+export async function holdCoins(game, ms = 3500) {
   const [x, y] = COINS;
   await game.down(x, y);
   for (let t = 0; t < ms; t += 250) {
@@ -56,6 +56,12 @@ export async function withDir(game, fn) {
     rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
   }
 }
+
+// Je prvok celý v okne? Stránka je dlhšia než obrazovka, hlášky a potvrdenia sa majú posunúť samé.
+const inView = (game, selector) => game.run((R, sel) => {
+  const r = document.querySelector(sel).getBoundingClientRect();
+  return r.top >= 0 && r.bottom <= window.innerHeight;
+}, selector);
 
 // Ťukne „Uložiť zálohu" a počká na naozaj stiahnutý súbor.
 export async function download(game, dir) {
@@ -179,12 +185,14 @@ export async function zaloha(game, ctx) {
       await game.chooseFile('#backup-load', foreign);
       const text = await message(game, 'Toto nie je záloha');
       ctx.check(text.includes('V hre sa nič nezmenilo') && await stored(game) === changed, `${what}: odmietnutý, postup ostal`);
+      ctx.check(await inView(game, '#backup-msg'), `${what}: hláška je na obrazovke`);
     }
 
     const table = () => game.run(() => [...document.querySelectorAll('#backup tr')].map((r) => [...r.cells].map((c) => c.textContent).join('|')));
     const confirm = async (path = out.path) => {
       await game.chooseFile('#backup-load', path);
       await exists(game, '#backup-confirm');
+      ctx.check(await inView(game, '#backup-confirm'), 'potvrdenie obnovy sa samo posunulo do okna');
       return table();
     };
 
@@ -209,6 +217,7 @@ export async function zaloha(game, ctx) {
     await game.tapElement('#backup-confirm');
     await exists(game, '#backup-reload');
     ctx.check(await stored(game) === mine, 'po obnove je v úložisku rovnaký save ako pred exportom');
+    ctx.check(await game.run(() => { const b = [...document.querySelectorAll('#rest button')]; return b.length === 7 && b.every((x) => x.disabled); }), 'po obnove zálohy sa prestávka nedá meniť');
     // Kontrola zámku: hra má v pamäti starý postup, jej zápis nesmie obnovený prepísať.
     await game.run((R) => R.mods.save.save());
     const locked = await game.run(() => document.getElementById('parent-close').hidden);
