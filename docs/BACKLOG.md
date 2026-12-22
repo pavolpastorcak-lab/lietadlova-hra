@@ -945,7 +945,7 @@ Idú po jednej: **T1a → T1b → T2a → T2b → T2c → T0b**. Od T1b platí p
 - Ťuk na lietadlo ho ďalej sleduje (Paľovi sa to páči); posun prstom sledovanie skončí. Zber parkovného potiahnutím, ťuk na stavby a ťuk do trávy (späť na celé letisko) fungujú ako dnes.
 **Akceptačné kritériá:** overené v prehliadači skutočnými dotykmi (dá sa použiť `tests/robot/cdp.mjs`): posun, hranice, dva prsty, prechod 2 → 1 prst, zber parkovného, sledovanie a jeho ukončenie; počet vykreslení a trojuholníkov ako predtým.
 
-## [ ] P1: Počasie nadväzuje medzi scénami (oprava po teste balíka 1, PRED zverejnením)
+## [x] P1: Počasie nadväzuje medzi scénami (oprava po teste balíka 1, PRED zverejnením)
 **Paľo 2026-12-22 (tablet):** „pristával som v zurichu kde snežilo. v pozadí ale letné stromy." a „pri vzlete na dráhe počasie napríklad prší, po vzlete svieti slnko. počasie musí byť prepojené minimálne medzi vzlet – začiatok letu, a potom koniec letu – pristávací manéver – zobrazenie letiska."
 
 **Príčiny (architekt našiel v kóde v54, nespúšťal hru):**

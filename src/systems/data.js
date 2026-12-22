@@ -122,6 +122,10 @@ function checkWeather(dests, sprites, errors) {
   });
   checkTime(sprites, errors);
   checkSeason(sprites, errors);
+  const wx = sprites && sprites.fx && sprites.fx.weather;
+  if (!wx || !wx.flight || !Array.isArray(wx.flight.out) || !wx.snow || !wx.winter || !wx.backdrop) {
+    errors.push('sprites.fx.weather: chýba blok (flight.out, snow, winter, backdrop)');
+  }
   const st = sprites && sprites.fx && sprites.fx.storm;
   if (list.length && (!st || !st.rain || !(st.rampSec > 0))) errors.push('sprites.fx.storm: chýba blok (rampSec, rain)');
 }

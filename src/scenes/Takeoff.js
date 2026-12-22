@@ -7,7 +7,9 @@ import * as fx from '../ui/fx.js';
 import { addPlane } from '../systems/sprites.js';
 import { makeLever } from './takeoff/lever.js';
 import * as daytime from '../ui/daytime.js';
-import { addSnow, addSnowStrip } from '../ui/snow.js';
+import { addSnowStrip } from '../ui/snow.js';
+import { createWeatherFx } from '../ui/weatherFx.js';
+import * as weather from '../systems/weather.js';
 
 const RUNWAY_Y = 660;          // horný okraj dráhy
 const START_X = 200, END_X = 300, END_Y = 400;   // END_* = štart lietadla vo Flight
@@ -28,18 +30,23 @@ export default class Takeoff extends Phaser.Scene {
     const routeTime = daytime.timeOf(this.args.from, this.args.to), t = daytime.startTime(routeTime);   // štartuje o stupeň skôr
     daytime.createSky(this, { t0: t, t1: t, k: 1, veil: false });
 
+    const wx = weather.at(this.args.from), snowy = wx === 'snow';   // počasie mesta odletu
+    const rainA = wx === 'rain' ? fx.fxCfg().storm.veilAlpha : 0;   // dážď má vlastný závoj: neprikrývame dvakrát
+
     // Svet (zem, dráha, čiary) sa pri stúpaní posunie dole.
     this.world = this.add.container(0, 0).setDepth(1);
     this.world.add([
-      this.add.rectangle(640, 760, 1280, 240, 0x6aa84f),
+      this.add.rectangle(640, 760, 1280, 240, snowy ? Number(fx.fxCfg().weather.snow.ground) : 0x6aa84f),
       this.add.rectangle(640, RUNWAY_Y + 50, 1280, 100, 0x5f6b73),
     ]);
-    addSnowStrip(this, this.world, this.args.from, [{ y: 644, h: 16, up: true }, { y: 760, h: 16, up: false }]);   // Vianoce: sneh v meste odletu
-    daytime.addGroundVeil(this, this.world, t, { x: 640, y: 760, w: 1280, h: 240 });
-    this.snow = addSnow(this, this.args.from);
+    if (snowy) addSnowStrip(this, this.world, [{ y: 644, h: 16, up: true }, { y: 760, h: 16, up: false }]);
+    daytime.addGroundVeil(this, this.world, t, { x: 640, y: 760, w: 1280, h: 240 }, rainA);
+    const rain = data.get('airport').landing.rain;   // sivé mraky zdieľa s pristátím; pri stúpaní zmiznú (liftOff)
+    this.wx = createWeatherFx(this, { rain: wx === 'rain' ? 1 : 0, snow: snowy ? 1 : 0, clouds: rain.clouds, cloudDepth: rain.cloudDepth });
+    this.snow = this.wx.flakes;
     this.marks = [];
     for (let i = 0; i < 8; i++) {
-      const m = this.add.rectangle(i * MARK_GAP, RUNWAY_Y + 50, 110, 14, daytime.dim(0xffffff, t));
+      const m = this.add.rectangle(i * MARK_GAP, RUNWAY_Y + 50, 110, 14, daytime.dim(0xffffff, t, rainA));
       this.marks.push(m);
       this.world.add(m);
     }
@@ -70,7 +77,7 @@ export default class Takeoff extends Phaser.Scene {
 
   update(time, delta) {
     const dt = delta / 1000;
-    if (this.snow) this.snow.update(dt);
+    this.wx.update(dt);
     // Rýchlosť plynulo dobieha polohu páky (0..1), nikdy neklesá rýchlo = žiadny trest.
     this.speed += (this.throttle - this.speed) * (1 - Math.exp(-dt / this.cfg.accelTauSec));
     this.engine.setRate(0.7 + this.speed * 0.9);
@@ -93,6 +100,7 @@ export default class Takeoff extends Phaser.Scene {
     const climbMs = this.cfg.climbSec * 1000;
     const tw = (props) => this.tweens.add({ ...props });
 
+    tw({ targets: this.wx, cloudK: 0, duration: climbMs });   // vo Flight statické mraky nie sú
     tw({ targets: this.lever.root, alpha: 0, duration: 600 });
     tw({ targets: this.plane, x: END_X, y: END_Y, duration: climbMs, ease: 'Quad.easeIn' });
     tw({ targets: this.plane, angle: -14, duration: 700, ease: 'Sine.out' });

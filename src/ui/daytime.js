@@ -52,6 +52,7 @@ export function tintFor(t) { const c = cfg()[t]; return c && c.tint ? num(c.tint
 // Obloha letu: pozadie, závoj (depth veilDepth), hviezdy (jeden Graphics, depth starsDepth, nad závojom, pod ďalekými mrakmi),
 // tint ďalekých mrakov. t0 → t1 podľa k (0..1). Búrka (stormT, stormAlpha) sa nesčítava so závojom noci: platí tmavší.
 // o = { t0, t1, k, veil (bool), noStars (bool), starsY: [min, max], starsDepth (Touchdown: pod svetom), far, storm: { alpha, farTint } }
+// setK(k, stormT, cover): cover 0..1 = zatiahnutá obloha (dážď, sneh), o toľko hviezdy slabnú.
 export function createSky(scene, o) {
   const C = cfg();
   if (!C.day || (o.t0 === 'day' && o.t1 === 'day')) return NOOP;
@@ -66,10 +67,10 @@ export function createSky(scene, o) {
     r: (S.size[0] + Math.random() * (S.size[1] - S.size[0])) / 2,
     ph: Math.random() * 6.28, sp: 6.28 / (S.twinkleSec[0] + Math.random() * (S.twinkleSec[1] - S.twinkleSec[0])),
   })) : [];
-  let k = o.k ?? 0, storm = 0, acc = 1e9, time = 0, dead = false;
+  let k = o.k ?? 0, storm = 0, cover = 0, acc = 1e9, time = 0, dead = false;
 
   const self = {
-    setK(nk, stormT = 0) { k = nk; storm = stormT; self.apply(); },
+    setK(nk, stormT = 0, nc = 0) { k = nk; storm = stormT; cover = nc; self.apply(); },
     apply() {
       if (dead) return;
       scene.cameras.main.setBackgroundColor(lerpColor(skyInt(o.t0), skyInt(o.t1), k));
@@ -91,7 +92,7 @@ export function createSky(scene, o) {
       time += dt; acc += dt * 1000;
       if (acc < S.redrawMs) return;
       acc = 0;
-      const sf = (o.t0 === 'night' ? 1 : k);
+      const sf = (o.t0 === 'night' ? 1 : k) * (1 - cover);
       g.clear();
       if (sf <= 0.01) return;
       const col = num(S.color);
@@ -119,10 +120,11 @@ function solidWall(scene, key, u, v, W) {
 
 // Malé teplé okná v hornej časti skyline (jeden Graphics v `world`). Polohy sú podľa mesta (seed), len na nepriehľadných
 // pixeloch dlaždice. `tiles` = sprity skyline (rovnaká textúra). Vráti { draw(), g } alebo null; draw() po posune dlaždíc.
-export function addWindows(scene, world, tiles, seedKey) {
+// `sampleKey` = textúra, podľa ktorej sa hľadá stena (pri zasneženej kópii pôvodná, nech okná nesvietia zo snehu).
+export function addWindows(scene, world, tiles, seedKey, sampleKey) {
   const W = cfg().windows, t0 = tiles && tiles[0];
   if (!W || !t0) return null;
-  const key = t0.texture.key, fw = t0.width, fh = t0.height;
+  const key = sampleKey || t0.texture.key, fw = t0.width, fh = t0.height;
   let seed = 7;
   for (const ch of String(seedKey)) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
   const rnd = () => { seed = (seed + 0x6d2b79f5) >>> 0; let t = seed; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };

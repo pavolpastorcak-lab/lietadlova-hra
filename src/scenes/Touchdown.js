@@ -8,9 +8,10 @@ import { makeLever } from './takeoff/lever.js';
 import { makeStands } from './touchdown/stands.js';
 import { addScenery } from './touchdown/scenery.js';
 import { addVeil } from '../ui/haze.js';
-import { createLandingRain } from './touchdown/rain.js';
 import * as daytime from '../ui/daytime.js';
-import { addSnow, addSnowStrip } from '../ui/snow.js';
+import { addSnowStrip } from '../ui/snow.js';
+import { createWeatherFx } from '../ui/weatherFx.js';
+import * as weather from '../systems/weather.js';
 
 const RUNWAY_Y = 540;                         // horný okraj dráhy
 const STAND_Y = 735;                          // stred stojísk pod dráhou
@@ -33,22 +34,24 @@ export default class Touchdown extends Phaser.Scene {
     this.cameras.main.setBackgroundColor('#87ceeb');
     const dest = data.destination(this.args.to);
     const t = daytime.timeOf(this.args.from, this.args.to);        // čas trasy (R2d), letisko ostáva cez deň
-    const raining = !!dest && dest.weather === 'rain';
-    this.sky = daytime.createSky(this, { t0: t, t1: t, k: 1, veil: false, noStars: raining, starsY: [20, 330], starsDepth: 0.5 });
+    const wx = weather.at(this.args.to), raining = wx === 'rain', snowy = wx === 'snow';   // to isté ako koniec letu aj Landing
+    this.sky = daytime.createSky(this, { t0: t, t1: t, k: 1, veil: false, noStars: wx !== 'sun', starsY: [20, 330], starsDepth: 0.5 });
 
     this.world = this.add.container(0, 520).setDepth(1);
     this.world.add([
-      this.add.rectangle(640, 760, 1280, 560, 0x6aa84f),
+      this.add.rectangle(640, 760, 1280, 560, snowy ? Number(fx.fxCfg().weather.snow.ground) : 0x6aa84f),
       this.add.rectangle(640, RUNWAY_Y + 50, 1280, 100, 0x5f6b73),
     ]);
-    addSnowStrip(this, this.world, this.args.to, [{ y: 524, h: 16, up: true }, { y: 640, h: 16, up: false }]);   // Vianoce: sneh v cieli
-    this.snow = addSnow(this, this.args.to);
-    const rainA = raining && this.cfg.rain ? this.cfg.rain.veilAlpha : 0;      // dážď má vlastný závoj: neprikrývame dvakrát
+    if (snowy) addSnowStrip(this, this.world, [{ y: 524, h: 16, up: true }, { y: 640, h: 16, up: false }]);
+    const rainA = raining ? fx.fxCfg().storm.veilAlpha : 0;                 // dážď má vlastný závoj: neprikrývame dvakrát
     daytime.addGroundVeil(this, this.world, t, { x: 640, y: 767, w: 1280, h: 546 }, rainA);
-    this.scenery = addScenery(this, this.world, dest, 480, RUNWAY_Y, this.cfg.lights, MARK_GAP, 8, this.cfg.parallax, t);
+    this.scenery = addScenery(this, this.world, dest, 480, RUNWAY_Y, this.cfg.lights, MARK_GAP, 8, this.cfg.parallax, t, snowy);
     if (t === 'night') this.scenery.setLit(true);   // v noci svietia svetlá dráhy od začiatku
     if (t === 'day') addVeil(this, 'landing', 2);                  // modrastý závoj: pôsobí to vzdialene
-    this.rain = createLandingRain(this, dest);    // null, ak v cieli nie je dážď
+    const rain = this.cfg.rain;   // mraky pri zostupe plynulo nabehnú (vo Flight nie sú)
+    this.wx = createWeatherFx(this, { rain: raining ? 1 : 0, snow: snowy ? 1 : 0, veilDepth: rain.veilDepth,
+      clouds: rain.clouds, cloudDepth: rain.cloudDepth, cloudK: 0 });
+    this.snow = this.wx.flakes;
     this.marks = [];
     for (let i = 0; i < 8; i++) {
       const m = this.add.rectangle(i * MARK_GAP, RUNWAY_Y + 50, 110, 14, daytime.dim(0xffffff, t, rainA));
@@ -81,6 +84,7 @@ export default class Touchdown extends Phaser.Scene {
 
   descend() {
     const ms = this.cfg.descendSec * 1000;
+    this.tweens.add({ targets: this.wx, cloudK: 1, duration: ms });
     this.tweens.add({ targets: this.world, y: 0, duration: ms, ease: 'Quad.easeOut' });
     this.tweens.add({ targets: this.plane, x: ROLL_X + 100, y: this.groundY, duration: ms, ease: 'Quad.easeOut' });
     this.tweens.add({ targets: this.plane, angle: -8, duration: ms * 0.6, yoyo: true, ease: 'Sine.inOut' });
@@ -99,8 +103,7 @@ export default class Touchdown extends Phaser.Scene {
 
   update(time, delta) {
     const dt = delta / 1000;
-    if (this.rain) this.rain.update(dt);
-    if (this.snow) this.snow.update(dt);
+    this.wx.update(dt);
     this.sky.update(dt);
     if (this.state === 'descend' || this.state === 'brake') {
       // Rýchlosť dobieha polohu páky (nikdy skokom, žiadny trest).

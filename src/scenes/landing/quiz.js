@@ -2,6 +2,7 @@
 import * as data from '../../systems/data.js';
 import * as audio from '../../systems/audio.js';
 import * as fx from '../../ui/fx.js';
+import { landVoice } from '../../systems/weather.js';
 import { confetti } from '../../ui/fx-particles.js';
 import { addSprite } from '../../systems/sprites.js';
 import { showCountryName } from './countryName.js';
@@ -92,7 +93,7 @@ export function startQuiz(scene, input, dest, onDone) {
 
   (async () => {
     const capped = (p) => Promise.race([p, wait(q.maxWaitMs)]);
-    await capped(audio.play(`land_${dest.id}`));
+    await capped(audio.play(landVoice(dest.id)));
     if (!alive) return;
     await wait(q.gapMs);
     if (!alive) return;

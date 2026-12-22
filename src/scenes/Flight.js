@@ -11,7 +11,6 @@ import { createWeather } from './flight/weather.js';
 import { createWind } from './flight/wind.js';
 import { createFaces } from './flight/faces.js';
 import { startTime, createSky, wingLight } from '../ui/daytime.js';
-import { addSnow } from '../ui/snow.js';
 import { makePlane, makeCloud, makeStormCloud, makeBird, makeStar, makeHud } from './flight/shapes.js';
 
 const MAKERS = { cloud: makeCloud, stormCloud: makeStormCloud, bird: makeBird, star: makeStar };
@@ -47,13 +46,14 @@ export default class Flight extends Phaser.Scene {
     this.faces = createFaces(this, this.args.passengers, this.flight.faces);
     this.far = fx.farClouds(this);
     this.trail = fx.trail(this);
-    this.weather = createWeather(this, this.flight, this.spawner, this.far);
-    this.snow = addSnow(this, this.args.to);   // Vianoce: sneh podľa cieľa (ako dážď)
+    // Obraz a zvuk počasia: od odletu po cieľ (P1); búrkové mraky naďalej len podľa cieľa.
+    this.weather = createWeather(this, this.flight, this.spawner, this.far, this.args.from, this.args.to);
+    this.snow = this.weather.look.flakes;
     this.wind = createWind(this, this.flight, this.spawner, this.speed, { minY: cfg.minY, maxY: cfg.maxY });
     const time = this.flight.time || 'day', tc = fx.fxCfg().time || {}, storm = fx.fxCfg().storm;
     this.blend = [tc.blendFrom ?? 0.3, tc.blendTo ?? 0.8];
-    this.sky = createSky(this, { t0: startTime(time), t1: time, k: 0, far: this.far, noStars: !!this.flight.weather,
-      storm: this.flight.weather && storm ? { alpha: storm.veilAlpha, farTint: storm.farTint } : null });
+    this.sky = createSky(this, { t0: startTime(time), t1: time, k: 0, far: this.far,
+      storm: this.weather.rains && storm ? { alpha: storm.veilAlpha, farTint: storm.farTint } : null });
     wingLight(this, this.plane, time);
     this.events.once('shutdown', () => { this.far.destroy(); this.trail.destroy(); });
 
@@ -89,8 +89,9 @@ export default class Flight extends Phaser.Scene {
     this.far.update(dt, this.speed);
     this.trail.update(dt, this.plane.x, this.plane.y);
     this.weather.update(dt, this.elapsed);
-    if (this.snow) this.snow.update(dt);
-    this.sky.setK(Phaser.Math.Clamp((this.elapsed / this.flight.durationSec - this.blend[0]) / (this.blend[1] - this.blend[0]), 0, 1), this.weather.t);
+    const look = this.weather.look;
+    this.sky.setK(Phaser.Math.Clamp((this.elapsed / this.flight.durationSec - this.blend[0]) / (this.blend[1] - this.blend[0]), 0, 1),
+      look.rain, Math.max(look.rain, look.snow));   // hviezdy slabnú s dažďom a snehom
     this.sky.update(dt);
     this.wind.update(dt, this.elapsed);
     this.faces.update(dt);
@@ -172,7 +173,6 @@ export default class Flight extends Phaser.Scene {
   finish() {
     this.ended = true;
     this.cruise.stop();
-    this.weather.stop();
     this.wind.stop();
     this.plane.angle = 0;
     const { to, passengers, smiles } = this.args;

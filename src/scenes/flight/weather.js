@@ -1,49 +1,39 @@
-import * as audio from '../../systems/audio.js';
-import * as data from '../../systems/data.js';
+import * as weather from '../../systems/weather.js';
 import { fxCfg } from '../../ui/fx.js';
+import { createWeatherFx } from '../../ui/weatherFx.js';
 
-// Búrka počas letu (trasy s flight.weather): po stormFrom sa počas rampSec plynulo zatiahne (závoj pod HUD,
-// stmavnú vzdialené mraky), pribudne jemný dážď (jeden Graphics, max rain.max kvapiek) a zvuk dažďa.
-// Mraky a vtáky riadi spawner.setStorm(). Žiadne blesky. Čísla: flights.weather + sprites.fx.storm.
-const NONE = { t: 0, drops: 0, update() {}, stop() {} };
-
-export function createWeather(scene, flight, spawner, far) {
-  const w = flight.weather, c = fxCfg().storm;
-  if (!w || !c) return NONE;
-  const r = c.rain, W = scene.scale.width, H = scene.scale.height;
-  const veil = scene.add.rectangle(W / 2, H / 2, W, H, Number(c.veilColor), 0).setDepth(r.depth - 1);
-  const g = scene.add.graphics().setDepth(r.depth);
-  const drops = Array.from({ length: r.max }, () => ({ x: Math.random() * (W + 200), y: Math.random() * H }));
-  const speed = Math.hypot(r.vx, r.vy), dx = r.vx / speed * r.len, dy = r.vy / speed * r.len;   // šikmo dole a doľava
-  const rainVol = ((data.get('voice') || {}).sfx_rain || {}).volume ?? 0.5;
-  let rain = null, done = false;
-  const self = {
-    t: 0, drops: 0,
+// Počasie počas letu. Dve veci oddelene:
+// 1) obtiažnosť (len trasy s flight.weather): po stormFrom sa počas rampSec (t) zapnú búrkové mraky cez
+//    spawner.setStorm() a vtáky prestanú lietať. Žiadne blesky. Čísla: flights.weather + sprites.fx.storm.
+// 2) obraz a zvuk (look): počasie odletu plynulo ustúpi a počasie cieľa nabehne (systems/weather.flightLevels),
+//    závoj, kvapky, sneh, sfx_rain a stmavnutie ďalekých mrakov (ui/weatherFx.js).
+export function createWeather(scene, flight, spawner, far, from, to) {
+  const c = fxCfg().storm, wc = fxCfg().weather;
+  const w = c && flight.weather;
+  const a = weather.at(from), b = weather.at(to);
+  const o = {
+    out: wc.flight.out,
+    inFrom: b === 'rain' && w ? w.stormFrom : wc.flight.snowFrom,
+    inLen: c.rampSec / flight.durationSec,
+  };
+  const rains = a === 'rain' || b === 'rain', snows = a === 'snow' || b === 'snow';
+  const look = createWeatherFx(scene, { canRain: rains, canSnow: snows, veilDepth: c.rain.depth - 1 });
+  const draw = (dt, p) => {
+    const L = weather.flightLevels(a, b, p, o);
+    look.set(L.rain, L.snow);
+    look.update(dt);
+    if (!rains && !snows) return;
+    if (L.rain >= L.snow) far.tint(L.rain, Number(c.farTint)); else far.tint(L.snow, Number(wc.snow.farTint));
+  };
+  draw(0, 0);   // prvý snímok = počasie odletu v plnej sile
+  return {
+    t: 0, look, rains,
     update(dt, elapsed) {
-      if (done) return;
-      const t = this.t = Phaser.Math.Clamp((elapsed / flight.durationSec - w.stormFrom) * flight.durationSec / c.rampSec, 0, 1);
-      spawner.setStorm(w, t);
-      veil.setFillStyle(Number(c.veilColor), c.veilAlpha * t);
-      far.tint(t, Number(c.farTint));
-      if (t <= 0) return;
-      if (w.rain && !rain) rain = audio.loop('sfx_rain');
-      if (rain) rain.setVolume(rainVol * t);
-      const n = this.drops = w.rain ? Math.ceil(r.max * t) : 0;
-      g.clear().lineStyle(r.w, Number(r.color), r.alpha);
-      for (let i = 0; i < n; i++) {
-        const d = drops[i];
-        d.x += r.vx * dt; d.y += r.vy * dt;
-        if (d.y > H + r.len || d.x < -r.len) { d.x = Math.random() * (W + 200); d.y = -r.len; }
-        g.lineBetween(d.x, d.y, d.x + dx, d.y + dy);
+      if (w) {
+        const t = this.t = Phaser.Math.Clamp((elapsed / flight.durationSec - w.stormFrom) * flight.durationSec / c.rampSec, 0, 1);
+        spawner.setStorm(w, t);
       }
-    },
-    stop() {
-      if (done) return;
-      done = true;
-      if (rain) rain.stop();
-      veil.destroy(); g.destroy();
+      draw(dt, elapsed / flight.durationSec);
     },
   };
-  scene.events.once('shutdown', () => self.stop());
-  return self;
 }

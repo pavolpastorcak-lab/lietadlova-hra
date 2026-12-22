@@ -45,10 +45,12 @@ src/
   main.js             # Phaser config, zoznam scén
   scenes/             # Boot, Preload, Map, Airport, Takeoff, Flight, Landing, Hangar, Rest (prestávka)
     airport/          # flow.js (poradie staníc), checkin, bags, security, stairs, gate, shapes (zástupná grafika)
+    landing/          # kvíz s vlajkami, backdrop.js (pozadie kreslené kódom pri daždi, snehu a v noci)
   systems/
     input.js          # jediný input modul (1 pointer, ťuk + ťahanie)
     save.js           # localStorage, saveVersion, migrácie
     economy.js        # výpočet výplaty a cien
+    weather.js        # jediné miesto, ktoré rozhoduje o počasí v meste (at, landVoice, flightLevels)
     audio.js          # hlas podľa voice.json (fetch + WebAudio, chýbajúci mp3 = ticho); postup nahrávania: docs/AUDIO.md
     data.js           # načítanie a validácia JSON
     sprites.js        # sprity z dát: queueSprites/addSprite/role (mená z data/sprites.json, airport.json, destinations.json, planes.json); chýbajúci sprite = null → scéna nakreslí záložný tvar
@@ -56,7 +58,7 @@ src/
     settings.js       # nastavenia rodiča (lietadla.settings: hlasitosti, prestávka), pozri časť 8
     stats.js          # prehľad hrania (lietadla.stats), pozri časť 8
     rest.js           # priebeh prestávky po X letoch (lietadla.rest), pozri časť 8
-  ui/                 # ikona domov, mince, hviezdičky (bez textu)
+  ui/                 # ikona domov, mince, hviezdičky (bez textu); weatherFx.js (dážď a sneh), winter.js (zimné textúry)
     parent/           # stránka pre rodiča (HTML vrstva, jediné miesto s textom): page, kit, play/rest/volume/backupSection
 data/                 # destinations, planes, airport, flights, economy, voice, sprites, parent
 assets/
@@ -113,6 +115,8 @@ Lietadlo má aj `cost` (cena kúpy, 0 = začiatočné), `scale` (veľkosť v han
 ```
 Stupeň `byKm` má aj `time` (`day` | `dusk` | `night`, bez poľa = `day`): `routes.flight` ho prenesie do objektu letu. `src/ui/daytime.js` (`timeOf(from, to)`, `startTime`, `createSky`, `addGroundVeil`, `addWindows`, `wingLight`) skladá čas dňa z `sprites.json` → `fx.time` (farby oblohy/závoja/tintu, hviezdy, okná, svetielko krídla). Takeoff štartuje o stupeň skôr, Flight plynulo prechádza (od 30 % do 80 % letu), Touchdown a Landing majú čas trasy; letisko, hádanka a mapa ostávajú cez deň.
 **Vianoce (V1):** `ui/season.js` (`active()` podľa dátumu alebo `?season=xmas|none`, `snowIn(mesto)`, `gift(i)`) a `sprites.json` → `fx.season.xmas` (od 12-01 do 01-06); `ui/snow.js` (vločky + biely pás pri vzlete, v lete, pri pristátí), `scenes/airport/xmasTree.js`, darčeky v `airport/bags.js`. Vypnutie: zmaž `fx.season`.
+
+**Počasie medzi scénami (P1):** `systems/weather.js` → `at(mesto)` = `sun` | `rain` | `snow` (sneh = `season.snowIn`, inak `destinations.weather`); scény sa na počasie pýtajú len sem. `Takeoff` kreslí počasie odletu, `Touchdown` a `Landing` počasie cieľa. `Flight` ich spája cez `flightLevels(odkiaľ, kam, p)` → sila dažďa a snehu 0..1: odlet ustúpi medzi `fx.weather.flight.out`, cieľ nabehne od `stormFrom` (sneh od `snowFrom`), rovnaké počasie na oboch koncoch sa nepreruší. Obtiažnosť (`spawner.setStorm`) riadi ďalej len `flightWeather` cieľa. Obraz a zvuk kreslí jediný `ui/weatherFx.js` (`set(rain, snow)`, `update(dt)`, sám sa zastaví pri odchode zo scény). Sneh na zemi: `ui/winter.js` vyrobí raz holé/zasnežené stromy a kópie textúr `<kľúč>_zima` (čiapky na strechách, zbelené palmy v `fx.weather.winter.frostRects`), 1 až 6 ms na textúru na PC. `Landing` za slnečného dňa používa obrázok `bg_pristatie_den`, inak `scenes/landing/backdrop.js`; keď sneží, hrá `land_<id>_snow`. Čísla a farby: `sprites.json` → `fx.weather`. `Airport` a `Apron` počasie zatiaľ neriešia.
 
 `routes.js`: `km(a, b)` (haversine z `geo`, na 10 km), `reachable(from, to, range)` (Bratislava vždy), `flight(from, to)`. Búrka (`flightWeather`) a vietor (`wind`) patria cieľu v `destinations.json`. Dolet sa meria od `save.location`.
 
@@ -189,13 +193,13 @@ Stupeň `byKm` má aj `time` (`day` | `dusk` | `night`, bez poľa = `day`): `rou
 
 ## 7. Testovací robot (`tests/robot/`, úlohy T1a a T1b)
 - Spustenie: `node tests/robot/run.mjs` (`--only=a,b`; `--jobs=1..14`, predvolene 4; `--speed=1..16`, predvolene 4; `--seed=N`; `--verbose`; `--show`; `--url=…`), celý beh asi 1,5 minúty. Bez závislostí (Node ≥ 22, Chrome, záložne Edge; iná cesta: `CHROME_PATH`). Kód 0 = OK, 1 = chyba; snímka pri chybe v `tests/robot/out/` (v `.gitignore`). `node tests/precache.test.mjs` overí, že `PRECACHE` v `sw.js` je úplný.
-- Scenáre: zoznam v `scenarios.mjs`, pripravené save v `saves.mjs`; `trips.mjs` (`londyn`, `nova-hra`, `zahranicie-*`, `mapa`, `chyby`, `domov`, `vianoce-*`), `shop.mjs` (`palivo`, `hangar`, `stare-save`, `hadanky`), `offline.mjs`. Každý má vlastný prehliadač, profil a server, bežia naraz.
+- Scenáre: zoznam v `scenarios.mjs`, pripravené save v `saves.mjs`; `trips.mjs` (`londyn`, `nova-hra`, `zahranicie-*`, `mapa`, `chyby`, `domov`, `vianoce-*`), `shop.mjs` (`palivo`, `hangar`, `stare-save`, `hadanky`), `weather.mjs` (`pocasie`, `pocasie-sneh`: 10 trás od vzletu po Landing; snímky `out/pocasie-*.png` len s `ROBOT_SHOTS=1`, po jednom scenári), `offline.mjs`. Každý má vlastný prehliadač, profil a server, bežia naraz.
 - Jadro: `run.mjs` (voľby, súbežnosť, správa, tabuľka, upratanie), `server.mjs` (statický server na voľnom porte), `cdp.mjs` (prehliadač cez DevTools protokol, dočasný profil; zatvára len vlastný proces), `game.mjs` (stránka, zber chýb, dotyky vrátane dlane, obnovenie, vypnutie siete), `inject.mjs` (skript pred kódom hry), `play.mjs` (ako hrať každú scénu), `drive.mjs` (priebeh, stropy času, kontroly po lete), `chaos.mjs` (zlé ťuky a náhodné ťukanie podľa seedu).
 - Hru nemení. Stav číta cez obalený `Phaser.Game` a `import()` modulov hry; hrá len `Input.dispatchTouchEvent`. Zrýchlenie = virtuálne hodiny s krokom 1/60 s (`performance.now`, `Date.now`, rAF, časovače); pri `--speed=1` sa nič nemení. Zvuk a sieť bežia v skutočnom čase. Aby výsledok nezávisel od dátumu, scenáre bežia s `?season=none` (okrem `vianoce-ano`).
 - Service worker sa obchádza, okrem `offline`: po inštalácii cache sa zastaví server (pri `--url` sa vypne sieť stránke aj workeru), sonda na necachovanú cestu musí zlyhať a po obnovení musí každú odpoveď dať worker.
 - Zlyhanie: neprejdená kontrola, výnimka, `console.error`, odpoveď 404 (okrem mp3 v `assets/audio/`, tá je varovanie), prekročený strop scény, zamrznutá hra, neočakávaný prechod scén.
 - Zlyhané načítanie skriptu alebo dát hry a výnimka pred štartom hry ukončia scenár hneď (`netfail.mjs`). Jediné opakovanie: `ERR_NO_BUFFER_SPACE` na vlastnom serveri (prechodný výpadok siete Windows), raz, nový prehliadač a server, rovnaký seed, v tabuľke označené; nie pri `--url` a nie, ak pred výpadkom už bola iná chyba.
-- `parent.mjs` (`kutik`, `zaloha`; `exportCheck` volá aj `offline`): podržanie 3 s na minciach a stránka pre rodiča so stiahnutím do dočasného priečinka a s výberom súboru. `volume.mjs` (`hlasitost`): zvuk na mape pred prvým letom, posuvníky potiahnuté dotykom (`game.dragSlider`), obnovenie stránky, záloha a obnova. `rest.mjs` (`prestavka`, `prestavka-rodic`): prestávka po lete, svitanie, zrušenie rodičom, prehľad a posun stránky prstom; snímky `prestavka-*.png` a `kutik-cely.png` (`game.fullShot`) ukladá do `out/`. Scenár s `store` dostane pred štartom ďalšie kľúče `localStorage`. Spolu 19 scenárov. Pred commitom bežia aj všetky `tests/*.test.mjs`.
+- `parent.mjs` (`kutik`, `zaloha`; `exportCheck` volá aj `offline`): podržanie 3 s na minciach a stránka pre rodiča so stiahnutím do dočasného priečinka a s výberom súboru. `volume.mjs` (`hlasitost`): zvuk na mape pred prvým letom, posuvníky potiahnuté dotykom (`game.dragSlider`), obnovenie stránky, záloha a obnova. `rest.mjs` (`prestavka`, `prestavka-rodic`): prestávka po lete, svitanie, zrušenie rodičom, prehľad a posun stránky prstom; snímky `prestavka-*.png` a `kutik-cely.png` (`game.fullShot`) ukladá do `out/`. Scenár s `store` dostane pred štartom ďalšie kľúče `localStorage`. Spolu 21 scenárov. Pred commitom bežia aj všetky `tests/*.test.mjs`.
 - **Pri zmene hry:** robot hľadá objekty podľa textúr, hĺbky a verejných polí scén (`Map.zones`, `Apron.board`, `lever`, `stands`, `Flight.items`). Ak sa zmenia (nová stanica, scéna, prvok), uprav `play.mjs` / `drive.mjs`. Ceny, palivo a tvary starých save sú v `shop.mjs` a `saves.mjs` napísané natvrdo: pri zmene `data/planes.json` či `economy.json` uprav aj tam. Nový scenár pridaj do `scenarios.mjs`.
 
 ## 8. Rodičovský kútik, záloha, hlasitosti, prehľad a prestávka (T2a–T2c)

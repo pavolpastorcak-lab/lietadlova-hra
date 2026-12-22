@@ -3,6 +3,7 @@
 // store: ďalšie kľúče localStorage pred štartom hry.
 import * as trips from './trips.mjs';
 import * as shop from './shop.mjs';
+import { pocasie, pocasieSneh } from './weather.mjs';
 import { offline } from './offline.mjs';
 import { kutik, zaloha, backupSave } from './parent.mjs';
 import { hlasitost } from './volume.mjs';
@@ -23,6 +24,8 @@ export const SCENARIOS = [
   { name: 'domov', weight: 25, save: home, run: trips.domov },
   { name: 'vianoce-ano', weight: 30, save: home, season: 'xmas', run: trips.vianoceAno },
   { name: 'vianoce-nie', weight: 30, save: home, run: trips.vianoceNie },
+  { name: 'pocasie', weight: 55, save: home, run: pocasie },
+  { name: 'pocasie-sneh', weight: 55, save: home, season: 'xmas', run: pocasieSneh },
   { name: 'palivo', weight: 10, save: shop.tankSave(0), run: shop.palivo },
   { name: 'hangar', weight: 25, save: shop.hangarSave, query: shop.hangarStart, run: shop.hangar },
   { name: 'stare-save', weight: 12, save: OLD_SAVES[0].stary, run: shop.stareSave },
