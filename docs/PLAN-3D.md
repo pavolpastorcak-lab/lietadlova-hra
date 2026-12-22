@@ -23,8 +23,8 @@ Bez zmeny sa prenesú pravidlá, dáta (26 miest, ceny, trasy), save, ekonomika 
 S = 1 úloha, M = 2–3, L = 4 a viac. Po každom balíku jeden test na tablete.
 
 ### Balík 1: základ (strop 500 kreditov)
-1. **V1** Vianoce v dnešnej hre (S, termín 24. 12.)
-2. **T0** prototyp 3D letiska, oddelený od hry (S–M). **Brána: Paľo ho na tablete schváli, alebo sa vrátime k šikmému 2D pohľadu.**
+1. ✔ **V1** Vianoce v dnešnej hre (S, termín 24. 12., v51)
+2. ✔ **T0** prototyp 3D letiska, oddelený od hry (S–M), čaká na test na tablete. **Brána: Paľo ho na tablete schváli, alebo sa vrátime k šikmému 2D pohľadu.**
 3. **T1** testovacia adresa a robot, ktorý prejde celú hru (M)
 4. **T2** rodičovský kútik: záloha a obnova, hlasitosti, prestávka po X letoch, prehľad hrania (M). Otvára sa podržaním 3 s na minciach.
 
