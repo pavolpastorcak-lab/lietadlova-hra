@@ -857,7 +857,7 @@ Inšpirácia: https://atenynadtorysou.sk/ (šikmý pohľad kreslený kódom, ot�
 ## Balík 1, zvyšok: T1 a T2 (briefy architekta 2026-12-22)
 Idú po jednej: **T1a → T1b → T2a → T2b → T2c**. Od T1b platí pre každú ďalšiu úlohu: pred commitom musí prejsť `node tests/robot/run.mjs` aj `node tests/audio.test.mjs`. Na testovaciu adresu nahráva architekt raz na konci.
 
-## [ ] T1a: Testovací robot, jeden celý let
+## [x] T1a: Testovací robot, jeden celý let
 **Cieľ:** Jeden príkaz `node tests/robot/run.mjs` spustí hru v Chrome bez okna, odohrá celý let Bratislava → Londýn ako dieťa (skutočné dotyky) a povie OK alebo kde a prečo sa zasekol.
 
 **Súbory:** nové `tests/robot/` (napr. `cdp.mjs` spojenie s prehliadačom, `run.mjs` server + spustenie + správa, `play.mjs` ako hrať jednotlivé scény), `.gitignore` (výstup robota), docs. **Žiadny súbor hry sa nemení**, `CACHE_VERSION` sa nezvyšuje.

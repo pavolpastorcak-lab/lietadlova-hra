@@ -180,3 +180,10 @@ Stupeň `byKm` má aj `time` (`day` | `dusk` | `night`, bez poľa = `day`): `rou
 - `scenes/apron/board.js`: čistá logika bez Phaseru (`canMove`, `blocker`, `remove`, `isClear`, `isSolvable`, `validateLevel`, `selfTest`). `data.js` pri načítaní nahlási neriešiteľný level ako chybu. Vozidlo odíde, ak je v smere šípky voľná cesta po okraj.
 - `scenes/Apron.js` dostane `{ level, next, args }`, po vyčistení `fx.go(next || 'Map', args)`. `apron/shapes.js` kreslí záložné vozidlo (predok = smer šípky) alebo sprite z `role('car'|'bus'|'truck')`, pozadie `role('bgApronTop')`.
 - Test: `?scene=Apron&level=p1&next=Map` (Preload; `next` len Map/Airport/Hangar), `?test=1` spustí samotest `board.js`.
+
+## 7. Testovací robot (`tests/robot/`, úloha T1a)
+- Spustenie: `node tests/robot/run.mjs` (`--speed=1..16`, predvolene 4; `--seed=N`; `--show`; `--url=…`). Bez závislostí (Node ≥ 22, Chrome, záložne Edge; iná cesta: `CHROME_PATH`). Kód 0 = OK, 1 = chyba; snímka pri chybe v `tests/robot/out/` (v `.gitignore`).
+- `run.mjs` (voľby, `SCENARIO` = trasa a vstupný save, správa, upratanie), `server.mjs` (statický server na voľnom porte), `cdp.mjs` (prehliadač cez DevTools protokol, dočasný profil; zatvára len vlastný proces), `game.mjs` (stránka, zber chýb, dotyky), `inject.mjs` (skript pred kódom hry), `play.mjs` (ako hrať každú scénu), `flight.mjs` (priebeh letu, stropy času, kontroly).
+- Hru nemení. Stav číta cez obalený `Phaser.Game` a `import()` modulov hry; hrá len `Input.dispatchTouchEvent`. Zrýchlenie = virtuálne hodiny s krokom 1/60 s (`performance.now`, `Date.now`, rAF, časovače); pri `--speed=1` sa nič nemení. Zvuk a sieť bežia v skutočnom čase. Service worker sa obchádza.
+- Zlyhanie: výnimka, `console.error`, odpoveď 404 (okrem mp3 v `assets/audio/`, tá je varovanie), prekročený strop scény, zamrznutá hra, neočakávaný prechod scén.
+- **Pri zmene hry:** robot hľadá objekty podľa textúr, hĺbky a verejných polí scén (`Map.zones`, `Apron.board`, `lever`, `stands`, `Flight.items`). Ak sa zmenia (nová stanica, scéna, prvok), uprav `play.mjs` / `flight.mjs`.

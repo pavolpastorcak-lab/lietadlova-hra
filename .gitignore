@@ -1,4 +1,5 @@
 assets-raw/
 node_modules/
+tests/robot/out/
 .DS_Store
 Thumbs.db

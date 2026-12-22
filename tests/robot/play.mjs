@@ -1,0 +1,183 @@
+// Ako hrať jednotlivé scény. Každý hráč: prečíta stav, urobí jeden krok dotykom a vráti vetu,
+// na čo čaká (vypíše sa, keď scéna prekročí strop času). Polohy sa čítajú z hry, neprepisujú sa z kódu.
+
+export const PLAYERS = {
+  async Map(game, sc) {
+    const z = await game.run((R, to) => {
+      const s = R.scene();
+      const z = s.zones.find((o) => o.d.id === to);
+      const cam = s.cameras.main;
+      return z ? { x: z.cx - cam.scrollX, y: z.cy - cam.scrollY, state: z.state } : null;
+    }, sc.to);
+    if (!z) return `špendlík "${sc.to}" nie je na otvorenej mape`;
+    if (z.state !== 'open') return `špendlík "${sc.to}" nie je otvorený (stav ${z.state})`;
+    await game.tap(z.x, z.y);
+    await game.pause(1000);
+    return `odchod na letisko po ťuku na "${sc.to}"`;
+  },
+
+  async Airport(game) {
+    const st = await game.run((R) => {
+      const s = R.scene(), { data, economy } = R.mods;
+      const ap = data.get('airport'), list = s.children.list;
+      const tex = (k) => list.find((o) => o.texture && o.texture.key === k);
+      const building = (b) => {
+        if (b.id === 'boarding') return tex(economy.activePlane().sprites.side);
+        if (b.id === 'security') return list.find((o) => o.type === 'Container' && o.x === b.x && o.y === b.y);
+        return tex(b.sprite) || tex(b.spriteOpen);
+      };
+      // Aktuálna stanica = posledná rozsvietená v poradí (budúce majú alfu 0,35).
+      let cur = null;
+      for (const b of ap.stations) {
+        const o = building(b);
+        if (!o) return { error: `nenašiel som budovu stanice "${b.id}"` };
+        if (o.alpha === 1) cur = { id: b.id, x: b.x, o };
+      }
+      if (!cur) return { error: 'žiadna stanica nesvieti' };
+      const at = (o) => ({ x: o.x, y: o.y });
+      const out = { id: cur.id };
+      if (cur.id === 'checkin') {
+        out.people = list.filter((o) => o.type === 'Container' && o.depth === 10).map(at);   // ťuk navyše hre nevadí
+      } else if (cur.id === 'bags') {
+        const stripes = list.find((o) => o.type === 'Container' && o.depth === 2);
+        out.belt = stripes ? { x: cur.x, y: stripes.list[0].y } : null;
+        const bag = list.find((o) => o.texture && o.texture.key.startsWith('bag_') && o.alpha === 1 && !s.tweens.isTweening(o));
+        out.bag = bag ? at(bag) : null;
+      } else if (cur.id === 'security') {
+        const cfg = ap.security;
+        const panel = list.find((o) => o.type === 'Container' && o.depth === 40);
+        if (panel && panel.alpha === 1 && panel.scale === 1) {
+          const bad = new Set(cfg.items.filter((i) => i.type === 'forbidden').map((i) => i.sprite));
+          const item = panel.list.find((o) => o.texture && bad.has(o.texture.key) && o.alpha === 1 && !s.tweens.isTweening(o));
+          const bin = panel.list.find((o) => o.texture && o.texture.key === data.get('sprites').roles.bin);
+          if (item && bin) out.move = { from: { x: panel.x + item.x, y: panel.y + item.y }, to: { x: panel.x + bin.x, y: panel.y + bin.y } };
+        }
+      } else if (cur.id === 'boarding') {
+        const key = data.get('sprites').roles.stairs;
+        const stairs = list.find((o) => o.type === 'Container' && o.list[0] && o.list[0].texture && o.list[0].texture.key === key);
+        const mark = list.find((o) => o.type === 'Arc' && o.radius === 60);
+        if (stairs && mark && !s.tweens.isTweening(stairs)) out.move = { from: at(stairs), to: at(mark) };
+      } else if (cur.id === 'gate') {
+        const c = cur.o.getCenter();
+        out.door = { x: c.x, y: c.y };
+      }
+      return out;
+    });
+    if (st.error) return st.error;
+    if (st.id === 'checkin') {
+      for (const p of st.people) await game.tap(p.x, p.y);
+      await game.pause(600);
+      return 'check-in: letenky pre cestujúcich';
+    }
+    if (st.id === 'bags') {
+      if (st.bag && st.belt) await game.drag(st.bag.x, st.bag.y, st.belt.x, st.belt.y);
+      await game.pause(150);
+      return 'batožina: kufre na pás';
+    }
+    if (st.id === 'security' || st.id === 'boarding') {
+      if (st.move) await game.drag(st.move.from.x, st.move.from.y, st.move.to.x, st.move.to.y);
+      await game.pause(500);
+      return st.id === 'security' ? 'bezpečnostná kontrola: zakázané veci do koša' : 'nástupné schody k lietadlu';
+    }
+    await game.tap(st.door.x, st.door.y);
+    await game.pause(800);
+    return 'brána: cestujúci nastúpia a letisko sa skončí';
+  },
+
+  async Apron(game) {
+    const v = await game.run((R) => {
+      const s = R.scene();
+      if (s.done) return null;
+      const p = R.mods.board.movable(s.board)[0];
+      return p ? { x: s.cx(p.x), y: s.cy(p.y) } : { stuck: s.board.pieces.length };
+    });
+    if (v && v.stuck !== undefined) return `hádanka nemá pohyblivé vozidlo (ostáva ${v.stuck})`;
+    if (v) await game.tap(v.x, v.y);
+    await game.pause(300);
+    return 'hádanka: všetky vozidlá preč';
+  },
+
+  async Takeoff(game) {
+    const h = await leverHandle(game);
+    if (h && h.value < 1) await game.drag(h.x, h.y, h.x, h.y - 500);
+    await game.pause(500);
+    return `vzlet: lietadlo vzlietne po plnom plyne (páka ${h ? h.value.toFixed(2) : '?'})`;
+  },
+
+  // Drží prst na obrazovke a naháňa najbližšiu hviezdičku.
+  async Flight(game) {
+    const f = await game.run((R) => {
+      const s = R.scene();
+      const star = s.items.filter((o) => o.kind === 'star' && o.x > s.plane.x - 80).sort((a, b) => a.x - b.x)[0];
+      return { returning: s.returning, x: s.cfg.returnX - s.cfg.fingerOffsetX, y: star ? star.y : s.plane.y };
+    });
+    if (f.returning) { await game.up(); await game.pause(100); return 'let: návrat na pristátie'; }
+    if (!game.touching) {
+      await game.down(f.x + 60, f.y);
+    }
+    await game.move(f.x, f.y);
+    await game.pause(30);
+    return 'let: koniec trasy';
+  },
+
+  async Touchdown(game) {
+    const state = await game.run((R) => R.scene().state);
+    if (state === 'brake') {
+      const h = await leverHandle(game);
+      if (h && h.value > 0) await game.drag(h.x, h.y, h.x, h.y + 500);
+      await game.pause(500);
+      return 'pristátie: brzdenie pákou až do zastavenia';
+    }
+    if (state === 'stand') {
+      const pad = await game.run((R) => { const st = R.scene().stands; const p = st.pads[st.target]; return { x: p.x, y: p.y }; });
+      await game.pause(600);
+      await game.tap(pad.x, pad.y);
+      await game.pause(500);
+      return 'pristátie: ťuk na správne stojisko';
+    }
+    await game.pause(200);
+    return `pristátie: stav "${state}" sa posunie ďalej`;
+  },
+
+  // Správna vlajka; po správnej odpovedi v kvíze treba ťuknúť ešte raz.
+  async Landing(game) {
+    const flag = await game.run((R) => {
+      const s = R.scene();
+      const dest = R.mods.data.destination(s.sys.settings.data.to);
+      const f = s.children.list.find((o) => o.texture && o.texture.key === dest.flag && o.visible);
+      return f ? { x: f.x, y: f.y } : null;
+    });
+    if (flag) await game.tap(flag.x, flag.y);
+    await game.pause(1200);
+    return flag ? 'pristátie: ťuk na správnu vlajku pustí ďalej na výplatu' : 'pristátie: ukáže sa vlajka';
+  },
+
+  async Payout(game) {
+    const piles = await game.run((R) => R.scene().children.list
+      .filter((o) => o.type === 'Container' && o.list.some((c) => c.type === 'Text'))
+      .map((o) => ({ x: o.x, y: o.y })));
+    for (const p of piles) await game.tap(p.x, p.y);
+    await game.pause(800);
+    return 'výplata: obe kôpky mincí a potom hangár';
+  },
+
+  async Hangar(game) {
+    const gate = await game.run((R) => {
+      const g = R.scene().children.list.find((o) => o.type === 'Rectangle' && o.width === 260 && o.height === 340);
+      return g ? { x: g.x, y: g.y } : null;
+    });
+    if (!gate) return 'nenašiel som bránu hangára';
+    await game.pause(400);
+    await game.tap(gate.x, gate.y);
+    await game.pause(800);
+    return 'hangár: odchod bránou na mapu';
+  },
+};
+
+function leverHandle(game) {
+  return game.run((R) => {
+    const lever = R.scene().lever;
+    const h = lever.root.list.find((o) => o.type === 'Container');
+    return h ? { x: h.x, y: h.y, value: lever.value } : null;
+  });
+}
