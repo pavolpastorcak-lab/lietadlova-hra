@@ -2,7 +2,7 @@
 
 ## Rozhodnutia
 - **Skutočné 3D, postupne.** Knižnica Three.js (MIT) lokálne vo `vendor/`, bez buildu a CDN. Dnešná 2D hra (Phaser) beží ďalej a časti sa vymieňajú po jednej, takže hra je hrateľná po každej úlohe.
-- **Modely kódom, nie cez Magnific.** Jeden 3D model z Magnificu stojí 580 až 1035 kreditov, geometria v kóde 0. Magnific len na hlasy a prípadné obrázky.
+- **Modely kódom, nie cez Magnific.** Jeden 3D model z Magnificu stojí 580 až 1035 kreditov, geometria v kóde 0. Magnific len na hlasy a zvuky.
 - **Jeden zdroj grafiky:** z 3D modelov lietadiel sa vyrenderujú aj 2D sprity pre staré scény. Štýl tak sedí aj počas prechodu. Synove sprity sa nahradia, súbory ostanú v repozitári.
 - **Letisko je vymyslené**, má vlastný názov a začína malé. Krajina okolo je vymyslená.
 - **Lietadlá** od malého vrtuľového po veľké štvormotorové. Tvarom pripomínajú skutočné typy, názvy a nátery sú vlastné (hra je verejne na webe).
@@ -24,7 +24,7 @@ S = 1 úloha, M = 2–3, L = 4 a viac. Po každom balíku jeden test na tablete.
 
 ### Balík 1: základ (strop 500 kreditov)
 1. ✔ **V1** Vianoce v dnešnej hre (S, termín 24. 12., v51)
-2. ✔ **T0** prototyp 3D letiska, oddelený od hry (S–M). **Brána splnená 2026-12-22:** Paľo na tablete „vyzerá to perfektne“, najmenej 30 snímok/s (zblízka pri prvom parkovisku), druhý test najmenej 33. Ide sa do skutočného 3D. Názor syna a dlhšie hranie (zahrievanie) ešte nevieme.
+2. ✔ **T0** prototyp 3D letiska, oddelený od hry (S–M). **Brána splnená 2026-12-22:** Paľo na tablete „vyzerá to perfektne“, najmenej 30 snímok/s (zblízka pri prvom parkovisku), druhý test najmenej 33. Ide sa do skutočného 3D. **Synovi sa 3D prototyp veľmi páči, oveľa viac ako pôvodné sprity, nevie sa dočkať** (Paľo 2026-12-22). Dlhšie hranie (zahrievanie) ešte nevieme.
    - **T0b** posúvanie jedným prstom v prototype (S), na konci balíka 1, aby sa ovládanie vyskúšalo pred balíkom 3.
 3. **T1** testovacia adresa a robot, ktorý prejde celú hru (M)
 4. **T2** rodičovský kútik: záloha a obnova, hlasitosti, prestávka po X letoch, prehľad hrania (M). Otvára sa podržaním 3 s na minciach.
@@ -45,14 +45,20 @@ S = 1 úloha, M = 2–3, L = 4 a viac. Po každom balíku jeden test na tablete.
 Rad 6 až 7 lietadiel od malého po veľké, obzeranie v hangári, prenos dnešných lietadiel a upgradov bez straty (L). Umývanie a odmrazovanie (S–M).
 
 ### Balík 5: let, vzlet a pristátie v 3D
-Pamiatky pri pristátí, počasie, svetlá dráhy (L). Riadiaca veža bez zrážok (M). Zvláštne lety (M).
+Pamiatky pri pristátí, počasie, svetlá dráhy (L). **Mraky v lete sa generujú kódom v 3D a sprite lietadla v lete nahradí 3D model** (Paľo 2026-12-22). Platí aj pre búrkové mraky; prekážka musí ostať na prvý pohľad odlíšiteľná od mrakov v pozadí a obtiažnosť sa nemení. Čísla počasia z P1 (`systems/weather.js`) sa dajú použiť ďalej, kreslenie (`ui/weatherFx.js`) sa vymení. Riadiaca veža bez zrážok (M). Zvláštne lety (M).
 
-### Smer: celá hra kreslená kódom (Paľo 2026-12-22, treba potvrdiť rozsah)
-„vlastne celá má byť cez kod, a sprity by som asi vylučil". Slovo „asi" = pred balíkom 2 sa ho opýtať: (1) naozaj všetko, aj lietadlo a veci podľa synových kresieb? (2) štýl: pastelky ako dnes, alebo vzhľad 3D letiska? (3) poradie. Dnes je v `assets/sprites/` 124 obrázkov. Po potvrdení upraviť vetu „Grafika: kresby syna ako sprity" v CLAUDE.md. Dovtedy: nové veci kresliť kódom, staré sprity nemazať, na obrázky nemíňať kredity.
-Návrh poradia: odbavenie → pozadia, stromy a mestá → mapa sveta → lietadlá a hangár.
+### Smer: celá hra z kódu a 3D modelov (POTVRDENÉ, Paľo 2026-12-22)
+„ideme cestou generovaných cez kod prvkov a 3d modelov, viac realistickejší vzhľad - teda tak ako máme prototyp 3d letiska".
+- **Rozsah:** všetko, aj lietadlo v lete, mraky, vlajky, mapa sveta, tlačidlá a ikony. Dôvod (Paľo): „lahsie mení a spravuje, variuje". Vzhľad a varianty preto patria do dát (`data/`), kreslenie do spoločných modulov.
+- **Magnific len na hlasy a zvuky**, žiadne obrázky. Synove kresby sa v hre nahradia, súbory v `assets/` ostanú, kým ich scéna používa.
+- **Štýl:** vzhľad prototypu `proto3d/` (Three.js), nie pastelky. Platí pre každú novú alebo prerábanú vec.
+- **Dovtedy:** staré scény bežia ďalej so spritmi a vymieňajú sa po jednej. Na obrázky sa nemíňajú kredity, staré sprity a ich chyby sa už neopravujú, ak nebránia hraniu.
+- **Dôsledok (návrh architekta, treba schváliť pred balíkom 2):** odbavenie sa má robiť rovno v 3D vzhľade, nie v 2D, inak by sa robilo dvakrát. Najprv teda spoločný 3D základ (scéna, svetlo, materiály, kvalita podľa zariadenia) z prototypu, potom odbavenie, letisko, let a mapa.
+- **Ešte otvorené:** poradie a strop kreditov (hlasy a zvuky).
 
 ### Kedykoľvek
-- **Mapa sveta kódom** (Paľo 2026-12-22: „nezabudnime na pregenerovanie cez kód aj mapu sveta"). Dnes sú mapy obrázky (`map_01_europa.jpg`, `map_03_europa_azia_afrika.jpg`), tá svetová sa v hre zväčšuje 2×. Poradie a štýl (pastelky ako dnes, alebo vzhľad 3D letiska) určí Paľo pred briefom. Miesta, ceny a save sa nemenia.
+- **Všetky vlajky kódom** (Paľo 2026-12-22: „počítajme s tým že všetky vlajky budú cez kod generovane"). 30 vlajok `flag_<kód>.png` nahradí kreslenie z dát (tvary a farby v `data/`), v mape, kvíze, Landing aj hangári. Zatiaľ existuje len jednoduchá záloha `ui/flagShape.js` + `flagFallback` (pásy a kríž, 11 krajín, bez znakov). Opraví to aj chybu obrázkov: Egypt, Fínsko, Gruzínsko, Omán a Tunisko majú namiesto bielej priehľadné miesta, takže v noci, pri podvečere a v daždi majú zlé farby. PNG sa už neopravujú. Štýl podľa smeru (3D vzhľad), či pred zverejnením, určí Paľo.
+- **Mapa sveta kódom** (Paľo 2026-12-22: „nezabudnime na pregenerovanie cez kód aj mapu sveta"). Dnes sú mapy obrázky (`map_01_europa.jpg`, `map_03_europa_azia_afrika.jpg`), tá svetová sa v hre zväčšuje 2×. Štýl podľa smeru (3D vzhľad), poradie určí Paľo pred briefom. Miesta, ceny a save sa nemenia.
 - Aktuálne počasie nad letiskom z Open-Meteo, len keď je internet, inak vymyslené. Hra musí ďalej fungovať offline. Posielajú sa iba súradnice letiska.
 - R4b3: pokyny v 6 jazykoch (36 hlasov, asi 230 kreditov).
 - Schválené skôr: dúhové prstence, vlastné farby lietadla (v 3D takmer zadarmo).

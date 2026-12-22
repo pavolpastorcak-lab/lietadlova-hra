@@ -5,7 +5,7 @@
 - Zariadenie: Samsung tablet (dotyk, Chrome). Offline-first PWA, žiadne CDN, reklamy, nákupy ani online účty.
 - Žáner: pokojná budovateľská a edukačná hra o lietadlách a letisku (štýl Township / My Little Work). Žiadne násilie, smrť, výbuchy ani strieľanie, prehra nikdy nie je definitívna.
 - Edukačný cieľ: postup na letisku (check-in, batožina, gate, boarding), destinácie, vlajky, počasie.
-- Grafika: kresby syna ako sprity (priehľadné PNG).
+- Grafika: nové veci (aj mapa, tlačidlá, ikony, vlajky) kódom a 3D modelmi, nie obrázky z Magnificu, vo vzhľade prototypu `proto3d/` (Paľo 2026-12-22, `docs/PLAN-3D.md`, „Smer"). Staré scény zatiaľ používajú kresby syna ako sprity (priehľadné PNG).
 - Paľo je technicky zdatný, ale kód upravuješ ty, až po jeho schválení.
 
 ## Záväzné pravidlá
