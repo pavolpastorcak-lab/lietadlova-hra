@@ -1039,6 +1039,29 @@ Idú po jednej: **T1a → T1b → T2a → T2b → T2c → T0b**. Od T1b platí p
 
 **Nesmie sa zmeniť:** save, ceny, výplata, pravidlá staníc. `CACHE_VERSION` v57.
 
+## [ ] D2a: Vlajky kódom a bezpečná aktualizácia
+**Cieľ:** Všetky vlajky v hre kreslí kód podľa dát, bez obrázkov. Opraví to aj 5 vlajok s priehľadnými miestami (eg, fi, ge, om, tn). K tomu malá oprava aktualizácie, bez ktorej sa balík nesmie zverejniť.
+
+**Súbory:** nové `data/flags.json`, `src/ui/flagShape.js` (alebo nový modul), `Preload.js`, `systems/sprites.js`, `systems/data.js`, `Map.js`, `Landing.js`, `landing/quiz.js`, `hangar/upgradePanel.js`, `sw.js`, testy, docs. **Najprv plán architektovi.**
+
+**Zadanie, vlajky:**
+- Kresba každej vlajky je v dátach (pásy, kríže, kruhy, hviezdy, polmesiac, mnohouholníky, zložitejšie znaky ako cesty). Nová krajina = len nový záznam.
+- Návrh architekta: pri štarte sa z dát vyrobia textúry pod **dnešnými kľúčmi** `flag_xx`, aby mapa, kvíz aj hangár fungovali bez zmeny pravidiel.
+- **Správnosť je dôležitejšia než detail:** dieťa sa vlajky učí. Farby, poradie pásov a poloha znaku podľa oficiálnej predlohy, zložité znaky (sk, es, pt, eg, kz, mn, om) zjednodušené, ale rozoznateľné. Jednotný pomer strán, švajčiarska štvorcová so zachovaným krížom v strede.
+- **Vzhľad:** čistá vlajka s jemným zvlnením a tieňom v štýle 3D letiska, na mape s tyčkou. Biela plocha je naozaj biela a oddelená od pozadia.
+- Všetkých 26 destinácií aj krajiny bez destinácie, ktoré dnes obrázok majú (at, cz, hu, no, pl). `flagFallback` a obrázky vlajok z hry aj z PRECACHE preč. Kresby zmaž z `assets/` len vtedy, keď ich nič nepoužíva; ostávajú v histórii gitu.
+
+**Zadanie, aktualizácia** (architekt overil simuláciou 2026-12-22):
+- Ostrá adresa posiela `Cache-Control: max-age=600`. Inštalácia v `sw.js` berie súbory cez cache prehliadača, takže nová verzia môže uložiť staré súbory a hra ostane stará až do ďalšej verzie. Sťahuj ich v `addAll` aj v hlasoch s obídením tejto cache (`cache: 'no-cache'` alebo `'reload'`).
+- Test: server s `max-age=600`, stará verzia → nová verzia hneď po nej → pri druhom otvorení beží nová. Uložený postup ostane.
+
+**Akceptačné kritériá:**
+- Prehľadová snímka všetkých vlajok s kódmi krajín, veľké aj v najmenšej veľkosti (34 px v hangári). Sonnet si každú porovná s oficiálnou predlohou a rozdiely vypíše.
+- Kvíz, mapa a hangár v robotovi OK, každá destinácia má vlajku (Node test). Žiadny priehľadný bod vnútri vlajky.
+- Štart hry na PC najviac o 100 ms dlhší. Celý robot a všetky testy OK. `CACHE_VERSION` v58.
+
+**Nesmie sa zmeniť:** pravidlá kvízu, výplata, save.
+
 ## Odložené nápady
 - **Suveníry do zbierky** (namiesto albumu pohľadníc): originálny suvenír ako odmena za vzdialenú destináciu. Neskôr, treba kresby alebo Magnific.
 - **Želania cestujúcich:** zatiaľ nie. Ak by každý zo 6 cestujúcich chcel inam, rozhodovanie je pre 6-ročného ťažké; systém treba najprv doladiť (napr. jedno spoločné želanie na let).
