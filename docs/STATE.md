@@ -14,8 +14,8 @@ Aktualizované 2026-12-22. Architekt (Opus/Fable) riadi, Sonnet implementuje (CL
 - **SMER POTVRDENÝ (Paľo 2026-12-22):** celá hra z kódu a 3D modelov, realistickejší vzhľad prototypu `proto3d/`, vrátane mapy, tlačidiel, vlajok, mrakov a lietadla v lete. Žiadne nové obrázky. Synovi sa 3D páči oveľa viac ako sprity. Detaily: PLAN-3D „Smer".
 - **BALÍK 2 V 3D SCHVÁLENÝ** (Paľo 2026-12-22, PLAN-3D „Balík 2 v 3D"): strop 1000 kreditov, minuté 6. Zverejnenie až s celým balíkom na „zverejni", ostrá hra dovtedy v51.
 - **ĎALEJ (nový chat začni tu):**
-  1. **D1a** (brief v BACKLOG) zadané Sonnet session `d1a-letisko`: najprv plán, schvaľuje architekt.
-  2. Kontrola, robot, snímky, nahrať na `test`. Paľo: 2 minúty na tablete (snímky/s cez `?fps=1`), spolu s testom počasia z P1.
+  1. **D1a hotové** (b12ce16, v56, vetva `test`, NEZVEREJNENÉ): hra začína na 3D letisku. Čaká na Paľa: 2 minúty na tablete, adresa s `?fps=1`, prečítať snímky/s a „kvalita x/5", spolu s počasím z P1. Neoverené: tablet, dva prsty naozaj, uspatie, WebGL chýbajúce od začiatku. Robot `letisko` sa session dvakrát zasekol pri výstupe cez rúru, príčina neznáma: výstup smerovať do súboru.
+  2. **D1c** (brief v BACKLOG) zadať Sonnet session: najprv plán, schvaľuje architekt.
   3. Podľa výkonu D2 → D1b → D3 → D4 → D5. Briefy písať až pred zadaním.
 - **Kontrola po každej úlohe:** naraz `node tests/robot/run.mjs` a všetky `tests/*.test.mjs`; pri zmene 3D aj `node proto3d/tests/pan.test.mjs`.
 - Kredity Magnific balíka 1: 193 z 500 (20 za hlasy „sneží“, dávka 11).

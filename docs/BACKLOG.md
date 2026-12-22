@@ -1017,6 +1017,27 @@ Idú po jednej: **T1a → T1b → T2a → T2b → T2c → T0b**. Od T1b platí p
 
 **Nesmie sa zmeniť:** save, ceny, výplata, dolet, obtiažnosť, ostatné scény okrem ciest vyššie. Žiadne nové obrázky.
 
+## [ ] D1c: Rozrobené odbavenie a terminál
+**Cieľ (Paľo 2026-12-22):** Ťuk na lietadlo → mapa → destinácia → odbavenie. Keď hráč z odbavenia odíde na letisko, nad terminálom je ikona cestujúcich a ťuk na terminál ho vráti tam, kde skončil.
+
+**Súbory:** nový `src/systems/pending.js` (vzor `rest.js`), `Airport.js`, `airport/flow.js`, `airport/*.js` (len konečný vzhľad hotovej stanice), `Apron.js`, `Takeoff.js`, `Port.js`, `three/play.js`, nová ikona nad terminálom, `data/port/game.json`, `sw.js`, testy, docs. **Najprv plán architektovi.**
+
+**Zadanie:**
+- **Pamäť:** vlastný kľúč `lietadla.pending` = `{ version, from, to, plane, capacity, done, smiles }`, prežije zatvorenie hry. Nie je v hlavnom save ani v zálohe. Rešpektuje `save.writesLocked()`.
+- **Kedy sa zapisuje:** pri vstupe do odbavenia a po každej hotovej stanici. **Kedy sa maže:** pri štarte `Takeoff`. Odchod z hádanky (`Apron`) rozrobený let nechá: ťuk na terminál vedie rovno do nej.
+- **Platnosť:** neplatný záznam sa potichu zahodí: iné miesto (`save.location`), iné lietadlo alebo kapacita, neznáma destinácia, destinácia práve nie je otvorená (dolet, palivo), poškodené dáta. Obnova zálohy ho zmaže.
+- **Pokračovanie:** hotové stanice svietia a vyzerajú ako dokončené (letenky, kufre preč, schody pri lietadle), rozrobená stanica začne od začiatku, úsmevy za hotové stanice ostanú a nedajú sa získať dvakrát.
+- **Mapa:** výber destinácie začne nové odbavenie a starý záznam nahradí. Výber tej istej destinácie pokračuje v rozrobenom.
+- **Ťuk na terminál:** platný záznam → odbavenie (alebo hádanka). Bez záznamu → mapa, rovnako ako lietadlo. Terminál pri ťuku poskočí ako dnes.
+- **Ikona:** cestujúci s kufrom v bielej bubline so šípkou k terminálu, kreslená kódom, jemne sa hojdá, veľkosť na obrazovke stála (aspoň 96 px), pri posune kamery ostáva nad terminálom, ťuk na ňu = ťuk na terminál. Nezakrýva lietadlo ani mince. Farby, veľkosť a výška v dátach.
+- **Hlas:** nový kľúč netreba. Keď je let rozrobený, `st_home` sa neozýva (posielal by na lietadlo).
+
+**Akceptačné kritériá:**
+- Robot: odchod po každej stanici → ikona → ťuk na terminál → pokračuje správna stanica → výplata rovnaká ako bez prerušenia. Zatvorenie a otvorenie hry uprostred. Iná destinácia, prepnutie lietadla a kúpa sedadiel záznam zahodia. Bez záznamu terminál → mapa. Bez 3D hra funguje ako dnes.
+- Unit test `pending` (platnosť, poškodené dáta, zámok zápisu). Celý robot a všetky testy OK. Snímky ikony na celom letisku a zblízka.
+
+**Nesmie sa zmeniť:** save, ceny, výplata, pravidlá staníc. `CACHE_VERSION` v57.
+
 ## Odložené nápady
 - **Suveníry do zbierky** (namiesto albumu pohľadníc): originálny suvenír ako odmena za vzdialenú destináciu. Neskôr, treba kresby alebo Magnific.
 - **Želania cestujúcich:** zatiaľ nie. Ak by každý zo 6 cestujúcich chcel inam, rozhodovanie je pre 6-ročného ťažké; systém treba najprv doladiť (napr. jedno spoločné želanie na let).

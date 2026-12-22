@@ -21,12 +21,13 @@ Bez zmeny sa prenesú pravidlá, dáta (26 miest, ceny, trasy), save, ekonomika 
 
 ## Balík 2 v 3D (SCHVÁLENÝ, Paľo 2026-12-22)
 **Odpovede Paľa:** letisko prvé; v cudzine letisko daného mesta (vlajka, iné okolie, lietadlo na ňom vždy stojí); strop 1000 kreditov; zverejniť až s celým balíkom 2, ostrá hra je dovtedy v51.
-Poradie: **D1a → krátky test na tablete → D2 → D1b → D3 → D4 → D5.** Nahradí balík 2 a časť balíka 3 nižšie. Hra ostáva hrateľná po každej úlohe, pravidlá, ceny, save a výplata sa nemenia.
+Poradie: **D1a ✔ → D1c (popri nej krátky test na tablete) → D2 → D1b → D3 → D4 → D5.** Nahradí balík 2 a časť balíka 3 nižšie. Hra ostáva hrateľná po každej úlohe, pravidlá, ceny, save a výplata sa nemenia.
 
 | # | Úloha | Čo syn uvidí | Veľkosť |
 |---|---|---|---|
 | D1a | **3D základ v hre a letisko ako domov.** Moduly z `proto3d/` do hry, spoločné plátno, dotyk, zvuk, offline, kvalita podľa zariadenia. | Hra začne na 3D letisku, stojí na ňom jeho lietadlo, ťuk naň otvorí mapu. | M |
 | D1b | **Letisko mesta:** vlajka krajiny (z D2), iné okolie, počasie a ročné obdobie podľa mesta (`weather.at`), rovnaké ako pri pristátí. | Po pristátí stojí v Londýne, nie doma. | M |
+| D1c | **Odbavenie cez terminál** (Paľo 2026-12-22): lietadlo → mapa → destinácia → odbavenie. Po odchode z rozrobeného odbavenia je nad terminálom ikona cestujúcich, ťuk na terminál pokračuje. | Vidí, čo treba dokončiť, a nepríde o rozrobený let. | S |
 | D2 | **Vlajky, tlačidlá a ikony kódom**, vzhľad v dátach. Opraví 5 zlých vlajok. | Nové vlajky v kvíze a na mape, jednotné tlačidlá. | M |
 | D3 | **3D odbavovacia hala:** cestujúci skladaní z častí (zakaždým iní), check-in, rôzne kufre a batohy, pás. Rovnaké pravidlá ako dnes. | Živá hala namiesto obrázkov. | M |
 | D4 | **Röntgen nanovo:** kufor ide cez röntgen, veci sú skryté za sebou, náročnosť rastie, úloha je zakaždým iná. | Kontrola, ktorá nenudí. | M |
