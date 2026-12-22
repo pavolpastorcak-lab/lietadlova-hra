@@ -26,6 +26,7 @@ Každý riadok = jeden mp3 súbor. **Názov súboru musí byť presne ako v tabu
 | `dest_ber.mp3` | Letíme do Berlína. |
 | `land_ber.mp3` | V Berlíne svieti slnko. |
 | `land_bts.mp3` | V Bratislave svieti slnko. |
+| `land_bts_snow.mp3`, `land_ber_snow.mp3`, `land_zur_snow.mp3`, `land_ast_snow.mp3`, `land_uln_snow.mp3` | V Bratislave / V Berlíne / V Zürichu / V Astane / V Ulanbátare sneží. (v zimnej sezóne namiesto `land_<id>`) |
 | `dest_rim.mp3` | Letíme do Ríma. |
 | `land_rim.mp3` | V Ríme svieti slnko. |
 | `dest_par.mp3` | Letíme do Paríža. |
@@ -232,3 +233,4 @@ Všetky kľúče z `data/voice.json` majú súbor. Hlasové zástupky sú TTS, k
 - **Dávka 8 (2026-11-12):** 66 pokynov staníc v 11 jazykoch pre R4a (`voice/<lang>/st_*.mp3`, `eleven_v4`, ~410 kreditov). Hlasy rodených hovoriacich: en Ava Jordan (29), de Heike Lindemann (1288), fr Claire Laval (147), it Elisa Fontana (84), es Casilda Quintana (1367), pt Tomás Oliveira (616, lisabonská výslovnosť), nl Anouk Janssen (139), sv Lina Sundström (123), el Niki Papadopoulos (109), tr Elif Kaya (203), fi Jukka Virtanen (803).
 - **Dávka 9 (2026-11-12):** 24 hlasov `dest_*`, `land_*` pre 12 nových miest R4b (Katarína, `eleven_v4`, ~115 kreditov). Spolu s 11 vlajkami (~590 kreditov) dávka R4b2 ≈ 705 kreditov.
 - **Dávka 10 (2026-12-22):** `st_rest.mp3` „Lietadielko si teraz oddýchne. Oddýchni si aj ty.“ (Katarína, `eleven_v4`, 14 kreditov, 5 s) pre prestávku T2c. Nikto ju zatiaľ nepočul.
+- **Dávka 11 (2026-12-22):** `land_bts_snow`, `land_ber_snow`, `land_zur_snow`, `land_ast_snow`, `land_uln_snow` („V Zürichu sneží.“ …, Katarína, `eleven_v4`, 20 kreditov) pre P1. Hlasitosť a dĺžka zmerané, sedia s `land_*`. Nikto ich zatiaľ nepočul.

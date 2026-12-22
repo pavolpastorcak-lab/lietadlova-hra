@@ -978,6 +978,17 @@ Idú po jednej: **T1a → T1b → T2a → T2b → T2c → T0b**. Od T1b platí p
 
 **Nesmie sa zmeniť:** obtiažnosť, výplata, save, dátumy sezóny, vietor.
 
+**Doplnenie architekta (2026-12-22, platí prednostne):**
+- **Hlasy sú hotové:** `assets/audio/voice/sk/land_{bts,ber,zur,ast,uln}_snow.mp3`. Treba `voice.json` a PRECACHE.
+- **Obraz oddeliť od obtiažnosti:** v `flight/weather.js` jedno `t` riadi závoj, kvapky, zvuk, `spawner.setStorm` aj `sky.setK`. `setStorm` musí dostávať presne tie isté hodnoty ako dnes (cieľ, `stormFrom`, `rampSec`). Obraz a zvuk majú vlastnú silu.
+- **Sila počasia ako čistá funkcia** (bez Phaseru, Node test): z počasia odletu, cieľa a priebehu letu 0..1 vráti silu dažďa a snehu 0..1. Rovnaké počasie na oboch koncoch = stále 1. Sneh v cieli nabieha od čísla v dátach (návrh 0,55, ako búrka).
+- **`addSnow` dostane silu** (dnes je len všetko alebo nič). `scene.snow` nechaj, číta ho scenár `vianoce-ano`.
+- **Jeden kresliaci kód na dážď** pre vzlet, let, pristátie a Landing, nie štyri kópie.
+- **Trasy v robotovi navyše:** sneh → dážď a dážď → sneh (bts → lon je v decembri najčastejší prvý let). Snehové scenáre potrebujú `season: 'xmas'`.
+- **Snímky:** robot uloží PNG do `tests/robot/out/` pre Takeoff, začiatok a koniec Flight, Touchdown a Landing: dážď, sneh, noc (nad 2000 km), sneh v noci (uln, kulisa `pustatina`), slnko bez sezóny.
+- **`Airport` a `Apron` nemeň**, čaká ich prerobenie odbavenia kódom. Zapíš to do PROGRESS.
+- **Prvý riadok `Landing.create`** (palivo, poloha, save) nechaj presne tak.
+
 ## Odložené nápady
 - **Suveníry do zbierky** (namiesto albumu pohľadníc): originálny suvenír ako odmena za vzdialenú destináciu. Neskôr, treba kresby alebo Magnific.
 - **Želania cestujúcich:** zatiaľ nie. Ak by každý zo 6 cestujúcich chcel inam, rozhodovanie je pre 6-ročného ťažké; systém treba najprv doladiť (napr. jedno spoločné želanie na let).

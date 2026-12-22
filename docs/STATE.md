@@ -10,12 +10,12 @@ Aktualizované 2026-12-22. Architekt (Opus/Fable) riadi, Sonnet implementuje (CL
 - **Balík 1 je naprogramovaný a na vetve `test`, ale NEZVEREJNENÝ.** Paľo ho 2026-12-22 otestoval na tablete: „Všetko funguje", vzápätí „pár detailov ale nesedelo". Chyba na opravu: počasie medzi scénami (P1). Na prerobenie povedal odbavenie, mapu sveta a celkovo celú hru kódom (PLAN-3D). (hra v54, `proto3d-v2`, vetva `test`): T1a a6a26c9, T1b a794f5b + c41e586 + 3cbff08, T2a ed696e2, T2b 86642b5, T0b fe7fb44, T2c e2fba63. Architekt pred nahratím: robot 19/19, všetky `tests/*.test.mjs` aj `pan.test.mjs` OK. Do `master` len na „zverejni"; až potom sa dá zálohovať synov postup z ostrej verzie.
 - Návod na test obsahoval kútik, hlasitosti, prestávku s hlasom `st_rest`, zálohu a obnovu, tri lety po sebe, veľkú mapu a 3D posun. Snímky za sekundu po T0b Paľo neuviedol.
 - **ĎALEJ (nový chat začni tu):**
-  1. **P1 Počasie** (BACKLOG, brief hotový, nič sa ešte nezačalo). Najprv vygeneruj 5 hlasov „sneží", potom zadaj Sonnet session. Paľo opravu výslovne žiada, netreba sa znova pýtať.
+  1. **P1 Počasie** (BACKLOG): hlasy „sneží“ hotové, zadané Sonnet session `p1-pocasie`. Paľo opravu výslovne žiada, netreba sa znova pýtať.
   2. Kontrola, robot, snímky, nahrať na `test`, Paľo pozrie počasie na tablete.
   3. Zverejnenie len na „zverejni", bez `proto3d/` a `vendor/three/`.
   4. Balík 2: opýtať sa naraz na rozsah „celá hra kódom", štýl, poradie a strop kreditov (PLAN-3D, „Smer").
 - **Kontrola po každej úlohe:** naraz `node tests/robot/run.mjs` a všetky `tests/*.test.mjs`; pri zmene 3D aj `node proto3d/tests/pan.test.mjs`.
-- Kredity Magnific balíka 1: 173 z 500.
+- Kredity Magnific balíka 1: 193 z 500 (20 za hlasy „sneží“, dávka 11).
 
 ## Kde sme
 - Vetva `claude/architect-orchestrator-setup-7d8f3d` (worktree `.claude/worktrees/architect-orchestrator-setup-7d8f3d`). Hlavný priečinok projektu je na `master`.
@@ -55,7 +55,7 @@ Minihry ostávajú ako sú, priorita je obsah a progres.
 ## Postup architekta
 1. Po schválení zapísať roadmapu do `docs/BACKLOG.md` ako samostatné briefy (cieľ, súbory, akceptačné kritériá, čo sa nesmie zmeniť, test) a do tabuľky Poradie.
 2. Pred úlohou nejasnosti naraz cez AskUserQuestion (napr. 1b: čo sa stane s rekordmi a odomknutím, 3a: konkrétne ceny).
-3. Každá úloha = nová Sonnet session (`start_session`, model `claude-sonnet-5-5`, context fresh, `use_worktree: false`, cwd tento worktree), končí commitom + PROGRESS.md. Po nej skontrolovať diff, &lt;300 riadkov, obsah v `data/`, CACHE_VERSION +1.
+3. Každá úloha = nová Sonnet session (`start_session`, model `claude-sonnet-5-6`, context fresh, `use_worktree: false`, cwd tento worktree), končí commitom + PROGRESS.md. Po nej skontrolovať diff, &lt;300 riadkov, obsah v `data/`, CACHE_VERSION +1.
 4. Po každej úlohe Paľovi návod na test (pravidlo 11; server `hra-worktree` port 8090 v `.claude/launch.json`).
 
 ## Trvalé pravidlá od Paľa
