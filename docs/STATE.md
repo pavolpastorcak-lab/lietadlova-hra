@@ -5,8 +5,8 @@ Aktualizované 2026-12-22. Architekt (Opus/Fable) riadi, Sonnet implementuje (CL
 ## Práve teraz (2026-12-22, čítaj ako prvé)
 - Plán: `docs/PLAN-3D.md`, rozhodnutia o nápadoch: BACKLOG, sekcia „Rozhodnutia o návrhoch". Platí samostatný režim z CLAUDE.md.
 - **V1 Vianoce hotové** (f99129d, v51), skontrolované v prehliadači na letisku. Čakajú na Paľovo „zverejni", termín 24. 12. Ostrá verzia je v50.
-- **T0 prototyp 3D** beží v session `t0-proto3d` (Opus), píše len do `proto3d/` a `vendor/three/`. Po nej skontrolovať vzhľad a výkon, dať na testovaciu adresu a vypýtať si rozhodnutie Paľa.
-- **Netlify:** Paľo práve prepája, produkčná vetva `master`, testovacia vetva `test` (na GitHube). Očakávaná adresa testu `https://test--lietadlova-hra.netlify.app`. Novinky tam: `git push origin HEAD:test`.
+- **T0 prototyp 3D** beží v session `t0-proto3d` (id `local_609699bf-a09f-481e-9550-17b91874a600`, Opus), píše len do `proto3d/` a `vendor/three/`, skončí commitom `Uloha T0: …` na tejto vetve. Potom skontrolovať vzhľad a výkon, dať na testovaciu adresu (`/proto3d/`) a vypýtať si rozhodnutie Paľa.
+- **Netlify:** `https://lietadlova-hra.netlify.app` beží verejne (vetva `master`, v50, každé zverejnenie ~15 z 300 kreditov mesačne). Paľo má ešte v Netlify povoliť Branch previews pre vetvu `test`, potom test pobeží na `https://test--lietadlova-hra.netlify.app` (22. 12. ešte 404; ak sa nespustí sama, pushni nový commit). Novinky tam: `git push origin HEAD:test`. Agenta Codex v Netlify nepoužívať.
 - Potom z balíka 1: T1 testovací robot, T2 rodičovský kútik (záloha, hlasitosti, prestávka, prehľad hrania).
 - Paľo ešte netestoval v50 (hlasy po viacerých letoch, posun veľkej mapy).
 
