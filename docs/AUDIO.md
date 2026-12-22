@@ -17,6 +17,7 @@ Každý riadok = jeden mp3 súbor. **Názov súboru musí byť presne ako v tabu
 | `st_fuel_need.mp3` | Natankuj lietadlo. (ťuk na špendlík, na ktorý treba natankovať) |
 | `st_fuel_full.mp3` | Nádrž je plná. (ťuk na plnú nádrž) |
 | `st_rest.mp3` | Lietadielko si teraz oddýchne. Oddýchni si aj ty. (začiatok prestávky, ťuk na spiace lietadlo ho zopakuje) |
+| `st_home.mp3` | Ťukni na lietadlo a poletíme. (3D letisko, prvé otvorenie a nečinnosť) |
 | `st_takeoff.mp3` | Potiahni páku hore. |
 | `st_brake.mp3` | Potiahni páku dole. |
 | `st_stand.mp3` | Nájdi stojisko číslo. |
@@ -234,3 +235,4 @@ Všetky kľúče z `data/voice.json` majú súbor. Hlasové zástupky sú TTS, k
 - **Dávka 9 (2026-11-12):** 24 hlasov `dest_*`, `land_*` pre 12 nových miest R4b (Katarína, `eleven_v4`, ~115 kreditov). Spolu s 11 vlajkami (~590 kreditov) dávka R4b2 ≈ 705 kreditov.
 - **Dávka 10 (2026-12-22):** `st_rest.mp3` „Lietadielko si teraz oddýchne. Oddýchni si aj ty.“ (Katarína, `eleven_v4`, 14 kreditov, 5 s) pre prestávku T2c. Nikto ju zatiaľ nepočul.
 - **Dávka 11 (2026-12-22):** `land_bts_snow`, `land_ber_snow`, `land_zur_snow`, `land_ast_snow`, `land_uln_snow` („V Zürichu sneží.“ …, Katarína, `eleven_v4`, 20 kreditov) pre P1. Hlasitosť a dĺžka zmerané, sedia s `land_*`. Nikto ich zatiaľ nepočul.
+- **Dávka 12 (2026-12-22, balík 2):** `st_home.mp3` (Katarína, `eleven_v4`, 6 kreditov) pre D1a. Nikto ho zatiaľ nepočul.

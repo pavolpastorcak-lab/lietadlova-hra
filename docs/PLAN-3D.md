@@ -19,6 +19,28 @@ Bez zmeny sa prenesú pravidlá, dáta (26 miest, ceny, trasy), save, ekonomika 
 | Budovanie letiska, parkovisko, nové lietadlá, hangár | áno, je to jadro 3D | po schválení prototypu |
 | Pamiatky pri pristátí, riadiaca veža, umývanie, zvláštne lety | áno, v 2D by sa robili dvakrát | po 3D letisku |
 
+## Balík 2 v 3D (SCHVÁLENÝ, Paľo 2026-12-22)
+**Odpovede Paľa:** letisko prvé; v cudzine letisko daného mesta (vlajka, iné okolie, lietadlo na ňom vždy stojí); strop 1000 kreditov; zverejniť až s celým balíkom 2, ostrá hra je dovtedy v51.
+Poradie: **D1a → krátky test na tablete → D2 → D1b → D3 → D4 → D5.** Nahradí balík 2 a časť balíka 3 nižšie. Hra ostáva hrateľná po každej úlohe, pravidlá, ceny, save a výplata sa nemenia.
+
+| # | Úloha | Čo syn uvidí | Veľkosť |
+|---|---|---|---|
+| D1a | **3D základ v hre a letisko ako domov.** Moduly z `proto3d/` do hry, spoločné plátno, dotyk, zvuk, offline, kvalita podľa zariadenia. | Hra začne na 3D letisku, stojí na ňom jeho lietadlo, ťuk naň otvorí mapu. | M |
+| D1b | **Letisko mesta:** vlajka krajiny (z D2), iné okolie, počasie a ročné obdobie podľa mesta (`weather.at`), rovnaké ako pri pristátí. | Po pristátí stojí v Londýne, nie doma. | M |
+| D2 | **Vlajky, tlačidlá a ikony kódom**, vzhľad v dátach. Opraví 5 zlých vlajok. | Nové vlajky v kvíze a na mape, jednotné tlačidlá. | M |
+| D3 | **3D odbavovacia hala:** cestujúci skladaní z častí (zakaždým iní), check-in, rôzne kufre a batohy, pás. Rovnaké pravidlá ako dnes. | Živá hala namiesto obrázkov. | M |
+| D4 | **Röntgen nanovo:** kufor ide cez röntgen, veci sú skryté za sebou, náročnosť rastie, úloha je zakaždým iná. | Kontrola, ktorá nenudí. | M |
+| D5 | **Nástup do 3D lietadla** (schody alebo rukáv, brána) a výmena starého odbavenia za nové. | Celé odbavenie v 3D. | M |
+
+- **Technika:** D3 a D4 vznikajú za prepínačom, staré odbavenie sa vymení až v D5, keď fungujú všetky stanice. Hala je všeobecná (dá sa z nej letieť z každého mesta), nie domáce letisko. Pevná kamera, jeden prst.
+- **Výkon je hlavné riziko:** prototyp má na tablete 30 až 33 snímok/s pri ~62 tis. trojuholníkoch. Hala musí byť výrazne ľahšia. Po D1 krátka kontrola na tablete (2 minúty) skôr, než sa stavia ďalej.
+- **Lietadlá:** zelené, modré, červené dostanú 3D podobu troch typov z prototypu. Ceny, dolet a upgrady ostanú.
+- **Robot:** takmer všetky scenáre idú cez odbavenie, preto je jeho úprava súčasťou D3 až D5.
+- **Zverejnenie:** až po D5 na „zverejni". Od D1a hra potrebuje `vendor/three/`, staré pravidlo „zverejniť bez 3D" už neplatí. Vianoce trvajú do 6. 1., v ostrej hre sú v podobe z v51.
+- **Zachovať:** po ťuku na lietadlo ho kamera sleduje (Paľovi sa to páči). Let okolo letiska sa vráti v balíku 3 (živý ruch) a 5.
+- **Kredity:** strop 1000, len hlasy a zvuky, odhad ~120. Dnešné pokyny staníc vrátane 11 jazykov sa použijú znova, nové pokyny sú len po slovensky.
+- **Potom balík 3:** stavanie za mince, parkovisko, živý ruch, váženie kufrov, čas a rýchlosť letu.
+
 ## Balíky
 S = 1 úloha, M = 2–3, L = 4 a viac. Po každom balíku jeden test na tablete.
 

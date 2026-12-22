@@ -989,6 +989,34 @@ Idú po jednej: **T1a → T1b → T2a → T2b → T2c → T0b**. Od T1b platí p
 - **`Airport` a `Apron` nemeň**, čaká ich prerobenie odbavenia kódom. Zapíš to do PROGRESS.
 - **Prvý riadok `Landing.create`** (palivo, poloha, save) nechaj presne tak.
 
+## Balík 2 v 3D (schválený 2026-12-22, prehľad a rozhodnutia v `docs/PLAN-3D.md`)
+
+## [ ] D1a: 3D základ v hre a letisko ako domov
+**Cieľ:** Hra sa po načítaní otvorí na 3D letisku z prototypu. Stojí na ňom synovo lietadlo, ťuk naň otvorí mapu a ďalej je všetko ako dnes. Najmenší kúsok, ktorý ukáže, či 3D v hre funguje na tablete.
+
+**Súbory:** `proto3d/src/*` a `proto3d/data/*` (zdroj), nové `src/three/`, nová scéna `src/scenes/Port.js` (kľúč `Port`), `Preload.js`, `Map.js`, `Hangar.js`, `Rest.js`, `ui/home.js`, `main.js`, `index.html`, `data/`, `sw.js`, `tests/`, docs. **Najprv plán architektovi.**
+
+**Zadanie:**
+- **Kód prototypu je v repozitári len raz.** Navrhni, ako moduly presunúť, aby ich používala hra a testovacia stránka `proto3d/` ostala funkčná, kým ju architekt nezruší. Nič z prototypu sa nesmie stratiť (parkovisko, stavby, let okolo letiska prídu v balíku 3).
+- **Spolužitie s Phaserom:** navrhni a zdôvodni (vlastné plátno pod alebo namiesto Phaseru). Naraz kreslí len jeden z nich. Pri odchode z letiska sa 3D zastaví a po návrate pokračuje bez opätovného stavania scény. Prechody bez bliknutia a bez únikov pamäte.
+- **Lietadlo:** aktívne lietadlo zo save. `zelene` → `vrabcek`, `modre` → `lastovicka`, `cervene` → `albatros`, priradenie a náter v dátach, náter podľa farby lietadla v hre. Po kúpe alebo prepnutí v hangári stojí na letisku nové.
+- **Ovládanie:** jeden prst posúva, dva približujú a otáčajú, tlačidlo otáčania, ťuk do trávy = celé letisko (ako v prototype). **Ťuk na lietadlo:** kamera sa k nemu plynulo priblíži (asi 1 s) a otvorí sa mapa. **Ťuk na hangár:** hangár. Ostatné budovy len nadskočia.
+- **Začína malé:** bez rukáva, druhého parkoviska a približovacích svetiel. Stavebné miesta, zbieranie mincí a pohyblivé mince sa v D1a **neukazujú** (nesmú sľubovať mince, ktoré neprídu). Premávka na ceste ostáva.
+- **Cesty v hre:** štart, ikona domov, koniec prestávky a odchod z hangára vedú na letisko. Mapa dostane návrat na letisko. Rodičovský kútik ostáva na mape. Prestávka má prednosť ako dnes.
+- **HUD na letisku:** počet mincí a tlačidlo otáčania, kreslené kódom, zásahová plocha aspoň 96 px.
+- **Hlas:** `st_home` („Ťukni na lietadlo a poletíme.") raz pri prvom otvorení po štarte a potom po nečinnosti (číslo v dátach, návrh 12 s, nie dokola bez prestávky). mp3 je hotové.
+- **Výkon:** automatické zníženie rozlíšenia z `perf.js` ostáva a pridá sa ďalší stupeň (menej stromov, bez tieňov), keď to nestačí. `?fps=1` ukáže meranie aj v hre. Menej trojuholníkov a vykreslení ako prototyp (62 553 / 32).
+- **Poistka:** keď WebGL nejde alebo sa stratí, hra otvorí mapu ako dnes. Hra sa nikdy nesmie zaseknúť na 3D.
+- **Offline:** `vendor/three/` a nové súbory v PRECACHE, `CACHE_VERSION` v56.
+
+**Akceptačné kritériá:**
+- Robot: nový hráč pre `Port` (skutočný dotyk na lietadlo), scenáre začínajú na letisku. Nový scenár: 10× letisko → mapa → letisko bez rastu počtu textúr a geometrií, hangár → prepnutie lietadla → správny typ na letisku, strata WebGL → mapa. Celý robot vrátane `offline` a všetky `tests/*.test.mjs` OK.
+- Naraz beží len jedna kresliaca slučka. Otvorenie letiska po prvom načítaní do 1 s na PC.
+- Snímky letiska so všetkými troma lietadlami, celé a zblízka.
+- Súbory pod 300 riadkov, čísla a farby v `data/`.
+
+**Nesmie sa zmeniť:** save, ceny, výplata, dolet, obtiažnosť, ostatné scény okrem ciest vyššie. Žiadne nové obrázky.
+
 ## Odložené nápady
 - **Suveníry do zbierky** (namiesto albumu pohľadníc): originálny suvenír ako odmena za vzdialenú destináciu. Neskôr, treba kresby alebo Magnific.
 - **Želania cestujúcich:** zatiaľ nie. Ak by každý zo 6 cestujúcich chcel inam, rozhodovanie je pre 6-ročného ťažké; systém treba najprv doladiť (napr. jedno spoločné želanie na let).
