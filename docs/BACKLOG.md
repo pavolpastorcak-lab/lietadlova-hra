@@ -855,7 +855,7 @@ Inšpirácia: https://atenynadtorysou.sk/ (šikmý pohľad kreslený kódom, ot�
 **Nesmie sa zmeniť:** obtiažnosť, zásahové plochy, výplata, save.
 
 ## Balík 1, zvyšok: T1 a T2 (briefy architekta 2026-12-22)
-Idú po jednej: **T1a → T1b → T2a → T2b → T2c**. Od T1b platí pre každú ďalšiu úlohu: pred commitom musí prejsť `node tests/robot/run.mjs` aj `node tests/audio.test.mjs`. Na testovaciu adresu nahráva architekt raz na konci.
+Idú po jednej: **T1a → T1b → T2a → T2b → T2c → T0b**. Od T1b platí pre každú ďalšiu úlohu: pred commitom musí prejsť `node tests/robot/run.mjs` aj `node tests/audio.test.mjs`. Na testovaciu adresu nahráva architekt raz na konci.
 
 ## [x] T1a: Testovací robot, jeden celý let
 **Cieľ:** Jeden príkaz `node tests/robot/run.mjs` spustí hru v Chrome bez okna, odohrá celý let Bratislava → Londýn ako dieťa (skutočné dotyky) a povie OK alebo kde a prečo sa zasekol.
@@ -889,9 +889,10 @@ Idú po jednej: **T1a → T1b → T2a → T2b → T2c**. Od T1b platí pre každ
 8. **Starý save:** vzorka save verzie 1 až 4 sa načíta, mince ostanú.
 9. **Offline:** service worker sa nainštaluje, potom sa sieť vypne (aj pre service worker), stránka sa načíta znova a prejde celý let.
 - `tests/precache.test.mjs`: každý súbor v `PRECACHE` existuje a každý `src/**/*.js`, `data/*.json` a sprite z dát v ňom je.
+- **Súbežne:** scenáre sú nezávislé (vlastný prehliadač a profil), bežia naraz. Počet naraz podľa počítača (`--jobs=N`, rozumné predvolené, nech sa počítač nepreťaží a výsledky ostanú spoľahlivé). Dlhý scenár rozdeľ na menšie. Celý beh má trvať približne minútu až dve; čo to naozaj potrebuje dlhšie, zdôvodni. Žiadny scenár sa kvôli rýchlosti nevynechá.
 - Na konci tabuľka: scenár, OK / CHYBA, čas.
 
-**Akceptačné kritériá:** `node tests/robot/run.mjs` prejde všetko 2× po sebe, do 10 minút. Nájdené chyby hry sú vypísané v PROGRESS.
+**Akceptačné kritériá:** `node tests/robot/run.mjs` prejde všetko 3× po sebe, približne do 2 minút na beh, a neostane po ňom žiadny proces ani profil. Nájdené chyby hry sú vypísané v PROGRESS.
 
 ## [ ] T2a: Rodičovský kútik, záloha a obnova
 **Cieľ:** Paľo podrží prst 3 s na počítadle mincí na mape, otvorí sa stránka pre rodiča. Dá sa v nej uložiť postup do súboru a obnoviť ho.
@@ -931,6 +932,18 @@ Idú po jednej: **T1a → T1b → T2a → T2b → T2c**. Od T1b platí pre každ
 
 **Akceptačné kritériá:** Node testy (dni, polnoc, 60 dní, posun hodín, vynulovanie); robot s prestávkou po 1 lete (nastavenie v `localStorage`): scéna sa ukáže, po obnovení stránky trvá, po uplynutí času pustí ďalej, rodič ju vie zrušiť; s vypnutou prestávkou je hra bez zmeny.
 **Nesmie sa zmeniť:** save, výplata, slučka letu.
+
+## [ ] T0b: Posúvanie 3D letiska jedným prstom (prototyp)
+**Cieľ:** Letisko sa posúva potiahnutím jedného prsta (Paľo po teste na tablete: pri veľkom letisku bude inak navigácia problém).
+
+**Súbory:** `proto3d/src/input.js`, `camera.js`, `play.js`, `proto3d/data/layout.json` (hranice, čísla), `proto3d/index.html`/`style.css` (tlačidlo), `proto3d/sw.js`, docs. Hra mimo `proto3d/` sa nemení.
+
+**Zadanie:**
+- Jeden prst posúva: bod pod prstom ostáva pod prstom (rovina zeme), jemné dobehnutie po pustení, cieľ kamery ostáva v hraniciach letiska.
+- Dva prsty: priblíženie k miestu medzi prstami a pootočením otáčanie; po zdvihnutí jedného prsta obraz neskočí. Sklon kamery sa nastaví sám podľa priblíženia (zblízka nižšie, zďaleka vyššie), v dnešných medziach.
+- Tlačidlo s ikonou otáčania (aspoň 96 px): ťuk pootočí o 45° plynulo. Všetko sa dá jedným prstom.
+- Ťuk na lietadlo ho ďalej sleduje (Paľovi sa to páči); posun prstom sledovanie skončí. Zber parkovného potiahnutím, ťuk na stavby a ťuk do trávy (späť na celé letisko) fungujú ako dnes.
+**Akceptačné kritériá:** overené v prehliadači skutočnými dotykmi (dá sa použiť `tests/robot/cdp.mjs`): posun, hranice, dva prsty, prechod 2 → 1 prst, zber parkovného, sledovanie a jeho ukončenie; počet vykreslení a trojuholníkov ako predtým.
 
 ## Odložené nápady
 - **Suveníry do zbierky** (namiesto albumu pohľadníc): originálny suvenír ako odmena za vzdialenú destináciu. Neskôr, treba kresby alebo Magnific.
