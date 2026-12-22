@@ -1034,6 +1034,7 @@ Idú po jednej: **T1a → T1b → T2a → T2b → T2c → T0b**. Od T1b platí p
 
 **Akceptačné kritériá:**
 - Robot: odchod po každej stanici → ikona → ťuk na terminál → pokračuje správna stanica → výplata rovnaká ako bez prerušenia. Zatvorenie a otvorenie hry uprostred. Iná destinácia, prepnutie lietadla a kúpa sedadiel záznam zahodia. Bez záznamu terminál → mapa. Bez 3D hra funguje ako dnes.
+- **Robot na adrese s cache:** do `tests/robot/cdp.mjs` pridaj `--disable-features=BackForwardCache`. Bez toho `letisko --url=…` na testovacej adrese padá: po simulovanom dvojprstovom geste a obnovení stránky prehliadač neposiela dotyky (rovnako na prázdnej stránke, nie je to chyba hry).
 - Unit test `pending` (platnosť, poškodené dáta, zámok zápisu). Celý robot a všetky testy OK. Snímky ikony na celom letisku a zblízka.
 
 **Nesmie sa zmeniť:** save, ceny, výplata, pravidlá staníc. `CACHE_VERSION` v57.
