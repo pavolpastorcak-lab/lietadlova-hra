@@ -1,6 +1,6 @@
 # STATE: stav orchestrácie (pre architekta po /clear)
 
-Aktualizované 2026-11-11. Architekt (Opus/Fable) riadi, Sonnet implementuje (CLAUDE.md, sekcia Režim orchestrátora).
+Aktualizované 2026-12-22. Architekt (Opus/Fable) riadi, Sonnet implementuje (CLAUDE.md, sekcia Režim orchestrátora).
 
 ## Kde sme
 - Vetva `claude/architect-orchestrator-setup-7d8f3d` (worktree `.claude/worktrees/architect-orchestrator-setup-7d8f3d`). Hlavný priečinok projektu je na `master`.
@@ -44,7 +44,8 @@ Minihry ostávajú ako sú, priorita je obsah a progres.
 4. Po každej úlohe Paľovi návod na test (pravidlo 11; server `hra-worktree` port 8090 v `.claude/launch.json`).
 
 ## Trvalé pravidlá od Paľa
-- Magnific (hlasy, sfx, obrázky) len po jeho schválení každej dávky. Hlas: Katarína Horváthová (id 357), eleven_v4; obrázky Nano Banana 2.1 + remove_background, štýl „Cute children's drawing style, thick black marker outline…"; orezanie skriptom trim.ps1 cez PowerShell tool.
+- **Od 2026-12-22 platí samostatný režim** (CLAUDE.md): balíky úloh, strop kreditov na balík, jeden test na konci. Žiadny balík zatiaľ nie je schválený.
+- Magnific (hlasy, sfx, obrázky) len v rámci stropu schváleného balíka, inak po schválení dávky. Hlas: Katarína Horváthová (id 357), eleven_v4; obrázky Nano Banana 2.1 + remove_background, štýl „Cute children's drawing style, thick black marker outline…"; orezanie skriptom trim.ps1 cez PowerShell tool.
 - Merge do master a push len na výslovné „zlúč do master" / „zverejni" (postup: docs/NASADENIE.md, časť C).
 - Na tablete nikdy neradiť mazanie údajov stránky (zmaže save).
 - Pri vizuálnej kontrole môže architekt navrhovať vylepšenia, Paľo schvaľuje.

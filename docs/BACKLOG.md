@@ -831,6 +831,26 @@ Test: zmena dňa (západ slnka) funguje; počasie v severnej Afrike slnečné (p
 - **11c Živé letisko:** v pozadí letiska **len občas** vzlietne iné lietadlo (nie vozíky, žiadny ruch). Zmena počasia a prechod do noci po určitom čase hrania nadväzuje na 11b.
 - **11d Vlastné sfarbenie lietadla:** v hangári 5 farieb trupu (odtieň cez kód), uložené v save, bez vplyvu na hru.
 
+## Návrhy architekta 2026-12-22 (ČAKAJÚ na rozhodnutie Paľa, nezačínať)
+Veľkosť: S = 1 úloha, M = 2–3, L = 4 a viac. Paľo ešte pošle vlastné nápady, potom sa z oboch zloží plán.
+
+| # | Nápad | Veľkosť |
+|---|---|---|
+| N1 | Zima a Vianoce: sneh, stromček na letisku, darčeky medzi kuframi (podľa dátumu) | S–M |
+| N2 | Testovací robot, ktorý prejde celú hru, a testovacia adresa s vlastným save a cache | M |
+| N3 | Záloha postupu do súboru | S |
+| N4 | Pas s pečiatkami za každú krajinu | M |
+| N5 | Pamiatky pri pristátí (Eiffelovka, pyramídy, Big Ben) | M |
+| N6 | Zvláštne lety (zvieratá do zoo, futbalisti, lieky) | M |
+| N7 | Synov hlas ako pilot | S |
+| N8 | Lietadlo podľa novej synovej kresby | S |
+| N9 | Umývanie a odmrazovanie lietadla prstom | S–M |
+| N10 | Riadiaca veža: navádzanie lietadiel na dráhy, bez zrážok | M |
+| N11 | Písmená a počítanie: názov mesta, váženie kufrov | M |
+| N12 | Jedna zaujímavosť o krajine hlasom po pristátí | S–M |
+| N13 | Rodičovský kútik: zvuk, prestávka po pár letoch, záloha | M |
+| N14 | Budovanie letiska (= úloha 10) | L |
+
 ## Odložené nápady
 - **Suveníry do zbierky** (namiesto albumu pohľadníc): originálny suvenír ako odmena za vzdialenú destináciu. Neskôr, treba kresby alebo Magnific.
 - **Želania cestujúcich:** zatiaľ nie. Ak by každý zo 6 cestujúcich chcel inam, rozhodovanie je pre 6-ročného ťažké; systém treba najprv doladiť (napr. jedno spoločné želanie na let).

@@ -29,4 +29,11 @@ Architekt (silnejší model, napr. Fable) riadi, Sonnet implementuje. Pravidlá 
 - **Pravidlo 3 zmäkčené:** pri malej úlohe stačí plán v jednej vete bez čakania; pri úlohe, ktorá mení dáta, save alebo viac ako 3 súbory, Sonnet pošle plán architektovi na schválenie.
 - **Brief pre Sonnet** je samostatný (cieľ, súbory, akceptačné kritériá, čo sa nesmie zmeniť, test), aby ho Sonnet zvládol aj bez architekta. Zdroj: `docs/BACKLOG.md`.
 - **Kontrola po každej úlohe:** diff, súbory pod 300 riadkov, obsah v `data/`, zvýšená `CACHE_VERSION`, aktualizovaný PROGRESS, commit. Pri nedostatkoch vráti opravu do tej istej session.
-- **Zastav a vyžiadaj Paľa**, keď treba: test na tablete, hlasové mp3, kresby syna, míňanie Magnific kreditov, zmenu pravidiel alebo rozsahu.
+- **Zastav a vyžiadaj Paľa**, keď treba: test na tablete, hlasové mp3, kresby syna, Magnific kredity nad schválený strop, zmenu pravidiel alebo rozsahu.
+
+### Samostatný režim (Paľo schválil 2026-12-22)
+- **Balík:** Paľo schváli naraz 3 až 5 úloh. Vnútri balíka sa ho architekt nepýta, bežné detaily rozhodne sám a zapíše do `docs/PROGRESS.md`. Úlohy mimo schváleného balíka nezačína.
+- **Magnific:** Paľo dá strop kreditov na balík. V rámci stropu architekt generuje sám a priebežne zapisuje spotrebu do `docs/STATE.md`. Bez stropu alebo nad strop sa pýta.
+- **Zverejnenie:** ostrá verzia (`master`) ide von len na výslovné „zverejni". Na testovaciu adresu s vlastným save (keď bude existovať) môže architekt dávať novinky sám.
+- **Test:** Paľo testuje raz na konci balíka (asi 15 minút). Návod na test dostane jeden za celý balík, po úlohách stačí krátka správa.
+- **Kontrola:** každú zmenu skontroluje architekt a testovací robot (keď bude existovať). Čo sa neoverilo, sa jasne napíše.
