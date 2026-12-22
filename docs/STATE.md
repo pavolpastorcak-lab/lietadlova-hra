@@ -2,6 +2,14 @@
 
 Aktualizované 2026-12-22. Architekt (Opus/Fable) riadi, Sonnet implementuje (CLAUDE.md, sekcia Režim orchestrátora).
 
+## Práve teraz (2026-12-22, čítaj ako prvé)
+- Plán: `docs/PLAN-3D.md`, rozhodnutia o nápadoch: BACKLOG, sekcia „Rozhodnutia o návrhoch". Platí samostatný režim z CLAUDE.md.
+- **V1 Vianoce hotové** (f99129d, v51), skontrolované v prehliadači na letisku. Čakajú na Paľovo „zverejni", termín 24. 12. Ostrá verzia je v50.
+- **T0 prototyp 3D** beží v session `t0-proto3d` (Opus), píše len do `proto3d/` a `vendor/three/`. Po nej skontrolovať vzhľad a výkon, dať na testovaciu adresu a vypýtať si rozhodnutie Paľa.
+- **Netlify:** Paľo práve prepája, produkčná vetva `master`, testovacia vetva `test` (na GitHube). Očakávaná adresa testu `https://test--lietadlova-hra.netlify.app`. Novinky tam: `git push origin HEAD:test`.
+- Potom z balíka 1: T1 testovací robot, T2 rodičovský kútik (záloha, hlasitosti, prestávka, prehľad hrania).
+- Paľo ešte netestoval v50 (hlasy po viacerých letoch, posun veľkej mapy).
+
 ## Kde sme
 - Vetva `claude/architect-orchestrator-setup-7d8f3d` (worktree `.claude/worktrees/architect-orchestrator-setup-7d8f3d`). Hlavný priečinok projektu je na `master`.
 - `master` = 7963b65 (CACHE_VERSION v50, R1a–R5b), pushnutý 2026-11-11 na GitHub `pavolpastorcak-lab/lietadlova-hra`, Pages beží: https://pavolpastorcak-lab.github.io/lietadlova-hra/ (overené v50).
