@@ -17,7 +17,7 @@ const state = (game) => game.run((R) => {
 });
 const stored = (game) => game.run(() => localStorage.getItem('lietadla.save'));
 const coinText = (game) => game.run((R) => Number(R.scene().children.list.find((o) => o.type === 'Text' && o.depth === 101).text));
-const exists = (game, selector) => until(game, (R, sel) => !!document.querySelector(sel), selector, `prvok ${selector}`);
+export const exists = (game, selector) => until(game, (R, sel) => !!document.querySelector(sel), selector, `prvok ${selector}`);
 const message = (game, text) => until(game, (R, t) => {
   const el = document.querySelector('#backup-msg:not([data-videl])');
   if (!el || !el.textContent.includes(t)) return null;
@@ -36,18 +36,18 @@ async function holdCoins(game, ms = 3500) {
   await game.up();
 }
 
-async function openPage(game) {
+export async function openPage(game) {
   await holdCoins(game);
   await exists(game, '#parent-page');
 }
 
-async function closePage(game) {
+export async function closePage(game) {
   await game.tapElement('#parent-close');
   await until(game, () => !document.getElementById('parent-page'), null, 'stránka sa zavrela');
 }
 
 // Priečinok pre stiahnuté súbory, po scenári sa zmaže.
-async function withDir(game, fn) {
+export async function withDir(game, fn) {
   const dir = mkdtempSync(join(tmpdir(), 'lietadla-robot-zaloha-'));
   try {
     await game.downloadsTo(dir);
@@ -58,7 +58,7 @@ async function withDir(game, fn) {
 }
 
 // Ťukne „Uložiť zálohu" a počká na naozaj stiahnutý súbor.
-async function download(game, dir) {
+export async function download(game, dir) {
   await game.tapElement('#backup-save');
   for (let i = 0; i < 500; i++) {
     const name = readdirSync(dir).find((n) => /^lietadla-zaloha-\d{4}-\d{2}-\d{2}\.json$/.test(n));

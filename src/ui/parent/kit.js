@@ -29,6 +29,15 @@ export const CSS = `
 #parent-page table { width: 100%; border-collapse: collapse; margin-top: 8px; }
 #parent-page th, #parent-page td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #d5dee8; vertical-align: top; }
 #parent-page .note { color: #55677a; font-size: 18px; }
+#parent-page .slider { display: flex; align-items: center; gap: 18px; margin-top: 10px; }
+#parent-page .slider label { width: 190px; font-weight: bold; }
+#parent-page .slider output { width: 76px; text-align: right; font-weight: bold; font-variant-numeric: tabular-nums; }
+#parent-page input[type=range] { -webkit-appearance: none; appearance: none; flex: 1; min-width: 0; height: 68px;
+  margin: 0; background: transparent; touch-action: none; }
+#parent-page input[type=range]::-webkit-slider-runnable-track { height: 14px; border-radius: 7px; background: #c5d5ee; }
+#parent-page input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 52px; height: 52px; margin-top: -19px;
+  border-radius: 50%; border: 4px solid #fff; background: #2b5fd6; box-shadow: 0 1px 5px rgba(0, 0, 0, 0.45); }
+#parent-page input[type=range]:disabled { opacity: 0.45; }
 #parent-page .msg { background: #e7f4e4; border-radius: 10px; padding: 12px 14px; margin-top: 14px; }
 #parent-page .msg.bad { background: #fdeed8; }
 #parent-page [hidden] { display: none; }

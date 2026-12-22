@@ -4,6 +4,7 @@
 // cez seba a hlas neprerušia. Hlasitosť kľúča: voice.json "volume" (chýba = 1) alebo { volume }.
 // R5a: neúspešné načítanie sa nekešuje (ďalší play skúsi znova), dekódované hlasy držia LRU (MAX_VOICES),
 // pred štartom sa počká na rozbehnutie AudioContextu (suspended / interrupted), zatvorený kontext sa nahradí novým.
+// Hlasitosti rodiča: zdroj → gain kľúča → spoločný gain hlasov alebo sfx_* → výstup.
 
 let voice = {};
 let ctx = null;
@@ -12,6 +13,8 @@ let unlockSet = false;
 let voiceSeq = 0;            // číslo posledného hlasu: starší hlas, ktorý sa zdržal (načítanie, resume), už nezačne
 let resumeFails = 0;
 let logger = null;           // ladiaci log (?debug=audio), pozri src/ui/audioDebug.js
+const master = { voice: 1, sfx: 1 };   // posuvníky rodiča 0..1 (1 = bez zmeny)
+let buses = null;            // { ctx, voice, sfx }: spoločné GainNode pre aktuálny kontext
 const bufs = new Map();      // kľúč -> { p: Promise<AudioBuffer|null> }; neúspech sa nekešuje, hlasy držia LRU
 const pins = new Map();      // kľúč -> počet aktívnych slučiek (slučka drží svoj buffer, kým hrá)
 const sources = new Set();   // všetky bežiace zdroje (na kontrolu, že nič nehrá po odchode zo scény)
@@ -116,15 +119,41 @@ function vol(key, opts) {
   return v && typeof v.volume === 'number' ? v.volume : 1;
 }
 
-// Vytvorí zdroj napojený cez GainNode; vráti { src, gain } alebo null.
-function make(buf, volume, loopIt) {
+// Posuvník → zosilnenie: druhá mocnina, aby sa hlasitosť pre ucho menila rovnomernejšie.
+const curve = (v) => v * v;
+
+// Spoločné zosilnenie pre kľúč v aktuálnom kontexte (po resetCtx vznikne nanovo).
+function bus(key) {
+  if (!buses || buses.ctx !== ctx) {
+    buses = { ctx };
+    Object.keys(master).forEach((k) => {
+      const g = ctx.createGain();
+      g.gain.value = curve(master[k]);
+      g.connect(ctx.destination);
+      buses[k] = g;
+    });
+  }
+  return buses[key.startsWith('sfx_') ? 'sfx' : 'voice'];
+}
+
+// Hlasitosti { voice, sfx } 0..1; platí hneď aj pre bežiace zvuky. Nevytvára AudioContext.
+export function setMasterVolumes(levels) {
+  Object.keys(master).forEach((k) => {
+    if (Number.isFinite(levels[k])) master[k] = Math.min(1, Math.max(0, levels[k]));
+    if (buses && buses.ctx === ctx) buses[k].gain.value = curve(master[k]);
+  });
+}
+export function masterVolumes() { return { ...master }; }
+
+// Vytvorí zdroj napojený cez GainNode kľúča a spoločný GainNode; vráti { src, gain }.
+function make(key, buf, volume, loopIt) {
   const src = ctx.createBufferSource();
   const gain = ctx.createGain();
   src.buffer = buf;
   src.loop = !!loopIt;
   gain.gain.value = volume;
   src.connect(gain);
-  gain.connect(ctx.destination);
+  gain.connect(bus(key));
   sources.add(src);
   src.onended = () => { sources.delete(src); try { gain.disconnect(); } catch (_) { /* nič */ } };
   return { src, gain };
@@ -144,7 +173,7 @@ export function play(key, opts) {
     .then((buf) => new Promise((resolve) => {
       if (!buf || !ctx || (!isSfx && me !== voiceSeq)) { resolve(); return; }   // starší hlas po novšom / po stopVoice nezačne
       if (!isSfx && currentVoice) { try { currentVoice.stop(); } catch (_) { /* nič */ } }
-      const { src } = make(buf, vol(key, opts), false);
+      const { src } = make(key, buf, vol(key, opts), false);
       src.addEventListener('ended', () => resolve());
       src.start();
       log('hrá ' + key);
@@ -156,6 +185,24 @@ export function play(key, opts) {
 export function stopVoice() {
   voiceSeq += 1;
   if (currentVoice) { try { currentVoice.stop(); } catch (_) { /* nič */ } currentVoice = null; }
+}
+
+// Ukážka pre rodiča: zahrá kľúč a vráti funkciu, ktorá ho stíši (aj keď sa ešte len načítava).
+export function sample(key) {
+  if (!key.startsWith('sfx_')) { play(key); return stopVoice; }
+  let src = null, stopped = false;
+  buffer(key)
+    .then((buf) => (buf && !stopped ? running().then(() => buf) : null))
+    .then((buf) => {
+      if (!buf || !ctx || stopped) return;
+      ({ src } = make(key, buf, vol(key), false));
+      src.start();
+      log('hrá ' + key);
+    });
+  return () => {
+    stopped = true;
+    if (src) { try { src.stop(); } catch (_) { /* nič */ } }
+  };
 }
 
 // Slučka (napr. motor): vráti { setRate(r), setVolume(v), stop() }. Chýbajúci súbor = ticho, volania sú bezpečné.
@@ -172,7 +219,7 @@ export function loop(key, opts) {
     .then((buf) => (buf && !stopped ? running().then(() => buf) : null))
     .then((buf) => {
       if (!buf || !ctx || stopped) { if (!buf) unpin(); return; }
-      ({ src, gain } = make(buf, volume, true));
+      ({ src, gain } = make(key, buf, volume, true));
       src.playbackRate.value = rate;
       loops += 1;
       src.start();

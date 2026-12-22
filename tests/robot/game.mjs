@@ -199,6 +199,26 @@ export async function openGame(browser, { url, own = true, seed, speed, save, se
     await dispatch('touchEnd');
   }
 
+  // Ťah po vodorovnom posuvníku: prst chytí gombík (52 px, kit.js) a pustí ho na `to` (0 = vľavo, 1 = vpravo,
+  // mimo rozsahu = za krajom). Zlyhá, keď gombík niečo prekrýva.
+  async function dragSlider(selector, to) {
+    const s = await run((R, sel) => {
+      const el = document.querySelector(sel);
+      el.scrollIntoView({ block: 'nearest' });
+      const r = el.getBoundingClientRect(), left = r.left + 26, width = r.width - 52, y = r.top + r.height / 2;
+      const x = left + (width * (el.value - el.min)) / (el.max - el.min);
+      return document.elementFromPoint(x, y) === el ? { x, y, left, width } : null;
+    }, selector);
+    if (!s) throw new Error(`posuvník ${selector} sa nedá chytiť`);
+    const end = s.left + s.width * to;
+    for (let i = 0; i <= 8; i++) {
+      fingers.set(1, { x: s.x + ((end - s.x) * i) / 8, y: s.y });
+      await dispatch(i ? 'touchMove' : 'touchStart');
+    }
+    fingers.clear();
+    await dispatch('touchEnd');
+  }
+
   // Sťahované súbory idú do priečinka `dir`, nie do Stiahnutých súborov používateľa.
   const downloadsTo = (dir) => browser.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: dir });
 
@@ -229,7 +249,7 @@ export async function openGame(browser, { url, own = true, seed, speed, save, se
 
   return {
     problems, warnings, responses, run, snap, pause, down, move, up, palm, palmUp, goto, cutNetwork,
-    reloadBy, tapElement, downloadsTo, chooseFile,
+    reloadBy, tapElement, dragSlider, downloadsTo, chooseFile,
     get touching() { return fingers.has(1); },
     get fatal() { return fatal; },
     // Výnimka skôr, než sa hra vôbec rozbehla (zlý skript alebo dáta).

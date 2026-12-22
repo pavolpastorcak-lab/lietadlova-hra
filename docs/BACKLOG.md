@@ -910,7 +910,7 @@ Idú po jednej: **T1a → T1b → T2a → T2b → T2c → T0b**. Od T1b platí p
 **Akceptačné kritériá:** Node test zálohy (tam a späť, starý save v1, poškodený súbor, novšia verzia, záporné mince); robot: podržanie 3 s otvorí, 1 s neotvorí, ťuk a posun mapy fungujú, export → zmena → obnova → rovnaký save, Späť vráti hru.
 **Nesmie sa zmeniť:** formát save, výplata, ovládanie mapy, ostatné scény.
 
-## [ ] T2b: Hlasitosti v rodičovskom kútiku
+## [x] T2b: Hlasitosti v rodičovskom kútiku
 **Cieľ:** Dva posuvníky: Hlasy a Zvuky (efekty + motor, `sfx_*`). Predvolene 100 % = presne ako dnes.
 
 **Súbory:** nový `src/systems/settings.js` (kľúč `lietadla.settings`), `src/systems/audio.js`, `src/ui/parent/`, `Preload.js`, `tests/audio.test.mjs`, `sw.js`, docs.

@@ -212,6 +212,10 @@ export function collect(scene) {
   });
   const pa = store.parent;   // rodičovský kútik; chýbajúce meno lietadla nie je chyba (ukáže sa id)
   if (!pa || !(pa.holdMs > 0) || typeof pa.planeNames !== 'object') errors.push('parent: chýba holdMs (> 0) alebo planeNames');
+  const pv = pa && pa.preview;   // ukážky posuvníkov hlasitosti: hlas a efekt z voice.json
+  if (!pv || !store.voice || !store.voice[pv.voice] || !store.voice[pv.sfx] || pv.voice.startsWith('sfx_') || !pv.sfx.startsWith('sfx_')) {
+    errors.push('parent: preview.voice (hlas) a preview.sfx (sfx_*) musia byť kľúče z voice.json');
+  }
   checkPuzzles(store.puzzles, store.flights, errors);
   checkMaps(store.destinations, store.sprites, errors);
   checkWeather(store.destinations, store.sprites, errors);
