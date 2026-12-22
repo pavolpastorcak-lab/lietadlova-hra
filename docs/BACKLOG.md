@@ -873,7 +873,7 @@ Idú po jednej: **T1a → T1b → T2a → T2b → T2c → T0b**. Od T1b platí p
 
 **Akceptačné kritériá:** 5 behov po sebe s rôznym seedom prejde; jeden beh s `--speed=1` prejde; keď sa zámerne pokazí hra (dočasne, bez commitu), robot skončí s kódom 1 a zrozumiteľnou správou. `git diff` neukazuje žiadny súbor mimo `tests/`, `docs/`, `.gitignore`. Súbory pod 300 riadkov.
 
-## [ ] T1b: Robot prejde zvyšok hry a offline
+## [x] T1b: Robot prejde zvyšok hry a offline
 **Cieľ:** Robot pokryje aj časti, ktoré jeden let neprejde, a overí, že hra funguje bez internetu.
 
 **Súbory:** `tests/robot/` (scenáre oddelene, napr. `scenarios.mjs`), `tests/precache.test.mjs`, docs. Súbory hry sa menia len vtedy, keď robot nájde chybu; malú opravu urob a opíš, väčšiu len nahlás architektovi.

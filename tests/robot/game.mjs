@@ -1,20 +1,26 @@
-// Jedna stránka s hrou: otvorenie, zber chýb, čítanie stavu a skutočné dotyky (Input.dispatchTouchEvent).
+// Jedna stránka s hrou: otvorenie, zber chýb, čítanie stavu, skutočné dotyky (Input.dispatchTouchEvent)
+// vrátane druhého prsta (dlaň), obnovenie stránky a vypnutie siete.
 import { pageSetup } from './inject.mjs';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const AUDIO_404 = /\/assets\/audio\/[^?]*\.mp3(\?|$)/;   // chýbajúci mp3 = ticho, hra to dovoľuje
+export const PROBE = 'robot-sonda-';                      // zámerne necachovaná cesta: jej zlyhanie nie je chyba
+const OFFLINE = { offline: true, latency: 0, downloadThroughput: -1, uploadThroughput: -1 };
 
-export async function openGame(browser, { url, seed, speed, save }) {
+// season = hodnota ?season= (aby výsledok nezávisel od dátumu), sw = nechať bežať service worker.
+export async function openGame(browser, { url, seed, speed, save, season = 'none', sw = false, query = {} }) {
   const { targetInfos } = await browser.send('Target.getTargets');
   const target = targetInfos.find((t) => t.type === 'page');
   const targetId = target ? target.targetId : (await browser.send('Target.createTarget', { url: 'about:blank' })).targetId;
   const { sessionId } = await browser.send('Target.attachToTarget', { targetId, flatten: true });
   const send = (method, params) => browser.send(method, params, sessionId);
 
-  const problems = [];   // zlyhania: výnimky, console.error, zlé odpovede
-  const warnings = [];   // chýbajúce mp3
+  const problems = [];    // zlyhania: výnimky, console.error, zlé odpovede
+  const warnings = [];    // chýbajúce mp3
+  const responses = [];   // { url, sw } – či odpoveď prišla zo service workera
   const requests = new Map();
   const badFile = (u, why) => {
+    if (u.includes(PROBE)) return;
     if (AUDIO_404.test(u) && why === '404') warnings.push(`chýba zvuk: ${u}`);
     else problems.push(`${why}: ${u}`);
   };
@@ -29,8 +35,9 @@ export async function openGame(browser, { url, seed, speed, save }) {
       problems.push(`chyba prehliadača: ${p.entry.text} ${p.entry.url || ''}`);
     } else if (method === 'Network.requestWillBeSent') {
       requests.set(p.requestId, p.request.url);
-    } else if (method === 'Network.responseReceived' && p.response.status >= 400) {
-      badFile(p.response.url, String(p.response.status));
+    } else if (method === 'Network.responseReceived') {
+      responses.push({ url: p.response.url, sw: !!p.response.fromServiceWorker });
+      if (p.response.status >= 400) badFile(p.response.url, String(p.response.status));
     } else if (method === 'Network.loadingFailed' && !p.canceled) {
       badFile(requests.get(p.requestId) || '?', `sieťová chyba ${p.errorText}`);
     }
@@ -40,13 +47,18 @@ export async function openGame(browser, { url, seed, speed, save }) {
   await send('Runtime.enable');
   await send('Log.enable');
   await send('Network.enable');
-  await send('Network.setBypassServiceWorker', { bypass: true });   // testuje sa aktuálny kód, offline rieši T1b
+  if (!sw) await send('Network.setBypassServiceWorker', { bypass: true });   // testuje sa aktuálny kód
   await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
   await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
   await send('Emulation.setFocusEmulationEnabled', { enabled: true });
-  await send('Page.addScriptToEvaluateOnNewDocument', { source: `(${pageSetup})(${JSON.stringify({ seed, speed, save })});` });
-  const nav = await send('Page.navigate', { url });
-  if (nav.errorText) throw new Error(`stránka sa nenačítala: ${nav.errorText} (${url})`);
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: `(${pageSetup})(${JSON.stringify({ seed, speed, save, sw })});` });
+
+  const address = (q) => {
+    const u = new URL(url);
+    u.searchParams.set('season', season);
+    Object.entries(q).forEach(([k, v]) => u.searchParams.set(k, v));
+    return u.href;
+  };
 
   // Spustí funkciu v stránke: fn(robot, arg). Výsledok musí ísť do JSON.
   async function run(fn, arg) {
@@ -66,15 +78,21 @@ export async function openGame(browser, { url, seed, speed, save }) {
     return { x: rect.l + (x * rect.w) / 1280, y: rect.t + (y * rect.h) / 800 };
   }
 
-  let touching = false;
-  const touch = async (type, x, y) => {
-    const touchPoints = type === 'touchEnd' ? [] : [{ ...(await point(x, y)), id: 1 }];
-    await send('Input.dispatchTouchEvent', { type, touchPoints });
-    touching = type !== 'touchEnd';
+  // Prsty na obrazovke: 1 = hrajúci, 2 = dlaň. CDP dostáva vždy všetky aktívne body.
+  const fingers = new Map();
+  const dispatch = (type) => send('Input.dispatchTouchEvent', {
+    type, touchPoints: type === 'touchEnd' ? [] : [...fingers].map(([id, p]) => ({ ...p, id })),
+  });
+  const press = async (id, x, y) => {
+    const fresh = !fingers.has(id);
+    fingers.set(id, await point(x, y));
+    await dispatch(fresh ? 'touchStart' : 'touchMove');
   };
-  const down = (x, y) => touch('touchStart', x, y);
-  const move = (x, y) => touch('touchMove', x, y);
-  const up = () => (touching ? touch('touchEnd') : Promise.resolve());
+  const up = async () => { if (!fingers.size) return; fingers.clear(); await dispatch('touchEnd'); };
+  const down = (x, y) => press(1, x, y);
+  const move = (x, y) => press(1, x, y);
+  const palm = (x, y) => press(2, x, y);
+  const palmUp = async () => { if (fingers.delete(2)) await dispatch(fingers.size ? 'touchMove' : 'touchEnd'); };
 
   // Počká `ms` herného času (pri zrýchlení kratšie v skutočnosti).
   async function pause(ms) {
@@ -85,9 +103,47 @@ export async function openGame(browser, { url, seed, speed, save }) {
     }
   }
 
+  async function navigate(q) {
+    const nav = await send('Page.navigate', { url: address(q) });
+    if (nav.errorText) throw new Error(`stránka sa nenačítala: ${nav.errorText} (${address(q)})`);
+  }
+
+  // Obnovenie stránky (iná URL alebo iný save). save: objekt = zapíše sa, undefined = ostáva.
+  async function goto(q = {}, newSave) {
+    await run((R, s) => {
+      window.__stara = true;
+      if (!s) return;
+      localStorage.removeItem('lietadla.save.bak');
+      localStorage.setItem('lietadla.save', JSON.stringify(s));
+    }, newSave ?? null);
+    rect = null;
+    fingers.clear();
+    await navigate(q);
+    for (let i = 0; i < 1000; i++) {
+      try { if (await run(() => !window.__stara && !!window.__robot)) return; } catch { /* stránka sa práve mení */ }
+      await sleep(10);
+    }
+    throw new Error('stránka sa po obnovení neozvala');
+  }
+
+  // Vypne sieť stránke aj service workeru (pre --url, kde server zastaviť nejde).
+  async function cutNetwork() {
+    await send('Network.emulateNetworkConditions', OFFLINE);
+    const { targetInfos: all } = await browser.send('Target.getTargets');
+    const workers = all.filter((t) => t.type === 'service_worker' && t.url.startsWith(new URL(url).origin));
+    for (const t of workers) {
+      const { sessionId: sid } = await browser.send('Target.attachToTarget', { targetId: t.targetId, flatten: true });
+      await browser.send('Network.enable', {}, sid);
+      await browser.send('Network.emulateNetworkConditions', OFFLINE, sid);
+    }
+    return workers.length;
+  }
+
+  await navigate(query);
+
   return {
-    problems, warnings, run, snap, pause, down, move, up,
-    get touching() { return touching; },
+    problems, warnings, responses, run, snap, pause, down, move, up, palm, palmUp, goto, cutNetwork,
+    get touching() { return fingers.has(1); },
     async tap(x, y) { await down(x, y); await up(); },
     async drag(x1, y1, x2, y2, steps = 8) {
       await down(x1, y1);

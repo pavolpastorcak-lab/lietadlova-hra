@@ -1,68 +1,108 @@
 // Ako hrať jednotlivé scény. Každý hráč: prečíta stav, urobí jeden krok dotykom a vráti vetu,
 // na čo čaká (vypíše sa, keď scéna prekročí strop času). Polohy sa čítajú z hry, neprepisujú sa z kódu.
+// ctx.to = špendlík, na ktorý sa ťuká.
+
+// Špendlík na otvorenej mape: poloha na obrazovke a stav (null = na tejto mape nie je).
+export const mapPin = (game, id) => game.run((R, id) => {
+  const s = R.scene();
+  const z = s.zones.find((o) => o.d.id === id);
+  const cam = s.cameras.main;
+  return z ? { x: z.cx - cam.scrollX, y: z.cy - cam.scrollY, state: z.state } : null;
+}, id);
+
+export async function tapGlobe(game) {
+  const g = await game.run((R) => { const c = R.mods.data.get('sprites').globe; return { x: c.x, y: c.y }; });
+  await game.tap(g.x, g.y);
+  await game.pause(800);
+}
+
+// Voľná plocha obrazovky (mimo glóbusu, mincí a nádrže).
+const visible = (p) => p.x > 170 && p.x < 1100 && p.y > 170 && p.y < 620;
+
+// Posunie mapu prstom tak, aby bol bod bližšie k stredu.
+async function panTo(game, p) {
+  const dx = Math.max(-560, Math.min(560, p.x - 640)), dy = Math.max(-360, Math.min(360, p.y - 400));
+  await game.drag(640 + dx / 2, 400 + dy / 2, 640 - dx / 2, 400 - dy / 2);
+  await game.pause(150);
+}
+
+// Aktuálna stanica letiska a čo s ňou: posledná rozsvietená v poradí (budúce majú alfu 0,35).
+export const airportState = (game) => game.run((R) => {
+  const s = R.scene(), { data, economy } = R.mods;
+  const ap = data.get('airport'), list = s.children.list;
+  const tex = (k) => list.find((o) => o.texture && o.texture.key === k);
+  const building = (b) => {
+    if (b.id === 'boarding') return tex(economy.activePlane().sprites.side);
+    if (b.id === 'security') return list.find((o) => o.type === 'Container' && o.x === b.x && o.y === b.y);
+    return tex(b.sprite) || tex(b.spriteOpen);
+  };
+  let cur = null;
+  for (const b of ap.stations) {
+    const o = building(b);
+    if (!o) return { error: `nenašiel som budovu stanice "${b.id}"` };
+    if (o.alpha === 1) cur = { id: b.id, x: b.x, o };
+  }
+  if (!cur) return { error: 'žiadna stanica nesvieti' };
+  const at = (o) => ({ x: o.x, y: o.y });
+  const out = { id: cur.id };
+  if (cur.id === 'checkin') {
+    out.people = list.filter((o) => o.type === 'Container' && o.depth === 10).map(at);   // ťuk navyše hre nevadí
+  } else if (cur.id === 'bags') {
+    const stripes = list.find((o) => o.type === 'Container' && o.depth === 2);
+    out.belt = stripes ? { x: cur.x, y: stripes.list[0].y } : null;
+    const bag = list.find((o) => o.texture && o.texture.key.startsWith('bag_') && o.alpha === 1 && !s.tweens.isTweening(o));
+    out.bag = bag ? at(bag) : null;
+  } else if (cur.id === 'security') {
+    const cfg = ap.security;
+    const panel = list.find((o) => o.type === 'Container' && o.depth === 40);
+    if (panel && panel.alpha === 1 && panel.scale === 1) {
+      const keys = (type) => new Set(cfg.items.filter((i) => i.type === type).map((i) => i.sprite));
+      const item = (type) => panel.list.find((o) => o.texture && keys(type).has(o.texture.key) && o.alpha === 1 && !s.tweens.isTweening(o));
+      const bin = panel.list.find((o) => o.texture && o.texture.key === data.get('sprites').roles.bin);
+      const abs = (o) => ({ x: panel.x + o.x, y: panel.y + o.y });
+      const bad = item('forbidden'), good = item('allowed');
+      if (bin && bad) out.move = { from: abs(bad), to: abs(bin) };
+      if (bin && good) out.good = { from: abs(good), to: abs(bin) };
+    }
+  } else if (cur.id === 'boarding') {
+    const key = data.get('sprites').roles.stairs;
+    const stairs = list.find((o) => o.type === 'Container' && o.list[0] && o.list[0].texture && o.list[0].texture.key === key);
+    const mark = list.find((o) => o.type === 'Arc' && o.radius === 60);
+    if (stairs && mark && !s.tweens.isTweening(stairs)) out.move = { from: at(stairs), to: at(mark) };
+  } else if (cur.id === 'gate') {
+    const c = cur.o.getCenter();
+    out.door = { x: c.x, y: c.y };
+  }
+  return out;
+});
+
+export const leverHandle = (game) => game.run((R) => {
+  const lever = R.scene().lever;
+  const h = lever.root.list.find((o) => o.type === 'Container');
+  return h ? { x: h.x, y: h.y, value: lever.value } : null;
+});
 
 export const PLAYERS = {
-  async Map(game, sc) {
-    const z = await game.run((R, to) => {
-      const s = R.scene();
-      const z = s.zones.find((o) => o.d.id === to);
-      const cam = s.cameras.main;
-      return z ? { x: z.cx - cam.scrollX, y: z.cy - cam.scrollY, state: z.state } : null;
-    }, sc.to);
-    if (!z) return `špendlík "${sc.to}" nie je na otvorenej mape`;
-    if (z.state !== 'open') return `špendlík "${sc.to}" nie je otvorený (stav ${z.state})`;
-    await game.tap(z.x, z.y);
+  async Map(game, ctx) {
+    const z = await mapPin(game, ctx.to);
+    if (!z) {
+      await tapGlobe(game);
+      return `špendlík "${ctx.to}" nie je na otvorenej mape`;
+    }
+    if (z.state !== 'open') return `špendlík "${ctx.to}" nie je otvorený (stav ${z.state})`;
+    if (!visible(z)) {
+      await panTo(game, z);
+      if (!visible(await mapPin(game, ctx.to))) await game.pause(200);
+      else return `posun mapy k "${ctx.to}"`;
+    }
+    const at = await mapPin(game, ctx.to);
+    await game.tap(at.x, at.y);
     await game.pause(1000);
-    return `odchod na letisko po ťuku na "${sc.to}"`;
+    return `odchod na letisko po ťuku na "${ctx.to}"`;
   },
 
   async Airport(game) {
-    const st = await game.run((R) => {
-      const s = R.scene(), { data, economy } = R.mods;
-      const ap = data.get('airport'), list = s.children.list;
-      const tex = (k) => list.find((o) => o.texture && o.texture.key === k);
-      const building = (b) => {
-        if (b.id === 'boarding') return tex(economy.activePlane().sprites.side);
-        if (b.id === 'security') return list.find((o) => o.type === 'Container' && o.x === b.x && o.y === b.y);
-        return tex(b.sprite) || tex(b.spriteOpen);
-      };
-      // Aktuálna stanica = posledná rozsvietená v poradí (budúce majú alfu 0,35).
-      let cur = null;
-      for (const b of ap.stations) {
-        const o = building(b);
-        if (!o) return { error: `nenašiel som budovu stanice "${b.id}"` };
-        if (o.alpha === 1) cur = { id: b.id, x: b.x, o };
-      }
-      if (!cur) return { error: 'žiadna stanica nesvieti' };
-      const at = (o) => ({ x: o.x, y: o.y });
-      const out = { id: cur.id };
-      if (cur.id === 'checkin') {
-        out.people = list.filter((o) => o.type === 'Container' && o.depth === 10).map(at);   // ťuk navyše hre nevadí
-      } else if (cur.id === 'bags') {
-        const stripes = list.find((o) => o.type === 'Container' && o.depth === 2);
-        out.belt = stripes ? { x: cur.x, y: stripes.list[0].y } : null;
-        const bag = list.find((o) => o.texture && o.texture.key.startsWith('bag_') && o.alpha === 1 && !s.tweens.isTweening(o));
-        out.bag = bag ? at(bag) : null;
-      } else if (cur.id === 'security') {
-        const cfg = ap.security;
-        const panel = list.find((o) => o.type === 'Container' && o.depth === 40);
-        if (panel && panel.alpha === 1 && panel.scale === 1) {
-          const bad = new Set(cfg.items.filter((i) => i.type === 'forbidden').map((i) => i.sprite));
-          const item = panel.list.find((o) => o.texture && bad.has(o.texture.key) && o.alpha === 1 && !s.tweens.isTweening(o));
-          const bin = panel.list.find((o) => o.texture && o.texture.key === data.get('sprites').roles.bin);
-          if (item && bin) out.move = { from: { x: panel.x + item.x, y: panel.y + item.y }, to: { x: panel.x + bin.x, y: panel.y + bin.y } };
-        }
-      } else if (cur.id === 'boarding') {
-        const key = data.get('sprites').roles.stairs;
-        const stairs = list.find((o) => o.type === 'Container' && o.list[0] && o.list[0].texture && o.list[0].texture.key === key);
-        const mark = list.find((o) => o.type === 'Arc' && o.radius === 60);
-        if (stairs && mark && !s.tweens.isTweening(stairs)) out.move = { from: at(stairs), to: at(mark) };
-      } else if (cur.id === 'gate') {
-        const c = cur.o.getCenter();
-        out.door = { x: c.x, y: c.y };
-      }
-      return out;
-    });
+    const st = await airportState(game);
     if (st.error) return st.error;
     if (st.id === 'checkin') {
       for (const p of st.people) await game.tap(p.x, p.y);
@@ -174,10 +214,3 @@ export const PLAYERS = {
   },
 };
 
-function leverHandle(game) {
-  return game.run((R) => {
-    const lever = R.scene().lever;
-    const h = lever.root.list.find((o) => o.type === 'Container');
-    return h ? { x: h.x, y: h.y, value: lever.value } : null;
-  });
-}

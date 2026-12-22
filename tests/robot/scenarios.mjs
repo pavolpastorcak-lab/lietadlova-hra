@@ -1,0 +1,27 @@
+// Zoznam scenárov. weight = približný čas (s), dlhšie sa púšťajú prvé. save null = úplne nová hra.
+// season: ?season= (predvolene none, aby výsledok nezávisel od dátumu), sw: nechať service worker.
+import * as trips from './trips.mjs';
+import * as shop from './shop.mjs';
+import { offline } from './offline.mjs';
+import { OLD_SAVES, save5 } from './saves.mjs';
+
+const home = save5();
+const inLondon = save5({ location: 'lon', fuel: 1500 });
+const inParis = save5({ location: 'par', fuel: 1500 });
+
+export const SCENARIOS = [
+  { name: 'londyn', weight: 30, save: home, run: trips.londyn },
+  { name: 'nova-hra', weight: 25, save: null, run: trips.novaHra },
+  { name: 'zahranicie-tam', weight: 35, save: inLondon, run: trips.zahranicieTam },
+  { name: 'zahranicie-domov', weight: 35, save: inParis, run: trips.zahranicieDomov },
+  { name: 'mapa', weight: 45, save: trips.mapSave, run: trips.mapa },
+  { name: 'chyby', weight: 60, save: trips.childSave, run: trips.chyby },
+  { name: 'domov', weight: 25, save: home, run: trips.domov },
+  { name: 'vianoce-ano', weight: 30, save: home, season: 'xmas', run: trips.vianoceAno },
+  { name: 'vianoce-nie', weight: 30, save: home, run: trips.vianoceNie },
+  { name: 'palivo', weight: 10, save: shop.tankSave(0), run: shop.palivo },
+  { name: 'hangar', weight: 25, save: shop.hangarSave, query: shop.hangarStart, run: shop.hangar },
+  { name: 'stare-save', weight: 12, save: OLD_SAVES[0].stary, run: shop.stareSave },
+  { name: 'hadanky', weight: 20, save: home, query: shop.puzzleStart, run: shop.hadanky },
+  { name: 'offline', weight: 50, save: home, sw: true, run: offline },
+];

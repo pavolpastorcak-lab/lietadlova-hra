@@ -1,0 +1,143 @@
+// Jazda hrou: hrá scénu za scénou, kým nedôjde na cieľovú, a kontroly po lete.
+import { PLAYERS } from './play.mjs';
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const STALL_MS = 15000;          // hra nekreslí snímky (skutočný čas)
+const LOAD_MS = 60000;           // načítanie hry (skutočný čas)
+
+// Strop herného času na scénu (s) a kam smie scéna prejsť.
+const SCENES = {
+  Map: { sec: 40, next: ['Airport'] },
+  Airport: { sec: 120, next: ['Apron', 'Takeoff'] },
+  Apron: { sec: 60, next: ['Takeoff'] },
+  Takeoff: { sec: 40, next: ['Flight'] },
+  Flight: { sec: 100, next: ['Touchdown'] },
+  Touchdown: { sec: 60, next: ['Landing'] },
+  Landing: { sec: 60, next: ['Payout'] },
+  Payout: { sec: 30, next: ['Hangar'] },
+  Hangar: { sec: 30, next: ['Map'] },
+};
+
+export class RobotFail extends Error {
+  constructor(scene, message) { super(message); this.scene = scene; }
+}
+
+export const readSave = (game) => game.run(async (R) => { await R.load(); return JSON.parse(JSON.stringify(R.mods.save.get())); });
+
+// Počká (skutočný čas), kým fn v stránke nevráti niečo pravdivé, a vráti to.
+export async function until(game, fn, arg, what, ms = 20000) {
+  const start = Date.now();
+  for (;;) {
+    const value = await game.run(fn, arg);
+    if (value) return value;
+    if (Date.now() - start > ms) throw new RobotFail((await game.snap()).scene, `nedočkal som sa: ${what}`);
+    await sleep(30);
+  }
+}
+
+// Moduly hry pre čítanie stavu (po obnovení stránky ich treba načítať znova).
+const loadMods = (game) => game.run(async (R) => { await R.load(); });
+
+// Počká na scénu (po načítaní alebo obnovení stránky).
+export async function waitScene(game, scene, ms = LOAD_MS) {
+  const start = Date.now();
+  while (Date.now() - start < ms) {
+    const s = await game.snap();
+    if (s.scene === scene && !s.going) { await loadMods(game); return s; }
+    await sleep(30);
+  }
+  throw new RobotFail('Preload', `hra sa nedostala na scénu ${scene} do ${ms / 1000} s`);
+}
+
+// Hrá od aktuálnej scény, kým nenastane scéna `to`. Voľby:
+//   hook(scene): pred každým krokom hráča; ak vráti true, hráč tento krok vynechá (zlé ťuky, sledovanie).
+//   next: { Scena: [povolené ďalšie] } navyše k bežným.
+// Výsledky (časy, argumenty a save pri vstupe do scén) sa zbierajú do ctx.
+export async function drive(game, ctx, { to, hook, next = {} }) {
+  let s = await game.snap();
+  for (let i = 0; !SCENES[s.scene] && i < 2000; i++) { await sleep(30); s = await game.snap(); }
+  if (!SCENES[s.scene]) throw new RobotFail('Preload', 'hra sa nespustila');
+  await loadMods(game);
+  let scene = s.scene, since = s.now, waiting = `začiatok scény ${scene}`, lastFrame = -1, frameAt = Date.now();
+  let startGame = s.now;
+  const startReal = Date.now();
+  const finish = () => {
+    ctx.gameSec += (s.now - startGame) / 1000;
+    ctx.realSec += (Date.now() - startReal) / 1000;
+  };
+  while (scene !== to) {
+    s = await game.snap();
+    if (s.frame !== lastFrame) { lastFrame = s.frame; frameAt = Date.now(); }
+    else if (Date.now() - frameAt > STALL_MS) throw new RobotFail(scene, `hra zamrzla (žiadna snímka ${STALL_MS / 1000} s), čakal som: ${waiting}`);
+
+    if (s.scene && s.scene !== scene) {
+      const allowed = [...SCENES[scene].next, ...(next[scene] || [])];
+      if (!allowed.includes(s.scene)) throw new RobotFail(scene, `neočakávaný prechod ${scene} → ${s.scene}`);
+      ctx.log(`  ${scene.padEnd(10)} ${((s.now - since) / 1000).toFixed(1)} s herného času`);
+      await game.up();
+      scene = s.scene;
+      since = s.now;
+      waiting = `začiatok scény ${scene}`;
+      const data = await game.run((R) => { const sc = R.scene(); return sc ? JSON.parse(JSON.stringify(sc.sys.settings.data || {})) : {}; });
+      ctx.entries[scene] = { data, save: await readSave(game) };
+      continue;
+    }
+    if ((s.now - since) / 1000 > SCENES[scene].sec) throw new RobotFail(scene, `prekročený strop ${SCENES[scene].sec} s, čakal som: ${waiting}`);
+    if (!s.scene || s.going) { await sleep(20); continue; }
+    try {
+      if (hook && await hook(scene)) continue;
+      waiting = await PLAYERS[scene](game, ctx) || waiting;
+    } catch (e) {   // scéna sa mohla zmeniť uprostred čítania: rozhodne ďalší snímok
+      if (e instanceof RobotFail) throw e;
+      const now = await game.snap();
+      if (now.scene === scene && !now.going) throw new RobotFail(scene, `${e.message} (čakal som: ${waiting})`);
+    }
+  }
+  finish();
+  await waitScene(game, to);
+}
+
+// Jeden celý let z mapy späť na mapu + kontroly. ctx.to = cieľ, na ktorý sa ťuká.
+export async function flight(game, ctx, { hook } = {}) {
+  await waitScene(game, 'Map');
+  await drive(game, ctx, { to: 'Airport', hook });
+  const before = ctx.entries.Airport.save;
+  const { from, to } = ctx.entries.Airport.data;
+  await drive(game, ctx, { to: 'Hangar', hook });
+  const after = ctx.entries.Hangar.save;
+  const payout = ctx.entries.Payout.data;
+  await drive(game, ctx, { to: 'Map', hook });
+  await checkFlight(game, ctx, { from, to, before, after, payout });
+  return { from, to, before, after, payout };
+}
+
+// Kontroly po lete: mince o výplatu, poloha, palivo o km trasy, rekord, späť na mape bez slučiek.
+export async function checkFlight(game, ctx, { from, to, before, after, payout }) {
+  await game.pause(1500);
+  const now = await readSave(game);
+  const exp = await game.run((R, a) => {
+    const { routes, economy, audio } = R.mods;
+    const f = routes.flight(a.from, a.to);
+    const p = a.args || {};
+    return {
+      pay: economy.payout(p.passengers || 0, p.smiles || 0, p.stars || 0, f.payMult, !!p.quizFirstTry),
+      km: routes.km(a.from, a.to), loops: audio.activeLoops(), scene: R.snap().scene,
+    };
+  }, { from, to, args: payout });
+
+  const route = `${from}-${to}`;
+  const stars = (payout && payout.stars) || 0;
+  const wantBest = Math.max(before.bestStars[route] || 0, stars);
+  const gotBest = after.bestStars[route] || 0;
+  const wantFuel = Math.max(0, before.fuel - exp.km);
+  const { check } = ctx;
+  check(!!payout && payout.passengers > 0, payout
+    ? `${route}: ${payout.passengers} cestujúcich, ${payout.smiles} smajlíkov, ${stars} hviezdičiek, kvíz na prvý pokus: ${payout.quizFirstTry ? 'áno' : 'nie'}`
+    : `${route}: scéna Payout nedostala argumenty`);
+  check(after.coins - before.coins === exp.pay.total, `mince ${before.coins} → ${after.coins}, očakávaný prírastok ${exp.pay.total} (základ ${exp.pay.base} + prepitné ${exp.pay.tip})`);
+  check(after.location === to, `poloha "${after.location}", očakávaná "${to}"`);
+  check(Math.abs(after.fuel - wantFuel) < 1e-6, `palivo ${before.fuel} → ${after.fuel}, trasa ${exp.km} km, očakávané ${wantFuel}`);
+  check(gotBest === wantBest, `rekord hviezdičiek ${route}: ${gotBest}, očakávaný ${wantBest}`);
+  check(exp.scene === 'Map' && now.location === to, `hra je na scéne ${exp.scene}, očakávaná Map`);
+  check(exp.loops === 0, `bežiace zvukové slučky na mape: ${exp.loops}`);
+}

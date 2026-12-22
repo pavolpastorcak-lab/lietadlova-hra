@@ -1,6 +1,6 @@
 // Skript vložený do stránky pred kódom hry (Page.addScriptToEvaluateOnNewDocument). Funkcia sa posiela
 // ako text, preto nesmie používať nič z tohto modulu. Hru nemení: len seed, hodiny, pripravený save
-// a odkaz na inštanciu Phaser.Game na čítanie stavu.
+// a odkaz na inštanciu Phaser.Game na čítanie stavu. Mimo offline scenára sa service worker neregistruje.
 
 export function pageSetup(cfg) {
   // 1) Opakovateľná náhoda (mulberry32).
@@ -11,6 +11,9 @@ export function pageSetup(cfg) {
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
+
+  // Bez registrácie si každý prehliadač nesťahuje celý precache a hlasy (sw = offline scenár).
+  if (!cfg.sw && navigator.serviceWorker) navigator.serviceWorker.register = () => Promise.resolve({});
 
   // 2) Pripravený save: len ak ešte žiadny nie je (obnovenie stránky ho neprepíše).
   if (cfg.save && location.protocol.startsWith('http') && !localStorage.getItem('lietadla.save')) {
@@ -95,9 +98,15 @@ export function pageSetup(cfg) {
   robot.load = async () => {
     if (robot.mods) return;
     const get = (p) => import(new URL(p, document.baseURI).href);
-    const [save, data, economy, routes, audio, board] = await Promise.all([
+    const [save, data, economy, routes, audio, board, season] = await Promise.all([
       'src/systems/save.js', 'src/systems/data.js', 'src/systems/economy.js', 'src/systems/routes.js',
-      'src/systems/audio.js', 'src/scenes/apron/board.js'].map(get));
-    robot.mods = { save, data, economy, routes, audio, board };
+      'src/systems/audio.js', 'src/scenes/apron/board.js', 'src/ui/season.js'].map(get));
+    robot.mods = { save, data, economy, routes, audio, board, season };
+  };
+  // Zoznam naozaj prehratých zvukov (cez ladiaci log audio.js).
+  robot.listen = async () => {
+    await robot.load();
+    robot.played = [];
+    robot.mods.audio.onLog((m) => { if (m.startsWith('hrá ')) robot.played.push(m.slice(4)); });
   };
 }

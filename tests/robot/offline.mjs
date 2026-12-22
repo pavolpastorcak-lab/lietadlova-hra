@@ -1,0 +1,48 @@
+// Offline: service worker nainštaluje cache, sieť sa vypne aj pre neho, stránka sa obnoví a preletí celý let.
+import { flight, readSave, until, waitScene } from './drive.mjs';
+import { PROBE } from './game.mjs';
+
+// Zlyhá požiadavka na cestu, ktorá v cache nie je? (ak prejde, sieť nie je vypnutá a test nič nedokazuje)
+const networkDead = (game) => game.run(async (R, path) => {
+  try { await fetch(path, { cache: 'no-store' }); return false; } catch { return true; }
+}, `./${PROBE}${Date.now()}`);
+
+export async function offline(game, ctx) {
+  ctx.to = 'lon';
+  await waitScene(game, 'Map');
+  const voices = await game.run(async (R) => { await R.load(); return Object.keys(R.mods.data.get('voice')).length; });
+  // Inštalácia cache aj s hlasmi beží v skutočnom čase.
+  await until(game, async () => {
+    const reg = await navigator.serviceWorker.getRegistration();
+    return !!(reg && reg.active && reg.active.state === 'activated' && navigator.serviceWorker.controller);
+  }, null, 'service worker sa nenainštaloval', 90000);
+  const cached = await game.run(async () => {
+    const names = (await caches.keys()).filter((k) => k.startsWith('lietadla-'));
+    const keys = await (await caches.open(names[0])).keys();
+    return { names, total: keys.length, mp3: keys.filter((r) => r.url.endsWith('.mp3')).length };
+  });
+  ctx.check(cached.names.length === 1 && cached.mp3 === voices, `cache ${cached.names.join(', ')}: ${cached.total} súborov, z toho ${cached.mp3} hlasov z ${voices}`);
+
+  if (ctx.server) {
+    ctx.server.close();
+    ctx.log('  server zastavený');
+  } else {
+    ctx.log(`  sieť vypnutá stránke aj service workeru (${await game.cutNetwork()})`);
+  }
+  ctx.check(await networkDead(game), 'sieť je naozaj preč (necachovaná cesta zlyhá)');
+
+  game.responses.length = 0;
+  await game.goto();
+  await waitScene(game, 'Map');
+  ctx.check(await game.run(() => !!navigator.serviceWorker.controller), 'po obnovení stránku obsluhuje service worker');
+  await game.run((R) => R.listen());
+  await flight(game, ctx);
+
+  const direct = game.responses.filter((r) => !r.sw && !/^(blob|data):/.test(r.url) && !r.url.includes(PROBE));
+  ctx.check(game.responses.length > 100 && !direct.length,
+    `${game.responses.length} odpovedí po obnovení, mimo service workera: ${direct.length ? direct.slice(0, 5).map((r) => r.url).join(', ') : 'žiadna'}`);
+  const played = await game.run((R) => R.played);
+  ctx.check(played.length > 0, `offline zazneli zvuky: ${played.length}`);
+  ctx.check(await networkDead(game), 'sieť ostala vypnutá až do konca');
+  ctx.check((await readSave(game)).location === 'lon', 'offline let zapísal polohu');
+}
