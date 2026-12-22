@@ -854,6 +854,84 @@ Inšpirácia: https://atenynadtorysou.sk/ (šikmý pohľad kreslený kódom, ot�
 **Akceptačné kritériá:** mimo sezóny je hra na pixel rovnaká; 31. 12. aj 6. 1. aktívne, 7. 1. a 30. 11. nie (test v Node); teplé mestá bez snehu; po odchode zo scény nič nebeží.
 **Nesmie sa zmeniť:** obtiažnosť, zásahové plochy, výplata, save.
 
+## Balík 1, zvyšok: T1 a T2 (briefy architekta 2026-12-22)
+Idú po jednej: **T1a → T1b → T2a → T2b → T2c**. Od T1b platí pre každú ďalšiu úlohu: pred commitom musí prejsť `node tests/robot/run.mjs` aj `node tests/audio.test.mjs`. Na testovaciu adresu nahráva architekt raz na konci.
+
+## [ ] T1a: Testovací robot, jeden celý let
+**Cieľ:** Jeden príkaz `node tests/robot/run.mjs` spustí hru v Chrome bez okna, odohrá celý let Bratislava → Londýn ako dieťa (skutočné dotyky) a povie OK alebo kde a prečo sa zasekol.
+
+**Súbory:** nové `tests/robot/` (napr. `cdp.mjs` spojenie s prehliadačom, `run.mjs` server + spustenie + správa, `play.mjs` ako hrať jednotlivé scény), `.gitignore` (výstup robota), docs. **Žiadny súbor hry sa nemení**, `CACHE_VERSION` sa nezvyšuje.
+
+**Zadanie:**
+- **Bez závislostí:** žiadny `package.json`, `node_modules`, Playwright. Node 26 má `fetch` aj `WebSocket`, nainštalovaný Chrome (záložne Edge) sa ovláda cez DevTools protokol. Statický server je v robotovi (`node:http`, voľný port).
+- **Izolácia:** pri každom behu nový dočasný profil prehliadača (po behu zmazať), `--mute-audio`, okno 1280×800. Robot zatvára len procesy, ktoré sám spustil.
+- **Prístup k hre len na čítanie, bez zásahu do hry:** skript vložený pred načítaním stránky (`Page.addScriptToEvaluateOnNewDocument`) obalí `Phaser.Game`, aby si zapamätal inštanciu; moduly sa čítajú cez `import('./src/systems/save.js')` v stránke (tá istá inštancia ako v hre). Číta aktívnu scénu, polohy objektov, správnu odpoveď (stojisko, kvíz, zakázaná vec, riešenie hádanky cez `board.js`).
+- **Hranie len skutočnými udalosťami** (`Input.dispatchTouchEvent`, dotykový režim zapnutý) na súradniciach plátna. Nikdy nevolá funkcie scén ani nemení save počas hrania.
+- **Rýchlosť:** voľba `--speed=N` zrýchli čas stránky (hodiny, `requestAnimationFrame`, časovače). Predvolené zrýchlenie zvoľ tak, aby beh bol spoľahlivý; `--speed=1` = skutočný čas. `--seed=N` nastaví `Math.random`, seed sa vypíše, aby sa chyba dala zopakovať. `--show` otvorí okno. `--url=…` testuje hotovú adresu namiesto lokálneho servera.
+- **Zlyhanie:** strop času na každú scénu; vypíše scénu, čo robot čakal, seed, chyby z konzoly, výnimky, odpovede 404, a uloží snímku obrazovky do `tests/robot/out/` (v `.gitignore`). Návratový kód 1.
+- **Kontroly po lete:** mince stúpli presne o výplatu (`economy.payout` z argumentov scény), `location` = `lon`, palivo kleslo o km trasy (min. 0), `bestStars` zapísané, hra je späť na mape, žiadna výnimka ani 404, po návrate na mapu nehrá žiadna slučka.
+
+**Akceptačné kritériá:** 5 behov po sebe s rôznym seedom prejde; jeden beh s `--speed=1` prejde; keď sa zámerne pokazí hra (dočasne, bez commitu), robot skončí s kódom 1 a zrozumiteľnou správou. `git diff` neukazuje žiadny súbor mimo `tests/`, `docs/`, `.gitignore`. Súbory pod 300 riadkov.
+
+## [ ] T1b: Robot prejde zvyšok hry a offline
+**Cieľ:** Robot pokryje aj časti, ktoré jeden let neprejde, a overí, že hra funguje bez internetu.
+
+**Súbory:** `tests/robot/` (scenáre oddelene, napr. `scenarios.mjs`), `tests/precache.test.mjs`, docs. Súbory hry sa menia len vtedy, keď robot nájde chybu; malú opravu urob a opíš, väčšiu len nahlás architektovi.
+
+**Zadanie:** Scenáre môžu štartovať z pripraveného save (zapísaný do `localStorage` pred načítaním hry), potom sa hrá už len dotykmi. `--only=nazov` spustí jeden.
+1. **Zahraničie:** let z Londýna do iného mesta a potom do Bratislavy (cudzie hlásenia, pristátie bez kvízu).
+2. **Palivo:** oranžová kvapka → tankovanie na mape → mince ubudli podľa `economy.refuel` → odlet.
+3. **Hangár:** kúpa každého druhu upgradu a nového lietadla, prepnutie lietadla; bez mincí sa nekúpi nič.
+4. **Veľká mapa:** glóbus, posun prstom, let na mesto, ktoré je len na mape `svet`.
+5. **Hádanky a letisko:** všetky levely z `puzzles.json` cez `?scene=Apron&level=…&next=Map`.
+6. **Chyby dieťaťa:** zlé ťuky (stojisko, kvíz, kufor mimo pásu), pustenie páky, náhodné ťukanie v každej scéne, domov uprostred letu. Hra sa nesmie zaseknúť.
+7. **Vianoce:** jeden let s `?season=xmas` a jeden s `?season=none`.
+8. **Starý save:** vzorka save verzie 1 až 4 sa načíta, mince ostanú.
+9. **Offline:** service worker sa nainštaluje, potom sa sieť vypne (aj pre service worker), stránka sa načíta znova a prejde celý let.
+- `tests/precache.test.mjs`: každý súbor v `PRECACHE` existuje a každý `src/**/*.js`, `data/*.json` a sprite z dát v ňom je.
+- Na konci tabuľka: scenár, OK / CHYBA, čas.
+
+**Akceptačné kritériá:** `node tests/robot/run.mjs` prejde všetko 2× po sebe, do 10 minút. Nájdené chyby hry sú vypísané v PROGRESS.
+
+## [ ] T2a: Rodičovský kútik, záloha a obnova
+**Cieľ:** Paľo podrží prst 3 s na počítadle mincí na mape, otvorí sa stránka pre rodiča. Dá sa v nej uložiť postup do súboru a obnoviť ho.
+
+**Súbory:** `src/systems/input.js` (podržanie), `src/scenes/Map.js` (napojenie), nové `src/ui/parent/` (stránka), nový `src/systems/backup.js`, `src/systems/save.js`, `index.html` alebo CSS, `sw.js`, robot, docs. **Plán najprv pošli architektovi.**
+
+**Zadanie:**
+- **Podržanie:** `ev.onHoldIn(rect, ms, cb)` v `input.js`. Zruší sa pustením alebo odchodom prsta z plochy (nie drobným chvením). Po otvorení sa už nevyšle ťuk. Krátky ťuk a posun mapy sa nemenia. **Len na mape**, v ostatných scénach nie. Počas držania žiadny nápadný efekt, aby to syna nelákalo. Dĺžka je v dátach.
+- **Stránka** je HTML vrstva nad hrou (text je tu v poriadku, je pre dospelého), veľké tlačidlá, slovensky, tlačidlo Späť. Kým je otvorená, hra stojí a nereaguje na dotyk.
+- **Uložiť zálohu:** súbor `lietadla-zaloha-RRRR-MM-DD.json` cez Blob a `<a download>`, funguje offline. Obsah `{ app: "lietadla", backupVersion: 1, created, save, extra }`, kde `extra` sú ďalšie kľúče hry zo zoznamu na jednom mieste (`lietadla.settings`, `lietadla.stats`, prídu v T2b a T2c; keď chýbajú, nič sa nedeje). Zobraz dátum poslednej zálohy.
+- **Obnoviť zo súboru:** výber súboru → kontrola → súhrn (mince, lietadlá, miesto, dátum zálohy) vedľa dnešného stavu → potvrdenie. Pred prepísaním sa dnešný stav odloží do `lietadla.save.pred-obnovou` a tlačidlo „Vrátiť späť" ho vráti. Po obnove sa mapa načíta nanovo.
+- Kontrola ide tou istou cestou ako `load` (migrácie + orezanie; vyčleň spoločnú funkciu, správanie `load` sa nemení). Zlý súbor, cudzí JSON, novší `saveVersion` alebo nezmyselné hodnoty (mince nie sú konečné nezáporné číslo) = zrozumiteľná veta a **dnešný postup ostane nedotknutý**.
+- `saveVersion` ostáva 5. Záloha z ostrej adresy sa má dať obnoviť na testovacej.
+
+**Akceptačné kritériá:** Node test zálohy (tam a späť, starý save v1, poškodený súbor, novšia verzia, záporné mince); robot: podržanie 3 s otvorí, 1 s neotvorí, ťuk a posun mapy fungujú, export → zmena → obnova → rovnaký save, Späť vráti hru.
+**Nesmie sa zmeniť:** formát save, výplata, ovládanie mapy, ostatné scény.
+
+## [ ] T2b: Hlasitosti v rodičovskom kútiku
+**Cieľ:** Dva posuvníky: Hlasy a Zvuky (efekty + motor, `sfx_*`). Predvolene 100 % = presne ako dnes.
+
+**Súbory:** nový `src/systems/settings.js` (kľúč `lietadla.settings`), `src/systems/audio.js`, `src/ui/parent/`, `Preload.js`, `tests/audio.test.mjs`, `sw.js`, docs.
+
+**Zadanie:** Dve spoločné zosilnenia v `audio.js` (hlas, sfx) medzi zdrojom a výstupom; vzniknú nanovo aj po `resetCtx`. Zmena platí hneď, aj pre bežiacu slučku. Hlasitosti kľúčov z `voice.json` a `setVolume` slučiek fungujú ďalej (násobia sa). Po pustení posuvníka krátka ukážka (hlas alebo efekt). Uloží sa a platí po reštarte; poškodené nastavenia = predvolené. `audio.init` sa zavolá už v `Preload`, aby zvuky fungovali aj na mape pred prvým letom (dnes tam `st_fuel_need` mlčí).
+**Akceptačné kritériá:** audio test rozšírený (0 % = zosilnenie 0, 100 % = bez zmeny, nový kontext zachová nastavenie); robot prejde; nastavenia sú v zálohe z T2a.
+**Nesmie sa zmeniť:** poradie, prerušovanie a načítavanie hlasov (oprava R5a).
+
+## [ ] T2c: Prestávka a prehľad hrania
+**Cieľ:** Paľo vidí, koľko syn hrá, a môže zapnúť pokojnú prestávku po X letoch. Predvolene je **vypnutá**.
+
+**Súbory:** nový `src/systems/stats.js` (kľúč `lietadla.stats`), nová scéna `src/scenes/Rest.js`, `settings.js`, `src/ui/parent/`, `Hangar.js`/`Map.js` (vstup do prestávky), `Payout.js` (započítanie letu), `main.js`, `data/` (čísla), `voice.json`, `sw.js`, robot, docs. **Plán najprv pošli architektovi.**
+
+**Zadanie:**
+- **Prehľad:** lety a minúty dnes, za posledných 7 dní (jednoduché stĺpce) a spolu, počet navštívených miest z celkového počtu, „počíta sa od <dátum>". Čas sa ráta len keď je hra viditeľná, zapisuje sa priebežne (najviac raz za 15 s a pri skrytí). Drží sa 60 dní. Deň podľa miestneho času.
+- **Prestávka:** v kútiku „po 3 / 5 / 8 letoch / vypnutá" a „na 5 / 10 / 20 minút". Po dolietaní X letov sa pri návrate na mapu (nikdy uprostred slučky, mince sú už pripísané) ukáže pokojná nočná scéna: spiace lietadlo, hviezdy, hlas `st_rest` „Lietadielko si teraz oddýchne. Oddýchni si aj ty." Žiadne odpočítavanie, nič sa nestráca. Po uplynutí svitá a ťukom na lietadlo sa pokračuje.
+- Prestávka prežije zatvorenie hry (uložený čas konca). Zmena hodín ju nesmie predĺžiť nad nastavenú dĺžku. Keď sa aspoň takú dobu nehrá, počítadlo letov sa vynuluje samo. Rodič ju skončí podržaním 3 s na rovnakom mieste, kde sú na mape mince.
+- `st_rest.mp3` dodá architekt, dovtedy ticho.
+
+**Akceptačné kritériá:** Node testy (dni, polnoc, 60 dní, posun hodín, vynulovanie); robot s prestávkou po 1 lete (nastavenie v `localStorage`): scéna sa ukáže, po obnovení stránky trvá, po uplynutí času pustí ďalej, rodič ju vie zrušiť; s vypnutou prestávkou je hra bez zmeny.
+**Nesmie sa zmeniť:** save, výplata, slučka letu.
+
 ## Odložené nápady
 - **Suveníry do zbierky** (namiesto albumu pohľadníc): originálny suvenír ako odmena za vzdialenú destináciu. Neskôr, treba kresby alebo Magnific.
 - **Želania cestujúcich:** zatiaľ nie. Ak by každý zo 6 cestujúcich chcel inam, rozhodovanie je pre 6-ročného ťažké; systém treba najprv doladiť (napr. jedno spoločné želanie na let).
