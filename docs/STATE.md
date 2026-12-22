@@ -44,7 +44,7 @@ Minihry ostávajú ako sú, priorita je obsah a progres.
 4. Po každej úlohe Paľovi návod na test (pravidlo 11; server `hra-worktree` port 8090 v `.claude/launch.json`).
 
 ## Trvalé pravidlá od Paľa
-- **Od 2026-12-22 platí samostatný režim** (CLAUDE.md): balíky úloh, strop kreditov na balík, jeden test na konci. Žiadny balík zatiaľ nie je schválený.
+- **Od 2026-12-22 platí samostatný režim** (CLAUDE.md): balíky úloh, strop kreditov na balík, jeden test na konci. **Balík 1** (strop 500 kreditov, minuté 0): V1 Vianoce (termín 24. 12.), prototyp 3D letiska, testovací robot, záloha postupu.
 - Magnific (hlasy, sfx, obrázky) len v rámci stropu schváleného balíka, inak po schválení dávky. Hlas: Katarína Horváthová (id 357), eleven_v4; obrázky Nano Banana 2.1 + remove_background, štýl „Cute children's drawing style, thick black marker outline…"; orezanie skriptom trim.ps1 cez PowerShell tool.
 - Merge do master a push len na výslovné „zlúč do master" / „zverejni" (postup: docs/NASADENIE.md, časť C).
 - Na tablete nikdy neradiť mazanie údajov stránky (zmaže save).

@@ -831,25 +831,28 @@ Test: zmena dňa (západ slnka) funguje; počasie v severnej Afrike slnečné (p
 - **11c Živé letisko:** v pozadí letiska **len občas** vzlietne iné lietadlo (nie vozíky, žiadny ruch). Zmena počasia a prechod do noci po určitom čase hrania nadväzuje na 11b.
 - **11d Vlastné sfarbenie lietadla:** v hangári 5 farieb trupu (odtieň cez kód), uložené v save, bez vplyvu na hru.
 
-## Návrhy architekta 2026-12-22 (ČAKAJÚ na rozhodnutie Paľa, nezačínať)
-Veľkosť: S = 1 úloha, M = 2–3, L = 4 a viac. Paľo ešte pošle vlastné nápady, potom sa z oboch zloží plán.
+## Rozhodnutia o návrhoch (Paľo 2026-12-22)
+Schválené: N1 Vianoce, N2 testovací robot a testovacia adresa, N3 záloha postupu, N5 pamiatky pri pristátí, N6 zvláštne lety, N9 umývanie a odmrazovanie, N10 riadiaca veža, N11 (len váženie kufrov), N14 budovanie letiska. N13 rodičovský kútik: najprv vysvetliť.
+**Zamietnuté, nenavrhovať znova:** N4 pas s pečiatkami, N7 synov hlas ako pilot, N8 lietadlo podľa novej kresby, N12 zaujímavosti o krajinách (aj N11 písmená a počítanie).
 
-| # | Nápad | Veľkosť |
-|---|---|---|
-| N1 | Zima a Vianoce: sneh, stromček na letisku, darčeky medzi kuframi (podľa dátumu) | S–M |
-| N2 | Testovací robot, ktorý prejde celú hru, a testovacia adresa s vlastným save a cache | M |
-| N3 | Záloha postupu do súboru | S |
-| N4 | Pas s pečiatkami za každú krajinu | M |
-| N5 | Pamiatky pri pristátí (Eiffelovka, pyramídy, Big Ben) | M |
-| N6 | Zvláštne lety (zvieratá do zoo, futbalisti, lieky) | M |
-| N7 | Synov hlas ako pilot | S |
-| N8 | Lietadlo podľa novej synovej kresby | S |
-| N9 | Umývanie a odmrazovanie lietadla prstom | S–M |
-| N10 | Riadiaca veža: navádzanie lietadiel na dráhy, bez zrážok | M |
-| N11 | Písmená a počítanie: názov mesta, váženie kufrov | M |
-| N12 | Jedna zaujímavosť o krajine hlasom po pristátí | S–M |
-| N13 | Rodičovský kútik: zvuk, prestávka po pár letoch, záloha | M |
-| N14 | Budovanie letiska (= úloha 10) | L |
+Paľove nápady: 3D alebo šikmý pohľad na domovské letisko s otáčaním a približovaním a jeho rozširovanie (parkoviská, terminály, stojiská, dráha, zostupové svetlá, hangáre, hasiči, cisterny, schody, nástupné rukávy, vlastný názov, kapacita, krajina v pozadí, prípadne aktuálne počasie); nové lietadlá od malých po veľké bez synových spritov; ťažšie a pestrejšie vyberanie vecí z kufrov (dnešné syna nudí); čas letu a rýchlosť po pristátí; výber parkovného potiahnutím cez zaparkované autá. Ovládanie dotykom na tablete ostáva. Syna baví: lietanie, letisko a minihry, nakupovanie a lietadlá.
+Inšpirácia: https://atenynadtorysou.sk/ (šikmý pohľad kreslený kódom, otáčanie po 90°, počasie z Open-Meteo). Len princíp, nič sa nepreberá.
+
+**Balík 1, strop 500 kreditov:** V1 Vianoce, potom prototyp 3D letiska, testovací robot, záloha postupu.
+
+## [ ] V1: Vianoce a zima (balík 1, TERMÍN 24. 12.)
+**Cieľ:** Od 1. 12. do 6. 1. hra vyzerá vianočne. Potom sa to samo vypne.
+
+**Súbory:** `data/sprites.json` (`fx.season`), nový `src/ui/season.js` (dátum, sneh), `src/scenes/Airport.js` + `src/scenes/airport/bags.js`/`shapes.js`, `Takeoff.js`, `Touchdown.js`, `Flight.js`, `src/systems/data.js`, `sw.js`, docs.
+
+**Zadanie:**
+- `fx.season.xmas`: `from: "12-01"`, `to: "01-06"` (rozsah cez Nový rok), čísla snehu, pozícia stromčeka, podiel darčekov. `season.active()` podľa dátumu zariadenia; `?season=xmas` / `?season=none` na test.
+- **Sneh** (jeden `Graphics`, max 60 vločiek, pomalý, bez zvuku) pri vzlete, v lete a pri pristátí. Len v mestách so zemepisnou šírkou aspoň 43° a kde podľa dát neprší (hlas hovorí „prší", dážď ostáva). Pri vzlete rozhoduje mesto odletu, v lete a pri pristátí cieľ. Vločky nesmú pripomínať zberateľné hviezdičky ani ich zakryť. Biely pás na okraji trávy pri dráhe kódom.
+- **Stromček** na letisku pri termináli, blikajúce svetielka kódom, nezakrýva stanice ani zásahové plochy.
+- **Darčeky:** približne tretina kufrov pri páse vyzerá ako darček s mašľou. Ovládanie, veľkosť, pravidlá a výplata ako pri kufroch.
+- Sprity dodá architekt: `env_vianoce_stromcek` (výška 256), `bag_darcek_cerveny`, `bag_darcek_modry` (128). Dovtedy záložný tvar.
+**Akceptačné kritériá:** mimo sezóny je hra na pixel rovnaká; 31. 12. aj 6. 1. aktívne, 7. 1. a 30. 11. nie (test v Node); teplé mestá bez snehu; po odchode zo scény nič nebeží.
+**Nesmie sa zmeniť:** obtiažnosť, zásahové plochy, výplata, save.
 
 ## Odložené nápady
 - **Suveníry do zbierky** (namiesto albumu pohľadníc): originálny suvenír ako odmena za vzdialenú destináciu. Neskôr, treba kresby alebo Magnific.
