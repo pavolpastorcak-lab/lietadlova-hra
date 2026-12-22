@@ -3,6 +3,7 @@
 import * as trips from './trips.mjs';
 import * as shop from './shop.mjs';
 import { offline } from './offline.mjs';
+import { kutik, zaloha, backupSave } from './parent.mjs';
 import { OLD_SAVES, save5 } from './saves.mjs';
 
 const home = save5();
@@ -23,5 +24,7 @@ export const SCENARIOS = [
   { name: 'hangar', weight: 25, save: shop.hangarSave, query: shop.hangarStart, run: shop.hangar },
   { name: 'stare-save', weight: 12, save: OLD_SAVES[0].stary, run: shop.stareSave },
   { name: 'hadanky', weight: 20, save: home, query: shop.puzzleStart, run: shop.hadanky },
+  { name: 'kutik', weight: 25, save: home, run: kutik },
+  { name: 'zaloha', weight: 20, save: backupSave, run: zaloha },
   { name: 'offline', weight: 50, save: home, sw: true, run: offline },
 ];

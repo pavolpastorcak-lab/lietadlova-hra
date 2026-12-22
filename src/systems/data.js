@@ -1,7 +1,7 @@
 // Načítanie a validácia JSON dát z data/. Obsah hry je len tu, nie v kóde.
 import { validateLevel } from '../scenes/apron/board.js';
 
-const KEYS = ['destinations', 'planes', 'airport', 'flights', 'economy', 'voice', 'sprites', 'puzzles'];
+const KEYS = ['destinations', 'planes', 'airport', 'flights', 'economy', 'voice', 'sprites', 'puzzles', 'parent'];
 
 // Povinné polia pre položky (pole = zoznam položiek, objekt = priamo).
 const REQUIRED = {
@@ -210,6 +210,8 @@ export function collect(scene) {
       if (!hp || !hp[k] || hp[k][f] === undefined) errors.push(`sprites.hangarPanels.${k}: chýba "${f}"`);
     });
   });
+  const pa = store.parent;   // rodičovský kútik; chýbajúce meno lietadla nie je chyba (ukáže sa id)
+  if (!pa || !(pa.holdMs > 0) || typeof pa.planeNames !== 'object') errors.push('parent: chýba holdMs (> 0) alebo planeNames');
   checkPuzzles(store.puzzles, store.flights, errors);
   checkMaps(store.destinations, store.sprites, errors);
   checkWeather(store.destinations, store.sprites, errors);

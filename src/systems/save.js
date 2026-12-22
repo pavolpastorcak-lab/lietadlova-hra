@@ -1,7 +1,7 @@
 // Uloženie hry v localStorage so saveVersion a migráciami.
 // Poškodený save sa nemaže: odloží sa do lietadla.save.bak a hra začne odznova.
 
-const KEY = 'lietadla.save';
+export const KEY = 'lietadla.save';
 const BAK = KEY + '.bak';
 export const SAVE_VERSION = 5;
 
@@ -51,29 +51,35 @@ function migrate(s) {
   return s;
 }
 
+// Save ľubovoľnej verzie → aktuálny tvar: predvolené hodnoty, migrácie, orezanie. Nič nezapisuje
+// (používa ju load aj obnova zo zálohy). Mení vnorené objekty vstupu; na nečitateľnom vstupe vyhodí chybu.
+export function normalize(s, data) {
+  if (!s || typeof s.saveVersion !== 'number') throw new Error('chýba saveVersion');
+  const def = defaults(data);
+  const out = { ...def, ...migrate(s) };
+  // Chýbajúci kľúč upgradu (alebo celé lietadlo) sa doplní na 0, stupne mimo dát sa orežú.
+  data.planes.forEach((p) => {
+    const sp = out.planes[p.id] = { ...def.planes[p.id], ...(out.planes[p.id] || {}) };
+    ['capacity', 'range', 'engine'].forEach((k) => { sp[k] = Math.min(Math.max(0, sp[k] | 0), p[k].length - 1); });
+  });
+  const ids = data.planes.map((p) => p.id);
+  if (!ids.includes(out.activePlane)) out.activePlane = ids[0];
+  out.owned = (Array.isArray(out.owned) ? out.owned : []).filter((id) => ids.includes(id));
+  if (!out.owned.includes(out.activePlane)) out.owned.push(out.activePlane);
+  const mx = maxFuel(data, out.planes, data.planes.find((p) => p.id === out.activePlane));
+  out.fuel = typeof out.fuel === 'number' ? Math.min(Math.max(0, out.fuel), mx) : mx;
+  if (!data.destinations.some((d) => d.id === out.location)) out.location = 'bts';
+  if (!out.bestStars || typeof out.bestStars !== 'object') out.bestStars = {};
+  return out;
+}
+
 export function load(data) {
   let raw = null;
   try { raw = localStorage.getItem(KEY); } catch (e) { console.warn('[save] localStorage nedostupný', e); }
 
   if (raw) {
     try {
-      const s = JSON.parse(raw);
-      if (!s || typeof s.saveVersion !== 'number') throw new Error('chýba saveVersion');
-      const def = defaults(data);
-      state = { ...def, ...migrate(s) };
-      // Chýbajúci kľúč upgradu (alebo celé lietadlo) sa doplní na 0, stupne mimo dát sa orežú.
-      data.planes.forEach((p) => {
-        const sp = state.planes[p.id] = { ...def.planes[p.id], ...(state.planes[p.id] || {}) };
-        ['capacity', 'range', 'engine'].forEach((k) => { sp[k] = Math.min(Math.max(0, sp[k] | 0), p[k].length - 1); });
-      });
-      const ids = data.planes.map((p) => p.id);
-      if (!ids.includes(state.activePlane)) state.activePlane = ids[0];
-      state.owned = (Array.isArray(state.owned) ? state.owned : []).filter((id) => ids.includes(id));
-      if (!state.owned.includes(state.activePlane)) state.owned.push(state.activePlane);
-      const mx = maxFuel(data, state.planes, data.planes.find((p) => p.id === state.activePlane));
-      state.fuel = typeof state.fuel === 'number' ? Math.min(Math.max(0, state.fuel), mx) : mx;
-      if (!data.destinations.some((d) => d.id === state.location)) state.location = 'bts';
-      if (!state.bestStars || typeof state.bestStars !== 'object') state.bestStars = {};
+      state = normalize(JSON.parse(raw), data);
     } catch (e) {
       console.warn('[save] poškodený save, odkladám do .bak', e);
       try { localStorage.setItem(BAK, raw); } catch (_) { /* nič */ }
@@ -86,8 +92,14 @@ export function load(data) {
   return state;
 }
 
+// Zámok zápisov: po obnove zo zálohy drží pamäť hry ešte starý postup a nesmie ním prepísať obnovený.
+// Platí do obnovenia stránky. Musia ho rešpektovať aj zápisy lietadla.settings a lietadla.stats.
+let locked = false;
+export function lockWrites(on) { locked = !!on; }
+export const writesLocked = () => locked;
+
 export function save() {
-  if (!state) return;
+  if (!state || locked) return;
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { console.warn('[save] zápis zlyhal', e); }
 }
 

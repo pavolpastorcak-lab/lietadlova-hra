@@ -22,6 +22,7 @@ export async function openGame(browser, { url, own = true, seed, speed, save, se
   const responses = [];   // { url, sw } – či odpoveď prišla zo service workera
   const requests = new Map();
   let fatal = null;       // zlyhané načítanie, po ktorom scenár nemá čo robiť (netfail.mjs)
+  let chooser = null;     // posledný otvorený výber súboru
   const stopOn = (u, why, type) => {
     const f = fatal || u.includes(PROBE) ? null : loadFail(u, why, { base: url, own, type });
     if (f) fatal = Object.assign(f, { clean: !problems.length });   // clean = predtým nebola iná chyba
@@ -48,6 +49,7 @@ export async function openGame(browser, { url, own = true, seed, speed, save, se
     }
     if (workers.has(sid)) workerEvent(method, p, sid);
     if (sid !== sessionId) return;
+    if (method === 'Page.fileChooserOpened') chooser = p;
     if (method === 'Runtime.exceptionThrown') {
       const d = p.exceptionDetails;
       problems.push(`výnimka: ${(d.exception && d.exception.description) || d.text}`);
@@ -158,6 +160,11 @@ export async function openGame(browser, { url, own = true, seed, speed, save, se
     rect = null;
     fingers.clear();
     await navigate(q);
+    await waitFresh();
+  }
+
+  // Počká na novú stránku (stará má značku __stara).
+  async function waitFresh() {
     for (let i = 0; i < 1000; i++) {
       try { if (await run(() => !window.__stara && !!window.__robot)) return; } catch (e) {
         if (e instanceof LoadFail) throw e;   // inak: stránka sa práve mení
@@ -165,6 +172,44 @@ export async function openGame(browser, { url, own = true, seed, speed, save, se
       await sleep(10);
     }
     throw new Error('stránka sa po obnovení neozvala');
+  }
+
+  // Obnovenie, ktoré spustí sama hra (napr. tlačidlom): action ho vyvolá.
+  async function reloadBy(action) {
+    await run(() => { window.__stara = true; });
+    rect = null;
+    fingers.clear();
+    await action();
+    await waitFresh();
+  }
+
+  // Ťuk na HTML prvok (stránka pre rodiča). Zlyhá, keď prvok nie je alebo ho niečo prekrýva.
+  async function tapElement(selector) {
+    const at = await run((R, sel) => {
+      const el = document.querySelector(sel);
+      if (!el) return null;
+      el.scrollIntoView({ block: 'nearest' });
+      const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+      return el.contains(document.elementFromPoint(x, y)) ? { x, y } : null;
+    }, selector);
+    if (!at) throw new Error(`prvok ${selector} sa nedá ťuknúť`);
+    fingers.set(1, at);
+    await dispatch('touchStart');
+    fingers.clear();
+    await dispatch('touchEnd');
+  }
+
+  // Sťahované súbory idú do priečinka `dir`, nie do Stiahnutých súborov používateľa.
+  const downloadsTo = (dir) => browser.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: dir });
+
+  // Ťukne na tlačidlo, ktoré otvára výber súboru, a „vyberie" v ňom súbor `path`.
+  async function chooseFile(selector, path) {
+    await send('Page.setInterceptFileChooserDialog', { enabled: true });
+    chooser = null;
+    await tapElement(selector);
+    for (let i = 0; i < 500 && !chooser; i++) await sleep(10);
+    if (!chooser) throw new Error(`po ťuku na ${selector} sa neotvoril výber súboru`);
+    await send('DOM.setFileInputFiles', { files: [path], backendNodeId: chooser.backendNodeId });
   }
 
   // Vypne sieť stránke aj service workeru (pre --url, kde server zastaviť nejde).
@@ -184,6 +229,7 @@ export async function openGame(browser, { url, own = true, seed, speed, save, se
 
   return {
     problems, warnings, responses, run, snap, pause, down, move, up, palm, palmUp, goto, cutNetwork,
+    reloadBy, tapElement, downloadsTo, chooseFile,
     get touching() { return fingers.has(1); },
     get fatal() { return fatal; },
     // Výnimka skôr, než sa hra vôbec rozbehla (zlý skript alebo dáta).

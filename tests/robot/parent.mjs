@@ -1,0 +1,234 @@
+// Rodičovský kútik: podržanie prsta na počítadle mincí a záloha s obnovou cez stránku pre rodiča.
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { drive, readSave, until, waitScene } from './drive.mjs';
+import { mapPin, tapGlobe } from './play.mjs';
+import { save5 } from './saves.mjs';
+
+const COINS = [1170, 70];
+const RUNNING = 5, PAUSED = 6;   // stavy scény v Phaseri
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+const state = (game) => game.run((R) => {
+  const s = R.game.scene.getScene('Map');
+  return { page: !!document.getElementById('parent-page'), status: s.sys.settings.status,
+    scroll: [Math.round(s.cameras.main.scrollX), Math.round(s.cameras.main.scrollY)] };
+});
+const stored = (game) => game.run(() => localStorage.getItem('lietadla.save'));
+const coinText = (game) => game.run((R) => Number(R.scene().children.list.find((o) => o.type === 'Text' && o.depth === 101).text));
+const exists = (game, selector) => until(game, (R, sel) => !!document.querySelector(sel), selector, `prvok ${selector}`);
+const message = (game, text) => until(game, (R, t) => {
+  const el = document.querySelector('#backup-msg:not([data-videl])');
+  if (!el || !el.textContent.includes(t)) return null;
+  el.setAttribute('data-videl', '1');
+  return el.textContent;
+}, text, `hláška „${text}"`);
+
+// Prst na počítadle mincí s drobným chvením; čísla sú ďaleko od hranice 3 s.
+async function holdCoins(game, ms = 3500) {
+  const [x, y] = COINS;
+  await game.down(x, y);
+  for (let t = 0; t < ms; t += 250) {
+    await game.pause(250);
+    await game.move(x + (t % 500 ? 5 : -5), y);
+  }
+  await game.up();
+}
+
+async function openPage(game) {
+  await holdCoins(game);
+  await exists(game, '#parent-page');
+}
+
+async function closePage(game) {
+  await game.tapElement('#parent-close');
+  await until(game, () => !document.getElementById('parent-page'), null, 'stránka sa zavrela');
+}
+
+// Priečinok pre stiahnuté súbory, po scenári sa zmaže.
+async function withDir(game, fn) {
+  const dir = mkdtempSync(join(tmpdir(), 'lietadla-robot-zaloha-'));
+  try {
+    await game.downloadsTo(dir);
+    await fn(dir);
+  } finally {
+    rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+  }
+}
+
+// Ťukne „Uložiť zálohu" a počká na naozaj stiahnutý súbor.
+async function download(game, dir) {
+  await game.tapElement('#backup-save');
+  for (let i = 0; i < 500; i++) {
+    const name = readdirSync(dir).find((n) => /^lietadla-zaloha-\d{4}-\d{2}-\d{2}\.json$/.test(n));
+    if (name) return { name, path: join(dir, name), file: JSON.parse(readFileSync(join(dir, name), 'utf8')) };
+    await sleep(20);
+  }
+  throw new Error('záloha sa nestiahla');
+}
+
+// Pre offline scenár: z mapy sa kútik otvorí a záloha sa uloží.
+export async function exportCheck(game, ctx) {
+  await withDir(game, async (dir) => {
+    await openPage(game);
+    const { file } = await download(game, dir);
+    ctx.check(file.app === 'lietadla' && JSON.stringify(file.save) === await stored(game), 'kútik a uloženie zálohy fungujú aj bez siete');
+    await closePage(game);
+  });
+}
+
+export async function kutik(game, ctx) {
+  await waitScene(game, 'Map');
+  await withDir(game, async () => {   // keby ťuk cez stránku trafil „Uložiť", súbor neskončí v Stiahnutých
+    const closed = async (what) => {
+      await game.pause(600);
+      const s = await state(game);
+      ctx.check(!s.page && s.status === RUNNING, `${what}: kútik sa neotvoril`);
+    };
+    await game.tap(...COINS);
+    await closed('krátky ťuk na mince');
+    await holdCoins(game, 1000);
+    await closed('podržanie 1 s');
+    await game.down(...COINS);
+    await game.pause(1000);
+    await game.move(870, 230);
+    await game.pause(3000);
+    await game.up();
+    await closed('prst odišiel z počítadla');
+    await game.down(1230, 400);
+    await game.pause(4000);
+    await game.up();
+    await closed('podržanie inde');
+
+    const pin = await mapPin(game, 'lon');
+    const before = await stored(game);
+    await holdCoins(game);
+    await game.pause(800);
+    let s = await state(game);
+    ctx.check(s.page && s.status === PAUSED, 'podržanie 3 s s chvením otvorí kútik, hra stojí a pustenie prsta nič neťukne');
+    await game.tap(pin.x, pin.y);
+    await game.pause(800);
+    s = await state(game);
+    ctx.check(s.page && s.status === PAUSED && await stored(game) === before, 'ťuk cez stránku sa do hry nedostane');
+    await closePage(game);
+    await game.pause(300);
+    ctx.check((await state(game)).status === RUNNING, 'po „Späť do hry" mapa beží');
+
+    await tapGlobe(game);
+    await waitScene(game, 'Map');
+    const pan = async (what, [x1, y1], [x2, y2]) => {
+      const a = (await state(game)).scroll;
+      await game.drag(x1, y1, x2, y2);
+      await game.pause(300);
+      const b = (await state(game)).scroll;
+      ctx.check(String(a) !== String(b), `${what}: kamera ${a} → ${b}`);
+    };
+    await pan('posun mapy funguje', [900, 500], [600, 350]);
+    await game.down(...COINS);
+    await game.move(900, 260);
+    await game.pause(3500);
+    await game.up();
+    await closed('posun začatý na minciach');
+
+    await game.down(1120, 60);
+    await game.move(1150, 80);   // posun vnútri počítadla: mapa sa pohne, podržanie beží
+    await game.pause(3500);
+    await exists(game, '#parent-page');
+    s = await state(game);
+    await game.move(700, 400);
+    await game.up();
+    ctx.check(String((await state(game)).scroll) === String(s.scroll), 'po otvorení už prst mapou nehýbe');
+    await closePage(game);
+    await pan('po zavretí vstup nie je zaseknutý', [600, 350], [900, 500]);
+
+    await tapGlobe(game);
+    await waitScene(game, 'Map');
+    ctx.to = 'lon';
+    await drive(game, ctx, { to: 'Airport' });
+    await game.pause(500);
+    await holdCoins(game);
+    await game.pause(500);
+    ctx.check(!(await game.run(() => document.getElementById('parent-page'))), 'mimo mapy sa kútik neotvorí');
+  });
+}
+
+export const backupSave = save5({
+  coins: 777, location: 'lon', fuel: 1200, bestStars: { 'bts-lon': 7 }, planes: { zelene: { capacity: 2, range: 3, engine: 1 } },
+});
+
+export async function zaloha(game, ctx) {
+  await waitScene(game, 'Map');
+  await withDir(game, async (dir) => {
+    const mine = await stored(game);
+    await openPage(game);
+    const out = await download(game, dir);
+    ctx.check(out.file.app === 'lietadla' && out.file.backupVersion === 1 && JSON.stringify(out.file.save) === mine,
+      `záloha ${out.name} obsahuje dnešný save`);
+    const info = await message(game, out.name);
+    ctx.check(info.includes('by mal byť'), `hláška po uložení netvrdí naisto: „${info}"`);
+    await closePage(game);
+
+    await game.goto({}, save5({ coins: 5 }));   // „zmena": iný postup v hre
+    await waitScene(game, 'Map');
+    const changed = await stored(game);
+    await openPage(game);
+    const foreign = join(dir, 'cudzi.json');
+    writeFileSync(foreign, '{"x":1}');
+    for (const what of ['cudzí súbor', 'ten istý súbor druhýkrát']) {
+      await game.chooseFile('#backup-load', foreign);
+      const text = await message(game, 'Toto nie je záloha');
+      ctx.check(text.includes('V hre sa nič nezmenilo') && await stored(game) === changed, `${what}: odmietnutý, postup ostal`);
+    }
+
+    const table = () => game.run(() => [...document.querySelectorAll('#backup tr')].map((r) => [...r.cells].map((c) => c.textContent).join('|')));
+    const confirm = async (path = out.path) => {
+      await game.chooseFile('#backup-load', path);
+      await exists(game, '#backup-confirm');
+      return table();
+    };
+
+    // Lietadlo, ktoré hra pozná, ale parent.json preň nemá meno (nové lietadlá), a id, ktoré hra nepozná vôbec.
+    const extraPlane = join(dir, 'nove-lietadlo.json');
+    writeFileSync(extraPlane, JSON.stringify({ ...out.file, save: { ...out.file.save, owned: ['zelene', 'zlte', 'ufo'] } }));
+    await game.run((R) => { const list = R.mods.data.get('planes'); list.push({ ...list[0], id: 'zlte' }); });
+    let rows = await confirm(extraPlane);
+    ctx.check(rows.includes('Lietadlá|1: zelené|2: zelené, zlte'), `lietadlo bez mena sa ukáže ako id, neznáme hre vypadne: ${rows[2]}`);
+    await game.tapElement('#backup-cancel');
+    await exists(game, '#backup-load');
+    await game.run((R) => { R.mods.data.get('planes').pop(); });
+
+    rows = await confirm();
+    ctx.check(rows.includes('Mince|5|777') && rows.includes('Miesto|Bratislava|Londýn') && rows.includes('Lietadlá|1: zelené|1: zelené'),
+      `súhrn pred obnovou: ${rows.slice(1).join('  ')}`);
+    ctx.check(await stored(game) === changed, 'pred potvrdením sa nič nezapísalo');
+    await game.tapElement('#backup-cancel');
+    await exists(game, '#backup-load');
+    ctx.check(await stored(game) === changed, '„Zrušiť" nič nezmení');
+    await confirm();   // ten istý súbor znova
+    await game.tapElement('#backup-confirm');
+    await exists(game, '#backup-reload');
+    ctx.check(await stored(game) === mine, 'po obnove je v úložisku rovnaký save ako pred exportom');
+    // Kontrola zámku: hra má v pamäti starý postup, jej zápis nesmie obnovený prepísať.
+    await game.run((R) => R.mods.save.save());
+    const locked = await game.run(() => document.getElementById('parent-close').hidden);
+    ctx.check(await stored(game) === mine && locked, 'do obnovenia stránky hra obnovený save neprepíše a „Späť" je skryté');
+    await game.reloadBy(() => game.tapElement('#backup-reload'));
+    await waitScene(game, 'Map');
+    let s = await readSave(game);
+    ctx.check(s.coins === 777 && s.location === 'lon' && await coinText(game) === 777 && await stored(game) === mine,
+      `mapa po obnove: ${s.coins} mincí v "${s.location}"`);
+
+    await openPage(game);
+    await game.tapElement('#backup-undo');
+    await exists(game, '#backup-confirm');
+    rows = await table();
+    ctx.check(rows.includes('Mince|777|5') && await stored(game) === mine, '„Vrátiť späť" najprv ukáže súhrn');
+    await game.tapElement('#backup-confirm');
+    await exists(game, '#backup-reload');
+    await game.reloadBy(() => game.tapElement('#backup-reload'));
+    await waitScene(game, 'Map');
+    s = await readSave(game);
+    ctx.check(await stored(game) === changed && s.coins === 5 && await coinText(game) === 5, `„Vrátiť späť" vrátilo hru: ${s.coins} mincí`);
+  });
+}

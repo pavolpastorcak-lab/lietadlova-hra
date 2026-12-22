@@ -52,8 +52,10 @@ src/
     audio.js          # hlas podľa voice.json (fetch + WebAudio, chýbajúci mp3 = ticho); postup nahrávania: docs/AUDIO.md
     data.js           # načítanie a validácia JSON
     sprites.js        # sprity z dát: queueSprites/addSprite/role (mená z data/sprites.json, airport.json, destinations.json, planes.json); chýbajúci sprite = null → scéna nakreslí záložný tvar
+    backup.js         # záloha a obnova postupu (bez DOM), pozri časť 8
   ui/                 # ikona domov, mince, hviezdičky (bez textu)
-data/                 # destinations, planes, airport, flights, economy, voice, sprites
+    parent/           # stránka pre rodiča (HTML vrstva, jediné miesto s textom): page, kit, backupSection
+data/                 # destinations, planes, airport, flights, economy, voice, sprites, parent
 assets/
   sprites/<kategoria>/
   audio/voice/sk/     # Paľove mp3 (TTS len zástupka)
@@ -65,6 +67,7 @@ docs/
 ### Input modul (`src/systems/input.js`)
 - Sleduje len **jeden aktívny pointer** (prvý dotyk), ďalšie prsty ignoruje.
 - Gestá: **ťuk** a **ťahanie**. Iné tlačidlá ako ikona domov nie sú.
+- **Podržanie** (`onHoldIn(rect, ms, cb)`) je len pre rodiča: odíde prst z plochy alebo ho pustí = nič; po spustení už nepríde ťuk ani ďalší ťah. Dieťa o ňom nevie a nič sa pri ňom neukazuje.
 - Zásahové plochy sú väčšie ako sprite (min. ~96 px pri 1280×800).
 - Let: celá obrazovka je ovládacia zóna, lietadlo plynulo (lerp) sleduje prst v X aj Y; ťah začatý na ikone domov neriadi.
 - Scény neposlúchajú surové Phaser eventy, ale udalosti z modulu (`tap`, `dragStart`, `drag`, `dragEnd`).
@@ -189,4 +192,13 @@ Stupeň `byKm` má aj `time` (`day` | `dusk` | `night`, bez poľa = `day`): `rou
 - Service worker sa obchádza, okrem `offline`: po inštalácii cache sa zastaví server (pri `--url` sa vypne sieť stránke aj workeru), sonda na necachovanú cestu musí zlyhať a po obnovení musí každú odpoveď dať worker.
 - Zlyhanie: neprejdená kontrola, výnimka, `console.error`, odpoveď 404 (okrem mp3 v `assets/audio/`, tá je varovanie), prekročený strop scény, zamrznutá hra, neočakávaný prechod scén.
 - Zlyhané načítanie skriptu alebo dát hry a výnimka pred štartom hry ukončia scenár hneď (`netfail.mjs`). Jediné opakovanie: `ERR_NO_BUFFER_SPACE` na vlastnom serveri (prechodný výpadok siete Windows), raz, nový prehliadač a server, rovnaký seed, v tabuľke označené; nie pri `--url` a nie, ak pred výpadkom už bola iná chyba.
+- `parent.mjs` (`kutik`, `zaloha`; `exportCheck` volá aj `offline`): podržanie 3 s na minciach a stránka pre rodiča so stiahnutím do dočasného priečinka a s výberom súboru. Spolu 16 scenárov. Pred commitom beží aj `node tests/backup.test.mjs` (logika zálohy bez prehliadača).
 - **Pri zmene hry:** robot hľadá objekty podľa textúr, hĺbky a verejných polí scén (`Map.zones`, `Apron.board`, `lever`, `stands`, `Flight.items`). Ak sa zmenia (nová stanica, scéna, prvok), uprav `play.mjs` / `drive.mjs`. Ceny, palivo a tvary starých save sú v `shop.mjs` a `saves.mjs` napísané natvrdo: pri zmene `data/planes.json` či `economy.json` uprav aj tam. Nový scenár pridaj do `scenarios.mjs`.
+
+## 8. Rodičovský kútik a záloha (T2a)
+- **Otvorenie:** 3 s prst na počítadle mincí na mape (`data/parent.json` → `holdMs`). `ui/parent/page.js` pozastaví scénu a zobrazí HTML vrstvu; „Späť do hry" ju zavrie a scénu spustí. Ďalšie časti (T2b, T2c) pribudnú do zoznamu `SECTIONS` ako `section(page)`.
+- **Súbor:** `lietadla-zaloha-RRRR-MM-DD.json` = `{ app: "lietadla", backupVersion: 1, created, save, extra }`; `extra` = kľúče zo zoznamu `backup.EXTRA_KEYS` (`lietadla.settings`, `lietadla.stats`). Mená lietadiel v súhrne: `parent.json` → `planeNames`, bez mena sa ukáže id.
+- **Kontrola:** `backup.read` ide tou istou cestou ako `load` (`save.normalize`), navyše odmietne cudzí súbor, novšiu verziu a nezmyselné hodnoty. Pred potvrdením nič nezapisuje.
+- **Obnova:** dnešný stav sa odloží do `lietadla.save.pred-obnovou` („Vrátiť späť"), save sa zapíše posledný, pri chybe sa všetko vráti. Dátum poslednej zálohy: `lietadla.backup.last`.
+- **Zámok zápisov:** po obnove aj po „Vrátiť späť" drží hra v pamäti starý stav, preto `save.lockWrites(true)` až do obnovenia stránky. **Zápisy `lietadla.settings` a `lietadla.stats` (T2b, T2c) musia tiež rešpektovať `save.writesLocked()`**, aj pri skrytí stránky.
+- **Nové lietadlá:** `normalize` vyradí z `owned` lietadlo, ktoré hra nepozná (rovnako ako `load`). Kto pridá lietadlá, zváži zvýšenie `SAVE_VERSION`, aby staršia hra novšiu zálohu odmietla.

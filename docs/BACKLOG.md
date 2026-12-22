@@ -894,7 +894,7 @@ Idú po jednej: **T1a → T1b → T2a → T2b → T2c → T0b**. Od T1b platí p
 
 **Akceptačné kritériá:** `node tests/robot/run.mjs` prejde všetko 3× po sebe, približne do 2 minút na beh, a neostane po ňom žiadny proces ani profil. Nájdené chyby hry sú vypísané v PROGRESS.
 
-## [ ] T2a: Rodičovský kútik, záloha a obnova
+## [x] T2a: Rodičovský kútik, záloha a obnova
 **Cieľ:** Paľo podrží prst 3 s na počítadle mincí na mape, otvorí sa stránka pre rodiča. Dá sa v nej uložiť postup do súboru a obnoviť ho.
 
 **Súbory:** `src/systems/input.js` (podržanie), `src/scenes/Map.js` (napojenie), nové `src/ui/parent/` (stránka), nový `src/systems/backup.js`, `src/systems/save.js`, `index.html` alebo CSS, `sw.js`, robot, docs. **Plán najprv pošli architektovi.**

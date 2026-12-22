@@ -1,7 +1,7 @@
 // Service worker: offline-first. Všetky cesty relatívne k umiestneniu sw.js (podpriečinok na GitHub Pages).
 // CACHE_VERSION zvýš pri KAŽDEJ zmene cachovaného súboru. Nový asset doplň do PRECACHE.
 
-const CACHE_VERSION = 'v51';
+const CACHE_VERSION = 'v52';
 const CACHE_NAME = `lietadla-${CACHE_VERSION}`;
 
 const PRECACHE = [
@@ -15,6 +15,7 @@ const PRECACHE = [
   './src/systems/input.js',
   './src/systems/data.js',
   './src/systems/save.js',
+  './src/systems/backup.js',
   './src/systems/audio.js',
   './src/systems/voiceLocal.js',
   './src/systems/economy.js',
@@ -172,6 +173,9 @@ const PRECACHE = [
   './src/ui/snow.js',
   './src/ui/home.js',
   './src/ui/flagShape.js',
+  './src/ui/parent/kit.js',
+  './src/ui/parent/page.js',
+  './src/ui/parent/backupSection.js',
   './src/scenes/Boot.js',
   './src/scenes/Preload.js',
   './src/scenes/Map.js',
@@ -195,6 +199,7 @@ const PRECACHE = [
   './data/voice.json',
   './data/sprites.json',
   './data/puzzles.json',
+  './data/parent.json',
 ];
 
 // Hlasové mp3 z voice.json sa cachujú jednotlivo: chýbajúci súbor inštaláciu nezhodí.

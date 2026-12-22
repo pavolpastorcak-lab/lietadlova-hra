@@ -11,6 +11,7 @@ import { addFuelTank } from './map/fuel.js';
 import { addGlobe } from './map/globe.js';
 import { flagShape } from '../ui/flagShape.js';
 import { addPan, centerOn } from './map/pan.js';
+import { openParentPage } from '../ui/parent/page.js';
 
 const PIN_COLORS = { sk: 0x2b5fd6, gb: 0xd62b2b };       // zástupka za vlajku
 
@@ -76,6 +77,9 @@ export default class MapScene extends Phaser.Scene {
     const s0 = centerOn(c0.x, c0.y, W, H);
     addPan(this, input, W, H);
     this.cameras.main.setScroll(s0.x, s0.y);
+    // Rodičovský kútik: podržať počítadlo mincí. Bez efektu, aby dieťa nelákal.
+    const c = counter.zone;
+    input.onHoldIn(input.hitZone(c.centerX, c.centerY, c.width, c.height), data.get('parent').holdMs, () => openParentPage(this));
 
     // Jeden ťuk = najbližší špendlík so zásahovou plochou pod prstom (susedné plochy sa môžu dotýkať).
     input.on('tap', (pt) => {

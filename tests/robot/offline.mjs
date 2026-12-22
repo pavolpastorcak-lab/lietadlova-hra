@@ -1,6 +1,7 @@
 // Offline: service worker nainštaluje cache, sieť sa vypne aj pre neho, stránka sa obnoví a preletí celý let.
 import { flight, readSave, until, waitScene } from './drive.mjs';
 import { PROBE } from './game.mjs';
+import { exportCheck } from './parent.mjs';
 
 // Zlyhá požiadavka na cestu, ktorá v cache nie je? (ak prejde, sieť nie je vypnutá a test nič nedokazuje)
 const networkDead = (game) => game.run(async (R, path) => {
@@ -37,6 +38,7 @@ export async function offline(game, ctx) {
   ctx.check(await game.run(() => !!navigator.serviceWorker.controller), 'po obnovení stránku obsluhuje service worker');
   await game.run((R) => R.listen());
   await flight(game, ctx);
+  await exportCheck(game, ctx);
 
   const direct = game.responses.filter((r) => !r.sw && !/^(blob|data):/.test(r.url) && !r.url.includes(PROBE));
   ctx.check(game.responses.length > 100 && !direct.length,
