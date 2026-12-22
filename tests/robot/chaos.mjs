@@ -261,11 +261,32 @@ const MISTAKES = {
   },
 };
 
+// Ťuky „dieťaťa" patria scéne, v ktorej vznikli: ak sa medzitým vymenila (výplata → hangár), stránka ich zahodí
+// ešte pred hrou. Inak by náhodný ťuk občas kúpil upgrade alebo otvoril bránu v ďalšej scéne.
+const aim = (game, scene) => game.run((R, key) => {
+  if (!R.aimed) {
+    let dropped = false;
+    const stop = (e) => {
+      if (e.type === 'touchstart') { const s = R.snap(); dropped = !!R.aim && (s.scene !== R.aim || s.going); }
+      if (!dropped) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+    };
+    ['touchstart', 'touchmove', 'touchend', 'touchcancel'].forEach((t) => window.addEventListener(t, stop, { capture: true, passive: false }));
+    R.aimed = true;
+  }
+  R.aim = key;
+}, scene);
+
 export function createChaos(game, ctx) {
   const done = new Set();
   const once = (k) => !done.has(k) && !!done.add(k);
   once.done = (k) => done.has(k);
-  const hook = async (scene) => (MISTAKES[scene] ? MISTAKES[scene](game, ctx, once) : false);
+  const hook = async (scene) => {
+    if (!MISTAKES[scene]) return false;
+    await aim(game, scene);
+    try { return await MISTAKES[scene](game, ctx, once); } finally { await aim(game, null); }
+  };
+  hook.noisy = true;
   hook.done = done;   // ktoré chyby sa naozaj urobili
   return hook;
 }

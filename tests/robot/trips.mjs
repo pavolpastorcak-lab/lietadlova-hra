@@ -1,5 +1,5 @@
 // Scenáre s letom: Londýn, nová hra, zahraničie, veľká mapa, chyby dieťaťa, domov, Vianoce.
-import { drive, flight, readSave, until, waitScene } from './drive.mjs';
+import { drive, flight, readSave, until, waitScene, spent } from './drive.mjs';
 import { PLAYERS, airportState, leverHandle, tapGlobe } from './play.mjs';
 import { createChaos } from './chaos.mjs';
 import { save5 } from './saves.mjs';
@@ -106,13 +106,6 @@ export async function mapa(game, ctx) {
 }
 
 export const childSave = save5({ coins: 500, fuel: 1400 });
-
-// Koľko mincí stáli nákupy medzi dvoma save (podľa planes.json).
-const spent = (game, a, b) => game.run((R, x) => R.mods.data.get('planes').reduce((sum, p) => {
-  const before = x.a.planes[p.id] || {}, after = x.b.planes[p.id] || {};
-  ['capacity', 'range', 'engine'].forEach((k) => { for (let i = (before[k] || 0) + 1; i <= (after[k] || 0); i++) sum += p[k][i].cost; });
-  return sum + (x.b.owned.includes(p.id) && !x.a.owned.includes(p.id) ? p.cost : 0);
-}, 0), { a, b });
 
 export async function chyby(game, ctx) {
   ctx.to = 'lon';

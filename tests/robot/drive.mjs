@@ -103,6 +103,13 @@ export async function drive(game, ctx, { to, hook, next = {} }) {
   await waitScene(game, to);
 }
 
+// Koľko mincí stáli nákupy medzi dvoma save (podľa planes.json).
+export const spent = (game, a, b) => game.run((R, x) => R.mods.data.get('planes').reduce((sum, p) => {
+  const before = x.a.planes[p.id] || {}, after = x.b.planes[p.id] || {};
+  ['capacity', 'range', 'engine'].forEach((k) => { for (let i = (before[k] || 0) + 1; i <= (after[k] || 0); i++) sum += p[k][i].cost; });
+  return sum + (x.b.owned.includes(p.id) && !x.a.owned.includes(p.id) ? p.cost : 0);
+}, 0), { a, b });
+
 // Jeden celý let z mapy späť na mapu + kontroly. ctx.to = cieľ, na ktorý sa ťuká.
 export async function flight(game, ctx, { hook } = {}) {
   await waitScene(game, 'Map');
@@ -113,12 +120,13 @@ export async function flight(game, ctx, { hook } = {}) {
   const after = ctx.entries.Hangar.save;
   const payout = ctx.entries.Payout.data;
   await drive(game, ctx, { to: 'Map', hook });
-  await checkFlight(game, ctx, { from, to, before, after, payout });
+  await checkFlight(game, ctx, { from, to, before, after, payout, noisy: !!(hook && hook.noisy) });
   return { from, to, before, after, payout };
 }
 
 // Kontroly po lete: mince o výplatu, poloha, palivo o km trasy, rekord, späť na mape bez slučiek.
-export async function checkFlight(game, ctx, { from, to, before, after, payout }) {
+// noisy = hral „dieťa robí chyby": jeho ťuk smie v hangári niečo kúpiť ešte pred zápisom stavu `after`.
+export async function checkFlight(game, ctx, { from, to, before, after, payout, noisy = false }) {
   await game.pause(1500);
   const now = await readSave(game);
   const exp = await game.run((R, a) => {
@@ -140,7 +148,8 @@ export async function checkFlight(game, ctx, { from, to, before, after, payout }
   check(!!payout && payout.passengers > 0, payout
     ? `${route}: ${payout.passengers} cestujúcich, ${payout.smiles} smajlíkov, ${stars} hviezdičiek, kvíz na prvý pokus: ${payout.quizFirstTry ? 'áno' : 'nie'}`
     : `${route}: scéna Payout nedostala argumenty`);
-  check(after.coins - before.coins === exp.pay.total, `mince ${before.coins} → ${after.coins}, očakávaný prírastok ${exp.pay.total} (základ ${exp.pay.base} + prepitné ${exp.pay.tip})`);
+  const cost = noisy ? await spent(game, before, after) : 0;
+  check(after.coins - before.coins === exp.pay.total - cost, `mince ${before.coins} → ${after.coins}, očakávaný prírastok ${exp.pay.total - cost} (základ ${exp.pay.base} + prepitné ${exp.pay.tip}${cost ? ` − nákup v hangári ${cost}` : ''})`);
   check(after.location === to, `poloha "${after.location}", očakávaná "${to}"`);
   check(Math.abs(after.fuel - wantFuel) < 1e-6, `palivo ${before.fuel} → ${after.fuel}, trasa ${exp.km} km, očakávané ${wantFuel}`);
   check(gotBest === wantBest, `rekord hviezdičiek ${route}: ${gotBest}, očakávaný ${wantBest}`);
