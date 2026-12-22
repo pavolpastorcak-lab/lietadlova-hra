@@ -945,6 +945,39 @@ Idú po jednej: **T1a → T1b → T2a → T2b → T2c → T0b**. Od T1b platí p
 - Ťuk na lietadlo ho ďalej sleduje (Paľovi sa to páči); posun prstom sledovanie skončí. Zber parkovného potiahnutím, ťuk na stavby a ťuk do trávy (späť na celé letisko) fungujú ako dnes.
 **Akceptačné kritériá:** overené v prehliadači skutočnými dotykmi (dá sa použiť `tests/robot/cdp.mjs`): posun, hranice, dva prsty, prechod 2 → 1 prst, zber parkovného, sledovanie a jeho ukončenie; počet vykreslení a trojuholníkov ako predtým.
 
+## [ ] P1: Počasie nadväzuje medzi scénami (oprava po teste balíka 1, PRED zverejnením)
+**Paľo 2026-12-22 (tablet):** „pristával som v zurichu kde snežilo. v pozadí ale letné stromy." a „pri vzlete na dráhe počasie napríklad prší, po vzlete svieti slnko. počasie musí byť prepojené minimálne medzi vzlet – začiatok letu, a potom koniec letu – pristávací manéver – zobrazenie letiska."
+
+**Príčiny (architekt našiel v kóde v54, nespúšťal hru):**
+- Každá scéna si počasie rieši sama: `Takeoff` podľa `from`, `Flight` celý čas podľa `to`. Po vzlete sa teda počasie skokom zmení.
+- `Takeoff` nemá dážď vôbec, ani keď v meste odletu prší. Sneh má.
+- `Landing` (obrazovka letiska po pristátí) pozná len `sun`/`rain`, sneh nie. Pozadie `bg_pristatie_den` má namaľované slnko a zelenú trávu, takže slnko svieti aj v daždi, pri snehu a v noci.
+- `Touchdown` pri snehu: zelená zem s bielym pásom, stromy sú letné (`env_strom_listnaty` má kvety).
+- Hlas `land_zur` hovorí „V Zürichu svieti slnko.", aj keď sneží. Rovnako bts, ber, ast, uln (to sú všetky mestá, kde v sezóne sneží).
+
+**Cieľ:** Jedno miesto rozhodne, aké je v meste počasie, a všetky scény sa pýtajú sem.
+
+**Súbory:** nový `src/systems/weather.js`; `Takeoff.js`, `Flight.js`, `flight/weather.js`, `Touchdown.js`, `touchdown/rain.js`, `touchdown/scenery.js`, `Landing.js`, `ui/snow.js`, `ui/season.js`; nový súbor na kreslenie zimných stromov a pozadia; `data/sprites.json` (čísla), `data/voice.json`, `sw.js`, `tests/`, docs. Mení viac ako 3 súbory: **najprv plán architektovi.**
+
+**Zadanie:**
+- `weather.at(cityId)` → `'sun' | 'rain' | 'snow'` (sneh = `season.snowIn`, inak `destinations.weather`). Žiadna scéna sa už nepýta na `dest.weather` ani `snowIn` priamo.
+- **Vzlet:** počasie mesta odletu, vrátane dažďa (závoj, kvapky, `sfx_rain`; ako pri pristátí).
+- **Let:** prvý snímok = počasie odletu v plnej sile, bez skoku oproti vzletu. Potom plynulo ustúpi (návrh 15–35 % letu) a počasie cieľa plynulo nabehne (dnešné `stormFrom`, sneh rovnako), takže na konci letu je v plnej sile. Rovnaké počasie na oboch koncoch = bez prerušenia. Čísla v dátach.
+- **Obtiažnosť sa nemení:** búrkové mraky a zákaz vtákov riadi ďalej len `flightWeather` cieľa. Dážď z odletu je iba obraz a zvuk.
+- **Pristátie:** pri snehu zasnežená zem a zimné stromy (kreslené kódom), v panoráme žiadna letná zeleň, zasnežené strechy ak to pôjde jednoducho.
+- **Landing:** rovnaké počasie a čas dňa ako pristátie. Dážď = sivá obloha bez slnka, sneh = zasnežená zem, padajúci sneh, bez slnka, noc = bez slnka. Pozadie pre tieto prípady kresliť kódom v rozložení dnešného obrázka. Slnečný deň môže zatiaľ ostať ako je.
+- **Ďalší odlet z toho istého mesta (`Airport`):** pozadie je vonku (obloha, stojisko). Paľo ho v minime nemenoval. Ak to pôjde lacno, rovnaké počasie aj tu; inak nechať na prerobenie odbavenia kódom a napísať to.
+- **Žiadne nové obrázky** (smer: hra kódom).
+- **Hlasy:** nové kľúče `land_<id>_snow` pre bts, ber, zur, ast, uln („V Zürichu sneží." …), hrajú namiesto `land_<id>`, keď sneží; platí aj v kvíze. mp3 generuje architekt pred zadaním (Katarína, `eleven_v4`, spolu ~30 kreditov, v strope balíka 1).
+
+**Akceptačné kritériá:**
+- Robot: nový scenár na trasách sneh → slnko, slnko → sneh, dážď → slnko, dážď → dážď. Koniec vzletu = začiatok letu, koniec letu = pristátie = Landing.
+- Snímky všetkých štyroch scén pre dážď, sneh a noc pozrie architekt.
+- Mimo sezóny a za slnečného dňa je hra na pohľad rovnaká. Po odchode zo scény nič nehrá ani nebeží.
+- Celý robot a všetky `tests/*.test.mjs` OK, súbory pod 300 riadkov, vyššia `CACHE_VERSION`.
+
+**Nesmie sa zmeniť:** obtiažnosť, výplata, save, dátumy sezóny, vietor.
+
 ## Odložené nápady
 - **Suveníry do zbierky** (namiesto albumu pohľadníc): originálny suvenír ako odmena za vzdialenú destináciu. Neskôr, treba kresby alebo Magnific.
 - **Želania cestujúcich:** zatiaľ nie. Ak by každý zo 6 cestujúcich chcel inam, rozhodovanie je pre 6-ročného ťažké; systém treba najprv doladiť (napr. jedno spoločné želanie na let).

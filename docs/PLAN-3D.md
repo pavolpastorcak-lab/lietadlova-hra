@@ -47,6 +47,10 @@ Rad 6 až 7 lietadiel od malého po veľké, obzeranie v hangári, prenos dnešn
 ### Balík 5: let, vzlet a pristátie v 3D
 Pamiatky pri pristátí, počasie, svetlá dráhy (L). Riadiaca veža bez zrážok (M). Zvláštne lety (M).
 
+### Smer: celá hra kreslená kódom (Paľo 2026-12-22, treba potvrdiť rozsah)
+„vlastne celá má byť cez kod, a sprity by som asi vylučil". Slovo „asi" = pred balíkom 2 sa ho opýtať: (1) naozaj všetko, aj lietadlo a veci podľa synových kresieb? (2) štýl: pastelky ako dnes, alebo vzhľad 3D letiska? (3) poradie. Dnes je v `assets/sprites/` 124 obrázkov. Po potvrdení upraviť vetu „Grafika: kresby syna ako sprity" v CLAUDE.md. Dovtedy: nové veci kresliť kódom, staré sprity nemazať, na obrázky nemíňať kredity.
+Návrh poradia: odbavenie → pozadia, stromy a mestá → mapa sveta → lietadlá a hangár.
+
 ### Kedykoľvek
 - **Mapa sveta kódom** (Paľo 2026-12-22: „nezabudnime na pregenerovanie cez kód aj mapu sveta"). Dnes sú mapy obrázky (`map_01_europa.jpg`, `map_03_europa_azia_afrika.jpg`), tá svetová sa v hre zväčšuje 2×. Poradie a štýl (pastelky ako dnes, alebo vzhľad 3D letiska) určí Paľo pred briefom. Miesta, ceny a save sa nemenia.
 - Aktuálne počasie nad letiskom z Open-Meteo, len keď je internet, inak vymyslené. Hra musí ďalej fungovať offline. Posielajú sa iba súradnice letiska.
