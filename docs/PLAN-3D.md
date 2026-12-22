@@ -7,7 +7,7 @@
 - **Letisko je vymyslené**, má vlastný názov a začína malé. Krajina okolo je vymyslená.
 - **Lietadlá** od malého vrtuľového po veľké štvormotorové. Tvarom pripomínajú skutočné typy, názvy a nátery sú vlastné (hra je verejne na webe).
 - **Testovacia adresa: Netlify**, vetva `test`, vlastný save a cache. Ostrá hra ostáva na GitHub Pages (sťahovanie by zmazalo postup, save je viazaný na adresu).
-- **Ovládanie dotykom.** V 3D letisku: jeden prst otáča, dva prsty približujú, ťuk vyberá. Výnimka z pravidla jedného prsta platí len tu, všetko podstatné musí ísť aj jedným prstom. Minihry a let ostávajú na jednom prste.
+- **Ovládanie dotykom.** V 3D letisku (zmena po teste Paľa 2026-12-22): jeden prst **posúva**, dva prsty približujú a pootočením otáčajú, ťuk vyberá, ťuk na lietadlo ho sleduje. Otáčanie má aj tlačidlo s ikonou, aby šlo jedným prstom. Výnimka z pravidla jedného prsta platí len tu, všetko podstatné musí ísť aj jedným prstom. Minihry a let ostávajú na jednom prste.
 
 ## Čo zasahuje do kostry hry
 Bez zmeny sa prenesú pravidlá, dáta (26 miest, ceny, trasy), save, ekonomika a všetky hlasy. V kóde je to asi 650 z 4 070 riadkov. Scény a kreslenie sú viazané na Phaser a pri prechode sa píšu nanovo.
@@ -24,7 +24,8 @@ S = 1 úloha, M = 2–3, L = 4 a viac. Po každom balíku jeden test na tablete.
 
 ### Balík 1: základ (strop 500 kreditov)
 1. ✔ **V1** Vianoce v dnešnej hre (S, termín 24. 12., v51)
-2. ✔ **T0** prototyp 3D letiska, oddelený od hry (S–M), čaká na test na tablete. **Brána: Paľo ho na tablete schváli, alebo sa vrátime k šikmému 2D pohľadu.**
+2. ✔ **T0** prototyp 3D letiska, oddelený od hry (S–M). **Brána splnená 2026-12-22:** Paľo na tablete „vyzerá to perfektne“, najmenej 30 snímok/s (zblízka pri prvom parkovisku), druhý test najmenej 33. Ide sa do skutočného 3D. Názor syna a dlhšie hranie (zahrievanie) ešte nevieme.
+   - **T0b** posúvanie jedným prstom v prototype (S), na konci balíka 1, aby sa ovládanie vyskúšalo pred balíkom 3.
 3. **T1** testovacia adresa a robot, ktorý prejde celú hru (M)
 4. **T2** rodičovský kútik: záloha a obnova, hlasitosti, prestávka po X letoch, prehľad hrania (M). Otvára sa podržaním 3 s na minciach.
 
