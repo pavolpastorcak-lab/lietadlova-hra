@@ -1089,7 +1089,7 @@ Idú po jednej: **T1a → T1b → T2a → T2b → T2c → T0b**. Od T1b platí p
 
 **Nesmie sa zmeniť:** rozmiestnenie prvkov okrem uvedeného, pravidlá, ceny, save, výplata, 3D scéna letiska.
 
-## [ ] D1b: Letisko mesta, v ktorom syn stojí
+## [x] D1b: Letisko mesta, v ktorom syn stojí
 **Cieľ:** Po pristátí stojí lietadlo na letisku cieľa, nie doma. Syn to spozná na prvý pohľad podľa veľkej vlajky, okolia a počasia.
 
 **Súbory:** `src/scenes/Port.js`, `src/systems/port3d.js`, `portData.js`, `src/three/` (`world.js`, `scenery.js`, `terrain.js`, `nature.js`, `day.js`, nový modul pre vlajku a pre dážď so snehom), nové `data/port/places.json`, `data/destinations.json` (len odkaz na typ okolia), `sw.js`, testy, docs. **Najprv plán architektovi.**

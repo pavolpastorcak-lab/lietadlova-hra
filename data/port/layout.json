@@ -27,6 +27,7 @@
   "town": { "x0": -110, "x1": 110, "z0": -112, "z1": -68, "houses": 20 },
   "lake": { "x": 118, "z": 104, "r": 30 },
   "terrain": { "radius": 430, "cell": 13, "flat": { "x0": -162, "x1": 128, "z0": -112, "z1": 74 } },
+  "seedAfterScenery": 3797463198,
   "camera": {
     "fov": 42, "home": { "x": -29, "y": 5, "z": 2, "dist": 152, "yaw": 0.52, "pitch": 0.33 },
     "minDist": 20, "maxDist": 180, "minPitch": 0.2, "maxPitch": 1.25,

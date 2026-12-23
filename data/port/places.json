@@ -1,0 +1,109 @@
+{
+  "default": "mierne",
+  "flag": { "x": -46, "z": -36, "mast": 30, "height": 12 },
+
+  "weather": {
+    "rain": {
+      "precip": { "mode": "rain", "count": 1100, "fall": 60, "size": 2.4, "max": 26, "color": "#e6f0ff", "alpha": 0.65 },
+      "mood": { "color": "#93a0b8", "mix": 0.55, "sun": 0.68 },
+      "pal": {
+        "asphalt": "#454e5e", "asphaltEdge": "#576172", "taxiway": "#586171", "apron": "#9ca8ba", "apronLine": "#8a95a7",
+        "concrete": "#b2bbc8", "road": "#515b6a", "lot": "#5b6575", "cloud": "#98a1b3"
+      }
+    },
+    "snow": {
+      "precip": { "mode": "snow", "count": 900, "fall": 7, "size": 0.9, "max": 11, "color": "#ffffff", "alpha": 0.95 },
+      "mood": { "color": "#cdd8ea", "mix": 0.3, "sun": 0.82 },
+      "pal": {
+        "grass": ["#dce6f2", "#d5e0ee", "#e3ebf5"], "grassMow": ["#d2deec", "#dde7f3"], "hill": ["#cbd9ea", "#d6e2f0", "#c2d1e4"],
+        "field": ["#e6edf6", "#dce5f1", "#eef3f9"], "sand": "#dbe4ef",
+        "leaf": ["#b9d3cc", "#cbe0da", "#a6c6be"], "leafRound": ["#d3e4e4", "#e4eef0", "#c4d9da"], "blossom": ["#f2f6fb", "#e6eef7"],
+        "palm": ["#b9d3cc", "#cbe0da"], "cypress": ["#a6c6be", "#b9d3cc"],
+        "houseRoof": ["#f4f7fc", "#e6edf7", "#fbfdff"], "roof": "#eef3fb", "roofLight": "#d3deee", "hangarStripe": "#eef3fb",
+        "water": "#9fd0ea", "waterLight": "#dbf0fa", "concrete": "#e3e9f2", "cloud": "#e2e8f2"
+      }
+    }
+  },
+
+  "types": {
+    "mierne": {},
+    "hory": {
+      "shape": {
+        "hills": 0.85, "mountains": 0.3, "snowLine": 40, "rockLine": 24,
+        "peaks": [
+          { "x": -320, "z": -140, "h": 88, "r": 95 }, { "x": -250, "z": -270, "h": 108, "r": 110 },
+          { "x": -120, "z": -320, "h": 86, "r": 85 }, { "x": 20, "z": -330, "h": 100, "r": 100 }
+        ]
+      },
+      "fog": [300, 900],
+      "trees": { "count": 260, "mix": { "pine": 0.85, "round": 0.15 }, "alley": "pine" },
+      "pal": { "rock": ["#7f8aa3", "#6d7993"], "snow": "#ffffff", "houseWall": ["#f6ead2", "#efe0c4"], "houseRoof": ["#7a4a35", "#8d5a40"] }
+    },
+    "sever": {
+      "shape": {
+        "hills": 0.55, "mountains": 0.3, "fields": false,
+        "lakes": [{ "x": -168, "z": 0, "r": 32 }, { "x": -215, "z": -150, "r": 52 }, { "x": 45, "z": -205, "r": 34 }, { "x": 118, "z": 104, "r": 30 }]
+      },
+      "trees": { "count": 320, "mix": { "pine": 1 }, "alley": "pine" },
+      "pal": {
+        "grass": ["#6cae69", "#65a563", "#75b771"], "grassMow": ["#69aa66", "#77b873"], "hill": ["#549a5b", "#5fa463", "#4a8d53"],
+        "leaf": ["#2c7650", "#358359", "#256945"], "water": "#3b92cc", "waterLight": "#79c4e8",
+        "houseWall": ["#b5362c", "#a62e26", "#c2453a"], "houseRoof": ["#454a53", "#565b63", "#3d4249"]
+      }
+    },
+    "stredomorie": {
+      "shape": { "hills": 0.6, "mountains": 0.5, "fields": false, "sea": { "angle": 195, "dist": 200 } },
+      "trees": { "count": 170, "mix": { "palm": 0.45, "cypress": 0.4, "round": 0.15 }, "alley": "palm" },
+      "pal": {
+        "grass": ["#c2d273", "#b9cb6c", "#cbd880"], "grassMow": ["#bdce6f", "#c9d87c"], "hill": ["#a5bb5f", "#b2c568", "#99af57"],
+        "leafRound": ["#7f9a5a", "#8ea866", "#738e50"], "sand": "#f7e3ab", "water": "#1fa3dd", "waterLight": "#86dcf3",
+        "houseWall": ["#ffffff", "#fbf6ea", "#f6f1e4"], "houseRoof": ["#dd6a3c", "#cb5730", "#e47c47"]
+      }
+    },
+    "pust": {
+      "shape": { "hills": 0.2, "mountains": 0.2, "dunes": 11, "fields": false, "lakes": [] },
+      "trees": { "count": 40, "mix": { "palm": 1 }, "alley": "palm" },
+      "homes": "flat",
+      "clouds": false,
+      "mood": { "color": "#f5d9a0", "mix": 0.24, "sun": 1.03 },
+      "pal": {
+        "grass": ["#ebcd88", "#e6c57e", "#f0d493"], "grassMow": ["#e2c077", "#ecce8d"], "hill": ["#e4b668", "#eec67b", "#d9a85c"],
+        "rock": ["#c58a54", "#b37846"], "snow": "#e9bb78", "sand": "#f4deaa",
+        "houseWall": ["#fff4de", "#efd6a6", "#fbe7c3"], "leafRound": ["#9aa65a", "#a8b266"]
+      }
+    },
+    "tropy": {
+      "shape": { "hills": 1.1, "mountains": 0.6, "fields": false, "sea": { "angle": 195, "dist": 200 } },
+      "trees": { "count": 230, "mix": { "palm": 0.75, "round": 0.25 }, "alley": "palm" },
+      "homes": "flat",
+      "pal": {
+        "grass": ["#49b347", "#41a840", "#55be50"], "grassMow": ["#45ae44", "#57c052"], "hill": ["#2f9146", "#399d4f", "#27853e"],
+        "leafRound": ["#2e9a48", "#3ba854", "#268a3e"], "palm": ["#1f9a45", "#2fae50"], "water": "#1fb5c9", "waterLight": "#8fe6e0",
+        "houseWall": ["#ffffff", "#ffd79a", "#aee4da"]
+      }
+    },
+    "step": {
+      "shape": { "hills": 0.3, "mountains": 0.3, "fields": false, "lakes": [] },
+      "trees": { "count": 12, "mix": { "round": 1 } },
+      "pal": {
+        "grass": ["#d6c264", "#cfb95b", "#dbc970"], "grassMow": ["#cab356", "#d8c56b"], "hill": ["#c3a953", "#ceb45d", "#b69b48"],
+        "leafRound": ["#9aa04e", "#a9ad5a"]
+      }
+    }
+  },
+
+  "cities": {
+    "mad": { "shape": { "sea": null }, "towers": { "x0": -108, "x1": -20, "z": -121, "n": 5, "h": [30, 46] } },
+    "mos": { "towers": { "x0": -108, "x1": 14, "z": -121, "n": 8, "h": [24, 46], "spire": true } },
+    "ast": { "towers": { "x0": -108, "x1": 8, "z": -121, "n": 9, "h": [24, 48] } },
+    "gyd": { "towers": { "x0": -108, "x1": -4, "z": -121, "n": 7, "h": [24, 44] } },
+    "dxb": { "shape": { "sea": { "angle": 195, "dist": 204 } }, "towers": { "x0": -108, "x1": 20, "z": -121, "n": 11, "h": [26, 52], "spire": true } },
+    "mct": {
+      "shape": {
+        "sea": { "angle": 195, "dist": 202 }, "rockLine": 9, "snowLine": 999,
+        "peaks": [{ "x": -175, "z": -300, "h": 74, "r": 125 }, { "x": -40, "z": -330, "h": 82, "r": 120 }, { "x": 90, "z": -300, "h": 64, "r": 105 }]
+      }
+    },
+    "uln": { "homes": "yurt", "shape": { "hills": 0.55, "mountains": 0.55 } }
+  }
+}

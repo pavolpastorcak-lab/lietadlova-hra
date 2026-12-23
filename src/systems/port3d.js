@@ -1,9 +1,15 @@
 // 3D letisko ako domov: načíta Three až za behu (hra musí nabehnúť aj bez neho), drží jediný svet
 // po celý beh hry a stará sa o poistku. Keď 3D zlyhá, domovom je mapa ako predtým.
+// Vzhľad letiska sa riadi mestom, v ktorom lietadlo stojí (systems/places.js), a počasím (systems/weather.js).
 import * as data from './data.js';
+import * as save from './save.js';
+import * as places from './places.js';
+import * as weather from './weather.js';
+import { paintFlag, flagWidth, UNIT_H } from '../ui/flagPaint.js';
 
 const STEPS = 10;                 // približný počet krokov stavby (ukazovateľ načítania)
-let world = null, overlay = null;
+const FLAG = { w: 384, h: 256 };  // plátno vlajky je pre všetky krajiny rovnako veľké
+let world = null, overlay = null, flagCanvas = null, built = null;
 let state = 'off';                // off = nenačítané, ok, lost = grafika stratila kontext, dead = do obnovenia stránky
 let lostAt = -Infinity;
 const subs = new Set();
@@ -34,7 +40,40 @@ const pause = () => new Promise((done) => {
   setTimeout(() => go(), 100);    // skrytá stránka nekreslí
 });
 
-function worldData() {
+// Namaľuje vlajku krajiny na plátno a doplní jej tvar; bez kresby v dátach vlajka nie je.
+function dressFlag(flag, dest) {
+  const def = flag && ((data.get('flags') || {}).flags || {})[dest.flag];
+  if (!def) return null;
+  const ctx = flagCanvas.getContext('2d');
+  const width = Math.round((flagWidth(def) / UNIT_H) * FLAG.h);
+  ctx.clearRect(0, 0, FLAG.w, FLAG.h);
+  paintFlag(ctx, def, 0, 0, width, FLAG.h);
+  ctx.strokeStyle = 'rgba(45,55,75,0.7)';   // obrys: biela nezapadne do oblohy
+  ctx.lineWidth = 7;
+  ctx.strokeRect(3.5, 3.5, width - 7, FLAG.h - 7);
+  return { ...flag, aspect: width / FLAG.h, used: width / FLAG.w };
+}
+
+const keyNow = (city) => places.keyOf(city, weather.at(city));
+
+/** Letisko mesta. Neznáme mesto = mierne okolie bez vlajky. */
+function placeFor(city) {
+  const dest = data.destination(city);
+  const place = places.spec(data.get('port/places'), data.get('port/palette'), dest, weather.at(city));
+  place.flag = dressFlag(place.flag, dest);
+  return place;
+}
+
+/** Treba letisko postaviť nanovo (iné mesto alebo počasie)? */
+export const stale = (city) => ready() && keyNow(city) !== built;
+
+/** Postaví letisko mesta nanovo. Volá sa za oponou; chybu vyhodí volajúcemu. */
+export function setPlace(city) {
+  world.setPlace(placeFor(city));
+  built = keyNow(city);
+}
+
+function worldData(city) {
   const models = data.get('port/models');
   const game = data.get('port/game');
   const layout = data.get('port/layout');
@@ -43,6 +82,7 @@ function worldData() {
     pal: data.get('port/palette'), layout: { ...layout, camera }, day: data.get('port/day'),
     quality: game.quality,
     planes: data.get('planes').map((p) => ({ ...models.find((m) => m.id === p.model.type), livery: p.model.livery })),
+    place: placeFor(city), flagCanvas,
   };
 }
 
@@ -55,8 +95,11 @@ export async function load(progress = () => {}) {
     const late = new Promise((_, no) => setTimeout(() => no(new Error('3D sa nenačítalo včas')), cfg.loadTimeoutMs));
     const [{ World }, ui] = await Promise.race([Promise.all([import('../three/world.js'), import('../ui/portOverlay.js')]), late]);
     overlay = ui.createOverlay(cfg.hud, data.get('icons'));
-    world = new World(overlay.canvas, worldData(), new URLSearchParams(location.search),
+    flagCanvas = Object.assign(document.createElement('canvas'), { width: FLAG.w, height: FLAG.h });
+    const city = save.get().location;
+    world = new World(overlay.canvas, worldData(city), new URLSearchParams(location.search),
       { turn: overlay.turn, fps: overlay.fps, builds: false, coins: false });
+    built = keyNow(city);
     watchContext(overlay.canvas, cfg.contextLoss.repeatMs);
     let n = 0;
     for (const _ of world.steps()) {

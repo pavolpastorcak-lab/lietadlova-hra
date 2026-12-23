@@ -41,6 +41,10 @@
   "leaf": ["#4fae58", "#5dbb5f", "#43a052"],
   "leafRound": ["#74c652", "#86cf57", "#62b84e"],
   "blossom": ["#f7a8c4", "#ffd166"],
+  "palm": ["#2f9e4f", "#43b25a"],
+  "cypress": ["#2b6b47", "#347a50"],
+  "tower": ["#8fbde6", "#e4ebf4", "#6f9cd1", "#f2e3cc", "#9ad3cd"],
+  "yurt": "#f8f4ea",
   "houseWall": ["#fff1d6", "#ffe0c2", "#e3f1fb", "#fde2e4", "#f3f0d2"],
   "houseRoof": ["#e8604c", "#d9743f", "#4f86c6", "#b8574f"],
 

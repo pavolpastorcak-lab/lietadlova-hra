@@ -1,7 +1,7 @@
 // Service worker: offline-first. Všetky cesty relatívne k umiestneniu sw.js (podpriečinok na GitHub Pages).
 // CACHE_VERSION zvýš pri KAŽDEJ zmene cachovaného súboru. Nový asset doplň do PRECACHE.
 
-const CACHE_VERSION = 'v59';
+const CACHE_VERSION = 'v60';
 const CACHE_NAME = `lietadla-${CACHE_VERSION}`;
 
 const PRECACHE = [
@@ -191,10 +191,11 @@ const PRECACHE = [
   './src/three/nature.js', './src/three/parking.js', './src/three/path.js', './src/three/perf.js',
   './src/three/plane.js', './src/three/play.js', './src/three/scenery.js', './src/three/terrain.js',
   './src/three/three.js', './src/three/util.js', './src/three/world.js',
-  './src/scenes/Port.js', './src/systems/port3d.js', './src/systems/portData.js',
+  './src/three/flag.js', './src/three/flora.js', './src/three/homes.js', './src/three/precip.js',
+  './src/scenes/Port.js', './src/systems/port3d.js', './src/systems/portData.js', './src/systems/placeData.js', './src/systems/places.js',
   './src/ui/portOverlay.js', './src/ui/portIcon.js', './src/ui/airportButton.js',
   './data/port/game.json', './data/port/layout.json', './data/port/models.json',
-  './data/port/palette.json', './data/port/day.json',
+  './data/port/palette.json', './data/port/places.json', './data/port/day.json',
 ];
 
 // Inštalácia sa pýta servera, nie cache prehliadača (GitHub Pages: max-age=600), inak by si nová verzia

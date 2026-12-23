@@ -1,5 +1,9 @@
 // Malé pomôcky bez závislostí.
-let seed = 20261222;
+const SEED = 20261222;
+let seed = SEED;
+/** Začiatok radu znova (pred každou stavbou krajiny) alebo skok na daný stav. */
+export const reseed = (value = SEED) => { seed = value >>> 0; };
+export const seedNow = () => seed;
 /** Náhoda s pevným začiatkom: letisko vyzerá zakaždým rovnako. */
 export function rand() {
   seed = (seed * 1664525 + 1013904223) >>> 0;

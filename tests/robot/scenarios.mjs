@@ -9,6 +9,7 @@ import { aktualizacia, updateServer } from './update.mjs';
 import { vlajky } from './flags.mjs';
 import { ikony, ikonySave, ikonyServer } from './icons.mjs';
 import { letisko, bez3d, portSave } from './port.mjs';
+import { letiskoMesta, placesSave } from './places.mjs';
 import { kutik, zaloha, backupSave } from './parent.mjs';
 import { hlasitost } from './volume.mjs';
 import { prestavka, prestavkaRodic, restStore, parentStore, parentSave } from './rest.mjs';
@@ -46,6 +47,7 @@ export const SCENARIOS = [
   { name: 'vlajky', weight: 20, save: home, run: vlajky },
   { name: 'ikony', weight: 40, save: ikonySave, server: ikonyServer, run: ikony },
   { name: 'letisko', weight: 70, save: portSave, run: letisko },
+  { name: 'letisko-mesta', weight: 120, save: placesSave, run: letiskoMesta },
   { name: 'bez-3d', weight: 15, save: home, block: ['*vendor/three/*'], run: bez3d },
   { name: 'rozrobene', weight: 90, save: home, run: rozrobene },
   { name: 'rozrobene-zahod', weight: 80, save: home, run: rozrobeneZahod },

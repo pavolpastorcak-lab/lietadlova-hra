@@ -23,9 +23,11 @@ export default class Port extends Phaser.Scene {
     if (!port3d.ready()) { this.scene.start('Map'); return; }
     const { world, overlay } = port3d.get();
     const cfg = this.cfg = data.get('port/game');
+    const city = save.get().location;
+    this.building = port3d.stale(city);   // iné mesto alebo počasie: najprv sa za oponou postaví
     this.world = world;
     this.overlay = overlay;
-    this.busy = false;
+    this.busy = this.building;
     this.zooming = false;
     this.rec = rec;
     this.idle = 0;
@@ -38,11 +40,11 @@ export default class Port extends Phaser.Scene {
     };
     world.iconHit = (x, y) => overlay.icon.hit(x, y);
     overlay.setCoins(save.get().coins);
+    // Opona skôr ako plátno: staré mesto sa nesmie ani mihnúť.
+    if (this.building) overlay.curtain(1, this.curtainColor());
     overlay.show();
     this.game.canvas.style.visibility = 'hidden';
-    world.wake();
-    this.frame(this.time.now);
-    this.openCurtain();
+    if (this.building) this.rebuild(city); else this.open();
 
     const off = port3d.onChange((state) => { if (state !== 'ok') this.scene.start('Map'); });
     const touched = () => {       // po dotyku sa hlas pri nečinnosti zase smie ozvať
@@ -68,9 +70,35 @@ export default class Port extends Phaser.Scene {
     if (!greeted) { greeted = true; if (!rec) audio.play(cfg.voice.key); }
   }
 
+  curtainColor() {
+    return fx.fxCfg().transition?.color || [0, 0, 0];
+  }
+
+  open() {
+    this.building = false;
+    this.world.wake();   // po stavbe neposkočí čas a kvalita sa neznižuje
+    this.frame(this.time.now);
+    this.openCurtain();
+  }
+
+  // Chvíľa počká, aby sa opona stihla nakresliť; stavba potom trvá zlomok sekundy.
+  rebuild(city) {
+    this.world.locked = true;
+    this.time.delayedCall(60, () => {
+      try {
+        port3d.setPlace(city);
+      } catch (error) {
+        port3d.fail(error);   // onChange prepne na mapu
+        return;
+      }
+      this.busy = false;
+      this.open();
+    });
+  }
+
   openCurtain() {
     const t = fx.fxCfg().transition;
-    if (!t) return;
+    if (!t) { this.overlay.curtain(0, [0, 0, 0]); return; }
     this.overlay.curtain(1, t.color);
     this.tweens.addCounter({ from: 1, to: 0, duration: t.ms, onUpdate: (tw) => this.overlay.curtain(tw.getValue(), t.color) });
   }
@@ -132,7 +160,7 @@ export default class Port extends Phaser.Scene {
   }
 
   update(time, delta) {
-    if (!this.world || !port3d.ready()) return;
+    if (!this.world || this.building || !port3d.ready()) return;
     this.frame(time);
     const v = this.cfg.voice;
     if (this.busy || this.rec || this.said >= v.repeats) return;

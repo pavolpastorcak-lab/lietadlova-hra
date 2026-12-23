@@ -1,56 +1,80 @@
 // Statická scenéria: jedna spojená sieť pre krajinu a plochy, budovy zvlášť, svetlá zvlášť.
+// Pri zmene mesta (w.place) sa postaví znova do tých istých sietí; stará geometria sa uvoľní.
 import * as THREE from './three.js';
 import { Geo } from './geo.js';
 import { worldMat, uniforms, Lights } from './material.js';
 import { makeTerrain } from './terrain.js';
 import { addGround } from './ground.js';
 import { terminal, tower, radar, hangar } from './buildings.js';
-import { addTrees, addTown, addLamps, addProps } from './nature.js';
-import { rand, range } from './util.js';
+import { addLamps, addProps } from './nature.js';
+import { addTrees } from './flora.js';
+import { addTown, addTowers } from './homes.js';
+import { rand, range, reseed } from './util.js';
 
 export function* buildScenery(w) {
-  const { layout: L, pal, scene } = w;
-  const mesh = (geo, cast = true) => {
-    const m = new THREE.Mesh(geo, worldMat);
+  const { layout: L, scene } = w;
+  const P = w.place || {};
+  const pal = P.pal || w.pal;
+  const made = w.meshes || (w.meshes = {});
+  const mesh = (name, geo, cast = true) => {
+    let m = made[name];
+    if (m) { m.geometry.dispose(); m.geometry = geo; return m; }
+    m = made[name] = new THREE.Mesh(geo, worldMat);
     m.castShadow = cast; m.receiveShadow = true;
     scene.add(m);
     return m;
   };
+  reseed(); // to isté mesto vyzerá zakaždým rovnako
   // Zem tieň len prijíma, veci na nej ho aj vrhajú
-  const ground = makeTerrain(L, pal);
+  const ground = makeTerrain(L, pal, P.shape);
   addGround(ground, L, pal);
-  mesh(ground.build(), false);
+  mesh('ground', ground.build(), false);
   yield;
 
   const lights = []; const pools = [];
   const things = new Geo();
-  const houses = addTown(things, L, pal);
+  const houses = addTown(things, L, pal, P.homes);
   const extra = new Geo(); // polovica stromov zvlášť: úsporný režim ju skryje
-  addTrees(things, L, pal, houses, extra);
+  addTrees(things, L, pal, houses, extra, P.trees, P.shape?.flat);
   yield;
   addLamps(things, L, pal, lights, pools);
   addProps(things, L, pal);
   runwayLights(things, L, pal, lights);
-  mesh(things.build());
-  w.extraTrees = mesh(extra.build());
+  if (P.towers) addTowers(things, pal, P.towers);
+  if (P.flag) mast(things, P.flag, pal);
+  mesh('things', things.build());
+  w.extraTrees = mesh('extra', extra.build());
   yield;
 
-  const place = (geo, p) => { const m = mesh(geo); m.position.set(p.x, 0, p.z); return m; };
+  const place = (name, geo, p) => { const m = mesh(name, geo); m.position.set(p.x, 0, p.z); return m; };
   w.buildings = {
-    terminal: place(terminal(L, pal), L.terminal),
-    tower: place(tower(L, pal), L.tower),
-    hangar: place(hangar(L, pal), L.hangar),
+    terminal: place('terminal', terminal(L, pal), L.terminal),
+    tower: place('tower', tower(L, pal), L.tower),
+    hangar: place('hangar', hangar(L, pal), L.hangar),
   };
   yield;
-  w.radar = new THREE.Mesh(radar(pal), worldMat);
-  w.radar.position.set(-1.1, 23.2, 0);
-  w.buildings.tower.add(w.radar);
-  lights.push({ x: L.tower.x + 0.9, y: 27.4, z: L.tower.z, color: pal.lightRed, size: 5, day: 0.35, blink: 0.5 });
+  if (!w.lights) { // radar, svetlá a kruhy svetla sú všade rovnaké
+    w.radar = new THREE.Mesh(radar(pal), worldMat);
+    w.radar.position.set(-1.1, 23.2, 0);
+    w.buildings.tower.add(w.radar);
+    lights.push({ x: L.tower.x + 0.9, y: 27.4, z: L.tower.z, color: pal.lightRed, size: 5, day: 0.35, blink: 0.5 });
+    w.lights = new Lights(lights);
+    scene.add(w.lights.mesh);
+    scene.add(w.pools = lightPools(pools, pal));
+  }
+  const sky = clouds(pal);
+  if (w.clouds) { w.clouds.geometry.dispose(); w.clouds.geometry = sky; } else {
+    scene.add(w.clouds = new THREE.Mesh(sky, new THREE.MeshLambertMaterial({ vertexColors: true, fog: false, emissive: pal.cloud, emissiveIntensity: 0.4 })));
+  }
+  w.clouds.visible = P.clouds !== false;
+  // Autá na parkovisku a ceste majú rovnaké farby, nech bola predtým postavená ktorákoľvek krajina.
+  if (L.seedAfterScenery) reseed(L.seedAfterScenery);
+}
 
-  w.lights = new Lights(lights);
-  scene.add(w.lights.mesh);
-  scene.add(w.pools = lightPools(pools, pal));
-  scene.add(w.clouds = clouds(pal));
+function mast(g, f, pal) {
+  g.cyl(0.42, 0.26, f.mast, 8, pal.trim, { x: f.x, y: f.mast / 2, z: f.z });
+  g.cyl(1.1, 0.8, 0.8, 8, pal.concrete, { x: f.x, y: 0.4, z: f.z });
+  g.ball(0.65, 0, pal.coin, { x: f.x, y: f.mast + 0.4, z: f.z });
 }
 
 function runwayLights(g, L, pal, lights) {
@@ -103,6 +127,5 @@ function clouds(pal) {
       g.ball(q, 1, pal.cloud, { x: Math.cos(a) * r + (i - n / 2) * 8 * s, y: y + rand() * 2, z: Math.sin(a) * r + range(-4, 4), s: [1.15, 0.62, 1], jitter: 0.02 });
     }
   }
-  const m = new THREE.Mesh(g.build(), new THREE.MeshLambertMaterial({ vertexColors: true, fog: false, emissive: pal.cloud, emissiveIntensity: 0.4 }));
-  return m;
+  return g.build();
 }

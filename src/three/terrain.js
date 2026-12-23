@@ -1,9 +1,24 @@
-// Krajina: rovina pod letiskom, kopce okolo, hory v diaľke, jazero a políčka.
+// Krajina: rovina pod letiskom, kopce okolo, hory v diaľke, jazerá, more a políčka. Parametre miesta (S) sú
+// z data/port/places.json → shape; bez nich je to presne letisko v Bratislave.
 import * as THREE from './three.js';
 import { Geo } from './geo.js';
-import { noise, smooth, pick, rand, clamp } from './util.js';
+import { noise, smooth, pick, rand, clamp, lerp } from './util.js';
 
 let L;
+let S = {};
+
+/** Nastaví sa pred každou stavbou: heightAt používa terén, stromy, domy, kamera aj dráha letu. */
+export function setTerrain(layout, shape) { L = layout; S = shape || {}; }
+
+/** Jazerá miesta (prázdne pole = žiadne). */
+export const lakes = () => S.lakes || [L.lake];
+
+/** Ako hlboko v mori je bod: > 0 za pobrežím (metre), -Infinity tam, kde more nie je. */
+export function seaDepth(x, z) {
+  if (!S.sea) return -Infinity;
+  const a = S.sea.angle * Math.PI / 180;
+  return x * Math.cos(a) + z * Math.sin(a) + (noise(x * 0.03 + 5, z * 0.03 + 9) - 0.5) * 24 - S.sea.dist;
+}
 
 /** Výška terénu v bode. Používa ju aj kamera (aby nešla pod zem) a stromy. */
 export function heightAt(x, z) {
@@ -15,21 +30,33 @@ export function heightAt(x, z) {
   let h = 0;
   if (d > 0) {
     const up = smooth(0, 90, d);
-    h = up * (5 + 30 * noise(x * 0.014 + 7, z * 0.014 + 3) + 7 * noise(x * 0.05, z * 0.05));
-    h += smooth(230, 390, r) * (18 + 78 * noise(x * 0.012 + 40, z * 0.012) ** 1.4);
+    h = up * (5 + 30 * noise(x * 0.014 + 7, z * 0.014 + 3) + 7 * noise(x * 0.05, z * 0.05)) * (S.hills ?? 1);
+    h += smooth(230, 390, r) * (18 + 78 * noise(x * 0.012 + 40, z * 0.012) ** 1.4) * (S.mountains ?? 1);
+    if (S.dunes) h += up * S.dunes * Math.abs(Math.sin(x * 0.06 + z * 0.025 + 5 * noise(x * 0.01, z * 0.01)));
+    for (const p of S.peaks || []) { // štíty: kužele s nerovným povrchom
+      const k = 1 - Math.hypot(x - p.x, z - p.z) / p.r;
+      if (k > 0) h = Math.max(h, up * p.h * k ** 1.2 * (0.84 + 0.32 * noise(x * 0.055, z * 0.055)));
+    }
     // Príletový koridor: v osi dráhy ostáva údolie, aby lietadlo nešlo cez kopec.
     const side = Math.abs(z - L.runway.z);
     h *= 1 - 0.85 * smooth2(70, 25, side) * (1 - smooth(260, 380, Math.abs(x)));
   }
-  const k = L.lake;
-  const ld = Math.hypot(x - k.x, (z - k.z) * 1.3) + noise(x * 0.08, z * 0.08) * 8;
-  h = h * smooth(k.r * 0.9, k.r * 2.1, ld) - 4 * smooth2(k.r + 5, k.r - 8, ld);
+  if (S.flat) { // rovina pod mrakodrapmi
+    const f2 = S.flat;
+    h *= smooth(0, 30, Math.hypot(Math.max(f2.x0 - x, x - f2.x1, 0), Math.max(f2.z0 - z, z - f2.z1, 0)));
+  }
+  for (const k of lakes()) {
+    const ld = Math.hypot(x - k.x, (z - k.z) * 1.3) + noise(x * 0.08, z * 0.08) * 8;
+    h = h * smooth(k.r * 0.9, k.r * 2.1, ld) - 4 * smooth2(k.r + 5, k.r - 8, ld);
+  }
+  const sea = seaDepth(x, z);
+  if (sea > -90) h = lerp(h * (1 - smooth(-90, -12, sea) * 0.85), -4, smooth(-6, 7, sea));
   return h;
 }
 function smooth2(a, b, x) { return a < b ? smooth(a, b, x) : 1 - smooth(b, a, x); }
 
-export function makeTerrain(layout, pal) {
-  L = layout;
+export function makeTerrain(layout, pal, shape) {
+  setTerrain(layout, shape);
   const { radius: R, cell } = L.terrain;
   const g = new Geo();
   const n = Math.ceil(R / cell);
@@ -61,19 +88,31 @@ export function makeTerrain(layout, pal) {
   geom.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.add(geom, (k) => cols[k], { jitter: 0.045 });
   // Hladina jazera so svetlejším okrajom
-  g.disc(L.lake.x, L.lake.z, L.lake.r * 1.35, -0.75, pal.waterLight, 26, { s: [1, 0.8, 1] });
-  g.disc(L.lake.x, L.lake.z, L.lake.r * 0.86, -0.68, pal.water, 22, { s: [1, 0.78, 1] });
+  for (const k of lakes()) {
+    g.disc(k.x, k.z, k.r * 1.35, -0.75, pal.waterLight, 26, { s: [1, 0.8, 1] });
+    g.disc(k.x, k.z, k.r * 0.86, -0.68, pal.water, 22, { s: [1, 0.78, 1] });
+  }
+  if (S.sea) sea(g, S.sea, pal);
   return g;
+}
+
+/** More: rovná hladina od pobrežia až za okraj krajiny, pri brehu svetlejší pás. */
+function sea(g, s, pal) {
+  const a = s.angle * Math.PI / 180;
+  g.at(Math.cos(a) * s.dist, 0, Math.sin(a) * s.dist, -a, () => {
+    g.rect(-14, -640, 8, 640, -0.72, pal.waterLight);
+    g.rect(8, -640, 520, 640, -0.72, pal.water);
+  });
 }
 
 function colorFor(x, y, z, pal, low) {
   if (low < -0.5 && y < 1.2) return pal.sand;
   const r = Math.hypot(x, z);
-  if (y > 62) return pal.snow;
-  if (y > 40 + 8 * noise(x * 0.05, z * 0.05)) return pick(pal.rock);
+  if (y > (S.snowLine ?? 62)) return pal.snow;
+  if (y > (S.rockLine ?? 40) + 8 * noise(x * 0.05, z * 0.05)) return pick(pal.rock);
   const f = L.terrain.flat;
   const inside = x > f.x0 && x < f.x1 && z > f.z0 && z < f.z1;
-  if (!inside && y < 24 && r > 150 && r < 330) {
+  if (S.fields !== false && !inside && y < 24 && r > 150 && r < 330) {
     const p = noise(x * 0.022 + 90, z * 0.022 + 20);
     if (p > 0.72) return pal.field[Math.floor(clamp(noise(x * 0.01, z * 0.01) * 3, 0, 2))];
   }

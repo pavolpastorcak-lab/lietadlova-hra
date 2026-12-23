@@ -1,6 +1,7 @@
 // Načítanie a validácia JSON dát z data/. Obsah hry je len tu, nie v kóde.
 import { validateLevel } from '../scenes/apron/board.js';
 import { checkPort } from './portData.js';
+import { checkPlaces } from './placeData.js';
 import { checkFlagData } from './flagData.js';
 import { checkIconData } from './iconData.js';
 
@@ -29,8 +30,21 @@ const CRUISE_DEFAULTS = { rateMin: 0.85, rateMax: 1.25, vxForMax: 500, smoothMs:
 const store = {};
 const warnedLang = new Set();
 
+// Letiská miest sa čítajú ako text: pokazený súbor nesmie zhodiť hru (letisko bude mierne a bez vlajky).
+const PLACES = 'port/places';
+
 export function queueLoad(scene) {
   KEYS.forEach((k) => scene.load.json(k, `./data/${k}.json`));
+  scene.load.text(PLACES, `./data/${PLACES}.json`);
+}
+
+function readPlaces(scene) {
+  try {
+    const text = scene.cache.text && scene.cache.text.get(PLACES);
+    return text ? JSON.parse(text) : scene.cache.json.get(PLACES) || null;   // Node testy majú len json
+  } catch {
+    return null;
+  }
 }
 
 function checkItems(name, items, fields, errors) {
@@ -181,6 +195,8 @@ export function collect(scene) {
   KEYS.forEach((k) => { store[k] = scene.cache.json.get(k); });
   const errors = [];
   KEYS.forEach((k) => { if (store[k] == null) errors.push(`${k}.json sa nenačítal`); });
+  store[PLACES] = readPlaces(scene);
+  checkPlaces(store, errors);
   checkItems('destinations', store.destinations, REQUIRED.destinations, errors);
   checkItems('planes', store.planes, REQUIRED.planes, errors);
   (store.destinations || []).forEach((d) => {

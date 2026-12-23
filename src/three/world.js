@@ -12,13 +12,24 @@ import { Fx } from './fx.js';
 import { Lot } from './parking.js';
 import { Builds } from './builds.js';
 import { Play } from './play.js';
+import { Flag } from './flag.js';
+import { Precip } from './precip.js';
 import { Perf } from './perf.js';
 
 const MIN_FRAME = 1000 / 75; // na 120 Hz displeji sa kreslí každá druhá snímka (menej tepla)
 
+/** Prekážky pre kameru: budovy letiska a rad mrakodrapov ako jeden blok, aby cez ne nepreletela. */
+export function solids(houses, place) {
+  const T = place?.towers;
+  if (!T) return houses;
+  const max = { x: T.x1 + 2, z: T.z + 8, y: T.h[1] + (T.spire ? 14 : 0) };
+  return [...houses, { id: 'towers', box: { min: { x: T.x0 - 2, z: T.z - 16 }, max } }];
+}
+
 export class World {
   /**
-   * data: { pal, layout, planes (modely v poradí hry), day, quality }
+   * data: { pal, layout, planes (modely v poradí hry), day, quality,
+   *         place (letisko mesta zo systems/places.js), flagCanvas }; bez place je to Bratislava bez vlajky
    * opt: { turn, fps (prvky stránky), hud ({ add(n) }), builds, coins (false = bez stavieb a mincí) }
    */
   constructor(canvas, data, q, opt = {}) {
@@ -52,7 +63,10 @@ export class World {
     this.play = new Play(this);
     this.rig = new Rig(this.layout, (x, z) => this.floorAt(x, z));
     this.perf = new Perf(this, this.quality, opt.fps);
+    if (this.flagCanvas) this.flag = new Flag(this.scene, this.flagCanvas);
+    if (this.place) this.precip = new Precip(this.scene);
     this.applyQuality(this.perf.current);
+    this.dress();
     addEventListener('resize', () => this.setRatio(this.ratio));
     yield;
   }
@@ -60,8 +74,29 @@ export class World {
   /** Celá stavba naraz (proto3d a testy). */
   buildAll() { for (const _ of this.steps()); return this; }
 
-  /** Pripraví programy grafiky dopredu a nakreslí jednu snímku so všetkými lietadlami. */
+  /** Iné mesto alebo počasie: krajina, budovy, vlajka a obloha sa postavia nanovo (za oponou). */
+  setPlace(place) {
+    this.place = place;
+    for (const _ of buildScenery(this)) { /* naraz */ }
+    for (const p of this.hero.planes) p.trip = null; // dráha letu ide nad terénom
+    this.dress();
+  }
+
+  /** To, čo z miesta nie je geometria. */
+  dress() {
+    const p = this.place || {};
+    this.solids = solids(this.play.houses, p);
+    this.day.setSky(p.mood, p.fog);
+    this.flag?.set(p.flag);
+    this.precip?.set(p.precip, this.lite);
+    this.shadows();
+  }
+
+  /** Pripraví programy grafiky dopredu a nakreslí jednu snímku so všetkými lietadlami, vlajkou a počasím. */
   async warm() {
+    const extra = [this.flag?.mesh, this.precip?.mesh].filter(Boolean);
+    const shown = extra.map((m) => m.visible);
+    for (const m of extra) m.visible = true;
     const seen = this.hero.planes.map((p) => [p.g.visible, p.shadow.visible]);
     for (const p of this.hero.planes) p.g.visible = p.shadow.visible = true;
     this.rig.update(0.016);
@@ -69,6 +104,7 @@ export class World {
     this.shadows();
     this.renderer.render(this.scene, this.rig.cam);
     this.hero.planes.forEach((p, i) => { [p.g.visible, p.shadow.visible] = seen[i]; });
+    extra.forEach((m, i) => { m.visible = shown[i]; });
   }
 
   /** Stupeň kvality: rozlíšenie a úsporný režim (menej stromov, bez tieňov). */
@@ -77,6 +113,7 @@ export class World {
     this.day.sun.castShadow = !this.lite;
     if (this.lite) { this.day.sun.shadow.map?.dispose(); this.day.sun.shadow.map = null; }
     this.extraTrees.visible = !this.lite;
+    this.precip?.set(this.place?.precip, this.lite);
     this.shadows();
     this.setRatio(Number(this.q.get('ratio')) || ratio);
   }
@@ -106,7 +143,7 @@ export class World {
   /** Najnižšia povolená výška kamery: terén alebo strecha budovy. */
   floorAt(x, z) {
     let y = heightAt(x, z) + 4;
-    for (const { box: b } of this.play.houses) {
+    for (const { box: b } of this.solids || this.play.houses) {
       const d = Math.max(b.min.x - x, x - b.max.x, b.min.z - z, z - b.max.z);
       if (d < 7) y = Math.max(y, (b.max.y + 3) * clamp((7 - d) / 5, 0, 1));
     }
@@ -158,6 +195,8 @@ export class World {
     this.radar.rotation.y = time * 1.1;
     this.clouds.rotation.y = time * 0.004;
     this.clouds.material.emissive.copy(this.day.cur.hemiSky); // spodok mrakov má farbu oblohy
+    this.flag?.update(time, cam);
+    this.precip?.update(this.rig.now);
     this.day.sky.mesh.position.copy(cam.position);
     this.renderer.render(this.scene, cam);
   }

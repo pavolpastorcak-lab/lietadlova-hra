@@ -1,6 +1,6 @@
 // Offline pre prototyp. Vlastný rozsah (proto3d/) a vlastný názov cache, s hrou sa nijako nemieša.
 // Najprv sieť, potom cache: pri vývoji je vždy vidno novú verziu, v režime lietadlo sa berie uložená.
-const CACHE = 'proto3d-v3';
+const CACHE = 'proto3d-v4';
 const FILES = [
   './', './style.css', './src/main.js',
   '../data/port/day.json', '../data/port/game.json', '../data/port/layout.json', '../data/port/models.json', '../data/port/palette.json',
@@ -10,9 +10,12 @@ const FILES = [
   '../src/three/camera.js',
   '../src/three/cars.js',
   '../src/three/day.js',
+  '../src/three/flag.js',
+  '../src/three/flora.js',
   '../src/three/fx.js',
   '../src/three/geo.js',
   '../src/three/ground.js',
+  '../src/three/homes.js',
   '../src/three/hero.js',
   '../src/three/input.js',
   '../src/three/material.js',
@@ -22,6 +25,7 @@ const FILES = [
   '../src/three/perf.js',
   '../src/three/plane.js',
   '../src/three/play.js',
+  '../src/three/precip.js',
   '../src/three/scenery.js',
   '../src/three/terrain.js',
   '../src/three/three.js',
