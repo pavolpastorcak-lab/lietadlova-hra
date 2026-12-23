@@ -1,158 +1,113 @@
-// Testovací robot: node tests/robot/run.mjs [--only=a,b] [--jobs=N] [--speed=N] [--seed=N] [--show] [--url=…] [--verbose]
-// Pustí scenáre (scenarios.mjs) naraz, každý s vlastným prehliadačom, profilom a serverom, a vypíše tabuľku.
-// Bez závislostí (Node ≥ 22). Hru nemení. Návratový kód: 0 = všetko OK, 1 = chyba.
-import { mkdirSync, writeFileSync } from 'node:fs';
+// Testovací robot: node tests/robot/run.mjs [--only=a,b] [--jobs=N] [--speed=N] [--seed=N] [--show] [--url=…] [--verbose] [--limit=minúty]
+// Bez závislostí (Node ≥ 22). Hru nemení. Návratový kód: 0 = všetko OK, 1 = chyba, 2 = prekročený limit celého behu.
+// Tento proces je strážca: beh (runner.mjs) pustí ako dieťa s tým istým výstupom. Keď nedobehne do limitu (predvolene
+// 10 minút, pri menšom --jobs alebo --speed úmerne viac), ukončí ho, uprace jeho prehliadače a profily a vypíše,
+// čo sa zaseklo (aj do out/limit-<čas>.txt). Funguje aj vtedy, keď beh stojí celý.
+import { spawn, spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { startServer } from './server.mjs';
-import { createBrowser } from './cdp.mjs';
-import { openGame } from './game.mjs';
-import { SCENARIOS } from './scenarios.mjs';
-import { LoadFail } from './netfail.mjs';
+import { Worker } from 'node:worker_threads';
+import { limitMinutes, options } from './options.mjs';
+import { JOURNAL_ENV, readJournal } from './journal.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..', '..');
 const OUT = join(HERE, 'out');
-const DEFAULT_SPEED = 4;
-const DEFAULT_JOBS = 4;
+const GRACE_MS = 30000;      // po Ctrl+C má beh toľko času upratať sám
+const DEADMAN_MS = 90000;    // poistka: ak by sa zaseklo aj upratovanie alebo výpis strážcu
+const SILENT_SEC = 20;       // beh sa ozýva každé 2 s; dlhšie ticho = stál celý proces
 
-function options(argv) {
-  const o = { speed: DEFAULT_SPEED, jobs: DEFAULT_JOBS, seed: Math.floor(Math.random() * 1e9), only: null, show: false, url: null, verbose: false };
-  for (const arg of argv) {
-    const [key, ...rest] = arg.split('=');
-    const value = rest.join('=');
-    if (key === '--speed' && Number(value) >= 1 && Number(value) <= 16) o.speed = Number(value);
-    else if (key === '--jobs' && /^\d+$/.test(value) && Number(value) >= 1 && Number(value) <= 14) o.jobs = Number(value);
-    else if (key === '--seed' && /^\d+$/.test(value)) o.seed = Number(value);
-    else if (key === '--only' && value) o.only = value.split(',');
-    else if (key === '--show' && !value) o.show = true;
-    else if (key === '--verbose' && !value) o.verbose = true;
-    else if (key === '--url' && value) o.url = value;
-    else throw new Error(`neznáma voľba "${arg}" (--only=a,b, --jobs=1..14, --speed=1..16, --seed=N, --show, --url=…, --verbose)`);
-  }
-  const names = SCENARIOS.map((s) => s.name);
-  const bad = (o.only || []).filter((n) => !names.includes(n));
-  if (bad.length) throw new Error(`neznámy scenár "${bad.join(', ')}" (${names.join(', ')})`);
-  return o;
+// Ukončí proces aj s potomkami. Len podľa PID vlastných procesov, nikdy podľa mena.
+function killTree(pid) {
+  if (process.platform === 'win32') spawnSync('taskkill', ['/PID', String(pid), '/T', '/F'], { stdio: 'ignore', timeout: 20000 });
+  else try { process.kill(pid, 'SIGKILL'); } catch { /* už skončil */ }
 }
 
-// Generátor náhody pre náhodné ťukanie (mulberry32), rovnaký seed = rovnaké ťuky.
-function random(seed) {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
+// Zmaže priečinok behu so všetkými profilmi (Windows drží súbory ešte chvíľu po skončení procesov).
+function removeDir(dir) {
+  try { rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 }); return true; } catch { return false; }
 }
 
-const unique = (list) => [...new Set(list)];
-const REPEATED = ' (opakované: sieť Windows)';
-const status = (r) => `${r.ok ? 'OK' : 'CHYBA'}${r.retried ? REPEATED : ''}`;
-const open = new Set();   // upratanie rozbehnutých scenárov (prehliadač + server)
+// Správa po limite: čo dobehlo, čo bežalo a ako dlho, čo sa nezačalo.
+function report(events, minutes, now) {
+  const run = events.find((e) => e.type === 'run');
+  const done = new Map(), running = new Map();
+  let heard = null;
+  for (const e of events) {
+    if (e.type === 'start') running.set(e.name, e.t);
+    if (e.type === 'end') { running.delete(e.name); done.set(e.name, e); }
+    if (['run', 'alive', 'start', 'end'].includes(e.type)) heard = e.t;
+  }
+  const lines = [`ROBOT PREKROČIL LIMIT ${+minutes.toFixed(2)} min a bol ukončený (kód 2).`];
+  if (!run) return [...lines, 'Beh sa ani nezačal (žiadny záznam).'];
+  lines.push(`seed ${run.seed}, --jobs=${run.jobs}, --speed=${run.speed}`, `Dobehli (${done.size} z ${run.names.length}):`);
+  done.forEach((e, name) => lines.push(`  ${e.ok ? 'OK   ' : 'CHYBA'} ${name} (${e.sec.toFixed(1)} s)`));
+  lines.push('Bežali:');
+  running.forEach((t, name) => lines.push(`  ${name} (už ${((now - t) / 1000).toFixed(0)} s)`));
+  const waiting = run.names.filter((n) => !done.has(n) && !running.has(n));
+  lines.push(`Nespustené: ${waiting.length ? waiting.join(', ') : 'žiadne'}`);
+  const silent = Math.max(0, now - heard) / 1000;
+  lines.push(silent > SILENT_SEC
+    ? `Beh sa naposledy ozval pred ${silent.toFixed(0)} s: stál CELÝ proces (zablokovaný alebo pozastavený).`
+    : `Beh sa ozýval (naposledy pred ${silent.toFixed(0)} s): stáli len scenáre.`);
+  return lines;
+}
 
-// Jeden pokus o scenár. outage = skončil len na výpadku siete Windows a smie sa zopakovať.
-async function runScenario(sc, opt) {
-  const started = Date.now();
-  const lines = [];
-  const log = (line) => lines.push(line);
-  let failed = 0, game = null, server = null, failure = null, thrown = null;
-  const browser = createBrowser({ show: opt.show });
-  const cleanup = async () => { await browser.close(); if (server) server.close(); };
-  open.add(cleanup);
-  try {
-    if (!opt.url) server = await startServer(ROOT, sc.server && { ...sc.server });
-    await browser.start();
-    game = await openGame(browser, {
-      url: opt.url || server.url, own: !opt.url, seed: opt.seed, speed: opt.speed, save: sc.save, season: sc.season, sw: sc.sw, query: sc.query, store: sc.store, block: sc.block,
-    });
-    const ctx = {
-      log, server, entries: {}, gameSec: 0, realSec: 0, rng: random(opt.seed),
-      check(ok, text) { if (!ok) failed++; log(`  ${ok ? 'OK   ' : 'CHYBA'} ${text}`); },
-    };
-    await sc.run(game, ctx);
-    if (failed) failure = `neprešlo kontrol: ${failed}`;
-    else if (game.problems.length) failure = 'scenár prešiel, ale hra hlásila chyby';
-  } catch (e) {
-    thrown = e;
-    failure = e.scene ? `v scéne ${e.scene}: ${e.message}` : e.stack || e.message;
-  }
-  // Zlyhané načítanie je príčina: má prednosť pred tým, čo spadlo po ňom.
-  const fatal = (game && game.fatal) || (thrown instanceof LoadFail ? thrown : null);
-  if (fatal) failure = fatal.message;
-  const outage = !!fatal && fatal.outage && fatal.clean !== false && !failed;
-  if (game) {
-    unique(game.warnings).forEach((w) => log(`  Varovanie: ${w}`));
-    unique(game.problems).forEach((p) => log(`  Problém: ${p}`));
-  }
-  if (failure) {
-    log(`  CHYBA ${failure}`);
-    log(`  Zopakuj: node tests/robot/run.mjs --only=${sc.name} --seed=${opt.seed} --speed=${opt.speed}${opt.url ? ` --url=${opt.url}` : ''}`);
-    if (game && !outage) {
+function watch(argv) {
+  const opt = options(argv);
+  const minutes = limitMinutes(opt);
+  // Všetko dočasné (profily prehliadačov, priečinky zálohy, denník) vznikne v jednom priečinku tohto behu.
+  const dir = mkdtempSync(join(tmpdir(), 'lietadla-robot-beh-'));
+  const journal = join(dir, 'dennik.jsonl');
+  const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(temp|tmp|tmpdir)$/i.test(k)));
+  Object.assign(env, { TEMP: dir, TMP: dir, TMPDIR: dir, [JOURNAL_ENV]: journal });
+  // Na Windows sa potomkovia (beh a jeho prehliadače) ukončia aj sami, keď ich rodič zomrie (Node ich drží v „job object").
+  const child = spawn(process.execPath, [join(HERE, 'runner.mjs'), ...argv], { stdio: 'inherit', env });
+
+  let ended = false, grace = null;
+  // Vynútené ukončenie (limit alebo Ctrl+C bez odozvy). Poradie: ukončiť, upratať, zapísať, až potom vypísať.
+  const force = (code, head) => {
+    if (ended) return;
+    ended = true;
+    new Worker(`setTimeout(() => process.kill(process.pid), ${DEADMAN_MS});`, { eval: true }).unref();
+    const now = Date.now();
+    killTree(child.pid);
+    const lines = head(readJournal(journal), now);
+    lines.push(`Upratané: beh (PID ${child.pid}) s potomkami; dočasný priečinok ${removeDir(dir) ? 'zmazaný' : `NEZMAZANÝ: ${dir}`}.`);
+    if (code === 2) {
       try {
         mkdirSync(OUT, { recursive: true });
-        const file = join(OUT, `${sc.name}-${opt.seed}.png`);
-        writeFileSync(file, await game.screenshot());
-        log(`  Snímka: ${relative(ROOT, file)}`);
-      } catch (e) { log(`  Snímku sa nepodarilo uložiť: ${e.message}`); }
+        const file = join(OUT, `limit-${new Date(now).toISOString().replace(/[:.]/g, '-')}.txt`);
+        writeFileSync(file, `${lines.join('\n')}\n`);
+        lines.push(`Správa: ${relative(ROOT, file)}`);
+      } catch (e) { lines.push(`Správu sa nepodarilo uložiť: ${e.message}`); }
     }
-  }
-  await cleanup();
-  open.delete(cleanup);
-  return { name: sc.name, ok: !failure, failure, outage, lines, sec: (Date.now() - started) / 1000 };
+    process.exitCode = code;
+    process.stderr.write(`\n${lines.join('\n')}\n`, () => process.exit(code));
+  };
+
+  const timer = setTimeout(() => force(2, (events, now) => report(events, minutes, now)), minutes * 60000);
+  // Ctrl+C z konzoly dostane aj beh a uprace sa sám; strážca naňho len počká.
+  ['SIGINT', 'SIGTERM', 'SIGHUP', 'SIGBREAK'].forEach((signal) => process.on(signal, () => {
+    if (process.platform !== 'win32') child.kill(signal);
+    grace ||= setTimeout(() => force(1, () => [`Prerušené (${signal}), beh neskončil do ${GRACE_MS / 1000} s.`]), GRACE_MS);
+  }));
+
+  const finish = (code) => {
+    if (ended) return;
+    ended = true;
+    clearTimeout(timer);
+    clearTimeout(grace);
+    if (!removeDir(dir)) console.warn(`Pozor: dočasný priečinok sa nepodarilo zmazať: ${dir}`);
+    process.exitCode = code;
+  };
+  child.on('error', (e) => { console.error(`Beh sa nepodarilo spustiť: ${e.message}`); finish(1); });
+  child.on('exit', (code, signal) => {
+    if (!ended && code !== 0 && code !== 1) console.error(`Beh skončil neočakávane (${signal || `kód ${code}`}).`);
+    finish(code === 0 ? 0 : 1);
+  });
 }
 
-async function main() {
-  const opt = options(process.argv.slice(2));
-  const started = Date.now();
-
-  // Profily a procesy sa upracú aj pri Ctrl+C a neošetrenej chybe.
-  let stopping = false;
-  const abort = (why) => {
-    if (stopping) return;
-    stopping = true;
-    console.error(`\nPrerušené: ${why}`);
-    Promise.allSettled([...open].map((c) => c())).finally(() => process.exit(1));
-  };
-  ['SIGINT', 'SIGTERM', 'SIGHUP', 'SIGBREAK'].forEach((s) => process.on(s, () => abort(s)));
-  process.on('uncaughtException', (e) => abort(e.stack || e.message));
-  process.on('unhandledRejection', (e) => abort((e && e.stack) || String(e)));
-
-  const list = SCENARIOS.filter((s) => !opt.only || opt.only.includes(s.name)).sort((a, b) => b.weight - a.weight);
-  const jobs = Math.min(opt.jobs, list.length);
-  console.log(`Robot: ${list.length} scenárov, naraz ${jobs}, rýchlosť ${opt.speed}×, seed ${opt.seed}${opt.url ? `, ${opt.url}` : ''}`);
-
-  const results = [];
-  let next = 0;
-  const worker = async () => {
-    while (next < list.length && !stopping) {
-      const sc = list[next++];
-      let r = await runScenario(sc, opt);
-      if (r.outage && !stopping) {   // jediné opakovanie: nový prehliadač aj server, rovnaký seed
-        const first = r;
-        console.log(`\n[výpadok] ${sc.name}: ${first.failure} → opakujem`);
-        r = await runScenario(sc, opt);
-        r = { ...r, retried: true, sec: r.sec + first.sec, lines: [...first.lines, '  --- opakovanie ---', ...r.lines] };
-      }
-      if (stopping) return;
-      results.push(r);
-      console.log(`\n[${status(r)}] ${r.name} (${r.sec.toFixed(1)} s)`);
-      if (!r.ok || r.retried || opt.only || opt.verbose) r.lines.forEach((l) => console.log(l));
-    }
-  };
-  await Promise.all(Array.from({ length: jobs }, worker));
-  if (stopping) return;   // prerušenie: upratanie a kód 1 rieši abort()
-
-  const order = SCENARIOS.map((s) => s.name);
-  results.sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name));
-  const width = Math.max(10, ...results.map((r) => status(r).length + 2));
-  console.log(`\n${'Scenár'.padEnd(18)}${'Výsledok'.padEnd(width)}Čas`);
-  results.forEach((r) => console.log(`${r.name.padEnd(18)}${status(r).padEnd(width)}${r.sec.toFixed(1)} s`));
-  const bad = results.filter((r) => !r.ok).length;
-  const again = results.filter((r) => r.retried).length;
-  console.log(`${bad ? `NEPREŠLO: ${bad} z ${results.length}` : `OK: ${results.length} z ${results.length}`}, spolu ${((Date.now() - started) / 1000).toFixed(1)} s, --jobs=${jobs}${again ? `, opakované pre sieť: ${again}` : ''}`);
-  process.exitCode = bad ? 1 : 0;
-}
-
-main().catch((e) => { console.error(e.message); process.exitCode = 1; });
+try { watch(process.argv.slice(2)); } catch (e) { console.error(e.message); process.exitCode = 1; }
