@@ -236,3 +236,4 @@ Všetky kľúče z `data/voice.json` majú súbor. Hlasové zástupky sú TTS, k
 - **Dávka 10 (2026-12-22):** `st_rest.mp3` „Lietadielko si teraz oddýchne. Oddýchni si aj ty.“ (Katarína, `eleven_v4`, 14 kreditov, 5 s) pre prestávku T2c. Nikto ju zatiaľ nepočul.
 - **Dávka 11 (2026-12-22):** `land_bts_snow`, `land_ber_snow`, `land_zur_snow`, `land_ast_snow`, `land_uln_snow` („V Zürichu sneží.“ …, Katarína, `eleven_v4`, 20 kreditov) pre P1. Hlasitosť a dĺžka zmerané, sedia s `land_*`. Nikto ich zatiaľ nepočul.
 - **Dávka 12 (2026-12-22, balík 2):** `st_home.mp3` (Katarína, `eleven_v4`, 6 kreditov) pre D1a. Nikto ho zatiaľ nepočul.
+- **Dávka 13 (2026-12-23, balík 2):** `dest_bts.mp3` „Letíme do Bratislavy.“ (Katarína, `eleven_v4`, 6 kreditov) pre G2, do `data/voice.json` ho zapojí G2. Hlasitosť a dĺžka zmerané, sedia s `dest_zur`, `dest_mct` a ďalšími. Nikto ho zatiaľ nepočul.

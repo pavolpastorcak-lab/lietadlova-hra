@@ -1173,7 +1173,7 @@ Idú po jednej: **T1a → T1b → T2a → T2b → T2c → T0b**. Od T1b platí p
 - Najviac 2 vykreslenia navyše, strop 22 vykreslení a 62 tis. trojuholníkov. Po 10 výberoch nepribúda pamäť grafiky.
 - Všetky testy a celý robot OK, dlhé behy len s pevným limitom. `CACHE_VERSION` +1, súbory pod 300 riadkov, vzhľad v `data/`.
 
-**Hlas:** `dest_bts` („Letíme do Bratislavy.") v `data/voice.json` chýba, ostatných 25 miest hlas má. Nahrávku pripraví architekt v rámci stropu Magnific pred zadaním; bez nej musí výber fungovať potichu.
+**Hlas:** `dest_bts` („Letíme do Bratislavy.") má hotovú nahrávku `assets/audio/voice/sk/dest_bts.mp3` (2026-12-23) a `destinations.json` na ňu už odkazuje, treba ju len doplniť do `data/voice.json`. Tým zaznie aj na začiatku letu domov (`Flight.js` hrá `dest.voice`), to je v poriadku. Ak hlas chýba, výber funguje potichu. Pri prepnutí mesta sa predchádzajúci hlas zastaví.
 
 **Nesmie sa zmeniť:** pravidlá, ceny, dolet, save, výplata, letisko, plochá mapa, `proto3d/`.
 
