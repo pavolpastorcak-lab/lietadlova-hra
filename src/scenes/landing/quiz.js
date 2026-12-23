@@ -5,15 +5,17 @@ import * as fx from '../../ui/fx.js';
 import { landVoice } from '../../systems/weather.js';
 import { confetti } from '../../ui/fx-particles.js';
 import { addSprite } from '../../systems/sprites.js';
+import { bigFlag, hasFlag } from '../../ui/flags.js';
 import { showCountryName } from './countryName.js';
 
 export const quizCfg = () => (data.get('economy') || {}).quiz;
+export const FLAG_DEPTH = 2;   // nad závojom dňa a noci (depth 1), aby mala vlajka pravé farby
 
 // Čisté zloženie možností: správna + (options-1) rôznych iných vlajok, zamiešané.
 export function buildOptions(dest, dests, quiz, rng = Math.random, has = () => true) {
   const right = dest.flag;
   const pool = [];
-  const add = (k) => { if (k && k !== right && has(k) && !pool.includes(k)) pool.push(k); };   // vlajka bez sprite sa neponúka
+  const add = (k) => { if (k && k !== right && has(k) && !pool.includes(k)) pool.push(k); };   // vlajka bez kresby sa neponúka
   (dests || []).forEach((d) => add(d.flag));
   const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const extra = [];
@@ -29,7 +31,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 // Spustí kvíz. onDone(firstTry) sa zavolá po oslave správnej odpovede.
 export function startQuiz(scene, input, dest, onDone) {
   const q = quizCfg();
-  const keys = buildOptions(dest, data.get('destinations'), q, Math.random, (k) => scene.textures.exists(k));
+  const keys = buildOptions(dest, data.get('destinations'), q, Math.random, hasFlag);
   let alive = true, ready = false, done = false, firstTry = true, idle = null;
   const items = [];
   scene.events.once('shutdown', () => { alive = false; audio.stopVoice(); if (idle) idle.remove(false); });
@@ -44,9 +46,9 @@ export function startQuiz(scene, input, dest, onDone) {
 
   keys.forEach((key, i) => {
     const x = 640 - total / 2 + q.flagW / 2 + i * (q.flagW + q.gap);
-    const spr = addSprite(scene, key, x, q.y, { w: q.flagW });
+    const spr = addSprite(scene, bigFlag(scene, key), x, q.y, { w: q.flagW });
     const obj = spr || scene.add.rectangle(x, q.y, q.flagW, h, 0x999999).setStrokeStyle(8, 0xffffff);
-    obj.setVisible(false);
+    obj.setVisible(false).setDepth(FLAG_DEPTH);
     const it = { key, obj, spr, off: false, base: obj.scale };
     items.push(it);
     input.onTapIn(input.hitZone(x, q.y, q.flagW + 20, h + 20), () => tap(it));

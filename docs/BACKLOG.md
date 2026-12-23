@@ -1039,7 +1039,7 @@ Idú po jednej: **T1a → T1b → T2a → T2b → T2c → T0b**. Od T1b platí p
 
 **Nesmie sa zmeniť:** save, ceny, výplata, pravidlá staníc. `CACHE_VERSION` v57.
 
-## [ ] D2a: Vlajky kódom a bezpečná aktualizácia
+## [x] D2a: Vlajky kódom a bezpečná aktualizácia
 **Cieľ:** Všetky vlajky v hre kreslí kód podľa dát, bez obrázkov. Opraví to aj 5 vlajok s priehľadnými miestami (eg, fi, ge, om, tn). K tomu malá oprava aktualizácie, bez ktorej sa balík nesmie zverejniť.
 
 **Súbory:** nové `data/flags.json`, `src/ui/flagShape.js` (alebo nový modul), `Preload.js`, `systems/sprites.js`, `systems/data.js`, `Map.js`, `Landing.js`, `landing/quiz.js`, `hangar/upgradePanel.js`, `sw.js`, testy, docs. **Najprv plán architektovi.**

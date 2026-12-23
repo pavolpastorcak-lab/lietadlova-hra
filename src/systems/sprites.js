@@ -19,7 +19,7 @@ export function bagKey(i) {
   return sizes.length && colors.length ? `bag_${sizes[i % sizes.length]}_${colors[i % colors.length]}` : null;
 }
 
-// Zoznam všetkých spritov, ktoré hra používa (z dát), bez lietadiel.
+// Zoznam všetkých spritov, ktoré hra používa (z dát), bez lietadiel. Vlajky kreslí kód (ui/flags.js).
 export function allKeys() {
   const c = cfg(), keys = new Set();
   const add = (k) => { if (typeof k === 'string' && k) keys.add(k); };
@@ -33,10 +33,8 @@ export function allKeys() {
   (ap.backdrop || []).forEach((b) => add(b.sprite));
   if (ap.landing && ap.landing.lights) Object.values(ap.landing.lights).forEach(add);
   (data.get('destinations') || []).forEach((d) => {
-    add(d.flag);
     if (d.scenery) { add(d.scenery.skyline); (d.scenery.trees || []).forEach((t) => add(t.sprite)); }
   });
-  (((data.get('economy') || {}).quiz || {}).extraFlags || []).forEach(add);   // kvíz: doplnkové vlajky
   season.spriteKeys().forEach(add);   // Vianoce: stromček a darčeky (len v sezóne)
   return [...keys];
 }

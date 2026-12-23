@@ -62,7 +62,7 @@ async function runScenario(sc, opt) {
   const cleanup = async () => { await browser.close(); if (server) server.close(); };
   open.add(cleanup);
   try {
-    if (!opt.url) server = await startServer(ROOT);
+    if (!opt.url) server = await startServer(ROOT, sc.server && { ...sc.server });
     await browser.start();
     game = await openGame(browser, {
       url: opt.url || server.url, own: !opt.url, seed: opt.seed, speed: opt.speed, save: sc.save, season: sc.season, sw: sc.sw, query: sc.query, store: sc.store, block: sc.block,

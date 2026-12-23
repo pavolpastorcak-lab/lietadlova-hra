@@ -56,7 +56,7 @@ const problems = [
   ...needed.filter((p) => !precache.has(p)).map((p) => `chýba v PRECACHE: ${p}`),
 ];
 
-if (sprites.length < 100) problems.push(`podozrivo málo spritov z dát: ${sprites.length}`);
+if (sprites.length < 80) problems.push(`podozrivo málo spritov z dát: ${sprites.length}`);
 if (problems.length) {
   problems.forEach((p) => console.error(`CHYBA ${p}`));
   process.exitCode = 1;

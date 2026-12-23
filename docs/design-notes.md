@@ -36,6 +36,17 @@ Záväzné rozhodnutia. Pred každou úlohou ich skontroluj. Webové referencie 
 - Veľké plochy kompenzujú nepresnú jemnú motoriku.
 - Samostatný modul: pravidlá (1 pointer, veľkosti, gestá) sa vynútia na jednom mieste a scény sú jednoduchšie.
 
+## Vlajky: predlohy (D2a)
+Zdroj: Wikipédia „Flag of …" a SVG na Wikimedia Commons, farby sú čísla z predlôh (`data/flags.json`).
+
+| Čo | Rozhodnutie |
+|---|---|
+| Pomer strán | všetky 3:2 (oficiálne aj 1:2, 5:8, 4:7…), len Švajčiarsko štvorec |
+| Strana k žrdi | orol hľadí k žrdi (eg, kz), polmesiac je otvorený od žrde (tr, tn, az, dz), znak pri žrdi (sk, es, pt, mn, om) |
+| Zjednodušené znaky | sk, es, pt, eg, kz, mn, om; na 34 px nesú len farby a rozloženie |
+| Ľahko zameniteľné | ie/it, nl/fr, ru/sk, at/pl, tr/tn: kontrolovať pri zmene farieb |
+| Biela | vždy #FFFFFF (ae má na Wikipédii #E1E1E1) |
+
 ## Ďalšie zásady
 - Hlas a ikony namiesto textu. Hlas = Paľove nahrávky, TTS len ako zástupka.
 - Žiadne násilie, výbuchy, smrť ani definitívna prehra.

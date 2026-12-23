@@ -121,6 +121,7 @@ Pohľady: `side` (stojí na zemi, s podvozkom), `air` (vo vzduchu, podvozok zasu
 | `item_kridla` | pair of wings icon, bright coloured (upgrade riadenia) | 2 |
 
 ## 10. Vlajky (`flag_<kod>`, 128×96)
+**Zrušené (D2a):** vlajky kreslí kód z `data/flags.json`, obrázky netreba a z `assets/` sú zmazané. Text nižšie je história.
 Prompt: *flat rectangular flag of [country], slightly wavy, thick black outline, on a short pole*.
 - **P1 (teraz):** `flag_sk`, `flag_gb`.
 - **P2 (rozšírenie Európa):** `flag_at`, `flag_cz`, `flag_pl`, `flag_hu`, `flag_de`, `flag_fr`, `flag_it`, `flag_es`, `flag_pt`, `flag_nl`, `flag_ch`, `flag_gr`, `flag_ie`, `flag_se`, `flag_no`, `flag_fi`, `flag_tr`.
@@ -151,4 +152,5 @@ Spoločný štýl ako vyššie + referencia `plane_zelene_<pohľad>` (rovnaký p
 `plane_modre_side` 512×308, `plane_modre_air` 512×225, `plane_modre_top` 512×382, `plane_cervene_side` 512×326, `plane_cervene_air` 512×243, `plane_cervene_top` 512×386. Veľkosti 160–290 KB (ako zelené). Zapojí úloha R3c2 (planes.json, sw.js PRECACHE).
 
 ## Dávka 2026-11-12: vlajky nových krajín pre R4b (Magnific, Nano Banana 2.1, 1k + remove_background)
+**Zrušené (D2a):** tieto obrázky nahradil kód (`data/flags.json`).
 Referencia `flag_tr` (synov štýl: vlajka veje na zelenej žrdi vľavo). Orezané na obsah a zmenšené na šírku 128 (výška 108–109, staré vlajky sú 128×96, kód mierkuje podľa šírky): `flag_ru`, `flag_kz`, `flag_mn`, `flag_eg`, `flag_ae`, `flag_om`, `flag_tn`, `flag_dz`, `flag_ma`, `flag_ge`, `flag_az`. Zapojí úloha R4b2 (PRECACHE, kvíz).

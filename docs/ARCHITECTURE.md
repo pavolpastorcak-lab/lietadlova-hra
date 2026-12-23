@@ -56,14 +56,16 @@ src/
     weather.js        # jediné miesto, ktoré rozhoduje o počasí v meste (at, landVoice, flightLevels)
     audio.js          # hlas podľa voice.json (fetch + WebAudio, chýbajúci mp3 = ticho); postup nahrávania: docs/AUDIO.md
     data.js           # načítanie a validácia JSON
+    flagData.js       # kontrola data/flags.json (tvary vrstiev, každý cieľ má vlajku)
     sprites.js        # sprity z dát: queueSprites/addSprite/role (mená z data/sprites.json, airport.json, destinations.json, planes.json); chýbajúci sprite = null → scéna nakreslí záložný tvar
     backup.js         # záloha a obnova postupu (bez DOM), pozri časť 8
     settings.js       # nastavenia rodiča (lietadla.settings: hlasitosti, prestávka), pozri časť 8
     stats.js          # prehľad hrania (lietadla.stats), pozri časť 8
     rest.js           # priebeh prestávky po X letoch (lietadla.rest), pozri časť 8
   ui/                 # ikona domov, mince, hviezdičky (bez textu); weatherFx.js (dážď a sneh), winter.js (zimné textúry)
+    flagPaint.js      # kreslí vlajku z vrstiev (čisté Canvas 2D, bez Phaseru); flags.js z neho robí textúry
     parent/           # stránka pre rodiča (HTML vrstva, jediné miesto s textom): page, kit, play/rest/volume/backupSection
-data/                 # destinations, planes, airport, flights, economy, voice, sprites, parent
+data/                 # destinations, planes, airport, flights, economy, voice, sprites, flags, parent
   port/               # 3D letisko: game (kamera, HUD, kvalita), layout, models, palette, day
 assets/
   sprites/<kategoria>/
@@ -124,7 +126,9 @@ Stupeň `byKm` má aj `time` (`day` | `dusk` | `night`, bez poľa = `day`): `rou
 
 `routes.js`: `km(a, b)` (haversine z `geo`, na 10 km), `reachable(from, to, range)` (Bratislava vždy), `flight(from, to)`. Búrka (`flightWeather`) a vietor (`wind`) patria cieľu v `destinations.json`. Dolet sa meria od `save.location`.
 
-**Mapy (R4b1):** `sprites.json` → `maps` (`europa` = `map_01_europa`, `svet` = `map_03_europa_azia_afrika`, `svet.pinScale` 0,6 pre mestá, ktoré majú aj `europa`), `globe` (poloha a veľkosť glóbusu), `flagFallback` (farby záložných vlajok). Mesto s `maps.europa` aj `maps.svet` je na oboch mapách, nové len na `svet`. `Map.js` otvorí mapu podľa polohy lietadla (`pickView`), glóbus (`scenes/map/globe.js`) prepína `scene.restart({view})`. **Zoom a posun (R5b):** `sprites.json` → `mapZoom` (`svet` 2, inak 1). `Map.js` zväčší pozadie a polohy špendlíkov ×zoom (veľkosť špendlíkov nie, nepoužíva `camera.zoom`); `scenes/map/pan.js` (`addPan`, `clampScroll`, `centerOn`) posúva kameru ťahom jedným prstom a oreže na okraje, pri otvorení vycentruje na „Si tu“. Špendlíky a ich zásahové plochy sú v súradniciach sveta (ťuk = `pt + scroll`), HUD (glóbus, nádrž, mince, závoj, tiene) má `scrollFactor 0`, ťuk do HUD zóny nejde na špendlík. Bez sprite vlajky: `ui/flagShape.js`, Landing ide bez kvízu.
+**Mapy (R4b1):** `sprites.json` → `maps` (`europa` = `map_01_europa`, `svet` = `map_03_europa_azia_afrika`, `svet.pinScale` 0,6 pre mestá, ktoré majú aj `europa`), `globe` (poloha a veľkosť glóbusu). Mesto s `maps.europa` aj `maps.svet` je na oboch mapách, nové len na `svet`. `Map.js` otvorí mapu podľa polohy lietadla (`pickView`), glóbus (`scenes/map/globe.js`) prepína `scene.restart({view})`. **Zoom a posun (R5b):** `sprites.json` → `mapZoom` (`svet` 2, inak 1). `Map.js` zväčší pozadie a polohy špendlíkov ×zoom (veľkosť špendlíkov nie, nepoužíva `camera.zoom`); `scenes/map/pan.js` (`addPan`, `clampScroll`, `centerOn`) posúva kameru ťahom jedným prstom a oreže na okraje, pri otvorení vycentruje na „Si tu“. Špendlíky a ich zásahové plochy sú v súradniciach sveta (ťuk = `pt + scroll`), HUD (glóbus, nádrž, mince, závoj, tiene) má `scrollFactor 0`, ťuk do HUD zóny nejde na špendlík.
+
+**Vlajky (D2a):** obrázky vlajok nie sú, kreslia sa z dát. `data/flags.json` → `{ flags: { flag_sk: { width?, layers: [...] } } }`, plocha vlajky je 300×200 (`width` 200 = štvorec, Švajčiarsko). Vrstva = `[typ, farba, …]`: `fill`, `h`/`v` (pásy, `[farby, váhy]`), `rect`, `poly`, `circle`, `ring`, `star`, `rays`, `crescent`, `path`, `line`; prvá vrstva vyplní celú plochu. `ui/flags.js` (`bigFlag`, `smallFlag`) vyrobí textúru `flag_xx` (šírka 384: kvíz a pristátie) alebo `flag_xx_s` (96: mapa a hangár), až keď ju scéna prvýkrát potrebuje, v plátne 4:3, s jemným zvlnením a tieňom; tyčku na mape kreslí `flagPole`. `ui/flagPaint.js` je bez Phaseru a vie ľubovoľnú veľkosť aj rovnú vlajku (`renderFlag(def, width, { wave, shadow })`, `paintFlag`). Nová krajina = riadok v `flags.json`; `data.js` nahlási cieľ bez vlajky. Vlajky na pristátí a v kvíze sú nad závojom dňa a noci (`FLAG_DEPTH`).
 
 `destinations.json` → `lang` (jazyk hlásení mesta: sk, en, de, fr, it, es, pt, nl, sv, el, tr, fi). Pri odlete zo zahraničia `systems/voiceLocal.js` (`playStation(scene, key, from)`) po prvom pokyne stanice (flow.js, Takeoff) po pauze `airport.json` → `localVoicePauseMs` zahrá kľúč `<pokyn>_<lang>` z `voice.json` (`voice/<lang>/<pokyn>.mp3`); chýbajúci mp3 = len slovenská veta, po odchode zo scény alebo pri ďalšom pokyne cudzia veta nezačne, nápoveda je len slovenská.
 
@@ -153,13 +157,14 @@ Stupeň `byKm` má aj `time` (`day` | `dusk` | `night`, bez poľa = `day`): `rou
 - `data/sprites.json`: `dir`, `ext` (mapy `jpg`), `scale` (postavy, kufre), `roles` (ikony a pozadia podľa úlohy, napr. `home`, `coin`, `cloud[]`), `people[]`, `bags` (veľkosti × farby). Kód pýta `role('home')`, nie názov súboru.
 - `airport.json`: staniciam pribudlo `y`, `w`, `spriteOpen`; `backdrop[]` (terminál, veža); `landing.lights` (svetlá dráhy).
 - `destinations.json`: `maps` (poloha špendlíka na každej mape: `europa`, `svet`; `svet.k` = vlastná mierka špendlíka), `scenery` (skyline, stromy s polohou), `flag`.
-- Preload načíta všetky mená z dát (`allKeys`). Do `sw.js` PRECACHE sa sprity dopisujú ručne (zoznam sa dá vygenerovať z týchto dát).
+- Preload načíta všetky mená z dát (`allKeys`); vlajky medzi ne nepatria, ich textúry vznikajú až pri použití (časť 3). Do `sw.js` PRECACHE sa sprity dopisujú ručne (zoznam sa dá vygenerovať z týchto dát).
 
 ## 4. PWA, offline a nasadenie
 - **Hosting:** GitHub Pages ako projektová stránka v podpriečinku (`https://<user>.github.io/<repo>/`).
 - **Všetky cesty relatívne** (`./`, nikdy `/`): v HTML, JS, JSON, manifeste aj v service workeri.
 - `manifest.json`: `"start_url": "./"`, `"scope": "./"`, `"display": "fullscreen"`, `"orientation": "landscape"`, ikony 192 a 512 px.
-- `sw.js`: registrovaný ako `./sw.js` (scope = podpriečinok). Najprv cache, pri chybe sieť. `CACHE_VERSION` sa zvyšuje pri **každej** zmene cachovaného súboru, staré cache sa mažú v `activate`.
+- `sw.js`: registrovaný ako `./sw.js` (scope = podpriečinok). Najprv cache, pri chybe sieť. Inštalácia sťahuje súbory s `cache: 'no-cache'` (PRECACHE aj hlasy), aby do novej cache nešli staré súbory z cache prehliadača; nepodarená inštalácia nechá bežať starú verziu. `CACHE_VERSION` sa zvyšuje pri **každej** zmene cachovaného súboru, staré cache sa mažú v `activate`.
+- Aktualizácia u hráča: nová verzia sa nainštaluje na pozadí, prevezme riadenie (`skipWaiting`) a beží od ďalšieho otvorenia. Kým má stará verzia nedokončenú požiadavku, prehliadač novú podrží ako čakajúcu a hrá sa stará; nová naskočí, keď požiadavka skončí, najneskôr po úplnom zatvorení hry. Uložený postup ostáva. Overuje scenár `aktualizacia` (`tests/robot/update.mjs`).
 - Precache zoznam je ručný v `sw.js` (bez build kroku). Pri pridaní assetu ho treba doplniť. Hlasové mp3 z `voice.json` sa cachujú automaticky jednotlivo (chýbajúci súbor inštaláciu nezhodí), nepridávajú sa do zoznamu.
 - **Test:** nainštalovať cez „Pridať na plochu", zapnúť režim lietadlo, spustiť a prejsť celú slučku.
 
@@ -175,7 +180,6 @@ Stupeň `byKm` má aj `time` (`day` | `dusk` | `night`, bez poľa = `day`): `rou
 | postava | `person_` | 192 px výška |
 | kufor | `bag_` | 96 px |
 | budova / stanica | `bld_` | 1024 px šírka |
-| vlajka | `flag_` | 128×96 |
 | prekážka | `obs_` | 160 px |
 | UI ikona | `ui_` | 128 px |
 | pozadie | `bg_` | 1280×800 |
@@ -183,7 +187,7 @@ Stupeň `byKm` má aj `time` (`day` | `dusk` | `night`, bez poľa = `day`): `rou
 | prostredie (skyline pás, strom 256 výška, svetlo) | `env_` | pás ~950×300, strom 256, svetlo 128 |
 | vec na upgrade | `item_` | 128 |
 
-5. **Názvy:** `kategoria_nazov_variant.png`, malé písmená, ASCII bez diakritiky, `_` ako oddeľovač. Napr. `plane_zelene_side.png`, `plane_zelene_top.png`, `person_mama_01.png`, `bag_zeleny.png`, `flag_sk.png`.
+5. **Názvy:** `kategoria_nazov_variant.png`, malé písmená, ASCII bez diakritiky, `_` ako oddeľovač. Napr. `plane_zelene_side.png`, `plane_zelene_top.png`, `person_mama_01.png`, `bag_zeleny.png`. Vlajky sa nekreslia do obrázkov (`data/flags.json`, časť 3).
 6. **Smer:** lietadlá kreslené smerom doprava (inak flip v kóde podľa dát). Veľkosť do ~200 KB na sprite.
 7. **Doplnky:** chýbajúce sprity a variácie sa môžu generovať cez Magnific z pôvodných kresieb. UI, pozadia a jednoduché tvary môžu byť SVG/vektor.
 8. **Hlas:** Paľove vlastné mp3 nahrávky (mono, 64 kbps) v `assets/audio/voice/sk/<kluc>.mp3`. Kým nie sú, slúži ako zástupka TTS mp3 z Magnificu s rovnakým názvom. V hre sa nikdy nepoužíva živé TTS.
@@ -197,13 +201,13 @@ Stupeň `byKm` má aj `time` (`day` | `dusk` | `night`, bez poľa = `day`): `rou
 
 ## 7. Testovací robot (`tests/robot/`, úlohy T1a a T1b)
 - Spustenie: `node tests/robot/run.mjs` (`--only=a,b`; `--jobs=1..14`, predvolene 4; `--speed=1..16`, predvolene 4; `--seed=N`; `--verbose`; `--show`; `--url=…`), celý beh asi 2,5 minúty. Bez závislostí (Node ≥ 22, Chrome, záložne Edge; iná cesta: `CHROME_PATH`). Kód 0 = OK, 1 = chyba; snímka pri chybe v `tests/robot/out/` (v `.gitignore`). `node tests/precache.test.mjs` overí, že `PRECACHE` v `sw.js` je úplný.
-- Scenáre: zoznam v `scenarios.mjs`, pripravené save v `saves.mjs`; `trips.mjs` (`londyn`, `nova-hra`, `zahranicie-*`, `mapa`, `chyby`, `domov`, `vianoce-*`), `shop.mjs` (`palivo`, `hangar`, `stare-save`, `hadanky`), `weather.mjs` (`pocasie`, `pocasie-sneh`: 10 trás od vzletu po Landing; snímky `out/pocasie-*.png` len s `ROBOT_SHOTS=1`, po jednom scenári), `offline.mjs`. Každý má vlastný prehliadač, profil a server, bežia naraz.
+- Scenáre: zoznam v `scenarios.mjs`, pripravené save v `saves.mjs`; `trips.mjs` (`londyn`, `nova-hra`, `zahranicie-*`, `mapa`, `chyby`, `domov`, `vianoce-*`), `shop.mjs` (`palivo`, `hangar`, `stare-save`, `hadanky`), `update.mjs` (`aktualizacia`: server s `max-age=600`, stará verzia → nová, nepodarená inštalácia, postup, beh bez siete; vyžaduje vlastný server, pri `--url` sa preskočí), `flags.mjs` (`vlajky`: textúry bez dier, vlajky na mape, prehľad `out/vlajky.png`), `weather.mjs` (`pocasie`, `pocasie-sneh`: 10 trás od vzletu po Landing; snímky `out/pocasie-*.png` len s `ROBOT_SHOTS=1`, po jednom scenári), `offline.mjs`. Každý má vlastný prehliadač, profil a server, bežia naraz.
 - Jadro: `run.mjs` (voľby, súbežnosť, správa, tabuľka, upratanie), `server.mjs` (statický server na voľnom porte), `cdp.mjs` (prehliadač cez DevTools protokol, dočasný profil; zatvára len vlastný proces), `game.mjs` (stránka, zber chýb, dotyky vrátane dlane, obnovenie, vypnutie siete), `inject.mjs` (skript pred kódom hry), `play.mjs` (ako hrať každú scénu), `drive.mjs` (priebeh, stropy času, kontroly po lete), `chaos.mjs` (zlé ťuky a náhodné ťukanie podľa seedu).
 - Hru nemení. Stav číta cez obalený `Phaser.Game` a `import()` modulov hry; hrá len `Input.dispatchTouchEvent`. Zrýchlenie = virtuálne hodiny s krokom 1/60 s (`performance.now`, `Date.now`, rAF, časovače); pri `--speed=1` sa nič nemení. Zvuk a sieť bežia v skutočnom čase. Aby výsledok nezávisel od dátumu, scenáre bežia s `?season=none` (okrem `vianoce-ano`).
 - Service worker sa obchádza, okrem `offline`: po inštalácii cache sa zastaví server (pri `--url` sa vypne sieť stránke aj workeru), sonda na necachovanú cestu musí zlyhať a po obnovení musí každú odpoveď dať worker.
 - Zlyhanie: neprejdená kontrola, výnimka, `console.error`, odpoveď 404 (okrem mp3 v `assets/audio/`, tá je varovanie), prekročený strop scény, zamrznutá hra, neočakávaný prechod scén.
 - Zlyhané načítanie skriptu alebo dát hry a výnimka pred štartom hry ukončia scenár hneď (`netfail.mjs`). Jediné opakovanie: `ERR_NO_BUFFER_SPACE` na vlastnom serveri (prechodný výpadok siete Windows), raz, nový prehliadač a server, rovnaký seed, v tabuľke označené; nie pri `--url` a nie, ak pred výpadkom už bola iná chyba.
-- `parent.mjs` (`kutik`, `zaloha`; `exportCheck` volá aj `offline`): podržanie 3 s na minciach a stránka pre rodiča so stiahnutím do dočasného priečinka a s výberom súboru. `volume.mjs` (`hlasitost`): zvuk na mape pred prvým letom, posuvníky potiahnuté dotykom (`game.dragSlider`), obnovenie stránky, záloha a obnova. `rest.mjs` (`prestavka`, `prestavka-rodic`): prestávka po lete, svitanie, zrušenie rodičom, prehľad a posun stránky prstom; snímky `prestavka-*.png` a `kutik-cely.png` (`game.fullShot`) ukladá do `out/`. Scenár s `store` dostane pred štartom ďalšie kľúče `localStorage`. `port.mjs` (`letisko`: hlas, prsty, hangár, 10× na mapu a späť, 120 Hz, strata grafiky, úsporná kvalita, snímky `letisko-*.png` len s `ROBOT_SHOTS=1`; `bez-3d`: Three zablokované). `pending.mjs` (`rozrobene`: let s odchodom po každej stanici a zatvorením hry, `rozrobene-bez3d`) a `pendingIcon.mjs` (`rozrobene-zahod`: ikona pri troch lietadlách a po otočení, zahodenie záznamu; snímky `ikona-*.png` len s `ROBOT_SHOTS=1`). Spolu 26 scenárov. Kde scenár čaká na mapu a hra stojí na letisku, `waitScene` ťukne na lietadlo. Pred commitom bežia aj všetky `tests/*.test.mjs`.
+- `parent.mjs` (`kutik`, `zaloha`; `exportCheck` volá aj `offline`): podržanie 3 s na minciach a stránka pre rodiča so stiahnutím do dočasného priečinka a s výberom súboru. `volume.mjs` (`hlasitost`): zvuk na mape pred prvým letom, posuvníky potiahnuté dotykom (`game.dragSlider`), obnovenie stránky, záloha a obnova. `rest.mjs` (`prestavka`, `prestavka-rodic`): prestávka po lete, svitanie, zrušenie rodičom, prehľad a posun stránky prstom; snímky `prestavka-*.png` a `kutik-cely.png` (`game.fullShot`) ukladá do `out/`. Scenár s `store` dostane pred štartom ďalšie kľúče `localStorage`. `port.mjs` (`letisko`: hlas, prsty, hangár, 10× na mapu a späť, 120 Hz, strata grafiky, úsporná kvalita, snímky `letisko-*.png` len s `ROBOT_SHOTS=1`; `bez-3d`: Three zablokované). `pending.mjs` (`rozrobene`: let s odchodom po každej stanici a zatvorením hry, `rozrobene-bez3d`) a `pendingIcon.mjs` (`rozrobene-zahod`: ikona pri troch lietadlách a po otočení, zahodenie záznamu; snímky `ikona-*.png` len s `ROBOT_SHOTS=1`). Spolu 28 scenárov. Kde scenár čaká na mapu a hra stojí na letisku, `waitScene` ťukne na lietadlo. Pred commitom bežia aj všetky `tests/*.test.mjs`.
 - **Pri zmene hry:** robot hľadá objekty podľa textúr, hĺbky a verejných polí scén (`Map.zones`, `Apron.board`, `lever`, `stands`, `Flight.items`). Ak sa zmenia (nová stanica, scéna, prvok), uprav `play.mjs` / `drive.mjs`. Ceny, palivo a tvary starých save sú v `shop.mjs` a `saves.mjs` napísané natvrdo: pri zmene `data/planes.json` či `economy.json` uprav aj tam. Nový scenár pridaj do `scenarios.mjs`.
 
 ## 8. Rodičovský kútik, záloha, hlasitosti, prehľad a prestávka (T2a–T2c)

@@ -262,6 +262,13 @@ export async function openGame(browser, { url, own = true, seed, speed, save, se
       for (let i = 1; i <= steps; i++) await move(x1 + ((x2 - x1) * i) / steps, y1 + ((y2 - y1) * i) / steps);
       await up();
     },
+    // Ako keď sa hra úplne zatvorí: stránka preč a všetky service workery zastavené.
+    async closeApp() {
+      await run(() => { location.href = 'about:blank'; return true; });
+      await new Promise((r) => setTimeout(r, 1000));
+      await send('ServiceWorker.enable');
+      await send('ServiceWorker.stopAllWorkers');
+    },
     async screenshot() {
       const r = await send('Page.captureScreenshot', { format: 'png' });
       return Buffer.from(r.data, 'base64');

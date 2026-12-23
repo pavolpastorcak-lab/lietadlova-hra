@@ -1,8 +1,9 @@
 // Načítanie a validácia JSON dát z data/. Obsah hry je len tu, nie v kóde.
 import { validateLevel } from '../scenes/apron/board.js';
 import { checkPort } from './portData.js';
+import { checkFlagData } from './flagData.js';
 
-const KEYS = ['destinations', 'planes', 'airport', 'flights', 'economy', 'voice', 'sprites', 'puzzles', 'parent',
+const KEYS = ['destinations', 'planes', 'airport', 'flights', 'economy', 'voice', 'sprites', 'puzzles', 'parent', 'flags',
   'port/game', 'port/layout', 'port/models', 'port/palette', 'port/day'];   // 3D letisko
 
 // Povinné polia pre položky (pole = zoznam položiek, objekt = priamo).
@@ -229,6 +230,7 @@ export function collect(scene) {
   }
   checkPuzzles(store.puzzles, store.flights, errors);
   checkPort(store, errors);
+  checkFlagData(store, errors);
   checkMaps(store.destinations, store.sprites, errors);
   checkWeather(store.destinations, store.sprites, errors);
   checkWind(store.destinations, store.sprites, errors);

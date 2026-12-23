@@ -8,6 +8,7 @@ import { addPlane, addSprite, role } from '../../systems/sprites.js';
 import { makeCoin } from '../../ui/coins.js';
 import { confetti } from '../../ui/fx-particles.js';
 import { desaturate, haze } from '../../ui/haze.js';
+import { smallFlag } from '../../ui/flags.js';
 
 // Záložná ikona motora: telo s vrtuľou (kruh + kríž), výška ~50 px.
 function engineIcon(scene, x, y) {
@@ -56,7 +57,7 @@ export function addUpgradePanel(scene, input, { kind, plane, counter, state, onB
   } else if (range) {
     const here = save.get().location;
     const opens = data.get('destinations').filter((d) => d.id !== routes.HOME && routes.km(here, d.id) > info.current && routes.km(here, d.id) <= info.next).slice(0, 3);
-    value = opens.map((d, i) => addSprite(scene, d.flag, -58 + i * 40, 0, { w: 34 })
+    value = opens.map((d, i) => addSprite(scene, smallFlag(scene, d.flag), -58 + i * 40, 0, { w: 34 })
       || scene.add.rectangle(-58 + i * 40, 0, 34, 24, 0x3498db));
   } else {
     value = [txt(-12, '+' + (info.next - info.current), 0)];

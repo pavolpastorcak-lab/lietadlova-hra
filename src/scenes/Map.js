@@ -9,7 +9,7 @@ import * as audio from '../systems/audio.js';
 import { addCoinCounter } from '../ui/coins.js';
 import { addFuelTank } from './map/fuel.js';
 import { addGlobe } from './map/globe.js';
-import { flagShape } from '../ui/flagShape.js';
+import { flagPole, smallFlag } from '../ui/flags.js';
 import { addPan, centerOn } from './map/pan.js';
 import { openParentPage } from '../ui/parent/page.js';
 import * as rest from '../systems/rest.js';
@@ -58,8 +58,8 @@ export default class MapScene extends Phaser.Scene {
       const pinSpr = addSprite(this, role('pin'), 0, 0, { h: 100, origin: [0.5, 1] });   // hrot na súradnici
       if (pinSpr) {
         pin.add(pinSpr);
-        const flag = addSprite(this, d.flag, 0, -128, { w: 96 }) || flagShape(this, d.country, 0, -128, 96);
-        if (flag) pin.add(flag);
+        const flag = addSprite(this, smallFlag(this, d.flag), 0, -128, { w: 96 });
+        if (flag) pin.add([...flagPole(this, d.flag, 0, -128, 96), flag]);
       } else {
         pin.add(this.add.circle(0, 0, 44, 0xffffff));
         pin.add(this.add.circle(0, 0, 34, PIN_COLORS[d.country] || 0x999999));

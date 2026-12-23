@@ -11,13 +11,11 @@ import * as daytime from '../ui/daytime.js';
 import * as weather from '../systems/weather.js';
 import { createWeatherFx } from '../ui/weatherFx.js';
 import { drawBackdrop } from './landing/backdrop.js';
-import { startQuiz, quizCfg } from './landing/quiz.js';
+import { startQuiz, quizCfg, FLAG_DEPTH } from './landing/quiz.js';
+import { bigFlag, hasFlag } from '../ui/flags.js';
 import { showCountryName, belowY } from './landing/countryName.js';
-import { flagShape } from '../ui/flagShape.js';
 
-const FLAG_COLORS = { sk: 0x2b5fd6, gb: 0xd62b2b };
-
-// Pristátie: počasie v cieli, zástupná vlajka a hlas `land_<id>` (chýba = ticho).
+// Pristátie: počasie v cieli, vlajka a hlas `land_<id>` (chýba = ticho).
 // Ťuk na vlajku → výplata.
 export default class Landing extends Phaser.Scene {
   constructor() { super('Landing'); }
@@ -36,14 +34,13 @@ export default class Landing extends Phaser.Scene {
     const bd = fx.fxCfg().weather.backdrop;   // kvapky a vločky za vlajkami, závoj netreba (obloha je už zatiahnutá)
     this.wx = createWeatherFx(this, { rain: wx === 'rain' ? 1 : 0, snow: wx === 'snow' ? 1 : 0, veil: false,
       dropDepth: bd.precipDepth, flakeDepth: bd.precipDepth, volume: bd.rainVolume });
-    if (dest && dest.id !== 'bts' && quizCfg() && this.textures.exists(dest.flag)) {   // chýba sprite vlajky → bez kvízu (ako Bratislava)
+    if (dest && dest.id !== 'bts' && quizCfg() && hasFlag(dest.flag)) {   // chýba kresba vlajky → bez kvízu (ako Bratislava)
       startQuiz(this, input, dest, (quizFirstTry) => fx.go(this, 'Payout', { ...args, quizFirstTry }));
       return;
     }
 
-    const color = (dest && FLAG_COLORS[dest.country]) || 0x999999;
-    const flagSpr = addSprite(this, dest && dest.flag, 640, 380, { w: 256 });
-    const flag = flagSpr || (dest && flagShape(this, dest.country, 640, 380, 256)) || this.add.rectangle(640, 380, 256, 192, color).setStrokeStyle(8, 0xffffff);
+    const flag = addSprite(this, bigFlag(this, dest && dest.flag), 640, 380, { w: 256 }) || this.add.rectangle(640, 380, 256, 192, 0x999999).setStrokeStyle(8, 0xffffff);
+    flag.setDepth(FLAG_DEPTH);
     const base = flag.scale;
     this.tweens.add({ targets: flag, scale: base * 1.08, duration: 700, yoyo: true, repeat: -1 });
     const gap = ((data.get('airport').landing || {}).countryText || {}).gap || 24;

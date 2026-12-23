@@ -1,7 +1,7 @@
 // Service worker: offline-first. Všetky cesty relatívne k umiestneniu sw.js (podpriečinok na GitHub Pages).
 // CACHE_VERSION zvýš pri KAŽDEJ zmene cachovaného súboru. Nový asset doplň do PRECACHE.
 
-const CACHE_VERSION = 'v57';
+const CACHE_VERSION = 'v58';
 const CACHE_NAME = `lietadla-${CACHE_VERSION}`;
 
 const PRECACHE = [
@@ -74,35 +74,6 @@ const PRECACHE = [
   './assets/sprites/env/env_vianoce_stromcek.png',
   './assets/sprites/env/env_svetlo_drahy_vyp.png',
   './assets/sprites/env/env_svetlo_drahy_zap.png',
-  './assets/sprites/flag/flag_at.png',
-  './assets/sprites/flag/flag_ch.png',
-  './assets/sprites/flag/flag_cz.png',
-  './assets/sprites/flag/flag_de.png',
-  './assets/sprites/flag/flag_es.png',
-  './assets/sprites/flag/flag_fi.png',
-  './assets/sprites/flag/flag_fr.png',
-  './assets/sprites/flag/flag_gr.png',
-  './assets/sprites/flag/flag_gb.png',
-  './assets/sprites/flag/flag_hu.png',
-  './assets/sprites/flag/flag_ie.png',
-  './assets/sprites/flag/flag_it.png',
-  './assets/sprites/flag/flag_nl.png',
-  './assets/sprites/flag/flag_pl.png',
-  './assets/sprites/flag/flag_pt.png',
-  './assets/sprites/flag/flag_se.png',
-  './assets/sprites/flag/flag_sk.png',
-  './assets/sprites/flag/flag_tr.png',
-  './assets/sprites/flag/flag_ru.png',
-  './assets/sprites/flag/flag_kz.png',
-  './assets/sprites/flag/flag_mn.png',
-  './assets/sprites/flag/flag_eg.png',
-  './assets/sprites/flag/flag_ae.png',
-  './assets/sprites/flag/flag_om.png',
-  './assets/sprites/flag/flag_tn.png',
-  './assets/sprites/flag/flag_dz.png',
-  './assets/sprites/flag/flag_ma.png',
-  './assets/sprites/flag/flag_ge.png',
-  './assets/sprites/flag/flag_az.png',
   './assets/sprites/item/item_flasa.png',
   './assets/sprites/item/item_flasa_sport.png',
   './assets/sprites/item/item_kniha.png',
@@ -181,7 +152,9 @@ const PRECACHE = [
   './src/ui/season.js',
   './src/ui/snow.js',
   './src/ui/home.js',
-  './src/ui/flagShape.js',
+  './src/ui/flagPaint.js',
+  './src/ui/flags.js',
+  './src/systems/flagData.js',
   './src/ui/parent/kit.js',
   './src/ui/parent/page.js',
   './src/ui/parent/playSection.js',
@@ -213,6 +186,7 @@ const PRECACHE = [
   './data/sprites.json',
   './data/puzzles.json',
   './data/parent.json',
+  './data/flags.json',
   // 3D letisko (domov): Three, moduly sveta a dáta
   './vendor/three/three.module.min.js', './vendor/three/three.core.min.js',
   './src/three/bridge.js', './src/three/buildings.js', './src/three/builds.js', './src/three/camera.js',
@@ -227,6 +201,10 @@ const PRECACHE = [
   './data/port/palette.json', './data/port/day.json',
 ];
 
+// Inštalácia sa pýta servera, nie cache prehliadača (GitHub Pages: max-age=600), inak by si nová verzia
+// uložila staré súbory a hra by ostala stará až do ďalšej verzie. Nezmenený súbor príde ako 304.
+const fresh = (url) => new Request(url, { cache: 'no-cache' });
+
 // Hlasové mp3 z voice.json sa cachujú jednotlivo: chýbajúci súbor inštaláciu nezhodí.
 function cacheVoice(c) {
   return c.match('./data/voice.json')
@@ -234,7 +212,7 @@ function cacheVoice(c) {
     .then(async (v) => {   // po dávkach (nie ~150 naraz): slabý signál nezhodí časť súborov
       const files = Object.values(v).map((x) => `./assets/audio/${x.file}`);
       for (let i = 0; i < files.length; i += 8) {
-        await Promise.allSettled(files.slice(i, i + 8).map((f) => c.add(f)));
+        await Promise.allSettled(files.slice(i, i + 8).map((f) => c.add(fresh(f))));
       }
     })
     .catch(() => {});
@@ -243,7 +221,7 @@ function cacheVoice(c) {
 self.addEventListener('install', (e) => {
   e.waitUntil(
     caches.open(CACHE_NAME)
-      .then((c) => c.addAll(PRECACHE).then(() => cacheVoice(c)))
+      .then((c) => c.addAll(PRECACHE.map(fresh)).then(() => cacheVoice(c)))
       .then(() => self.skipWaiting())
   );
 });

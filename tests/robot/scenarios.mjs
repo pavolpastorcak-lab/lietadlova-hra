@@ -1,10 +1,12 @@
 // Zoznam scenárov. weight = približný čas (s), dlhšie sa púšťajú prvé. save null = úplne nová hra.
 // season: ?season= (predvolene none, aby výsledok nezávisel od dátumu), sw: nechať service worker,
-// store: ďalšie kľúče localStorage pred štartom hry.
+// store: ďalšie kľúče localStorage pred štartom hry, server: nastavenia vlastného servera (server.mjs).
 import * as trips from './trips.mjs';
 import * as shop from './shop.mjs';
 import { pocasie, pocasieSneh } from './weather.mjs';
 import { offline } from './offline.mjs';
+import { aktualizacia, updateServer } from './update.mjs';
+import { vlajky } from './flags.mjs';
 import { letisko, bez3d, portSave } from './port.mjs';
 import { kutik, zaloha, backupSave } from './parent.mjs';
 import { hlasitost } from './volume.mjs';
@@ -39,6 +41,8 @@ export const SCENARIOS = [
   { name: 'prestavka', weight: 35, save: home, store: restStore, run: prestavka },
   { name: 'prestavka-rodic', weight: 20, save: parentSave, store: parentStore, run: prestavkaRodic },
   { name: 'offline', weight: 50, save: home, sw: true, run: offline },
+  { name: 'aktualizacia', weight: 75, save: home, sw: true, server: updateServer, run: aktualizacia },
+  { name: 'vlajky', weight: 20, save: home, run: vlajky },
   { name: 'letisko', weight: 70, save: portSave, run: letisko },
   { name: 'bez-3d', weight: 15, save: home, block: ['*vendor/three/*'], run: bez3d },
   { name: 'rozrobene', weight: 90, save: home, run: rozrobene },
