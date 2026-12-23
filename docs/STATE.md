@@ -24,6 +24,7 @@ Aktualizované 2026-12-23. Architekt (Opus/Fable) riadi, Sonnet implementuje (CL
 - **ĎALEJ (nový chat začni tu):**
   1. **G1 (3D glóbus):** brief v BACKLOG, Paľo súhlasil so stiahnutím `ne_50m_land.geojson` a so spustením (2026-12-23). Session beží, architekt schvaľuje plán.
   2. Potom G2 → G3 → D3 → D4 → D5 (PLAN-3D). Briefy písať až pred zadaním.
+- **Modely (Paľo 2026-12-23):** G3 robí Opus (mení výplatu a save). Paľo má do 25. 12. voľný reset limitu a vyššia spotreba mu nevadí, ak pomôže; preto architekt dáva na Opus aj G2, z ktorej trasy G3 vychádza. G1 dokončí Sonnet. Ďalšie úlohy Sonnet, vyšší model najprv odporučiť Paľovi (napr. keď sa tá istá oprava dvakrát nepodarí).
 - **Kontrola po každej úlohe:** naraz `node tests/robot/run.mjs` a všetky `tests/*.test.mjs`; pri zmene 3D aj `node proto3d/tests/pan.test.mjs`.
 - Kredity Magnific balíka 1: 193 z 500 (20 za hlasy „sneží“, dávka 11).
 
