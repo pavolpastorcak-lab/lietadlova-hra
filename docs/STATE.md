@@ -21,7 +21,7 @@ Aktualizované 2026-12-22. Architekt (Opus/Fable) riadi, Sonnet implementuje (CL
 - **Robot na testovacej adrese:** najviac 1 až 2 scenáre naraz, inak hosting robotovi odpovie 403.
 - **ĎALEJ (nový chat začni tu):**
   1. **D2b** (brief v BACKLOG): session až na Paľovo slovo alebo cez kartu.
-  2. Potom D1b → D3 → D4 → D5. Briefy písať až pred zadaním.
+  2. Potom D1b → G1 → G2 → G3 (3D glóbus, trasa, medzipristátie, Paľo 2026-12-23, PLAN-3D) → D3 → D4 → D5. Briefy písať až pred zadaním.
 - **Kontrola po každej úlohe:** naraz `node tests/robot/run.mjs` a všetky `tests/*.test.mjs`; pri zmene 3D aj `node proto3d/tests/pan.test.mjs`.
 - Kredity Magnific balíka 1: 193 z 500 (20 za hlasy „sneží“, dávka 11).
 

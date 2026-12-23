@@ -21,7 +21,7 @@ Bez zmeny sa prenesú pravidlá, dáta (26 miest, ceny, trasy), save, ekonomika 
 
 ## Balík 2 v 3D (SCHVÁLENÝ, Paľo 2026-12-22)
 **Odpovede Paľa:** letisko prvé; v cudzine letisko daného mesta (vlajka, iné okolie, lietadlo na ňom vždy stojí); strop 1000 kreditov; zverejniť až s celým balíkom 2, ostrá hra je dovtedy v51.
-Poradie: **D1a ✔ → D1c ✔ → test na tablete ✔ → D2a ✔ → D2b → D1b → D3 → D4 → D5.** Nahradí balík 2 a časť balíka 3 nižšie. Hra ostáva hrateľná po každej úlohe, pravidlá, ceny, save a výplata sa nemenia.
+Poradie: **D1a ✔ → D1c ✔ → test na tablete ✔ → D2a ✔ → D2b → D1b → G1 → G2 → G3 → D3 → D4 → D5.** (G1 až G3 pridal Paľo 2026-12-23.) Nahradí balík 2 a časť balíka 3 nižšie. Hra ostáva hrateľná po každej úlohe, pravidlá, ceny, save a výplata sa nemenia.
 
 | # | Úloha | Čo syn uvidí | Veľkosť |
 |---|---|---|---|
@@ -33,6 +33,21 @@ Poradie: **D1a ✔ → D1c ✔ → test na tablete ✔ → D2a ✔ → D2b → D
 | D3 | **3D odbavovacia hala:** cestujúci skladaní z častí (zakaždým iní), check-in, rôzne kufre a batohy, pás. Rovnaké pravidlá ako dnes. | Živá hala namiesto obrázkov. | M |
 | D4 | **Röntgen nanovo:** kufor ide cez röntgen, veci sú skryté za sebou, náročnosť rastie, úloha je zakaždým iná. | Kontrola, ktorá nenudí. | M |
 | D5 | **Nástup do 3D lietadla** (schody alebo rukáv, brána) a výmena starého odbavenia za nové. | Celé odbavenie v 3D. | M |
+
+| G1 | **3D glóbus namiesto mapy:** otáčanie prstom, zoom, vlajky a bodky podľa priblíženia. | Zemeguľa v štýle 3D letiska, Omán sa dá ľahko trafiť. | M |
+| G2 | **Trasa a potvrdenie:** ťuk na mesto nakreslí oblúk letu, veľké tlačidlo ho potvrdí. | Vidí, kam poletí, a môže si to rozmyslieť. | S |
+| G3 | **Medzipristátie:** na ďaleké mesto hra navrhne zastávku na dotankovanie. | Doletí aj ďalej, než má dolet. | M |
+
+### Glóbus a medzipristátie (Paľo 2026-12-23)
+Zadanie Paľa: mapa posúvateľná a so zoomom, „ideálne ak by to bola rovno zemeguľa v našom 3d štýle", pri oddialení vlajky zmenšené alebo len bodky, pri výbere trasa letu a tlačidlo na potvrdenie, pri dlhej trase návrh letiska na medzipristátie a dotankovanie. Rozhodol: **po D1b, pred odbavením** a **na zastávke cestujúci ostanú sedieť**.
+- **Jeden glóbus** nahradí obe ploché mapy aj prepínač. Polohy miest sa počítajú z `geo` v `data/destinations.json`, nie z ručných súradníc. Otvorí sa nad miestom, kde stojí lietadlo.
+- **Ovládanie:** jeden prst otáča, dva prsty približujú, dvojťuk priblíži. Medze otáčania a zoomu v dátach, aby sa syn nestratil nad prázdnym oceánom.
+- **Vlajky a bodky:** kde je miesto, je vlajka, inak bodka. Ťuk na zhluk bodiek priblíži, nikdy nevyberie náhodné mesto. Najbližšie dvojice: Londýn a Paríž 350 km, Dubaj a Maskat 350 km.
+- **Výber:** prvý ťuk ukáže oblúk z aktuálneho letiska a povie mesto, druhý ťuk na veľké tlačidlo potvrdí. Ťuk inam výber zruší.
+- **Medzipristátie:** ak je mesto ďalej než dolet, hra nájde trasu s najmenej zastávkami, z nich najkratšiu, a nakreslí ju po úsekoch. Ak trasa neexistuje, ukáže na nádrž v hangári (väčší dolet).
+- **Na zastávke:** každý úsek je skutočný let s pristátím. Cestujúci ostanú sedieť, syn len natankuje na 3D letisku a letí ďalej. Odmena za oba úseky. Rozletená cesta sa uloží ako rozrobené odbavenie (D1c) a dá sa v nej pokračovať neskôr. Bez mincí sa na zastávke natankuje zadarmo, aby cesta neuviazla.
+- **Spočítané z dnešných dát (z Bratislavy):** dolet 2 600 km: Maskat cez Tbilisi (4 650 km), Dubaj cez Tbilisi, Salála cez Tbilisi a Dubaj, Ulanbátar cez Moskvu a Astanu, do všetkých 25 miest najviac 2 zastávky. Dolet 900 km (začiatok hry): 10 miest nedosiahne ani so zastávkami, dôvod na upgrade ostáva.
+- **Otvorené pred briefom:** G3 mení výplatu a save, preto plán schvaľuje architekt a pred ním funguje záloha (T2a). Limit zastávok (návrh: 2). Obrysy pevnín kódom z voľných dát (Natural Earth), stiahnutie súboru potvrdí Paľo. Výkon na tablete pod letiskom z D1a. Hra bez 3D potrebuje náhradu, návrh: dnešná plochá mapa.
 
 - **Technika:** D3 a D4 vznikajú za prepínačom, staré odbavenie sa vymení až v D5, keď fungujú všetky stanice. Hala je všeobecná (dá sa z nej letieť z každého mesta), nie domáce letisko. Pevná kamera, jeden prst.
 - **Výkon na tablete overený (Paľo 2026-12-22, v57):** letisko v hre 60 snímok/s, najmenej 57, kvalita 1/5 (najvyššia). Hala (D3) sa drží pod týmto letiskom: do 20 vykreslení a 56 tis. trojuholníkov.
@@ -83,7 +98,7 @@ Pamiatky pri pristátí, počasie, svetlá dráhy (L). **Mraky v lete sa generuj
 
 ### Kedykoľvek
 - **Všetky vlajky kódom** (Paľo 2026-12-22: „počítajme s tým že všetky vlajky budú cez kod generovane"). 30 vlajok `flag_<kód>.png` nahradí kreslenie z dát (tvary a farby v `data/`), v mape, kvíze, Landing aj hangári. Zatiaľ existuje len jednoduchá záloha `ui/flagShape.js` + `flagFallback` (pásy a kríž, 11 krajín, bez znakov). Opraví to aj chybu obrázkov: Egypt, Fínsko, Gruzínsko, Omán a Tunisko majú namiesto bielej priehľadné miesta, takže v noci, pri podvečere a v daždi majú zlé farby. PNG sa už neopravujú. Štýl podľa smeru (3D vzhľad), či pred zverejnením, určí Paľo.
-- **Mapa sveta kódom** (Paľo 2026-12-22: „nezabudnime na pregenerovanie cez kód aj mapu sveta"). Dnes sú mapy obrázky (`map_01_europa.jpg`, `map_03_europa_azia_afrika.jpg`), tá svetová sa v hre zväčšuje 2×. Štýl podľa smeru (3D vzhľad), poradie určí Paľo pred briefom. Miesta, ceny a save sa nemenia.
+- **Mapa sveta kódom** (Paľo 2026-12-22: „nezabudnime na pregenerovanie cez kód aj mapu sveta"). Dnes sú mapy obrázky (`map_01_europa.jpg`, `map_03_europa_azia_afrika.jpg`), tá svetová sa v hre zväčšuje 2×. Štýl podľa smeru (3D vzhľad), poradie určí Paľo pred briefom. Miesta, ceny a save sa nemenia. **Nahradené 2026-12-23:** 3D glóbus, úlohy G1 až G3 v balíku 2 vyššie.
 - Aktuálne počasie nad letiskom z Open-Meteo, len keď je internet, inak vymyslené. Hra musí ďalej fungovať offline. Posielajú sa iba súradnice letiska.
 - R4b3: pokyny v 6 jazykoch (36 hlasov, asi 230 kreditov).
 - Schválené skôr: dúhové prstence, vlastné farby lietadla (v 3D takmer zadarmo).
