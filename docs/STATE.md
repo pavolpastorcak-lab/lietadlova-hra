@@ -25,7 +25,7 @@ Aktualizované 2026-12-23. Architekt (Opus/Fable) riadi, Sonnet implementuje (CL
 - **`aktualizacia` občas padá** na `Page.navigate: prehliadač neodpovedal do 30 s` (aj pred hranicami štátov, vo v61). Príčina neznáma, samostatne väčšinou prejde.
 - **T1c hotové** (045d4cd, len robot, hra sa nemení): robot sa po limite sám ukončí (scenár 5 min = CHYBA, celý beh 10 min = kód 2, `--limit=minúty`) a vypíše, čo sa zaseklo. Architekt vyskúšal zablokovaný proces aj visiaci scenár, oboje bez zvyškov, a celý robot 35/35 (seed 7, 250 s). V behoch session (seed 1) 33 a 34 z 35: padli `rozrobene`, `chyby` a `aktualizacia`, samostatne prešli. Keď zlyhá len niektorý z nich, zopakovať ho samostatne. Príčina pôvodného zamrznutia sa nenašla.
 - **ĎALEJ (nový chat začni tu):**
-  1. **G2 (trasa a potvrdenie):** brief v BACKLOG. Hlas `dest_bts` je hotový (23. 12.), do `data/voice.json` ho zapojí G2. Ostáva **súhlas Paľa s Opusom** (spýtané 23. 12.), bez neho nespúšťať.
+  1. **G2 (trasa a potvrdenie):** brief v BACKLOG. Hlas `dest_bts` je hotový (23. 12.), do `data/voice.json` ho zapojí G2. **Paľo schválil Opus len pre G2** (23. 12.), session spustená 23. 12.; najprv pošle plán, architekt ho schváli.
   2. Potom G3 → D3 → D4 → D5 (PLAN-3D). Briefy písať až pred zadaním.
 - **Dohľad nad sessions (Paľo 2026-12-23):** 23. 12. robot zamrzol a session naň čakala 2,5 hodiny, všimol si to Paľo. Odvtedy to stráži architekt: pri každom dlhom behu overiť, že proces pracuje (CPU, čas posledného výstupu), a pustiť vlastné sledovanie s limitom, ktoré ho zobudí. Do každého briefu: dlhé behy len s pevným limitom.
 - **`ROBOT_SHOTS=1` pre celého robota nepoužívať** (zamŕza). Celý robot bez snímok, snímky zvlášť cez `--only=`.
