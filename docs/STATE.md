@@ -22,7 +22,7 @@ Aktualizované 2026-12-23. Architekt (Opus/Fable) riadi, Sonnet implementuje (CL
 - **Občas padajú testy bez zmeny kódu:** `prestavka-rodic` („podržanie 1 s") a raz `rozrobene` (odchod zo schodov). Samé prejdú. `pocasie` s `ROBOT_SHOTS=1` a `letisko` sa session občas zasekli, aj pri výstupe do súboru, príčina neznáma.
 - **Robot na testovacej adrese:** najviac 1 až 2 scenáre naraz, inak hosting robotovi odpovie 403. `letisko-mesta` tam nepúšťať celé: stránku načíta osemkrát, hosting vrátil 403 až pri kontrole snehu, všetko predtým prešlo (v60, 21 súborov zhodných).
 - **ĎALEJ (nový chat začni tu):**
-  1. **G1 (3D glóbus):** treba Paľov súhlas so stiahnutím obrysov pevnín (Natural Earth), potom brief do BACKLOG a karta.
+  1. **G1 (3D glóbus):** brief v BACKLOG, Paľo súhlasil so stiahnutím `ne_50m_land.geojson` a so spustením (2026-12-23). Session beží, architekt schvaľuje plán.
   2. Potom G2 → G3 → D3 → D4 → D5 (PLAN-3D). Briefy písať až pred zadaním.
 - **Kontrola po každej úlohe:** naraz `node tests/robot/run.mjs` a všetky `tests/*.test.mjs`; pri zmene 3D aj `node proto3d/tests/pan.test.mjs`.
 - Kredity Magnific balíka 1: 193 z 500 (20 za hlasy „sneží“, dávka 11).

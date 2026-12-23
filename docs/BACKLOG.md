@@ -1120,7 +1120,7 @@ Idú po jednej: **T1a → T1b → T2a → T2b → T2c → T0b**. Od T1b platí p
 
 **Súbory:** nová scéna `src/scenes/Globe.js`, `src/three/globe/*`, `src/systems/port3d.js`, `data/globe/*.json` (vzhľad, medze, obrysy), `tools/` (prevod obrysov), prechody v `src/scenes/Port.js`, `sw.js`, testy, robot, docs. `src/scenes/Map.js` ostáva ako náhrada bez 3D. **Najprv plán architektovi.**
 
-**Predpoklad:** Paľo potvrdil stiahnutie `ne_50m_land.geojson` (Natural Earth, voľné dielo, 1,6 MB). Session stiahne len tento súbor, mimo projektu, a do hry dá len zjednodušený výsledok (cieľ do 150 kB). Bez potvrdenia nesťahuj nič.
+**Dáta:** Paľo 2026-12-23 potvrdil stiahnutie jediného súboru `ne_50m_land.geojson` (Natural Earth, voľné dielo, 1,6 MB) z `https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_land.geojson`. Ulož ho mimo projektu, do hry daj len zjednodušený výsledok (cieľ do 150 kB). Nič iné nesťahuj.
 
 **Zadanie:**
 - **Zemeguľa:** pevniny z obrysov, plôšky a farby ako na letisku (zelená, piesok púští, biele póly a hory), more, jemná atmosféra, mraky len ak neprekážajú čitateľnosti. Pevniny musia byť spoznateľné (Taliansko, Škandinávia, Arábia). Kaspické more pri Baku nesmie chýbať. Celý svet, nie len dnešné mestá.
