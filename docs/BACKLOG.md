@@ -1179,6 +1179,35 @@ Idú po jednej: **T1a → T1b → T2a → T2b → T2c → T0b**. Od T1b platí p
 
 **Nerobiť:** medzipristátie (G3), dĺžka letu v číslach, deň a noc, nové destinácie.
 
+## [ ] G3: Medzipristátie
+**Cieľ:** Syn si na glóbuse vyberie aj mesto, ktoré je ďalej než dolet. Hra navrhne cestu so zastávkou, na nej natankuje a letí ďalej. Rozhodnutia: `docs/PLAN-3D.md`, „Glóbus a medzipristátie". **Najprv plán architektovi** (mení save a výplatu). Model: Opus odporúča architekt, **spustiť až po Paľovom schválení**.
+
+**Súbory:** `src/systems/routes.js` (hľadanie trasy), `economy.js`, `pending.js`, `save.js`, `backup.js`, `src/scenes/Globe.js` a `globe/selection.js`, `Port.js`, `Payout.js`, `Flight.js` a prechody po pristátí, `data/economy.json`, `sw.js`, testy, robot, docs.
+
+**Zadanie:**
+- **Trasa:** mesto mimo doletu sa dá vybrať, ak k nemu vedie cesta cez iné mestá v dolete. Vyberie sa najmenej zastávok, z nich najkratšia. Najviac 2 zastávky, číslo v dátach. Platia dnešné pravidlá dosiahnuteľnosti (Bratislava a najbližšie mesto vždy). Výpočet nesmie rátať s pevným počtom miest.
+- **Glóbus:** trasa sa kreslí po úsekoch (G2 je na to pripravená), zastávky majú vlajku. Potvrdenie ako v G2. Mesto bez trasy sa správa ako dnes zamknuté. Mesto, na ktoré stačí dolet, sa letí priamo, aj keď treba natankovať.
+- **Palivo na prvý úsek:** keď nestačí, správa sa ako dnešné „treba natankovať".
+- **Úsek = skutočný let** s pristátím, počasím a vlajkou zastávky. Odbavenie je len na začiatku, cestujúci ostanú sedieť.
+- **Na zastávke:** lietadlo stojí na 3D letisku mesta. Je jasné bez čítania, že treba natankovať a letieť ďalej (ikona, veľké tlačidlo ako v G2). Keď mince nestačia na palivo pre ďalší úsek, natankuje sa zadarmo, aby cesta neuviazla.
+- **Odmena:** za každý úsek podľa dnešných pravidiel, nič sa nezdvojí ani nestratí. Návrh, kedy sa vypláca (po úseku alebo na konci), patrí do plánu.
+- **Prerušenie:** rozletená cesta sa uloží a po zatvorení hry sa v nej dá pokračovať (rozšíriť D1c). Dieťa ju môže aj opustiť výberom iného mesta. Starý save a stará záloha sa načítajú bez straty, poškodený záznam cesty sa zahodí.
+- **Prestávka z rodičovského kútika** na zastávke cestu nezruší. Počet letov v štatistike navrhni v pláne.
+- Bez 3D (plochá mapa): cesty so zastávkou sa neponúkajú, rozletená cesta sa dá dokončiť po úsekoch.
+
+**Akceptačné kritériá:**
+- Node test: pre všetky dvojice miest a doletové stupne je trasa platná, s najmenej zastávkami a najkratšia (porovnať s hrubou silou). Z Bratislavy pri 2 600 km je dosiahnuteľných všetkých 25 miest najviac s 2 zastávkami, pri 900 km ich 10 dosiahnuteľných nie je.
+- Node test: migrácia save, záloha a obnova s rozletenou cestou, výplata za úseky.
+- Robot: cesta s 1 a 2 zastávkami, zatvorenie hry na zastávke aj počas úseku, 0 mincí na zastávke, opustenie cesty, prestávka na zastávke, bez 3D.
+- Snímky trasy s 1 a 2 zastávkami a letiska zastávky.
+- Rozpočet kreslenia ako v G2. Všetky testy a celý robot OK, dlhé behy len s pevným limitom. `CACHE_VERSION` +1, súbory pod 300 riadkov, čísla v `data/`.
+
+**Hlasy:** plán vymenuje nové vety (napríklad „Tu natankujeme."). Vyrobí ich architekt v rámci stropu, bez nich musí všetko fungovať potichu.
+
+**Nesmie sa zmeniť:** ceny, dolet, výplata a priebeh priamych letov, odbavenie, `proto3d/`.
+
+**Nerobiť:** dĺžka a rýchlosť letu, deň a noc, nové destinácie, ručný výber zastávky.
+
 ## Odložené nápady
 - **Suveníry do zbierky** (namiesto albumu pohľadníc): originálny suvenír ako odmena za vzdialenú destináciu. Neskôr, treba kresby alebo Magnific.
 - **Želania cestujúcich:** zatiaľ nie. Ak by každý zo 6 cestujúcich chcel inam, rozhodovanie je pre 6-ročného ťažké; systém treba najprv doladiť (napr. jedno spoločné želanie na let).
