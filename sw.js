@@ -1,7 +1,7 @@
 // Service worker: offline-first. Všetky cesty relatívne k umiestneniu sw.js (podpriečinok na GitHub Pages).
 // CACHE_VERSION zvýš pri KAŽDEJ zmene cachovaného súboru. Nový asset doplň do PRECACHE.
 
-const CACHE_VERSION = 'v62';
+const CACHE_VERSION = 'v63';
 const CACHE_NAME = `lietadla-${CACHE_VERSION}`;
 
 const PRECACHE = [
@@ -238,14 +238,21 @@ self.addEventListener('activate', (e) => {
   );
 });
 
+// Presné hľadanie v cache aktuálnej verzie. NIKDY ignoreSearch: Chrome by pri každej požiadavke prešiel
+// všetky uložené súbory (stovky ms na jednu), štart z cache by trval desiatky sekúnd. Query (?season=, ?fps=1)
+// sa preto odreže z adresy. Nie caches.open: starý worker by si po aktualizácii znova vytvoril zmazanú cache.
+const cached = (address) => caches.match(address, { cacheName: CACHE_NAME });
+
 // Najprv cache, pri chybe sieť. Navigácia offline → index.html.
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
+  const url = new URL(e.request.url);
+  url.search = '';
   e.respondWith(
-    caches.match(e.request, { ignoreSearch: true }).then((hit) => {
+    cached(url.href).then((hit) => {
       if (hit) return hit;
       return fetch(e.request).catch(() => {
-        if (e.request.mode === 'navigate') return caches.match('./index.html');
+        if (e.request.mode === 'navigate') return cached('./index.html');
         return Response.error();
       });
     })

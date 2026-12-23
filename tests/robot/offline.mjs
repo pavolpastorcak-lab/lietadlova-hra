@@ -8,6 +8,14 @@ const networkDead = (game) => game.run(async (R, path) => {
   try { await fetch(path, { cache: 'no-store' }); return false; } catch { return true; }
 }, `./${PROBE}${Date.now()}`);
 
+// Ako dlho worker obsluhuje požiadavky z cache (skutočné ms: Resource Timing virtuálne hodiny robota nemenia).
+// Čas do letiska sa len vypíše (závisí od záťaže PC), kontroluje sa medián jednej požiadavky.
+const MEDIAN_CAP_MS = 200;   // namerané: s ignoreSearch 438 až 1338 ms, bez neho 11 až 13 ms
+const served = (game) => game.run(() => {
+  const all = performance.getEntriesByType('resource').filter((e) => e.workerStart > 0).map((e) => e.duration).sort((a, b) => a - b);
+  return { count: all.length, median: all[all.length >> 1] || 0 };
+});
+
 export async function offline(game, ctx) {
   ctx.to = 'lon';
   await waitScene(game, 'Map');
@@ -33,9 +41,13 @@ export async function offline(game, ctx) {
   ctx.check(await networkDead(game), 'sieť je naozaj preč (necachovaná cesta zlyhá)');
 
   game.responses.length = 0;
+  const from = Date.now();
   await game.goto();
   await waitScene(game, 'Port');
-  ctx.check(true, 'bez siete sa otvorilo 3D letisko');
+  ctx.check(true, `bez siete sa otvorilo 3D letisko za ${((Date.now() - from) / 1000).toFixed(1)} s`);
+  const { count, median } = await served(game);
+  ctx.check(count > 100 && median < MEDIAN_CAP_MS,
+    `worker obslúžil z cache ${count} požiadaviek, medián ${Math.round(median)} ms (strop ${MEDIAN_CAP_MS} ms)`);
   await waitScene(game, 'Map');
   ctx.check(await game.run(() => !!navigator.serviceWorker.controller), 'po obnovení stránku obsluhuje service worker');
   await game.run((R) => R.listen());
