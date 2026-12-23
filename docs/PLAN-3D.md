@@ -48,6 +48,15 @@ Zadanie Paľa: mapa posúvateľná a so zoomom, „ideálne ak by to bola rovno 
 - **Spočítané z dnešných dát (z Bratislavy):** dolet 2 600 km: Maskat cez Tbilisi (4 650 km), Dubaj cez Tbilisi, Salála cez Tbilisi a Dubaj, Ulanbátar cez Moskvu a Astanu, do všetkých 25 miest najviac 2 zastávky. Dolet 900 km (začiatok hry): 10 miest nedosiahne ani so zastávkami, dôvod na upgrade ostáva.
 - **Otvorené pred briefom:** G3 mení výplatu a save, preto plán schvaľuje architekt a pred ním funguje záloha (T2a). Limit zastávok (návrh: 2). Obrysy pevnín kódom z voľných dát (Natural Earth), stiahnutie súboru potvrdí Paľo. Výkon na tablete pod letiskom z D1a. Hra bez 3D potrebuje náhradu, návrh: dnešná plochá mapa.
 
+### Nápad na neskôr: skutočný deň a noc na glóbuse (Paľo 2026-12-23, NESCHVÁLENÉ, po teste glóbusu)
+Paľo: syn by videl, že keď je u nás deň, inde je noc. Pýtal sa na náročnosť a či sa to hodí.
+- **Návrh architekta:** áno, ale až po G3, k bodu o čase a rýchlosti letu (balík 3). Odhad 1 až 2 úlohy.
+- **Smer letu netreba počítať.** Poloha slnka z hodín tabletu (dátum a čas UTC) a `geo` mesta povie, či je tam deň, západ alebo noc. Funguje offline.
+- **Jedno pravidlo:** ako vyzerá mesto na glóbuse, tak sa v ňom pristane a tak vyzerá jeho letisko. Dĺžka letu sa nepripočítava, inak by po pristátí glóbus ukazoval niečo iné.
+- **Napojenie:** dnes o dni a noci rozhoduje dĺžka trasy (`flights.json` → `byKm[].time`, `ui/daytime.js` → `timeOf`), kresba dňa, západu a noci už existuje. 3D letisko dnes strieda deň a večer samo (`data/port/day.json`), muselo by sa riadiť mestom.
+- **Hlavné riziko:** v zime je okolo 17:00 nášho času tma takmer v celej Európe, takže pri podvečernom hraní by syn lietal stále v noci. Preto noc svetlá a čitateľná a v rodičovskom kútiku voľba „skutočný čas / ako doteraz“.
+- **G1:** osvetlenie glóbusu spraviť tak, aby sa nočná strana dala pridať neskôr. Nič viac teraz.
+
 - **Technika:** D3 a D4 vznikajú za prepínačom, staré odbavenie sa vymení až v D5, keď fungujú všetky stanice. Hala je všeobecná (dá sa z nej letieť z každého mesta), nie domáce letisko. Pevná kamera, jeden prst.
 - **Výkon na tablete overený (Paľo 2026-12-22, v57):** letisko v hre 60 snímok/s, najmenej 57, kvalita 1/5 (najvyššia). Hala (D3) sa drží pod týmto letiskom: do 20 vykreslení a 56 tis. trojuholníkov.
 - **Výkon bol hlavné riziko:** prototyp má na tablete 30 až 33 snímok/s pri ~62 tis. trojuholníkoch. Hala musí byť výrazne ľahšia. Po D1 krátka kontrola na tablete (2 minúty) skôr, než sa stavia ďalej.
