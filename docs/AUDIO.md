@@ -11,6 +11,17 @@ Každý riadok = jeden mp3 súbor. **Názov súboru musí byť presne ako v tabu
 | `st_checkin.mp3` | Ukáž letenku. |
 | `st_bags.mp3` | Daj kufre na pás. |
 | `st_security.mp3` | Čo do lietadla nepatrí? Daj to do koša. |
+| `st_xray_go.mp3` | Ak je všetko v poriadku, ťukni na zelené tlačidlo. (3D hala, kontrola kufrov) |
+| `st_xray_ok.mp3` | Výborne, kufor môže letieť. (3D hala, kontrola kufrov) |
+| `st_xray_help.mp3` | Ťukni na lampu, pomôžem ti. (3D hala, kontrola kufrov) |
+| `find_macko.mp3` | Nájdi macka. (3D hala, kontrola kufrov) |
+| `find_kniha.mp3` | Nájdi knihu. (3D hala, kontrola kufrov) |
+| `find_auticko.mp3` | Nájdi autíčko. (3D hala, kontrola kufrov) |
+| `find_lopta.mp3` | Nájdi loptu. (3D hala, kontrola kufrov) |
+| `find_topanka.mp3` | Nájdi topánku. (3D hala, kontrola kufrov) |
+| `find_sluchadla.mp3` | Nájdi slúchadlá. (3D hala, kontrola kufrov) |
+| `find_okuliare.mp3` | Nájdi okuliare. (3D hala, kontrola kufrov) |
+| `find_fotoaparat.mp3` | Nájdi fotoaparát. (3D hala, kontrola kufrov) |
 | `st_apron.mp3` | Uvoľni cestu. Ťukni na auto, ktoré môže odísť. |
 | `st_boarding.mp3` | Pritiahni schody k lietadlu. |
 | `st_gate.mp3` | Otvor bránu. |

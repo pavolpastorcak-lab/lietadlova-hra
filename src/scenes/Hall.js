@@ -1,4 +1,4 @@
-// 3D odbavovacia hala (D3, len s ?hala=1): check-in a batožina. Kreslí sa vykresľovačom letiska na jeho plátne,
+// 3D odbavovacia hala (D3, D4, len s ?hala=1): check-in, batožina a kontrola kufrov. Kreslí sa vykresľovačom letiska na jeho plátne,
 // nad ním HTML vrstva (ui/hall). Po každej stanici sa zapíše rozrobené odbavenie; ďalšie stanice hrá staré
 // letisko, ktoré pokračuje prvou nehotovou. Keď hala nemôže bežať (bez 3D, strata grafiky, chyba), tiež ono.
 import * as data from '../systems/data.js';
@@ -9,6 +9,7 @@ import * as port3d from '../systems/port3d.js';
 import * as hall from '../systems/hall.js';
 import * as pending from '../systems/pending.js';
 import * as trip from '../systems/trip.js';
+import * as stats from '../systems/stats.js';
 import * as fx from '../ui/fx.js';
 import { crowd, newSeed } from '../systems/hallPeople.js';
 import { createInput } from '../systems/input.js';
@@ -18,11 +19,14 @@ import { openRecord } from './airport/departure.js';
 import { createActors, walk, zones, personBox, bagBox } from './hall/actors.js';
 import { checkin } from './hall/checkin.js';
 import { bags } from './hall/bags.js';
+import { xray } from './hall/xray.js';
+import { arrive, xraySpots } from './hall/xrayStage.js';
+import { stationCam } from '../three/hall/xrayMath.js';
 import { hallView } from '../three/hall/view.js';
-import { PERSON, beltZone, fit, project, safeArea, stationPoints } from '../three/hall/math.js';
+import { PERSON, beltZone, fit, places, project, safeArea, stationPoints } from '../three/hall/math.js';
 import { MIN_FRAME } from '../three/perf.js';
 
-const RUNNERS = { checkin, bags };
+const RUNNERS = { checkin, bags, security: xray };
 const SOUNDS = ['sfx_airport', 'sfx_belt'];
 let layer = null;   // vrstva sa vytvorí raz, obsluhuje bežiacu návštevu
 
@@ -46,6 +50,8 @@ export default class Hall extends Phaser.Scene {
     this.actors = createActors(cfg.hall.layout, this.who, this.station);
     this.smiles = rec.smiles;
     this.cleanups = [];
+    this.frames = new Set();
+    this.speaking = this.extraState = null;
 
     const { world, overlay } = port3d.get();
     this.world = world;
@@ -120,9 +126,9 @@ export default class Hall extends Phaser.Scene {
 
   play() {
     const s = data.get('airport').stations.find((x) => x.id === this.station);
-    voiceLocal.playStation(this, s.voice, this.rec.from);
+    this.speaking = voiceLocal.playStation(this, s.voice, this.rec.from);
     const offs = [];
-    this.cleanups.push(() => offs.splice(0).forEach((fn) => fn()));
+    this.cleanups.push(() => { offs.splice(0).forEach((fn) => fn()); this.frames.clear(); this.extraState = null; });
     const h = this.context((event, fn) => { this.touch.on(event, fn); offs.push(() => this.touch.off(event, fn)); });
     RUNNERS[this.station](h, () => this.finish());
   }
@@ -133,6 +139,9 @@ export default class Hall extends Phaser.Scene {
     return {
       scene, time: this.time, on, people, bags: list, layout: cfg.layout, timing: cfg.timing, drag: cfg.drag,
       get cam() { return scene.cam; },
+      actors: this.actors, view: this.view, layer, seed: this.rec.seed, speaking: this.speaking,
+      frame: (fn) => { this.frames.add(fn); return () => this.frames.delete(fn); },
+      robot: (fn) => { this.extraState = fn; },
       set moving(run) { scene.beltRuns = run; },
       cleanup: (fn) => this.cleanups.push(fn),
       toScreen: (pt) => { const f = frame(); return { x: f.x + pt.x * f.k, y: f.y + pt.y * f.k }; },
@@ -150,18 +159,23 @@ export default class Hall extends Phaser.Scene {
     this.rec.done.push(this.station);
     this.rec.smiles = this.smiles;
     pending.write(this.rec);
+    if (this.station === 'security') stats.addCheck(Date.now());   // náročnosť rastie s dokončenými kontrolami
     const next = data.get('airport').stations[this.rec.done.length];
     if (!next || !hall.takes(this.rec.done.length)) { fx.go(this, 'Airport', { ...this.trail, carry: this.rec }); return; }
     const from = this.station, ms = this.cfg.hall.timing.walkMs;
     this.station = next.id;
     this.walking = { from, t: 0 };
     this.tweens.add({ targets: this.walking, t: 1, duration: ms, ease: 'Sine.easeInOut' });
-    walk(this, this.cfg.hall.layout, this.actors, this.who.people.length, ms, () => { this.walking = false; this.play(); });
+    const to = next.id === 'security'
+      ? arrive(this.actors, xraySpots(this.cfg.xray, this.rec.seed, this.actors))
+      : places(this.cfg.hall.layout, this.who.people.length, next.id);
+    walk(this, this.actors, to, ms, () => { this.walking = false; this.play(); });
   }
 
   // Pohľad na stanicu: všetko musí byť vidno pri tejto veľkosti okna.
   frameFor(station, w, h) {
     const key = `${station} ${w}x${h}`;
+    if (station === 'security') return this.framed[key] ||= stationCam(this.cfg.xray.camera, w, h);
     if (!this.framed[key]) {
       const cfg = this.cfg.hall, heights = this.who.people.map((p) => p.height);
       const pts = stationPoints(cfg, station, heights.length, heights);
@@ -175,7 +189,9 @@ export default class Hall extends Phaser.Scene {
     const ms = this.last ? t - this.last : 16;
     if (this.last && ms < MIN_FRAME) return;
     this.last = t;
-    this.clock += Math.min(0.05, ms / 1000);
+    const dt = Math.min(0.05, ms / 1000);
+    this.clock += dt;
+    this.frames.forEach((fn) => fn(dt));
     this.draw();
     this.world.perf.tick(ms, true);   // len meria: hala nesmie znížiť kvalitu letiska
   }
@@ -191,12 +207,12 @@ export default class Hall extends Phaser.Scene {
     view.animate(c, this.beltRuns);
     this.actors.people.forEach((a, i) => {
       view.place(0, i, {
-        x: a.x, y: a.hop, z: a.z, smile: a.smile, ticket: a.ticket,
+        x: a.x, y: a.hop, z: a.z, smile: a.smile, ticket: a.ticket, grow: a.grow,
         yaw: a.yaw + alive * Math.sin(c * 0.9 + i * 2) * 0.07,
         roll: alive * Math.sin(c * 1.6 + i * 1.3) * 0.018,
-        scale: 1 + alive * Math.sin(c * 2.4 + i) * 0.012,
+        scale: (a.scale ?? 1) * (1 + alive * Math.sin(c * 2.4 + i) * 0.012),
       }, a.height * 0.8);
-      const head = a.smile ? project(this.cam, [a.x, PERSON.h * a.height + a.hop + 0.25, a.z], w, h) : null;
+      const head = a.smile ? project(this.cam, [a.x, PERSON.h * a.height * a.grow + a.hop + 0.25, a.z], w, h) : null;
       layer.smile(i, head);
     });
     this.actors.bags.forEach((a, i) => view.place(1, i, a, a.size * 0.8));
@@ -215,6 +231,7 @@ export default class Hall extends Phaser.Scene {
         .map((z, i) => ({ ...game(z), done: !!(this.station === 'checkin' ? people[i].ticket : people[i].smile) })),
       bags: zones(this.cam, w, h, list, bagBox, () => true).map((z, i) => ({ ...game(z), done: list[i].done })),
       belt: game(beltZone(this.cam, this.cfg.hall, w, h)),
+      xray: this.extraState?.() || null,
     };
   }
 

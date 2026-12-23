@@ -163,6 +163,8 @@ export async function zaloha(game, ctx) {
   await waitScene(game, 'Map');
   await withDir(game, async (dir) => {
     const mine = await stored(game);
+    const checks = () => game.run(() => JSON.parse(localStorage.getItem('lietadla.stats')).checks);
+    await game.run(() => localStorage.setItem('lietadla.stats', JSON.stringify({ version: 1, since: '2026-01-01', days: {}, total: { flights: 0, sec: 0 }, checks: 7 })));
     await openPage(game);
     const out = await download(game, dir);
     ctx.check(out.file.app === 'lietadla' && out.file.backupVersion === 1 && JSON.stringify(out.file.save) === mine,
@@ -173,6 +175,7 @@ export async function zaloha(game, ctx) {
 
     await game.goto({}, save5({ coins: 5 }));   // „zmena": iný postup v hre
     await waitScene(game, 'Map');
+    await game.run(() => localStorage.setItem('lietadla.stats', JSON.stringify({ ...JSON.parse(localStorage.getItem('lietadla.stats')), checks: 0 })));
     const changed = await stored(game);
     await openPage(game);
     const foreign = join(dir, 'cudzi.json');
@@ -213,6 +216,7 @@ export async function zaloha(game, ctx) {
     await game.tapElement('#backup-confirm');
     await exists(game, '#backup-reload');
     ctx.check(await stored(game) === mine, 'po obnove je v úložisku rovnaký save ako pred exportom');
+    ctx.check(await checks() === 7, `po obnove je späť aj počítadlo kontrol kufrov (${await checks()})`);
     ctx.check(await game.run(() => { const b = [...document.querySelectorAll('#rest button')]; return b.length === 7 && b.every((x) => x.disabled); }), 'po obnove zálohy sa prestávka nedá meniť');
     // Kontrola zámku: hra má v pamäti starý postup, jej zápis nesmie obnovený prepísať.
     await game.run((R) => R.mods.save.save());

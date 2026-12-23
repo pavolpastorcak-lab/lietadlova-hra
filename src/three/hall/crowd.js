@@ -35,6 +35,7 @@ attribute float pid;
 attribute float mood;
 uniform vec4 uPose[${MAX}];   // x, y, z, natočenie
 uniform vec4 uAnim[${MAX}];   // mierka (0 = skryté), náklon, úsmev, letenka
+uniform float uSize[${MAX}];  // zväčšenie celej postavy (majiteľ pri kontrole)
 vec3 crowdTurn(vec3 v, float roll, float yaw) {
   float cr = cos(roll), sr = sin(roll), cy = cos(yaw), sy = sin(yaw);
   v = vec3(cr * v.x - sr * v.y, sr * v.x + cr * v.y, v.z);
@@ -52,7 +53,7 @@ float shown = 1.0;
 if (mood > 0.5 && mood < 1.5) shown = step(anim.z, 0.5);
 else if (mood > 1.5 && mood < 2.5) shown = step(0.5, anim.z);
 else if (mood > 2.5) shown = step(0.5, anim.w);
-transformed = crowdTurn(transformed * vec3(1.0, anim.x, 1.0) * shown * step(0.001, anim.x), anim.y, pose.w) + pose.xyz;`;
+transformed = crowdTurn(transformed * vec3(1.0, anim.x, 1.0) * uSize[who] * shown * step(0.001, anim.x), anim.y, pose.w) + pose.xyz;`;
 
 // Držaný kufor sa kreslí pred všetkým ostatným (hĺbka stlačená k prednej rovine, tvar sám seba kryje správne).
 const ON_TOP = `#include <project_vertex>
@@ -61,11 +62,12 @@ if (anim.w > 0.5) gl_Position.z = (gl_Position.z + gl_Position.w) * 0.05 - gl_Po
 /** Vlastný materiál haly: deň a noc letiska (worldMat, uniforms.night) sa ho netýkajú. lift = smie byť navrchu. */
 export function crowdMaterial(lift = false) {
   const list = () => Array.from({ length: MAX }, () => new THREE.Vector4());
-  const uniforms = { uPose: { value: list() }, uAnim: { value: list() } };
+  const uniforms = { uPose: { value: list() }, uAnim: { value: list() }, uSize: { value: new Float32Array(MAX).fill(1) } };
   const m = new THREE.MeshLambertMaterial({ vertexColors: true });
   m.onBeforeCompile = (s) => {
     s.uniforms.uPose = uniforms.uPose;
     s.uniforms.uAnim = uniforms.uAnim;
+    s.uniforms.uSize = uniforms.uSize;
     s.vertexShader = s.vertexShader
       .replace('#include <common>', HEAD)
       .replace('#include <beginnormal_vertex>', NORMAL)
@@ -77,9 +79,10 @@ export function crowdMaterial(lift = false) {
   return m;
 }
 
-/** a = { x, y, z, yaw, scale, roll, smile, ticket } (kufor: top = navrchu) */
+/** a = { x, y, z, yaw, scale, roll, smile, ticket, grow } (kufor: top = navrchu) */
 export function setActor(material, i, a) {
   const u = material.userData.uniforms;
   u.uPose.value[i].set(a.x, a.y, a.z, a.yaw || 0);
   u.uAnim.value[i].set(a.scale ?? 1, a.roll || 0, a.smile ? 1 : 0, a.ticket || a.top ? 1 : 0);
+  u.uSize.value[i] = a.grow ?? 1;
 }

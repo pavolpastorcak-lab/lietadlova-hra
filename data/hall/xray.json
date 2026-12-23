@@ -1,0 +1,28 @@
+{
+  "levels": [
+    { "from": 0,  "items": [4, 5], "bad": [1, 1], "kinds": ["bad"], "see": 0.6, "others": 0.55, "spread": 1, "similar": false },
+    { "from": 3,  "items": [4, 5], "bad": [1, 1], "kinds": ["bad", "ok"], "see": 0.6, "others": 0.55, "spread": 1, "similar": false },
+    { "from": 6,  "items": [4, 5], "bad": [1, 1], "kinds": ["bad", "ok", "find"], "see": 0.55, "others": 0.5, "spread": 1, "similar": false },
+    { "from": 10, "items": [6, 6], "bad": [1, 1], "kinds": ["bad", "ok", "find"], "see": 0.5, "others": 0.4, "spread": 0.95, "similar": false },
+    { "from": 20, "items": [7, 7], "bad": [1, 2], "kinds": ["bad", "ok", "find"], "see": 0.45, "others": 0.3, "spread": 0.9, "similar": false },
+    { "from": 30, "items": [8, 8], "bad": [1, 2], "kinds": ["bad", "ok", "find"], "see": 0.35, "others": 0.2, "spread": 0.82, "similar": true },
+    { "from": 40, "items": [8, 9], "bad": [1, 3], "kinds": ["bad", "ok", "find"], "see": 0.25, "others": 0.15, "spread": 0.76, "similar": true }
+  ],
+  "similar": [["flasa", "flasa_sport"], ["flasa", "sampon"], ["topanka", "ciapka"], ["noznice", "okuliare"], ["lopta", "jablko"], ["kniha", "fotoaparat"]],
+  "findChance": 0.5, "okChance": 0.45, "tilt": 0.3, "tries": 200, "pulseUntil": 20, "reach": 96,
+  "timing": { "helpSec": 25, "helpMistakes": 2, "goSec": 4, "idleSec": 12, "rideMs": 900, "scanMs": 350, "backMs": 450, "shakeMs": 70, "binMs": 300, "doneMs": 700 },
+  "layout": {
+    "screen": { "x": 150, "y": 30, "w": 780, "h": 500 },
+    "bin": { "x": 1122, "y": 418, "w": 140, "h": 200 },
+    "owner": { "x": 960, "y": 370, "w": 150, "h": 270 },
+    "bubble": { "x": 1000, "y": 158, "w": 170, "h": 160 },
+    "go": { "x": 1185, "y": 710, "r": 70 },
+    "lamp": { "x": 1190, "y": 85, "r": 60 },
+    "tunnel": { "x": 330, "y": 545, "w": 390 },
+    "belt": { "y": 700, "from": 30, "to": 1060 },
+    "wait": [225, 90],
+    "exit": 850
+  },
+  "camera": { "x": 60, "z": 1, "pitch": 0.2, "fov": 30, "px": 60, "floor": 775, "beltY": 1.2, "tunnelTop": 3.8, "lift": 6 },
+  "rings": 4
+}

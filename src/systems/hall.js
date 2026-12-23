@@ -3,8 +3,8 @@
 import * as data from './data.js';
 import * as port3d from './port3d.js';
 
-export const STATIONS = ['checkin', 'bags'];   // stanice, ktoré hala vie (D4 a D5 pridajú ďalšie)
-const FILES = { hall: 'hall/hall', people: 'hall/people', bags: 'hall/bags' };   // ako text: pokazený súbor nezhodí hru
+export const STATIONS = ['checkin', 'bags', 'security'];   // stanice, ktoré hala vie (D5 pridá ďalšie)
+const FILES = { hall: 'hall/hall', people: 'hall/people', bags: 'hall/bags', xray: 'hall/xray', items: 'hall/items' };   // ako text: pokazený súbor nezhodí hru
 let cfg = null, registered = false;
 
 export function enabled() {
@@ -27,7 +27,7 @@ export function check({ hall, people, bags }) {
   nums(L.counter, 'layout.counter', ['z', 'w', 'h', 'd']);
   nums(L.belt, 'layout.belt', ['z', 'y', 'depth', 'from', 'to', 'speed', 'step']);
   need(L.belt.step > 0 && L.belt.from < L.belt.to, 'layout.belt');
-  STATIONS.forEach((s) => nums(hall.views?.[s], `views.${s}`, ['pitch', 'fov', 'minW', 'top']));
+  ['checkin', 'bags'].forEach((s) => nums(hall.views?.[s], `views.${s}`, ['pitch', 'fov', 'minW', 'top']));   // kontrola má vlastnú kameru
   nums(hall.safe, 'safe', ['top', 'side', 'bottom']);
   nums(hall.timing, 'timing', ['walkMs', 'jumpMs', 'toBeltMs', 'rideMs', 'backMs', 'doneMs']);
   nums(hall.drag, 'drag', ['y', 'beltMargin', 'beltMinH']);
@@ -53,7 +53,7 @@ export function collect(scene) {
   if (!enabled()) return;
   try {
     const read = (k) => JSON.parse(scene.cache.text.get(k));
-    const all = { hall: read(FILES.hall), people: read(FILES.people), bags: read(FILES.bags) };
+    const all = Object.fromEntries(Object.entries(FILES).map(([name, key]) => [name, read(key)]));
     check(all);
     cfg = all;
   } catch (error) {
@@ -70,7 +70,8 @@ export function fail(error) {
 export async function load(scene) {
   if (!cfg || !port3d.ready() || registered) return;
   try {
-    const [{ default: Hall }] = await Promise.all([import('../scenes/Hall.js'), import('../three/hall/view.js')]);
+    const [{ default: Hall }, xray] = await Promise.all([import('../scenes/Hall.js'), import('./xray.js'), import('../three/hall/view.js')]);
+    xray.check(cfg.xray, cfg.items);   // až tu: bez prepínača sa modul kontroly nenačíta
     scene.scene.add('Hall', Hall);
     registered = true;
   } catch (error) {

@@ -79,7 +79,7 @@ const windows = [[1280, 800], [1600, 720], [1024, 900]];
 for (const [w, h] of windows) {
   const f = math.frameOf(w, h), home = { x1: f.x + 125 * f.k, y1: f.y + 125 * f.k };
   for (const n of sizes) {
-    for (const station of hall.STATIONS) {
+    for (const station of ['checkin', 'bags']) {   // kontrola má vlastnú kameru (tests/xray.test.mjs)
       for (const seed of [1, 2, 3]) {
         const who = make(seed, n), actors = createActors(L, who, station);
         const view = math.fit(math.stationPoints(cfg.hall, station, n, who.people.map((p) => p.height)),

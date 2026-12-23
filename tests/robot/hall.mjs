@@ -62,7 +62,7 @@ export async function halaLet(game, ctx) {
   await game.up();
   await drive(game, ctx, { to: 'Airport' });
   const heard = await game.run((R) => R.played);
-  ctx.check(['st_checkin', 'st_bags'].every((k) => heard.includes(k)), `v hale zazneli st_checkin a st_bags (${[...new Set(heard)].join(', ')})`);
+  ctx.check(['st_checkin', 'st_bags', 'st_security'].every((k) => heard.includes(k)), `v hale zazneli st_checkin, st_bags a st_security (${[...new Set(heard)].join(', ')})`);
   await drive(game, ctx, { to: 'Hangar' });
   const after = ctx.entries.Hangar.save;
   const payout = ctx.entries.Payout.data;
@@ -112,7 +112,7 @@ export async function halaPlna(game, ctx) {
   await drive(game, ctx, { to: 'Airport' });
   await shot(game, `po-hale-letisko${ctx.tag || ''}`);
   const rec = ctx.entries.Airport.data.carry;
-  ctx.check(rec.done.join() === 'checkin,bags' && rec.smiles === 14, `po hale: hotové ${rec.done.join()}, úsmevy ${rec.smiles}`);
+  ctx.check(rec.done.join() === 'checkin,bags,security' && rec.smiles === 17, `po hale: hotové ${rec.done.join()}, úsmevy ${rec.smiles}`);
 }
 
 /** Ako dlho trvá prvé postavenie haly a ďalší vstup (skutočné ms, v tomto prehliadači na PC). */

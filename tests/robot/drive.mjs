@@ -11,7 +11,7 @@ const SCENES = {
   Port: { sec: 40, next: ['Globe', 'Map', 'Hangar', 'Hall'] },   // 3D letisko (domov)
   Globe: { sec: 40, next: ['Airport', 'Hall', 'Port', 'Map'] },   // výber cieľa (Map len po výpadku 3D)
   Map: { sec: 40, next: ['Airport', 'Port'] },
-  Hall: { sec: 60, next: ['Airport', 'Port', 'Map'] },   // 3D hala (?hala=1)
+  Hall: { sec: 120, next: ['Airport', 'Port', 'Map'] },   // 3D hala (?hala=1)
   Airport: { sec: 120, next: ['Apron', 'Takeoff'] },
   Apron: { sec: 60, next: ['Takeoff'] },
   Takeoff: { sec: 40, next: ['Flight'] },

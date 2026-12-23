@@ -61,6 +61,7 @@ export function createHallLayer(icons, smile) {
   }, () => down.size === 0);
 
   return {
+    root,
     show(next) { visit = next; down.clear(); place(); smiles.forEach((n) => { n.style.display = 'none'; }); root.style.display = 'block'; },
     hide() { visit = null; down.clear(); root.style.display = 'none'; },
     /** Smajlík č. i na bode okna (CSS px), null = skryť. */

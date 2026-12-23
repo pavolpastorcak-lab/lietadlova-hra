@@ -9,6 +9,7 @@ import { inHall, shot, toBags } from './hall.mjs';
 
 // Pokazené data/hall/hall.json: hra ostane pri starom odbavení.
 export const brokenHall = { rewrite: (name, body) => (name === '/data/hall/hall.json' ? Buffer.from('{"layout":') : body) };
+export const brokenXray = { rewrite: (name, body) => (name === '/data/hall/items.json' ? Buffer.from('{"items":[]}') : body) };
 export async function halaPokazena(game, ctx) {
   ctx.to = 'lon';
   await waitScene(game, 'Map');
@@ -31,7 +32,7 @@ export async function halaBez3d(game, ctx) {
 // Bez prepínača: server nesmie dostať ani jednu požiadavku na súbor haly. S prepínačom ich dostane (kontrola merania).
 const served = [];
 export const servedLog = { rewrite: (name, body) => { served.push(name); return body; } };
-const hallFiles = () => served.filter((n) => /\/(data\/hall|three\/hall|scenes\/hall|scenes\/Hall|ui\/hall|systems\/hallPeople)/.test(n));
+const hallFiles = () => served.filter((n) => /\/(data\/hall|three\/hall|scenes\/hall|scenes\/Hall|ui\/hall|systems\/hallPeople|systems\/xray)/.test(n));
 export async function halaVypnuta(game, ctx) {
   ctx.to = 'lon';
   await waitScene(game, 'Map');

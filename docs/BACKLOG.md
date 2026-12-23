@@ -1270,7 +1270,7 @@ Idú po jednej: **T1a → T1b → T2a → T2b → T2c → T0b**. Od T1b platí p
 
 **Nerobiť:** röntgen (D4), nástup a brána (D5), nové hlasy, obrázky, pohyb ďalších ľudí v pozadí, zverejnenie a push.
 
-## [ ] D4: Röntgen nanovo v 3D hale
+## [x] D4: Röntgen nanovo v 3D hale (hotovo, v68, len s ?hala=1)
 **Cieľ:** Kontrola kufrov, ktorá nenudí. Kufor prejde röntgenom, na veľkej obrazovke svietia obrysy vecí poukladaných cez seba. Syn ich prstom odsúva, čo do lietadla nepatrí, dá do koša, a kufor pustí zeleným tlačidlom. Rozhodnutia Paľa: `docs/PLAN-3D.md`, „Nové odbavenie D3 až D5". Model Sonnet. **Najprv plán architektovi.**
 
 **Prepínač ostáva:** len s `?hala=1`. Hala odohrá `checkin`, `bags` a `security`, potom prejde do starého `Airport` od `boarding`. Bez prepínača a bez 3D ostáva stará kontrola bez zmeny.

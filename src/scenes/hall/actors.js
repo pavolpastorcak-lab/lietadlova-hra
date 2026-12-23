@@ -3,25 +3,25 @@ import { bagPoints, hitZone, personPoints, places, screenBox, frameOf } from '..
 
 /** who = systems/hallPeople.crowd(); station 'bags' = cestujúci už stoja pri páse a majú letenku. */
 export function createActors(L, who, station) {
-  const spots = places(L, who.people.length, station);
+  const spots = places(L, who.people.length, station === 'security' ? 'bags' : station);   // kontrola si ich preloží sama
   const people = spots.map((s, i) => ({
-    x: s.x, z: s.z, hop: 0, yaw: 0, ticket: station === 'bags' ? 1 : 0, smile: 0,
+    x: s.x, z: s.z, hop: 0, yaw: 0, ticket: station === 'checkin' ? 0 : 1, smile: 0, grow: 1,
     height: who.people[i].height, home: { x: s.x, z: s.z },
   }));
   const bags = spots.map((s, i) => ({
-    x: s.bag.x, y: 0, z: s.bag.z, yaw: ((i % 3) - 1) * 0.12, scale: 1, floor: 0.02, done: false,
+    x: s.bag.x, y: 0, z: s.bag.z, yaw: ((i % 3) - 1) * 0.12, scale: station === 'security' ? 0 : 1, floor: 0.02, done: false,
     size: who.bags[i].size, home: { x: s.bag.x, z: s.bag.z },
   }));
   return { people, bags };
 }
 
-/** Presun od pultu k pásu (a kamerou za nimi). Vráti po `ms`. */
-export function walk(scene, L, actors, n, ms, done) {
-  const to = places(L, n, 'bags'), lag = 0.25;
+/** Presun na ďalšiu stanicu (a kamerou za nimi). to[i] = { x, z, grow?, bag: {x, z} | null }. Vráti po `ms`. */
+export function walk(scene, actors, to, ms, done) {
+  const n = actors.people.length, lag = 0.25;
   const run = { t: 0 };
   const moving = [
     ...actors.people.map((a, i) => ({ a, i, from: { ...a.home }, to: to[i] })),
-    ...actors.bags.map((a, i) => ({ a, i, from: { ...a.home }, to: to[i].bag })),
+    ...actors.bags.map((a, i) => ({ a, i, from: { ...a.home }, to: to[i].bag })).filter((m) => m.to),
   ];
   scene.tweens.add({
     targets: run, t: 1, duration: ms,
@@ -31,13 +31,14 @@ export function walk(scene, L, actors, n, ms, done) {
         const e = u * u * (3 - 2 * u);
         m.a.x = m.from.x + (m.to.x - m.from.x) * e;
         m.a.z = m.from.z + (m.to.z - m.from.z) * e;
+        if (m.to.grow) m.a.grow = 1 + (m.to.grow - 1) * e;
         if ('hop' in m.a) { m.a.hop = u > 0 && u < 1 ? Math.abs(Math.sin(u * 22)) * 0.22 : 0; m.a.yaw = u > 0 && u < 1 ? 0.7 : 0; }
       }
     },
     onComplete: () => {
       for (const m of moving) {
         m.a.home = { x: m.to.x, z: m.to.z };
-        Object.assign(m.a, m.a.home);
+        Object.assign(m.a, m.a.home, m.to.grow && { grow: m.to.grow });
         if ('hop' in m.a) { m.a.hop = 0; m.a.yaw = 0; }
       }
       done();

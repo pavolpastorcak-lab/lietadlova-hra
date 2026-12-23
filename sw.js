@@ -1,7 +1,7 @@
 // Service worker: offline-first. Všetky cesty relatívne k umiestneniu sw.js (podpriečinok na GitHub Pages).
 // CACHE_VERSION zvýš pri KAŽDEJ zmene cachovaného súboru. Nový asset doplň do PRECACHE.
 
-const CACHE_VERSION = 'v67';
+const CACHE_VERSION = 'v68';
 const CACHE_NAME = `lietadla-${CACHE_VERSION}`;
 
 const PRECACHE = [
@@ -211,6 +211,10 @@ const PRECACHE = [
   './src/three/hall/math.js', './src/three/hall/view.js', './src/three/hall/room.js', './src/three/hall/crowd.js',
   './src/three/hall/people.js', './src/three/hall/bags.js',
   './data/hall/hall.json', './data/hall/people.json', './data/hall/bags.json',
+  './src/scenes/hall/xray.js', './src/scenes/hall/xrayHands.js', './src/scenes/hall/xrayStage.js', './src/scenes/hall/xrayVoice.js',
+  './src/systems/xray.js', './src/systems/xrayShapes.js', './src/ui/hall/xrayScreen.js', './src/ui/hall/xrayHud.js',
+  './src/three/hall/xrayMath.js', './src/three/hall/xrayRoom.js', './src/three/hall/xrayItem.js', './src/three/hall/xrayView.js',
+  './data/hall/xray.json', './data/hall/items.json',
 ];
 
 // Inštalácia sa pýta servera, nie cache prehliadača (GitHub Pages: max-age=600), inak by si nová verzia

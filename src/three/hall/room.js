@@ -3,8 +3,9 @@
 // data/port/palette.json (rovnaké ako letisko), rozmery: data/hall/hall.json. Geo.add bez `jitter`.
 import * as THREE from '../three.js';
 import { Geo } from '../geo.js';
+import { xrayStation, xrayStripes } from './xrayRoom.js';
 
-const WALL = { from: -44, to: 74, h: 24 };
+const WALL = { from: -44, to: 84, h: 24 };
 const round = { smooth: true };
 
 function floor(g, L, pal) {
@@ -74,7 +75,7 @@ function counter(g, L, pal) {
   for (const s of [-1, 1]) g.box(0.14, 2.4, 0.14, pal.metal, { x: s * 0.55, y: 2.9, z: L.wallZ + 0.3 });
 }
 
-// Prechod do ďalšej časti haly (kontrola príde v D4).
+// Prechod do ďalšej časti haly.
 function arch(g, L, pal, x) {
   const z = L.wallZ + 0.45;
   g.box(4.6, 5.2, 0.4, pal.roof, { x, y: 2.6, z });
@@ -113,13 +114,14 @@ function belt(g, L, pal) {
   g.box(1.1, 0.7, 0.3, pal.dark, { x: x0 - 1.3, y: 2.2, z: B.z });
 }
 
-export function roomGeometry(L, pal) {
+export function roomGeometry(L, pal, X) {
   const g = new Geo();
   floor(g, L, pal);
   wall(g, L, pal);
   counter(g, L, pal);
   belt(g, L, pal);
   arch(g, L, pal, 12);   // medzi pultom a pásom, vidno ho z oboch staníc
+  xrayStation(g, X, pal);
   return g.build();
 }
 
@@ -168,7 +170,7 @@ export function treeGeometry(L, pal) {
 }
 
 /** Svetielka na stromčekoch: dve sady, striedajú sa (vždy sa kreslí len jedna). */
-export function lightGeometry(L, colors, set) {
+export function lightGeometry(L, colors, set, X) {
   const g = new Geo();
   for (const { x, z } of trees(L)) {
     for (let i = set; i < 18; i += 2) {
@@ -181,8 +183,9 @@ export function lightGeometry(L, colors, set) {
 }
 
 /** Priečky na páse (samostatná sieť, posúva sa). */
-export function stripeGeometry(L, pal) {
+export function stripeGeometry(L, pal, X) {
   const g = new Geo(), B = L.belt, { x0, x1 } = beltSpan(L);
   for (let x = x0 + 0.3; x < x1 - B.step; x += B.step) g.box(0.16, 0.03, B.depth - 0.15, pal.metal, { x, y: B.y, z: B.z });
+  xrayStripes(g, X, pal, B.step);
   return g.build();
 }

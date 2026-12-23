@@ -2,6 +2,7 @@
 // na čo čaká (vypíše sa, keď scéna prekročí strop času). Polohy sa čítajú z hry, neprepisujú sa z kódu.
 // ctx.to = špendlík, na ktorý sa ťuká.
 import { chooseOnGlobe } from './globeHands.mjs';
+import { solveBag } from './hallXrayPlay.mjs';
 
 // Cieľ na výbere (glóbus alebo plochá mapa): poloha v herných súradniciach, stav a kvapka (null = nie je tu).
 export const mapPin = (game, id) => game.run((R, id) => {
@@ -119,6 +120,10 @@ export const PLAYERS = {
       for (const p of st.people.filter((o) => !o.done)) await game.tap(p.x, p.y);
       await game.pause(600);
       return 'hala, check-in: letenky pre cestujúcich';
+    }
+    if (st.station === 'security') {
+      if (!st.xray?.ready) { await game.pause(200); return 'hala, kontrola: kufor prichádza'; }
+      return `hala, kontrola: kufor (${await solveBag(game)})`;
     }
     const bag = st.bags.find((o) => !o.done);
     if (bag) await game.drag(bag.x, bag.y, st.belt.x, st.belt.y);

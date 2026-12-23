@@ -1,5 +1,6 @@
 // Prehľad hrania pre rodiča (kľúč lietadla.stats, je aj v zálohe). Overuje tests/stats.test.mjs.
-// { version: 1, since: 'RRRR-MM-DD', days: { 'RRRR-MM-DD': { flights, sec } }, total: { flights, sec } }
+// { version: 1, since: 'RRRR-MM-DD', days: { 'RRRR-MM-DD': { flights, sec } }, total: { flights, sec }, checks }
+// checks = dokončené kontroly kufrov röntgenom (náročnosť D4); chýbajúce alebo poškodené = 0, ostatné ostáva.
 // Deň je podľa miestneho času, drží sa 60 dní (total ostáva). Poškodené = začne odznova.
 // Čas sa ráta len pri viditeľnej stránke a mimo prestávky. Všetky funkcie berú `now` v ms; DOM a časovač
 // sa zapnú až cez start(), takže modul ide aj v Node.
@@ -24,7 +25,8 @@ function dayAt(now, back = 0) {
 }
 export const dayKey = (now, back = 0) => keyOf(dayAt(now, back));
 
-const fresh = (now) => ({ version: VERSION, since: dayKey(now), days: {}, total: { flights: 0, sec: 0 } });
+const fresh = (now) => ({ version: VERSION, since: dayKey(now), days: {}, total: { flights: 0, sec: 0 }, checks: 0 });
+const whole = (v) => (Number.isInteger(v) && v >= 0 ? v : 0);
 
 function read(now) {
   try {
@@ -32,7 +34,7 @@ function read(now) {
     if (!isObj(v) || !isObj(v.days) || !isCount(v.total)) return fresh(now);
     const days = {};
     Object.entries(v.days).forEach(([k, d]) => { if (DAY.test(k) && isCount(d)) days[k] = { flights: d.flights, sec: d.sec }; });
-    return { version: VERSION, since: DAY.test(v.since) ? v.since : dayKey(now), days, total: { flights: v.total.flights, sec: v.total.sec } };
+    return { version: VERSION, since: DAY.test(v.since) ? v.since : dayKey(now), days, total: { flights: v.total.flights, sec: v.total.sec }, checks: whole(v.checks) };
   } catch { return fresh(now); }
 }
 
@@ -82,6 +84,15 @@ export function tick(now) {
 export function addFlight(now) {
   slot(now).flights += 1;
   flush(now);
+}
+
+// Dokončené kontroly kufrov (celá stanica). Zapisuje sa priamo, nie cez flush (ten bez letu a času nepíše).
+export const checks = (now) => read(now).checks;
+export function addCheck(now) {
+  if (save.writesLocked()) return;
+  const s = read(now);
+  s.checks += 1;
+  try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { console.warn('[stats] zápis zlyhal', e); }
 }
 
 // Prestávka: čas nebeží.

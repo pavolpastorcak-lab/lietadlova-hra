@@ -27,6 +27,20 @@
       ]]
     ] },
 
+    "xrayGo": { "size": [100, 100], "layers": [
+      ["circle", "$greenDark", 50, 50, 49], ["circle", "$green", 50, 50, 43],
+      ["line", "$white", 13, "M27 52L43 68L74 35"],
+      ["line", "$shine", 5, "M20 40A32 32 0 0 1 40 20"]
+    ] },
+
+    "xrayLamp": { "size": [100, 100], "layers": [
+      ["circle", "$bg", 50, 50, 48], ["ring", "$edge", 50, 50, 46.5, 4],
+      ["line", "$gold", 5, "M50 10V17M21 22L27 28M79 22L73 28M12 49H21M88 49H79"],
+      ["circle", "$goldDark", 50, 47, 24], ["circle", "$gold", 50, 47, 20],
+      ["line", "$shine", 4, "M38 45A13 13 0 0 1 48 34"],
+      ["rrect", "$grayDark", 39, 66, 22, 9, 3], ["rrect", "$gray", 41, 76, 18, 7, 3]
+    ] },
+
     "coin": { "size": [100, 100], "layers": [
       ["circle", "$goldDark", 50, 50, 48], ["circle", "$gold", 50, 50, 42], ["circle", "$goldLight", 50, 50, 26],
       ["line", "$shine", 6, "M19 44A31 31 0 0 1 42 20"]

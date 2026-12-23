@@ -126,7 +126,31 @@ assert.equal(writes, 0);
 assert.equal(store.get(stats.KEY), 'obnovene');
 save.lockWrites(false);
 
-// 9) Navštívené miesta zo save: trasy, poloha a domov, neznáme id sa neráta.
+// 9) Počítadlo kontrol (D4): starý prehľad bez neho aj poškodená hodnota = 0, lety a čas ostanú; zápis ho nesie ďalej.
+reset(at(2026, 4, 3));
+const old = { version: 1, since: '2026-03-01', days: { '2026-04-02': { flights: 2, sec: 100 } }, total: { flights: 7, sec: 700 } };
+for (const bad of [undefined, -1, 1.5, '4', null, {}]) {
+  store.set(stats.KEY, JSON.stringify({ ...old, checks: bad }));
+  assert.equal(stats.checks(at(2026, 4, 3)), 0, `hodnota ${JSON.stringify(bad)}`);
+  stats.addCheck(at(2026, 4, 3));
+  assert.equal(raw().checks, 1);
+  assert.deepEqual(raw().total, old.total, 'lety a čas ostali');
+  assert.deepEqual(raw().days, old.days);
+}
+stats.addCheck(at(2026, 4, 3));
+assert.equal(stats.checks(at(2026, 4, 3)), 2);
+stats.addFlight(at(2026, 4, 3));
+assert.equal(raw().checks, 2, 'zápis letu počítadlo nestratí');
+save.lockWrites(true);
+stats.addCheck(at(2026, 4, 3));
+assert.equal(raw().checks, 2, 'po obnove zálohy sa nezapisuje');
+save.lockWrites(false);
+// záloha ho nesie ako surový reťazec; stará záloha bez neho sa prečíta ako 0
+const file = JSON.parse(backup.create(new Date(at(2026, 4, 3))).text);
+assert.equal(JSON.parse(file.extra[stats.KEY]).checks, 2);
+assert.equal(stats.summary(at(2026, 4, 3)).total.flights, 8);
+
+// 10) Navštívené miesta zo save: trasy, poloha a domov, neznáme id sa neráta.
 const destinations = json('destinations');
 assert.deepEqual(stats.visited(save5(), destinations), { count: 1, total: destinations.length });
 assert.deepEqual(stats.visited(save5({ location: 'par', bestStars: { 'bts-lon': 3, 'lon-par': 2, 'xx-ber': 1 } }), destinations),

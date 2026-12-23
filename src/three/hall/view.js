@@ -9,13 +9,14 @@ import { MAX, merge, crowdMaterial, setActor } from './crowd.js';
 import { personParts } from './people.js';
 import { bagParts } from './bags.js';
 import { roomGeometry, decorGeometry, treeGeometry, lightGeometry, stripeGeometry, beltSpan } from './room.js';
+import { XrayProps } from './xrayView.js';
 
 let built = null;
 
 /** Hala sa stavia raz za beh hry. renderer = vykresľovač letiska. */
 export async function hallView(renderer) {
   if (!built) {
-    const view = new HallView(renderer, hall.config().hall, data.get('port/palette'));
+    const view = new HallView(renderer, hall.config(), data.get('port/palette'));
     view.setCrowd({ people: [], bags: [] }, []);
     await renderer.compileAsync(view.scene, view.camera);
     built = view;
@@ -24,7 +25,7 @@ export async function hallView(renderer) {
 }
 
 class HallView {
-  constructor(renderer, cfg, pal) {
+  constructor(renderer, { hall: cfg, xray }, pal) {
     this.renderer = renderer;
     this.cfg = cfg;
     this.pal = pal;
@@ -35,9 +36,9 @@ class HallView {
 
     const flat = () => new THREE.MeshLambertMaterial({ vertexColors: true });
     const mat = flat();
-    this.room = new THREE.Mesh(roomGeometry(L, pal), mat);
+    this.room = new THREE.Mesh(roomGeometry(L, pal, xray), mat);
     this.decor = new THREE.Mesh(decorGeometry(L, pal), mat);
-    this.stripes = new THREE.Mesh(stripeGeometry(L, pal), mat);
+    this.stripes = new THREE.Mesh(stripeGeometry(L, pal, xray), mat);
     const { x0, x1 } = beltSpan(L);
     this.glow = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, L.belt.depth + 0.4),
       new THREE.MeshBasicMaterial({ color: pal.paintYellow, transparent: true, opacity: 0.45, depthWrite: false }));
@@ -57,7 +58,7 @@ class HallView {
     if (this.christmas) {
       this.tree = new THREE.Mesh(treeGeometry(L, pal), mat);
       const shine = new THREE.MeshBasicMaterial({ vertexColors: true });
-      this.lights = [0, 1].map((i) => new THREE.Mesh(lightGeometry(L, pal.confetti, i), shine));
+      this.lights = [0, 1].map((i) => new THREE.Mesh(lightGeometry(L, pal.confetti, i, xray), shine));
       this.scene.add(this.tree, ...this.lights);
     }
 
@@ -65,6 +66,8 @@ class HallView {
     const sun = new THREE.DirectionalLight(l.sun, l.sunI);
     sun.position.set(...l.dir);
     this.scene.add(sun, new THREE.HemisphereLight(l.sky, l.ground, l.hemiI));
+
+    this.xray = new XrayProps(this.scene, xray);
 
     this.mats = [crowdMaterial(), crowdMaterial(true)];   // [ľudia, kufre]
     this.crowds = null;
@@ -90,6 +93,7 @@ class HallView {
   }
 
   clear() {
+    this.xray?.clear();
     for (const m of this.crowds || []) { this.scene.remove(m); m.geometry.dispose(); }
     this.crowds = null;
   }
@@ -97,7 +101,7 @@ class HallView {
   /** kind 0 = cestujúci, 1 = kufor; a viď crowd.setActor; r = polomer tieňa. */
   place(kind, i, a, r) {
     setActor(this.mats[kind], i, a);
-    const s = a.scale === 0 ? 0 : r;
+    const s = a.scale === 0 ? 0 : r * (a.grow ?? 1);
     this.mat4.makeScale(s, 1, s * 0.7).setPosition(a.x, a.floor ?? 0.02, a.z);
     this.shadows.setMatrixAt(kind * this.count + i, this.mat4);
     this.shadows.instanceMatrix.needsUpdate = true;

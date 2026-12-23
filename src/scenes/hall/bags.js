@@ -45,7 +45,9 @@ export function bags(h, done) {
   h.on('dragStart', (pt) => {
     const at = h.toScreen(pt);
     held = pickZone(h.bagZones((k) => !list[k].done), at.x, at.y);
-    if (held >= 0) follow(pt);
+    if (held < 0) return;
+    scene.tweens.killTweensOf(list[held]);   // chytený ešte počas návratu k majiteľovi
+    follow(pt);
   });
   h.on('drag', (pt) => { if (held >= 0) follow(pt); });
   h.on('dragEnd', (pt) => {
