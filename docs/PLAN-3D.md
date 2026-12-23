@@ -33,7 +33,6 @@ Poradie: **D1a ✔ → D1c ✔ → test na tablete ✔ → D2a ✔ → D2b → D
 | D3 | **3D odbavovacia hala:** cestujúci skladaní z častí (zakaždým iní), check-in, rôzne kufre a batohy, pás. Rovnaké pravidlá ako dnes. | Živá hala namiesto obrázkov. | M |
 | D4 | **Röntgen nanovo:** kufor ide cez röntgen, veci sú skryté za sebou, náročnosť rastie, úloha je zakaždým iná. | Kontrola, ktorá nenudí. | M |
 | D5 | **Nástup do 3D lietadla** (schody alebo rukáv, brána) a výmena starého odbavenia za nové. | Celé odbavenie v 3D. | M |
-
 | G1 | **3D glóbus namiesto mapy:** otáčanie prstom, zoom, vlajky a bodky podľa priblíženia. | Zemeguľa v štýle 3D letiska, Omán sa dá ľahko trafiť. | M |
 | G2 | **Trasa a potvrdenie:** ťuk na mesto nakreslí oblúk letu, veľké tlačidlo ho potvrdí. | Vidí, kam poletí, a môže si to rozmyslieť. | S |
 | G3 | **Medzipristátie:** na ďaleké mesto hra navrhne zastávku na dotankovanie. | Doletí aj ďalej, než má dolet. | M |
