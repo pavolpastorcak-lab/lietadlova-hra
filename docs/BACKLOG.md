@@ -1270,6 +1270,60 @@ Idú po jednej: **T1a → T1b → T2a → T2b → T2c → T0b**. Od T1b platí p
 
 **Nerobiť:** röntgen (D4), nástup a brána (D5), nové hlasy, obrázky, pohyb ďalších ľudí v pozadí, zverejnenie a push.
 
+## [ ] D4: Röntgen nanovo v 3D hale
+**Cieľ:** Kontrola kufrov, ktorá nenudí. Kufor prejde röntgenom, na veľkej obrazovke svietia obrysy vecí poukladaných cez seba. Syn ich prstom odsúva, čo do lietadla nepatrí, dá do koša, a kufor pustí zeleným tlačidlom. Rozhodnutia Paľa: `docs/PLAN-3D.md`, „Nové odbavenie D3 až D5". Model Sonnet. **Najprv plán architektovi.**
+
+**Prepínač ostáva:** len s `?hala=1`. Hala odohrá `checkin`, `bags` a `security`, potom prejde do starého `Airport` od `boarding`. Bez prepínača a bez 3D ostáva stará kontrola bez zmeny.
+
+**Súbory:** `src/scenes/hall/xray.js` (stanica) a pomocné moduly, `src/systems/xray.js` (zostavenie úloh, náročnosť, čisté, bez Three a DOM), `src/three/hall/xray*.js` (prístroj, veci), `src/ui/hall/*` (tlačidlá), `data/hall/xray.json` (náročnosť, časy, rozmery), `data/hall/items.json` (veci), `src/systems/hall.js`, `src/scenes/Hall.js`, `data/voice.json`, `sw.js`, testy, robot, docs. `Hall.js` má 235 riadkov: nové veci patria do modulov.
+
+**Priebeh stanice:**
+- Kamera sa posunie k röntgenu: tunel s pásom, nad ním alebo za ním veľká obrazovka otočená k hráčovi, vpravo kôš, vedľa stojí majiteľ práve kontrolovaného kufra. Kufrov je `airport.json` → `security.bags` (3) a sú to **skutočné kufre cestujúcich** z check-inu (rovnaký druh a farba). Kufor vojde do tunela, na obrazovke sa rozsvieti obsah, po kontrole vyjde von k majiteľovi.
+- **Tri druhy úloh:**
+  1. **Nepatrí do lietadla** (hlas `st_security`): zakázané veci potiahnuť do koša, potom zelené tlačidlo.
+  2. **Kufor v poriadku** (ten istý hlas ako 1, syn to dopredu nevie): stačí zelené tlačidlo.
+  3. **Nájdi stratenú vec** (hlas `find_<vec>`): majiteľ má nad hlavou bublinu s obrázkom veci, syn ju v kufri nájde a potiahne k nemu. Zakázané veci v takom kufri nie sú, zelené tlačidlo sa neukazuje, po nájdení kufor odíde sám.
+- **Zelené tlačidlo** (kód, `data/icons.json`, aspoň 120 herných px, bez textu) je pri druhoch 1 a 2 stále viditeľné. Prvý raz v kontrole po chvíli zaznie `st_xray_go`. Keď je kufor čistý, na ľahkých úrovniach tlačidlo jemne pulzuje; na ťažších nie, aby nič neprezradilo. Po správnom pustení `st_xray_ok` a úsmev majiteľa.
+- **Chyba** je povolená vec v koši, zlá vec podaná majiteľovi alebo zelené tlačidlo, kým je v kufri zakázaná vec. Vec sa vráti (tlačidlo a obrazovka sa mierne zatrasú), nič sa nestratí, žiadny strašidelný zvuk ani červený krik. Kufor bez chyby = 1 úsmev ako dnes, spolu najviac 3 (`pending.maxSmiles` sa nemení). Použitie pomoci úsmev neberie.
+
+**Ovládanie vecí:**
+- Prst berie **vrchnú** vec pod sebou podľa jej tvaru alebo tesnej plochy, nie najbližší stred; keď pod prstom nič nie je, najbližšiu v dosahu 96 px. Chytená vec ide navrch.
+- Pustená inde na obrazovke tam **ostane** (tak sa odsúva), mimo obrazovky sa vráti na jej okraj. Žiadna vec sa nesmie dostať tam, kde sa nedá chytiť.
+- **Odmena za zdvihnutie:** v röntgene je vec len priesvitný farebný obrys, v ruke sa zmení na farebný 3D predmet a po položení späť na obrys. Hneď je jasné, čo to je.
+
+**Veci:** asi 20, skladané z geometrie (`three/geo.js`), popis a farby v dátach.
+- Zakázané (8): veľká fľaša s vodou, športová fľaša, nožnice, príbor, kladivo, skrutkovač, veľký šampón, pílka. Žiadne zbrane, zápalky ani nič strašidelné.
+- Povolené (12): macko, kniha, autíčko, lopta, topánka, slúchadlá, okuliare, fotoaparát (týchto 8 sa dá hľadať, hlasy existujú), tričko, čiapka, jablko, dáždnik.
+- **Čitateľnosť je najdôležitejšia:** každú vec musí 6-ročný spoznať podľa obrysu v skutočnej veľkosti. Pridaj vnútorné čiary (oči macka, chrbát knihy, kolesá). Podobné dvojice (fľaša a šampón, topánka a čiapka) nech sa líšia. Návrh architekta na röntgen: svetlá obrazovka a farby, ktoré sa pri prekrytí stmavia; ak sa to nedá čítať, navrhni v pláne iné.
+
+**Náročnosť podľa počtu letov:**
+- Nové počítadlo dokončených kontrol v prehľade hrania (`systems/stats.js`, teda aj v zálohe), začína od nuly, lebo hra je pre syna nová. Starý prehľad aj stará záloha sa načítajú bez straty. V rodičovskom kútiku ho netreba ukázať.
+- Úrovne sú tabuľka v dátach. Návrh: od 0 letov 4 až 5 vecí, malé prekrytie, 1 zakázaná; od 3 pribudne kufor v poriadku; od 6 nájdi stratenú vec; od 10 6 vecí; od 20 7 vecí a 1 až 2 zakázané; od 30 8 vecí, väčšie prekrytie, podobné veci spolu; od 40 najviac 9 vecí a 1 až 3 zakázané. Ďalej už nerastie.
+- **Vždy riešiteľné:** žiadna zakázaná ani hľadaná vec nie je úplne zakrytá tak, že by sa nedala odkryť, a na začiatku z nej vidno aspoň kúsok (hodnota v dátach). Prvý kufor letu je vždy druh 1, dva kufre v poriadku nejdú po sebe, hľadanie najviac raz za let a asi v každom druhom lete.
+- Úloha vzniká zo semienka letu a poradia kufra: po odchode a návrate je rovnaká. Ďalší let má iné veci a iné rozloženie.
+
+**Pomoc (nápad Paľa):**
+- Po dlhšom čase pri jednom kufri (návrh 25 s) alebo po 2 chybách sa ukáže tlačidlo s lampou a zaznie `st_xray_help`. Čas beží len pri viditeľnej hre, nie počas hlasu ani animácie.
+- Ťuk na lampu zakrúžkuje, čo treba odstrániť (všetky zakázané), pri druhu 3 hľadanú vec, pri druhu 2 zelené tlačidlo. Krúžok sa hýbe s vecou a ostane, kým nie je hotovo.
+- Bez ťuknutia sa nič neprezrádza: dnešné automatické poskočenie zakázanej veci po 8 s v novej kontrole nie je, po nečinnosti sa len zopakuje hlas.
+
+**Hlasy** (nahrávky sú v `assets/audio/voice/sk/`, doplň do `data/voice.json` a tabuľky v `docs/AUDIO.md`): `st_xray_go` „Ak je všetko v poriadku, ťukni na zelené tlačidlo.", `st_xray_ok` „Výborne, kufor môže letieť.", `st_xray_help` „Ťukni na lampu, pomôžem ti.", `find_macko`, `find_kniha`, `find_auticko`, `find_lopta`, `find_topanka`, `find_sluchadla`, `find_okuliare`, `find_fotoaparat` („Nájdi macka." atď.). `st_security` sa hrá cez `voiceLocal.playStation` len pri začiatku stanice. Hlasy sa nesmú skákať do reči.
+
+**Drobnosti z D3, sprav cestou:** kufor chytený počas návratu k majiteľovi (do 250 ms po pustení) má zastaviť bežiacu animáciu návratu.
+
+**Akceptačné kritériá:**
+- **Snímky** (len s `ROBOT_SHOTS=1`): `rontgen-veci.png` (všetky veci, obrys aj farebná podoba, v skutočnej veľkosti s menami), každý druh úlohy, najľahšia a najťažšia úroveň, vec v ruke nad ostatnými, pomoc s krúžkami, širšie a vyššie okno, 4 aj 14 cestujúcich. Session si ich pozrie a nečitateľné veci opraví.
+- **Node test:** aspoň 2 000 náhodných úloh na každej úrovni spĺňa pravidlá vyššie (počty, viditeľnosť, riešiteľnosť, poradie druhov, rovnaké semienko = rovnaká úloha), všetky plochy sú na obrazovke pri troch pomeroch strán, kôš, tlačidlá, majiteľ a domov sa neprekrývajú, prehľad hrania so starými dátami.
+- **Robot:** let cez všetky tri druhy, chyba každého druhu bez úsmevu a s pokračovaním, pomoc po čase aj po chybách, odsunutie veci a chytenie spodnej, odchod domov uprostred kontroly a rovnaká úloha po návrate, strata grafiky, pokazené dáta, dlaň, najťažšia úroveň, cesta so zastávkou, zálohovanie počítadla. Výplata podľa úsmevov ako dnes.
+- **Výkon:** najviac 20 vykreslení a 56 tis. trojuholníkov so 14 cestujúcimi a Vianocami (hala má dnes 9 a 44,7 tis.), merané. Po 10 návštevách nepribúda pamäť grafiky.
+- Bez prepínača prejde dnešný robot bez zmeny scenárov, všetky Node testy a `proto3d` OK. `CACHE_VERSION` v68, súbory pod 300 riadkov, PROGRESS, ARCHITECTURE (časť 14).
+
+**Dlhé behy:** ako v D3 (pevný limit, `ROBOT_SHOTS=1` len s `--only=`).
+
+**Nesmie sa zmeniť:** ceny, výplata, save (`SAVE_VERSION` 6), stará kontrola, check-in a kufre okrem uvedenej drobnosti, letisko, glóbus, `proto3d/`.
+
+**Nerobiť:** nástup a brána (D5), váženie kufrov, nové hlasy a obrázky, časomiera viditeľná pre dieťa, body alebo rebríčky, zverejnenie a push.
+
 ## Odložené nápady
 - **Suveníry do zbierky** (namiesto albumu pohľadníc): originálny suvenír ako odmena za vzdialenú destináciu. Neskôr, treba kresby alebo Magnific.
 - **Želania cestujúcich:** zatiaľ nie. Ak by každý zo 6 cestujúcich chcel inam, rozhodovanie je pre 6-ročného ťažké; systém treba najprv doladiť (napr. jedno spoločné želanie na let).

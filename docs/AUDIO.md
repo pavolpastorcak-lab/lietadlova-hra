@@ -240,3 +240,5 @@ Všetky kľúče z `data/voice.json` majú súbor. Hlasové zástupky sú TTS, k
 - **Dávka 11 (2026-12-22):** `land_bts_snow`, `land_ber_snow`, `land_zur_snow`, `land_ast_snow`, `land_uln_snow` („V Zürichu sneží.“ …, Katarína, `eleven_v4`, 20 kreditov) pre P1. Hlasitosť a dĺžka zmerané, sedia s `land_*`. Nikto ich zatiaľ nepočul.
 - **Dávka 12 (2026-12-22, balík 2):** `st_home.mp3` (Katarína, `eleven_v4`, 6 kreditov) pre D1a. Nikto ho zatiaľ nepočul.
 - **Dávka 13 (2026-12-23, balík 2):** `dest_bts.mp3` „Letíme do Bratislavy.“ (Katarína, `eleven_v4`, 6 kreditov) pre G2, v `data/voice.json` od v64 (výber Bratislavy na glóbuse a začiatok letu domov). Hlasitosť a dĺžka zmerané, sedia s `dest_zur`, `dest_mct` a ďalšími (súbor má 320 kb/s, 87 kB). Nikto ho zatiaľ nepočul.
+- **Dávka 14 (2026-12-23, balík 2):** `st_trip_via`, `st_trip_fuel`, `st_trip_go` (14 kreditov) pre G3.
+- **Dávka 15 (2026-12-23, balík 2):** röntgen D4, 11 hlasov: `st_xray_go`, `st_xray_ok`, `st_xray_help`, `find_macko`, `find_kniha`, `find_auticko`, `find_lopta`, `find_topanka`, `find_sluchadla`, `find_okuliare`, `find_fotoaparat` (Katarína, `eleven_v4`, 54 kreditov). Nikto ich zatiaľ nepočul.
