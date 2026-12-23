@@ -57,15 +57,18 @@ src/
     audio.js          # hlas podľa voice.json (fetch + WebAudio, chýbajúci mp3 = ticho); postup nahrávania: docs/AUDIO.md
     data.js           # načítanie a validácia JSON
     flagData.js       # kontrola data/flags.json (tvary vrstiev, každý cieľ má vlajku)
+    iconData.js       # kontrola data/icons.json (štýl, farby, počítadlo, povinné ikony)
     sprites.js        # sprity z dát: queueSprites/addSprite/role (mená z data/sprites.json, airport.json, destinations.json, planes.json); chýbajúci sprite = null → scéna nakreslí záložný tvar
     backup.js         # záloha a obnova postupu (bez DOM), pozri časť 8
     settings.js       # nastavenia rodiča (lietadla.settings: hlasitosti, prestávka), pozri časť 8
     stats.js          # prehľad hrania (lietadla.stats), pozri časť 8
     rest.js           # priebeh prestávky po X letoch (lietadla.rest), pozri časť 8
   ui/                 # ikona domov, mince, hviezdičky (bez textu); weatherFx.js (dážď a sneh), winter.js (zimné textúry)
+    layers.js         # kresliace vrstvy na Canvas 2D, spoločné pre vlajky a ikony
     flagPaint.js      # kreslí vlajku z vrstiev (čisté Canvas 2D, bez Phaseru); flags.js z neho robí textúry
+    iconPaint.js      # kreslí ikonu a rám z data/icons.json (bez Phaseru, aj pre HUD nad 3D); icons.js z neho robí textúry
     parent/           # stránka pre rodiča (HTML vrstva, jediné miesto s textom): page, kit, play/rest/volume/backupSection
-data/                 # destinations, planes, airport, flights, economy, voice, sprites, flags, parent
+data/                 # destinations, planes, airport, flights, economy, voice, sprites, flags, icons, parent
   port/               # 3D letisko: game (kamera, HUD, kvalita), layout, models, palette, day
 assets/
   sprites/<kategoria>/
@@ -130,6 +133,8 @@ Stupeň `byKm` má aj `time` (`day` | `dusk` | `night`, bez poľa = `day`): `rou
 
 **Vlajky (D2a):** obrázky vlajok nie sú, kreslia sa z dát. `data/flags.json` → `{ flags: { flag_sk: { width?, layers: [...] } } }`, plocha vlajky je 300×200 (`width` 200 = štvorec, Švajčiarsko). Vrstva = `[typ, farba, …]`: `fill`, `h`/`v` (pásy, `[farby, váhy]`), `rect`, `poly`, `circle`, `ring`, `star`, `rays`, `crescent`, `path`, `line`; prvá vrstva vyplní celú plochu. `ui/flags.js` (`bigFlag`, `smallFlag`) vyrobí textúru `flag_xx` (šírka 384: kvíz a pristátie) alebo `flag_xx_s` (96: mapa a hangár), až keď ju scéna prvýkrát potrebuje, v plátne 4:3, s jemným zvlnením a tieňom; tyčku na mape kreslí `flagPole`. `ui/flagPaint.js` je bez Phaseru a vie ľubovoľnú veľkosť aj rovnú vlajku (`renderFlag(def, width, { wave, shadow })`, `paintFlag`). Nová krajina = riadok v `flags.json`; `data.js` nahlási cieľ bez vlajky. Vlajky na pristátí a v kvíze sú nad závojom dňa a noci (`FLAG_DEPTH`).
 
+**Tlačidlá a ikony (D2b):** obrázky tlačidiel a ikon nie sú, kreslí ich kód z `data/icons.json`. `style` (podklad, obrys, text, tieň, zaoblenie, písmo) a `colors` sú jediné miesto s farbami; vrstvy ikon sa na ne odkazujú ako `$meno`, takže jedna zmena platí všade vrátane HUD nad 3D. `counter` = poloha a rozmery počítadla mincí (rovnaké v Phaseri aj nad 3D), `icons` = `{ size, anchor?, shadow?, layers }`. Vrstvy sú tie isté ako pri vlajkách (`ui/layers.js`) a navyše `rrect`, `shape` (plocha s obrysom) a `at` (posunutá a otočená skupina). `ui/icons.js`: `addIcon(scene, meno, x, y, {w|h})`, `addCard` (rám), `textStyle`, `iconTexture` (textúra vopred, keď sa ikona ukáže až počas hry). Textúry `ic_*` vznikajú pri prvom použití v 2× rozlíšení, cez `textures.addImage`, a kreslí ich procesor (`willReadFrequently`): tiene cez grafickú kartu robili pri prvom otvorení scény snímku o 20 až 70 ms dlhšiu. `ui/portOverlay.js` kreslí to isté do HTML; počítadlo sedí v herných súradniciach (Scale.FIT). Zberné a zásahové plochy nezávisia od kresby (`hit`, `hitZone` ≥ 96 px).
+
 `destinations.json` → `lang` (jazyk hlásení mesta: sk, en, de, fr, it, es, pt, nl, sv, el, tr, fi). Pri odlete zo zahraničia `systems/voiceLocal.js` (`playStation(scene, key, from)`) po prvom pokyne stanice (flow.js, Takeoff) po pauze `airport.json` → `localVoicePauseMs` zahrá kľúč `<pokyn>_<lang>` z `voice.json` (`voice/<lang>/<pokyn>.mp3`); chýbajúci mp3 = len slovenská veta, po odchode zo scény alebo pri ďalšom pokyne cudzia veta nezačne, nápoveda je len slovenská.
 
 `economy.json`
@@ -154,7 +159,7 @@ Stupeň `byKm` má aj `time` (`day` | `dusk` | `night`, bez poľa = `day`): `rou
 - Poškodený save sa nezmaže, odloží sa do `lietadla.save.bak` a hra začne odznova.
 
 ### Sprity v dátach (úloha 3d)
-- `data/sprites.json`: `dir`, `ext` (mapy `jpg`), `scale` (postavy, kufre), `roles` (ikony a pozadia podľa úlohy, napr. `home`, `coin`, `cloud[]`), `people[]`, `bags` (veľkosti × farby). Kód pýta `role('home')`, nie názov súboru.
+- `data/sprites.json`: `dir`, `ext` (mapy `jpg`), `scale` (postavy, kufre), `roles` (predmety a pozadia podľa úlohy, napr. `bin`, `stairs`, `cloud[]`), `people[]`, `bags` (veľkosti × farby). Kód pýta `role('bin')`, nie názov súboru. Tlačidlá a ikony rozhrania sú v `data/icons.json`.
 - `airport.json`: staniciam pribudlo `y`, `w`, `spriteOpen`; `backdrop[]` (terminál, veža); `landing.lights` (svetlá dráhy).
 - `destinations.json`: `maps` (poloha špendlíka na každej mape: `europa`, `svet`; `svet.k` = vlastná mierka špendlíka), `scenery` (skyline, stromy s polohou), `flag`.
 - Preload načíta všetky mená z dát (`allKeys`); vlajky medzi ne nepatria, ich textúry vznikajú až pri použití (časť 3). Do `sw.js` PRECACHE sa sprity dopisujú ručne (zoznam sa dá vygenerovať z týchto dát).
@@ -201,7 +206,7 @@ Stupeň `byKm` má aj `time` (`day` | `dusk` | `night`, bez poľa = `day`): `rou
 
 ## 7. Testovací robot (`tests/robot/`, úlohy T1a a T1b)
 - Spustenie: `node tests/robot/run.mjs` (`--only=a,b`; `--jobs=1..14`, predvolene 4; `--speed=1..16`, predvolene 4; `--seed=N`; `--verbose`; `--show`; `--url=…`), celý beh asi 2,5 minúty. Bez závislostí (Node ≥ 22, Chrome, záložne Edge; iná cesta: `CHROME_PATH`). Kód 0 = OK, 1 = chyba; snímka pri chybe v `tests/robot/out/` (v `.gitignore`). `node tests/precache.test.mjs` overí, že `PRECACHE` v `sw.js` je úplný.
-- Scenáre: zoznam v `scenarios.mjs`, pripravené save v `saves.mjs`; `trips.mjs` (`londyn`, `nova-hra`, `zahranicie-*`, `mapa`, `chyby`, `domov`, `vianoce-*`), `shop.mjs` (`palivo`, `hangar`, `stare-save`, `hadanky`), `update.mjs` (`aktualizacia`: server s `max-age=600`, stará verzia → nová, nepodarená inštalácia, postup, beh bez siete; vyžaduje vlastný server, pri `--url` sa preskočí), `flags.mjs` (`vlajky`: textúry bez dier, vlajky na mape, prehľad `out/vlajky.png`), `weather.mjs` (`pocasie`, `pocasie-sneh`: 10 trás od vzletu po Landing; snímky `out/pocasie-*.png` len s `ROBOT_SHOTS=1`, po jednom scenári), `offline.mjs`. Každý má vlastný prehliadač, profil a server, bežia naraz.
+- Scenáre: zoznam v `scenarios.mjs`, pripravené save v `saves.mjs`; `trips.mjs` (`londyn`, `nova-hra`, `zahranicie-*`, `mapa`, `chyby`, `domov`, `vianoce-*`), `shop.mjs` (`palivo`, `hangar`, `stare-save`, `hadanky`), `update.mjs` (`aktualizacia`: server s `max-age=600`, stará verzia → nová, nepodarená inštalácia, postup, beh bez siete; vyžaduje vlastný server, pri `--url` sa preskočí), `flags.mjs` (`vlajky`: textúry bez dier, vlajky na mape, prehľad `out/vlajky.png`), `weather.mjs` (`pocasie`, `pocasie-sneh`: 10 trás od vzletu po Landing; snímky `out/pocasie-*.png` len s `ROBOT_SHOTS=1`, po jednom scenári), `icons.mjs` (`ikony`: prehľad `out/ikony.png`, HUD nad 3D na troch pomeroch strán, zmena farby v dátach; snímky scén len s `ROBOT_SHOTS=1` do `out/ikony-<čas>/`), `offline.mjs`. Každý má vlastný prehliadač, profil a server, bežia naraz.
 - Jadro: `run.mjs` (voľby, súbežnosť, správa, tabuľka, upratanie), `server.mjs` (statický server na voľnom porte), `cdp.mjs` (prehliadač cez DevTools protokol, dočasný profil; zatvára len vlastný proces), `game.mjs` (stránka, zber chýb, dotyky vrátane dlane, obnovenie, vypnutie siete), `inject.mjs` (skript pred kódom hry), `play.mjs` (ako hrať každú scénu), `drive.mjs` (priebeh, stropy času, kontroly po lete), `chaos.mjs` (zlé ťuky a náhodné ťukanie podľa seedu).
 - Hru nemení. Stav číta cez obalený `Phaser.Game` a `import()` modulov hry; hrá len `Input.dispatchTouchEvent`. Zrýchlenie = virtuálne hodiny s krokom 1/60 s (`performance.now`, `Date.now`, rAF, časovače); pri `--speed=1` sa nič nemení. Zvuk a sieť bežia v skutočnom čase. Aby výsledok nezávisel od dátumu, scenáre bežia s `?season=none` (okrem `vianoce-ano`).
 - Service worker sa obchádza, okrem `offline`: po inštalácii cache sa zastaví server (pri `--url` sa vypne sieť stránke aj workeru), sonda na necachovanú cestu musí zlyhať a po obnovení musí každú odpoveď dať worker.
@@ -227,7 +232,7 @@ Stupeň `byKm` má aj `time` (`day` | `dusk` | `night`, bez poľa = `day`): `rou
 - **Jeden svet na celý beh:** `systems/port3d.js` ho postaví v `Preload` po krokoch (`World.steps()` v `three/world.js`) so všetkými tromi lietadlami a predkompiluje shadery (`warm`). Scéna len ukáže aktívne lietadlo (`hero.show`) a zavolá `wake()`.
 - **Poistka:** Three sa načíta cez `import()` až za behu. Chyba alebo limit `loadTimeoutMs` → 3D je vypnuté a domovom je mapa. `webglcontextlost` → mapa, po obnovení grafiky sa 3D vráti; druhá strata do `contextLoss.repeatMs` ho vypne do obnovenia stránky. Cesty domov idú vždy cez `port3d.homeScene()`.
 - **Ovládanie:** jediná výnimka z `systems/input.js`: dvojprstové `three/input.js` na plátne 3D. Ťuk na lietadlo → priblíženie → mapa; hangár → `Hangar`; iné budovy poskočia. Späť z mapy: tlačidlo `ui/airportButton.js` (`mapButton`).
-- **Dáta:** `data/planes.json` → `model { type, livery }` (typ z `data/port/models.json`); `data/port/game.json`: domáci pohľad (prepisuje `layout.camera.home`), priblíženie, hlas pri nečinnosti, farby HUD, stupne kvality.
+- **Dáta:** `data/planes.json` → `model { type, livery }` (typ z `data/port/models.json`); `data/port/game.json`: domáci pohľad (prepisuje `layout.camera.home`), priblíženie, hlas pri nečinnosti, veľkosť tlačidla otočenia a farby bubliny nad terminálom (ostatný vzhľad HUD je v `data/icons.json`), stupne kvality.
 - **Kvalita (`three/perf.js`):** 1,5 → 1,25 → 1,0 → úsporná (bez tieňov, polovica stromov) → 0,75. Meria sa len ustálený obraz (nie prvé 2 s, priblíženie ani opona), dosiahnutý stupeň drží do obnovenia stránky. `?fps=1` ukazuje aj stupeň, `?kvalita=1..5` ho vynúti. Kreslenie je obmedzené na `MIN_FRAME` (aj na 120 Hz), čas animácií ostáva v sekundách.
 - **V hre zatiaľ nie:** stavebné miesta, mince na zemi, druhé parkovisko, počasie a okolie miest (D1b). Prototyp `proto3d/` ich má ďalej; číta `../src/three` a `../data/port`.
 - **Pri zmene 3D** spusti robota (`--only=letisko,bez-3d,rozrobene-zahod`) aj `node proto3d/tests/pan.test.mjs`.

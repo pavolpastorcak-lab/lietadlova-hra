@@ -7,15 +7,14 @@
   "terminalDelayMs": 700,
   "voice": { "key": "st_home", "idleMs": 12000, "repeats": 2 },
   "hud": {
-    "coins": { "bg": "#fffaf0", "text": "#7a4b00", "coin": "#ffc928", "coinInner": "#ffe27a" },
-    "turn": { "size": 112, "bg": "#fffaf0", "icon": "#1f6fb8" },
+    "turn": { "size": 112 },
     "pending": {
       "size": 128, "anchor": { "x": 0, "y": 13, "z": 0 }, "bob": 8, "bobMs": 1400,
-      "bg": "#fffaf0", "edge": "#ff9800", "line": "#4a3318", "skin": "#f1c27d", "case": "#ffc928",
+      "edge": "#ff9800", "skin": "#f1c27d", "case": "#ffc928",
       "people": ["#e74c3c", "#2f80d1", "#27ae60"]
     }
   },
-  "mapButton": { "x": 76, "y": 724, "size": 112, "bg": "#fffaf0", "icon": "#1f6fb8", "accent": "#2fa7a0" },
+  "mapButton": { "x": 76, "y": 724, "size": 112 },
   "quality": {
     "fpsMin": 40, "slowSeconds": 2, "settleMs": 2000,
     "steps": [

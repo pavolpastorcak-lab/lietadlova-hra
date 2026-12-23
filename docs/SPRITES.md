@@ -77,7 +77,6 @@ Podľa lokality: `destinations.json` dostane pole `scenery` (skyline + stromy), 
 | `obs_oblak_tmavy_01` | dark grey storm cloud, heavy and round, no rain, no lightning | 2 |
 | `obs_vtak_a` | small friendly bird flying, wings up, seen from the side, flying right | 1 |
 | `obs_vtak_b` | the same bird with wings down | 1 |
-| `obs_hviezda` | big yellow five-pointed star with a smiling face | 1 |
 
 ## 6. Mapa (`map_`, 1280×800, zhora, štýl detskej mapy)
 Priestor má kúzlo pre tri „zoom" vrstvy pri rozširovaní hry. Každá vrstva obsahuje len zemepis (bez textu a bez špendlíkov, tie kreslí hra).
@@ -87,7 +86,6 @@ Priestor má kúzlo pre tri „zoom" vrstvy pri rozširovaní hry. Každá vrstv
 | `map_02_europa_vychod` | children's map of Europe and the Middle East, pastel coloured countries, blue seas, no names | 2 |
 | `map_03_europa_azia_afrika` | children's map of Europe, Asia and Africa, pastel coloured countries and big seas, no names | 2 |
 | `map_04_svet` | children's world map seen from above, all continents in different pastel colours, blue oceans, no names | 2 |
-| `ui_pin` | red map pin with a round white middle, pointing down (vlajka sa kladie nad ňu) | 1 |
 
 ## 7. Letisko zhora (P2: minihra uvoľňovanie stojísk a výber stojiska podľa čísla)
 | Súbor | Veľkosť | Prompt |
@@ -108,17 +106,12 @@ Pohľady: `side` (stojí na zemi, s podvozkom), `air` (vo vzduchu, podvozok zasu
 ## 9. UI a vylepšenia (`ui_` 128 px, `item_` 128 px)
 | Súbor | Prompt | P |
 |---|---|---|
-| `ui_domov` | round white button with a small red-roofed house icon | 1 |
-| `ui_minca` | shiny gold coin with a small plane in the middle, seen from the front | 1 |
-| `ui_hviezda` | yellow star icon for the counter, thick outline | 1 |
-| `ui_smajlik` | yellow smiley face, big happy smile | 1 |
-| `ui_letenka` | boarding pass ticket with a small plane symbol and stripes, no text | 1 |
 | `ui_paka_podstavec` | throttle lever base: grey metal slot on a dark panel, seen from the front, vertical, with small tick marks, no text | 1 |
 | `ui_paka_gombik` | round red throttle knob with grip ridges and a short metal shaft, like an airplane engine lever | 1 |
-| `item_sedadlo` | airplane passenger seat, blue, seen from the side (upgrade kapacity) | 1 |
-| `item_nadrz` | round fuel tank with a drop symbol (upgrade doletu) | 2 |
 | `item_motor` | jet engine with spinning front fan (upgrade rýchlosti) | 2 |
 | `item_kridla` | pair of wings icon, bright coloured (upgrade riadenia) | 2 |
+
+**Zrušené (D2b):** `ui_domov`, `ui_minca`, `ui_hviezda`, `ui_smajlik`, `ui_letenka`, `ui_pin` (§6), `obs_hviezda` (§5), `item_sedadlo` a `item_nadrz` kreslí kód z `data/icons.json`; z `assets/` sú zmazané a nové obrázky netreba. Ostáva páka (`ui_paka_*`), `item_motor` a `item_kridla` (zatiaľ nezapojené).
 
 ## 10. Vlajky (`flag_<kod>`, 128×96)
 **Zrušené (D2a):** vlajky kreslí kód z `data/flags.json`, obrázky netreba a z `assets/` sú zmazané. Text nižšie je história.
@@ -127,11 +120,12 @@ Prompt: *flat rectangular flag of [country], slightly wavy, thick black outline,
 - **P2 (rozšírenie Európa):** `flag_at`, `flag_cz`, `flag_pl`, `flag_hu`, `flag_de`, `flag_fr`, `flag_it`, `flag_es`, `flag_pt`, `flag_nl`, `flag_ch`, `flag_gr`, `flag_ie`, `flag_se`, `flag_no`, `flag_fi`, `flag_tr`.
 
 ## Počty
-P1 spolu ≈ 70 súborov (budovy 8, ľudia 9, kufre 15, pozadia a prostredie 9, let 5, mapa 2, vlajky 2, UI/item 11, svetlá 2). P2 ≈ 35 súborov. Doporučené poradie generovania: kufre → ľudia → budovy → prostredie → UI → mapa.
+Pôvodný odhad (pred D2a a D2b, ktoré vlajky a časť UI kreslia kódom): P1 spolu ≈ 70 súborov (budovy 8, ľudia 9, kufre 15, pozadia a prostredie 9, let 5, mapa 2, vlajky 2, UI/item 11, svetlá 2). P2 ≈ 35 súborov. Doporučené poradie generovania: kufre → ľudia → budovy → prostredie → UI → mapa.
 
 ## Stav dodania (2026-11-10, import z Magnific projektu „Detská hra – sprity")
 Stiahnuté a uložené do `assets/sprites/<kategoria>/`: **88 súborov** (bag 15, bg 2, bld 10, env 9, flag 19, item 4, map 4, obs 6, person 9, ui 8, plane 3 už existujúce).
-- **Zapojené (3d):** všetko z P1 vrátane `ui_paka_*` (3e), `ui_pin`/mapa Európa, vlajky sk/gb, `obs_*`, `env_*` (okrem `env_palma`, `env_skyline_mrakodrapy|pustatina`, ktoré sa použijú pri nových destináciách), `item_sedadlo`. Ostatné `item_*`, `bld_rukav`, `bld_stojisko_top`, `map_02..04`, ďalšie vlajky sú v repozitári, ale zatiaľ mimo precache.
+- **Po D2a a D2b:** 88 bol stav pri importe. Obrázky vlajok (D2a) a 9 obrázkov UI (D2b, zoznam pri §9) už v repozitári nie sú.
+- **Zapojené (3d):** všetko z P1 vrátane `ui_paka_*` (3e), mapa Európa, vlajky sk/gb, `obs_*`, `env_*` (okrem `env_palma`, `env_skyline_mrakodrapy|pustatina`, ktoré sa použijú pri nových destináciách). `item_*`, `bld_rukav`, `bld_stojisko_top`, `map_02..04`, ďalšie vlajky sú v repozitári, ale zatiaľ mimo precache.
 - **Chýba:** `person_pilot_01`, `person_personal_01`, `bg_letisko_top`, lietadlá `plane_modre|cervene|zlate` × `side|air|top` (9 súborov). Všetko P2.
 - **Dvojité verzie v Magnifice:** `item_kridla_v2` a `ui_letenka_v2` uložené pod kanonickými menami (`item_kridla`, `ui_letenka`), pôvodné verzie nepoužité.
 - **Na prerobenie / úpravu:**

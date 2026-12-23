@@ -1062,7 +1062,9 @@ Idú po jednej: **T1a → T1b → T2a → T2b → T2c → T0b**. Od T1b platí p
 
 **Nesmie sa zmeniť:** pravidlá kvízu, výplata, save.
 
-## [ ] D2b: Tlačidlá a ikony kódom
+## [x] D2b: Tlačidlá a ikony kódom
+**Hotové (2026-12-23):** `data/icons.json` + `ui/layers.js`, `iconPaint.js`, `icons.js`; CACHE_VERSION v59. Podrobnosti v `docs/PROGRESS.md`. Na tablete neotestované.
+
 **Cieľ:** Všetky tlačidlá, ikony a počítadlá v hre vyzerajú ako na 3D letisku (krémový podklad, oblé tvary, mäkký tieň, pokojné farby) a kreslí ich kód podľa dát, bez obrázkov.
 
 **Súbory:** nové `data/icons.json`, `src/ui/flagPaint.js` (vrstvy spoločné s vlajkami, prípadne vyčleniť spoločný modul), `src/ui/home.js`, `coins.js`, `airportButton.js`, `portOverlay.js`, `map/globe.js`, `map/fuel.js`, `Map.js`, `hangar/upgradePanel.js`, `airport/shapes.js` (letenka, smajlík), `flight/shapes.js` (hviezdy), `data/sprites.json`, `sw.js`, testy, docs. **Najprv plán architektovi.**

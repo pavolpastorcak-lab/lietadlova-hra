@@ -4,28 +4,26 @@ import * as data from '../../systems/data.js';
 import * as economy from '../../systems/economy.js';
 import * as save from '../../systems/save.js';
 import * as audio from '../../systems/audio.js';
-import { addSprite, role } from '../../systems/sprites.js';
+import { addIcon, addCard, color } from '../../ui/icons.js';
 import { coinFly } from '../../ui/fx-particles.js';
-
-const GREEN = 0x4caf50, ORANGE = 0xff9800;
 
 // Vráti { blink, zone, box }. onChange() sa zavolá hneď po zmene paliva (prekreslenie špendlíkov).
 export function addFuelTank(scene, input, plane, counter, onChange) {
   const cfg = data.get('economy').fuel;
   const t = cfg.tank;
+  const green = color('green'), orange = color('orange');
   const box = scene.add.container(t.x, t.y).setDepth(60);
-  box.add(scene.add.rectangle(0, 0, t.hit, t.hit, 0xffffff, 0.85).setStrokeStyle(5, 0xb8860b));
-  const icon = addSprite(scene, role('tank'), -24, 0, { h: t.h })
-    || scene.add.rectangle(-24, 0, 52, t.h * 0.75, 0x3498db).setStrokeStyle(4, 0x1f618d);
-  const barX = t.hit / 2 - t.barW / 2 - 8;
-  const back = scene.add.rectangle(barX, 0, t.barW, t.barH, 0xcfd8dc).setStrokeStyle(3, 0x607d8b);
-  const fill = scene.add.rectangle(barX, t.barH / 2, t.barW - 6, 1, GREEN).setOrigin(0.5, 1);
+  box.add(addCard(scene, 0, 0, t.hit, t.hit));
+  const icon = addIcon(scene, 'tank', -22, 0, { h: t.h });
+  const barX = t.hit / 2 - t.barW / 2 - 10;
+  const back = scene.add.rectangle(barX, 0, t.barW, t.barH, color('grayLight')).setStrokeStyle(3, color('grayDark'));
+  const fill = scene.add.rectangle(barX, t.barH / 2, t.barW - 6, 1, green).setOrigin(0.5, 1);
   box.add([icon, back, fill]);
 
   const draw = (km) => {
     const info = economy.fuelInfo(plane);
     const frac = info.max ? Math.min(1, km / info.max) : 0;
-    fill.setSize(t.barW - 6, Math.max(0, (t.barH - 6) * frac)).setFillStyle(frac < cfg.lowFrac ? ORANGE : GREEN);
+    fill.setSize(t.barW - 6, Math.max(0, (t.barH - 6) * frac)).setFillStyle(frac < cfg.lowFrac ? orange : green);
   };
   draw(economy.fuelInfo(plane).fuel);
 

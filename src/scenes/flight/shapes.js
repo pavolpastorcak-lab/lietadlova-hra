@@ -2,6 +2,9 @@
 
 import { addPlane, addSprite, role } from '../../systems/sprites.js';
 import { fxCfg } from '../../ui/fx.js';
+import { addIcon, addCard, iconTexture, textStyle } from '../../ui/icons.js';
+
+const STAR_W = 84;   // hviezda v lete (zberná plocha je v hit, nezávisí od kresby)
 
 export const PLANE_W = 200, PLANE_H = 70;
 
@@ -59,32 +62,18 @@ export function makeBird(scene) {
   return g;
 }
 
-export function drawStar(g, x, y, r, color = 0xffd23f) {
-  const pts = [];
-  for (let i = 0; i < 10; i++) {
-    const a = -Math.PI / 2 + (i * Math.PI) / 5, rr = i % 2 ? r * 0.45 : r;
-    pts.push({ x: x + Math.cos(a) * rr, y: y + Math.sin(a) * rr });
-  }
-  g.fillStyle(color).fillPoints(pts, true).lineStyle(3, 0xc99a00).strokePoints(pts, true);
-}
-
 export function makeStar(scene) {
-  const spr = addSprite(scene, role('flightStar'), 0, 0, { w: 76 });
-  if (spr) { const c = scene.add.container(0, 0, [spr]).setDepth(10); c.hit = { w: 60, h: 60 }; return c; }
-  const g = scene.add.graphics().setDepth(10);
-  drawStar(g, 0, 0, 26);
-  g.hit = { w: 60, h: 60 };
-  return g;
+  const c = scene.add.container(0, 0, [addIcon(scene, 'starFlight', 0, 0, { w: STAR_W })]).setDepth(10);
+  c.hit = { w: 60, h: 60 };
+  return c;
 }
 
 // HUD: počítadlo hviezdičiek (vľavo hore vedľa domova) a trasa s lietadielkom (hore v strede).
 export function makeHud(scene) {
-  const g = scene.add.graphics().setDepth(100);
-  g.fillStyle(0xffffff, 0.85).fillRoundedRect(150, 34, 130, 72, 20);
-  const starIcon = addSprite(scene, role('star'), 190, 70, { w: 56 });
-  if (starIcon) starIcon.setDepth(101); else drawStar(g, 190, 70, 26);
-  const txt = scene.add.text(228, 70, '0', { fontSize: '44px', fontStyle: 'bold', color: '#333' })
-    .setOrigin(0, 0.5).setDepth(101);
+  addCard(scene, 215, 70, 130, 72).setDepth(100);
+  addIcon(scene, 'star', 188, 70, { w: 52 }).setDepth(101);
+  const txt = scene.add.text(222, 70, '0', textStyle(40)).setOrigin(0, 0.5).setDepth(101);
+  iconTexture(scene, 'starFlight', STAR_W);   // prvá hviezda príde až počas letu
 
   const x0 = 440, x1 = 1180, y = 70;
   const track = scene.add.graphics().setDepth(100);

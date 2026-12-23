@@ -7,6 +7,7 @@ import { pocasie, pocasieSneh } from './weather.mjs';
 import { offline } from './offline.mjs';
 import { aktualizacia, updateServer } from './update.mjs';
 import { vlajky } from './flags.mjs';
+import { ikony, ikonySave, ikonyServer } from './icons.mjs';
 import { letisko, bez3d, portSave } from './port.mjs';
 import { kutik, zaloha, backupSave } from './parent.mjs';
 import { hlasitost } from './volume.mjs';
@@ -43,6 +44,7 @@ export const SCENARIOS = [
   { name: 'offline', weight: 50, save: home, sw: true, run: offline },
   { name: 'aktualizacia', weight: 75, save: home, sw: true, server: updateServer, run: aktualizacia },
   { name: 'vlajky', weight: 20, save: home, run: vlajky },
+  { name: 'ikony', weight: 40, save: ikonySave, server: ikonyServer, run: ikony },
   { name: 'letisko', weight: 70, save: portSave, run: letisko },
   { name: 'bez-3d', weight: 15, save: home, block: ['*vendor/three/*'], run: bez3d },
   { name: 'rozrobene', weight: 90, save: home, run: rozrobene },

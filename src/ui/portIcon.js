@@ -1,6 +1,7 @@
 // Ikona nad terminálom: cestujúci s kuframi čakajú na dokončenie odbavenia (D1c).
 // SVG nad plátnom 3D: nestojí žiadne vykreslenie, dotyk prepúšťa (o ťuku rozhoduje Play.tap cez hit).
-// Veľkosť na obrazovke je stála. Farby, veľkosť, výška a hojdanie: data/port/game.json → hud.pending.
+// Veľkosť na obrazovke je stála. Veľkosť, výška, hojdanie a farby obrázka: data/port/game.json → hud.pending;
+// podklad a čiary preberá zo štýlu hry (data/icons.json).
 
 const CSS = `
 #port .waiting { position: absolute; left: 0; top: 0; pointer-events: none; visibility: hidden; will-change: transform; }

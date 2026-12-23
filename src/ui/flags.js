@@ -1,10 +1,10 @@
 // Textúry vlajok v Phaseri (kreslí flagPaint.js z data/flags.json): `flag_xx` pre kvíz a pristátie,
-// `flag_xx_s` (malá, bez trhaných hrán pri zmenšení) pre mapu a hangár. Tyčka len na mape.
+// `flag_xx_s` pre mapu a `flag_xx_t` pre panel v hangári (menšie, bez trhaných hrán). Tyčka len na mape.
 // Textúra vznikne, až keď ju scéna prvýkrát potrebuje: všetkých 60 pri štarte ho na PC predĺžilo o 0,2 s.
 import * as data from '../systems/data.js';
 import { renderFlag, bodyBox } from './flagPaint.js';
 
-const BIG = 384, SMALL = 96;   // šírky textúr v px (výška 0,75 ×)
+const BIG = 384, SMALL = 96, TINY = 68;   // šírky textúr v px (výška 0,75 ×)
 
 const defs = () => (data.get('flags') || {}).flags || {};
 export const hasFlag = (key) => !!defs()[key];
@@ -17,6 +17,7 @@ function texture(scene, key, name, width) {
 }
 export const bigFlag = (scene, key) => key && texture(scene, key, key, BIG);
 export const smallFlag = (scene, key) => key && texture(scene, key, `${key}_s`, SMALL);
+export const tinyFlag = (scene, key) => key && texture(scene, key, `${key}_t`, TINY);
 
 // Tyčka, ktorej sa dotýka ľavý okraj vlajky so stredom (x, y) a šírkou textúry w. Vráti dva tvary (pod vlajku).
 export function flagPole(scene, key, x, y, w) {

@@ -1,0 +1,134 @@
+{
+  "style": {
+    "bg": "#FFFAF0", "edge": "#E4D6B8", "text": "#7A4B00", "shadow": "#00000045",
+    "radius": 36, "edgeWidth": 4, "font": "system-ui, sans-serif"
+  },
+  "colors": {
+    "blue": "#1F6FB8", "sky": "#4FB9E6", "teal": "#2FA7A0", "land": "#74C652",
+    "gold": "#FFC928", "goldLight": "#FFE27A", "goldDark": "#C7850C", "glow": "#FFF3B0E0",
+    "coral": "#E8604C", "coralDark": "#8E3226", "orange": "#FF9800", "orangeDark": "#A85200",
+    "green": "#4CAF50", "greenDark": "#2E7D32", "red": "#F25C54",
+    "gray": "#9AA3B2", "grayLight": "#D9DDE2", "grayDark": "#4A5261",
+    "line": "#4A3318", "white": "#FFFFFF", "shine": "#FFFFFFB0"
+  },
+  "counter": { "x": 1070, "y": 35, "w": 200, "h": 70, "coinX": 34, "coinR": 24, "pad": 20, "fontSize": 38 },
+  "icons": {
+    "airport": { "size": [100, 100], "layers": [
+      ["circle", "$bg", 50, 50, 48], ["ring", "$edge", 50, 50, 46.5, 4],
+      ["rrect", "$grayDark", 14, 71, 72, 11, 5],
+      ["rect", "$white", 23, 75.5, 10, 2.5], ["rect", "$white", 43, 75.5, 10, 2.5], ["rect", "$white", 63, 75.5, 10, 2.5],
+      ["poly", "$blue", [65, 71, 67, 45, 77, 45, 79, 71]],
+      ["poly", "$sky", [59, 33, 85, 33, 81, 47, 63, 47]],
+      ["rrect", "$teal", 56, 27, 32, 8, 3], ["rrect", "$teal", 61, 45, 22, 5, 2],
+      ["line", "$grayDark", 3, "M72 27V19"], ["circle", "$red", 72, 17, 3.5],
+      ["at", 35, 40, -45, 0.98, [
+        ["shape", "$blue", "$white", 2.5, "M0-27C3.5-27 5.5-22 5.5-16V-7L25 6V12L5.5 5L4 16L10 21V26L0 23L-10 26V21L-4 16L-5.5 5L-25 12V6L-5.5-7V-16C-5.5-22-3.5-27 0-27Z"],
+        ["circle", "$white", 0, -18, 2.4]
+      ]]
+    ] },
+
+    "coin": { "size": [100, 100], "layers": [
+      ["circle", "$goldDark", 50, 50, 48], ["circle", "$gold", 50, 50, 42], ["circle", "$goldLight", 50, 50, 26],
+      ["line", "$shine", 6, "M19 44A31 31 0 0 1 42 20"]
+    ] },
+
+    "star": { "size": [100, 100], "layers": [
+      ["star", "$goldDark", 50, 54, 50, 5, 0, 0.52], ["star", "$gold", 50, 54, 40, 5, 0, 0.52],
+      ["line", "$shine", 4, "M41 37L47 24"]
+    ] },
+
+    "starFlight": { "size": [112, 110], "shadow": { "color": "$glow", "blur": 14, "dy": 0 }, "layers": [
+      ["star", "$white", 56, 60, 55, 5, 0, 0.55], ["star", "$orangeDark", 56, 60, 47, 5, 0, 0.55],
+      ["star", "$gold", 56, 60, 39, 5, 0, 0.56],
+      ["circle", "$line", 48, 55, 4], ["circle", "$line", 64, 55, 4],
+      ["line", "$line", 4, "M47 65Q56 74 65 65"]
+    ] },
+
+    "smile": { "size": [100, 100], "layers": [
+      ["circle", "$goldDark", 50, 50, 48], ["circle", "$gold", 50, 50, 42],
+      ["circle", "$line", 35, 40, 6.5], ["circle", "$line", 65, 40, 6.5],
+      ["line", "$line", 7, "M28 59Q50 82 72 59"]
+    ] },
+
+    "smileSad": { "size": [100, 100], "layers": [
+      ["circle", "$gray", 50, 50, 48], ["circle", "$grayLight", 50, 50, 42],
+      ["circle", "$grayDark", 35, 40, 6.5], ["circle", "$grayDark", 65, 40, 6.5],
+      ["line", "$grayDark", 7, "M31 73Q50 57 69 73"]
+    ] },
+
+    "ticket": { "size": [100, 64], "layers": [
+      ["shape", "$white", "$line", 2.5, "M7 5H93Q97 5 97 9V23C84 23 84 41 97 41V55Q97 59 93 59H7Q3 59 3 55V41C16 41 16 23 3 23V9Q3 5 7 5Z"],
+      ["rect", "$blue", 5, 7, 90, 13],
+      ["at", 40, 40, 90, 0.5, [["path", "$blue", "M0-27C3.5-27 5.5-22 5.5-16V-7L25 6V12L5.5 5L4 16L10 21V26L0 23L-10 26V21L-4 16L-5.5 5L-25 12V6L-5.5-7V-16C-5.5-22-3.5-27 0-27Z"]]],
+      ["line", "$gray", 2.5, "M65 24V28M65 33V37M65 42V46M65 51V55"],
+      ["rect", "$line", 72, 27, 4, 26], ["rect", "$line", 79, 27, 2, 26], ["rect", "$line", 83, 27, 6, 26]
+    ] },
+
+    "pin": { "size": [80, 100], "anchor": [40, 100], "layers": [
+      ["path", "$coralDark", "M40 100C32 84 3 64 3 38A37 37 0 1 1 77 38C77 64 48 84 40 100Z"],
+      ["path", "$coral", "M40 93C32 79 8 62 8 38A32 32 0 1 1 72 38C72 62 48 79 40 93Z"],
+      ["circle", "$bg", 40, 38, 19], ["circle", "$coralDark", 40, 38, 8]
+    ] },
+
+    "pinLocked": { "size": [80, 100], "anchor": [40, 100], "layers": [
+      ["path", "$grayDark", "M40 100C32 84 3 64 3 38A37 37 0 1 1 77 38C77 64 48 84 40 100Z"],
+      ["path", "$gray", "M40 93C32 79 8 62 8 38A32 32 0 1 1 72 38C72 62 48 79 40 93Z"],
+      ["circle", "$bg", 40, 38, 25],
+      ["line", "$line", 6, "M31 36V29A9 9 0 0 1 49 29V36"],
+      ["rrect", "$line", 24, 34, 32, 24, 4], ["circle", "$gold", 40, 44, 4], ["rect", "$gold", 38, 45, 4, 8]
+    ] },
+
+    "drop": { "size": [60, 90], "layers": [
+      ["shape", "$orange", "$orangeDark", 3, "M30 7C30 7 54 42 54 60A24 24 0 0 1 6 60C6 42 30 7 30 7Z"],
+      ["line", "$shine", 6, "M17 60Q18 71 27 75"]
+    ] },
+
+    "seat": { "size": [100, 100], "layers": [
+      ["shape", "$sky", "$line", 3, "M17 8Q31 3 36 16L38 25Q29 22 21 27Z"],
+      ["shape", "$blue", "$line", 3, "M22 28Q34 21 39 29L49 60Q52 70 43 71H37Q30 71 28 63L20 38Q18 31 22 28Z"],
+      ["shape", "$blue", "$line", 3, "M36 61H79Q87 61 87 69Q87 76 79 76H39Q33 76 33 69Z"],
+      ["shape", "$grayDark", "$line", 2, "M38 45H73Q79 45 79 50Q79 54 73 54H42Z"],
+      ["rrect", "$grayDark", 45, 76, 8, 16, 2], ["rrect", "$grayDark", 66, 76, 8, 16, 2],
+      ["rrect", "$grayDark", 36, 89, 46, 7, 3]
+    ] },
+
+    "tank": { "size": [100, 100], "layers": [
+      ["rrect", "$grayDark", 22, 72, 8, 22, 3], ["rrect", "$grayDark", 70, 72, 8, 22, 3],
+      ["rrect", "$grayDark", 12, 91, 76, 7, 3],
+      ["rrect", "$grayDark", 44, 9, 12, 14, 2], ["rrect", "$grayDark", 32, 5, 36, 8, 4],
+      ["shape", "$orange", "$orangeDark", 3, "M35 21H65Q93 21 93 50Q93 79 65 79H35Q7 79 7 50Q7 21 35 21Z"],
+      ["shape", "$goldLight", "$orangeDark", 2, "M50 29C50 29 66 50 66 60A16 16 0 0 1 34 60C34 50 50 29 50 29Z"],
+      ["line", "$shine", 5, "M17 45Q19 33 30 30"]
+    ] },
+
+    "engine": { "size": [100, 100], "layers": [
+      ["shape", "$teal", "$line", 2.5, "M5 20L88 5Q96 4 96 11Q96 17 88 19L5 32Z"],
+      ["shape", "$grayDark", "$line", 2, "M42 25H66L60 42H46Z"],
+      ["shape", "$grayLight", "$line", 2.5, "M82 49L96 56V66L82 74Z"],
+      ["shape", "$white", "$line", 3, "M22 37H64Q83 39 86 54V68Q83 85 64 88H22Z"],
+      ["rect", "$blue", 56, 39, 13, 47],
+      ["shape", "$blue", "$line", 3, "M22 37C35 37 40 49 40 62C40 76 35 88 22 88C9 88 5 76 5 62C5 49 9 37 22 37Z"],
+      ["path", "$line", "M22 45C30 45 33 53 33 62C33 72 30 80 22 80C14 80 12 72 12 62C12 53 14 45 22 45Z"],
+      ["path", "$white", "M22 53C26 53 28 57 28 62C28 68 26 72 22 72C18 72 17 68 17 62C17 57 18 53 22 53Z"]
+    ] },
+
+    "chevron": { "size": [40, 50], "layers": [
+      ["shape", "$blue", "$white", 2, "M5 6H19L36 25L19 44H5L22 25Z"]
+    ] },
+
+    "globe": { "size": [100, 100], "layers": [
+      ["circle", "$bg", 50, 50, 48], ["ring", "$edge", 50, 50, 46.5, 4],
+      ["circle", "$sky", 50, 50, 40],
+      ["path", "$land", "M25 27Q38 16 47 24Q52 33 44 39Q34 40 37 49Q29 57 19 48Q15 36 25 27Z"],
+      ["path", "$land", "M55 46Q70 39 81 50Q85 62 74 66Q70 82 61 80Q57 70 51 63Q48 52 55 46Z"],
+      ["path", "$land", "M57 14Q72 15 80 29Q70 34 61 28Z"],
+      ["ring", "$blue", 50, 50, 40, 3],
+      ["line", "$shine", 5, "M20 45A31 31 0 0 1 41 20"]
+    ] },
+
+    "turn": { "size": [48, 48], "shadow": false, "layers": [
+      ["line", "$blue", 5, "M38 18A15 15 0 1 0 39 27"],
+      ["line", "$blue", 5, "M39 8V19H28"]
+    ] }
+  }
+}

@@ -32,12 +32,12 @@ export async function tapTerminal(game) {
 const look = (game) => game.run((R) => {
   const s = R.scene(), { data } = R.mods, roles = data.get('sprites').roles, list = s.children.list;
   const people = list.filter((o) => o.type === 'Container' && o.depth === 10);
-  const count = (key) => people.filter((c) => c.list.some((o) => o.texture && o.texture.key === key)).length;
+  const count = (icon) => people.filter((c) => c.list.some((o) => o.texture && o.texture.key.startsWith(`ic_${icon}_`))).length;
   const sec = data.get('airport').stations.find((b) => b.id === 'security');
   const scanner = list.find((o) => o.type === 'Container' && o.x === sec.x && o.y === sec.y);
   const stairs = list.find((o) => o.type === 'Container' && o.list[0] && o.list[0].texture && o.list[0].texture.key === roles.stairs);
   return {
-    people: people.length, tickets: count(roles.ticket), smiles: count(roles.smile),
+    people: people.length, tickets: count('ticket'), smiles: count('smile'),
     bags: list.filter((o) => o.texture && o.texture.key.startsWith('bag_')).length,
     green: !!scanner && [scanner.light, ...scanner.dots].every((d) => d.fillColor === 0x2ecc71),
     stairs: stairs ? { x: stairs.x, y: stairs.y } : null,

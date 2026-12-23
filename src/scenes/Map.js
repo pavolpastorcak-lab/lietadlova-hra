@@ -1,6 +1,6 @@
 import { createInput } from '../systems/input.js';
 import * as data from '../systems/data.js';
-import { addSprite, addPlane, role } from '../systems/sprites.js';
+import { addSprite, addPlane } from '../systems/sprites.js';
 import * as economy from '../systems/economy.js';
 import * as save from '../systems/save.js';
 import { desaturate, addVeil } from '../ui/haze.js';
@@ -10,6 +10,7 @@ import { addCoinCounter } from '../ui/coins.js';
 import { addFuelTank } from './map/fuel.js';
 import { addGlobe } from './map/globe.js';
 import { flagPole, smallFlag } from '../ui/flags.js';
+import { addIcon, iconTexture } from '../ui/icons.js';
 import { addPan, centerOn } from './map/pan.js';
 import { openParentPage } from '../ui/parent/page.js';
 import * as rest from '../systems/rest.js';
@@ -17,10 +18,10 @@ import { addAirportButton } from '../ui/airportButton.js';
 import * as pending from '../systems/pending.js';
 import { resume } from './airport/departure.js';
 
-const PIN_COLORS = { sk: 0x2b5fd6, gb: 0xd62b2b };       // zástupka za vlajku
+const PIN_H = 100;   // výška špendlíka; hrot sedí presne na súradnici
 
 // Mapa zhora: špendlíky destinácií, ťuk na cieľ → letisko. Ten istý cieľ ako v rozrobenom lete = pokračovanie.
-// Pozadie = vrstva zvolenej mapy (sprites.json → maps), špendlík ui_pin s vlajkou nad ním; polohy v destinations.json → maps[view].
+// Pozadie = vrstva zvolenej mapy (sprites.json → maps), špendlík (icons.json → pin, pinLocked) s vlajkou nad ním; polohy v destinations.json → maps[view].
 // Veľká mapa (sprites.json → mapZoom) je zväčšená v súradniciach (pozadie aj polohy ×zoom, špendlíky nie) a posúva sa jedným prstom (map/pan.js).
 // Špendlíky žijú vo svete (zásahová plocha = svet), HUD (glóbus, nádrž, mince, závoj, tiene) je pripnutý k obrazovke (scrollFactor 0).
 // Glóbus (map/globe.js) prepína europa ↔ svet. Mapa sa otvorí tá, na ktorej stojí lietadlo.
@@ -47,6 +48,7 @@ export default class MapScene extends Phaser.Scene {
     if (veil) veil.setScrollFactor(0);
     const plane = economy.activePlane();
     const input = createInput(this);
+    iconTexture(this, 'tank', 70);                     // nádrž nad zamknutým špendlíkom: vopred, nie pri ťuku
 
     fx.mapShadows(this, 4).forEach((o) => o.setScrollFactor(0));
     const drops = [];
@@ -55,20 +57,14 @@ export default class MapScene extends Phaser.Scene {
       const at = { ...d.maps[view], x: d.maps[view].x * zoom, y: d.maps[view].y * zoom };   // súradnice sveta
       const k = at.k ?? (d.maps.europa && mapCfg.pinScale ? mapCfg.pinScale : 1);   // európske mestá na veľkej mape sú menšie, husté zhluky (Zálivy, Kaukaz) tiež (maps.svet.k)
       const pin = this.add.container(at.x, at.y).setScale(k);
-      const pinSpr = addSprite(this, role('pin'), 0, 0, { h: 100, origin: [0.5, 1] });   // hrot na súradnici
-      if (pinSpr) {
-        pin.add(pinSpr);
-        const flag = addSprite(this, smallFlag(this, d.flag), 0, -128, { w: 96 });
-        if (flag) pin.add([...flagPole(this, d.flag, 0, -128, 96), flag]);
-      } else {
-        pin.add(this.add.circle(0, 0, 44, 0xffffff));
-        pin.add(this.add.circle(0, 0, 34, PIN_COLORS[d.country] || 0x999999));
-        if (d.id === here) pin.add(this.add.circle(0, 0, 10, 0xffffff));
-      }
+      const head = addIcon(this, 'pin', 0, 0, { h: PIN_H });   // hrot na súradnici
+      pin.add(head);
+      const flag = addSprite(this, smallFlag(this, d.flag), 0, -128, { w: 96 });
+      if (flag) pin.add([...flagPole(this, d.flag, 0, -128, 96), flag]);
       if (d.id === here) this.addHere(pin);
       pin.setDepth(5 + at.y / 1000);           // nižšie na mape = vpredu
-      const cy = at.y - (pinSpr ? 70 : 0) * k;
-      const z = { d, pin, at, k, state: 'open', dropY: (pinSpr ? -150 : -56) * k, cx: at.x, cy, rect: input.hitZone(at.x, cy, 110 * k, (pinSpr ? 190 : 120) * k) };
+      const cy = at.y - 70 * k;
+      const z = { d, pin, head, at, k, state: 'open', dropY: -150 * k, cx: at.x, cy, rect: input.hitZone(at.x, cy, 110 * k, 190 * k) };
       this.applyState(z, plane);
       zones.push(z);
       if (z.state === 'open') drops.push({ obj: pin, y: at.y });
@@ -118,16 +114,15 @@ export default class MapScene extends Phaser.Scene {
     return d && d.maps.europa ? 'europa' : d ? Object.keys(d.maps)[0] : 'europa';
   }
 
-  // Stav špendlíka podľa paliva: open = ako dnes, needFuel = priesvitný + oranžová kvapka, locked = priesvitnejší.
+  // Stav špendlíka podľa paliva: open = ako dnes, needFuel = priesvitný + kvapka, locked = priesvitnejší, sivý so zámkom.
   applyState(z, plane) {
     z.state = economy.pinState(z.d, plane);
     z.pin.setAlpha(z.state === 'open' ? 1 : z.state === 'needFuel' ? 0.6 : 0.45);
+    z.head.setTexture(iconTexture(this, z.state === 'locked' ? 'pinLocked' : 'pin', (PIN_H * 80) / 100));   // rovnaká veľkosť, iná kresba
     if (z.drop) { z.drop.destroy(); z.drop = null; }
     if (z.state !== 'needFuel') return;
     const s = data.get('economy').fuel.drop.size;
-    z.drop = this.add.container(z.at.x + 62 * z.k, z.at.y + z.dropY).setDepth(30);   // mimo špendlíka, aby ho priesvitnosť nezoslabila
-    z.drop.add([this.add.triangle(0, -s * 0.28, -s * 0.4, s * 0.2, s * 0.4, s * 0.2, 0, -s * 0.6, 0xff9800).setStrokeStyle(3, 0xe65100),
-      this.add.circle(0, s * 0.2, s * 0.4, 0xff9800).setStrokeStyle(3, 0xe65100)]);
+    z.drop = addIcon(this, 'drop', z.at.x + 62 * z.k, z.at.y + z.dropY, { h: s * 1.3 }).setDepth(30);   // mimo špendlíka, aby ho priesvitnosť nezoslabila
   }
 
   // Treba natankovať: špendlík zatrasie, nádrž sa rozbliká a hlas.
@@ -154,8 +149,7 @@ export default class MapScene extends Phaser.Scene {
     this.tweens.add({ targets: pin, x: at.x + 10, duration: 60, yoyo: true, repeat: 3, onComplete: () => pin.setX(at.x) });
     if (pin.tankShown) return;
     pin.tankShown = true;
-    const tank = addSprite(this, role('tank'), at.x, at.y - 215 * k, { h: 70 })
-      || this.add.rectangle(at.x, at.y - 215 * k, 44, 60, 0x3498db);
+    const tank = addIcon(this, 'tank', at.x, at.y - 215 * k, { h: 70 });
     tank.setDepth(20);
     this.time.delayedCall(1500, () => { tank.destroy(); pin.tankShown = false; });
   }

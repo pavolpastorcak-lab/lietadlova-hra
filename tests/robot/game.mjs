@@ -273,6 +273,12 @@ export async function openGame(browser, { url, own = true, seed, speed, save, se
       const r = await send('Page.captureScreenshot', { format: 'png' });
       return Buffer.from(r.data, 'base64');
     },
+    // Iný rozmer okna (širší displej); volanie bez hodnôt ho vráti na 1280×800.
+    async viewport(width = 1280, height = 800) {
+      await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
+      await sleep(400);
+      rect = null;
+    },
     // Celá výška stránky pre rodiča: na chvíľu sa zväčší emulované okno.
     async fullShot(height) {
       const size = (h) => send('Emulation.setDeviceMetricsOverride', { width: 1280, height: h, deviceScaleFactor: 1, mobile: false });

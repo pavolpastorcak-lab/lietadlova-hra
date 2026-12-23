@@ -159,7 +159,9 @@ export async function letisko(game, ctx) {
   const after = await memory();
   check(JSON.stringify(before) === JSON.stringify(after), `10× na mapu a späť: ${JSON.stringify(before)} → ${JSON.stringify(after)}`);
   check(idle === 0, `na mape sa 3D nekreslí (snímok navyše: ${idle})`);
-  check(await game.run(() => document.querySelectorAll('#port').length === 1 && document.querySelectorAll('canvas').length === 2), 'na stránke sú stále len dve plátna');
+  check(await game.run(() => document.querySelectorAll('#port').length === 1
+    && [...document.querySelectorAll('canvas')].filter((c) => !c.closest('.icon')).length === 2
+    && document.querySelectorAll('.icon canvas').length === 2), 'na stránke sú stále len dve plátna (a dve ikony HUD)');
 
   // 120 Hz: kreslí sa každá druhá snímka, čas animácií ide ako hodiny. Skrytá stránka čas neposunie skokom.
   const hz = await world(game, (w) => {
@@ -198,10 +200,10 @@ export async function letisko(game, ctx) {
   await world(game, (w, R) => { R.ext = w.renderer.getContext().getExtension('WEBGL_lose_context'); R.ext.loseContext(); });
   await waitScene(game, 'Map');
   await game.pause(800);
-  const button = () => game.run((R) => R.scene().children.list.some((o) => o.type === 'Graphics' && o.depth === 100 && o.visible));
+  const button = () => game.run((R) => R.scene().children.list.some((o) => o.texture && o.texture.key.startsWith('ic_airport_') && o.visible));
   check(!(await button()) && await game.run(() => document.getElementById('port').style.display === 'none'), 'strata grafiky: hra je na mape, tlačidlo letiska skryté');
   await game.run((R) => R.ext.restoreContext());
-  await until(game, (R) => R.scene().children.list.some((o) => o.type === 'Graphics' && o.depth === 100 && o.visible), null, 'tlačidlo letiska po obnovení grafiky');
+  await until(game, (R) => R.scene().children.list.some((o) => o.texture && o.texture.key.startsWith('ic_airport_') && o.visible), null, 'tlačidlo letiska po obnovení grafiky');
   await toPort(game);
   await game.pause(2500);
   const back = await sample(game);
@@ -230,7 +232,7 @@ export async function letisko(game, ctx) {
 export async function bez3d(game, ctx) {
   await waitScene(game, 'Map');
   ctx.check(await game.run(() => !document.getElementById('port')), 'Three sa nenačítal: hra štartuje na mape ako predtým');
-  ctx.check(!(await game.run((R) => R.scene().children.list.some((o) => o.type === 'Graphics' && o.depth === 100 && o.visible))), 'tlačidlo letiska na mape nie je');
+  ctx.check(!(await game.run((R) => R.scene().children.list.some((o) => o.texture && o.texture.key.startsWith('ic_airport_') && o.visible))), 'tlačidlo letiska na mape nie je');
   ctx.to = 'lon';
   await drive(game, ctx, { to: 'Airport' });
   await game.tap(70, 70);

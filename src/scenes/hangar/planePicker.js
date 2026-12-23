@@ -6,12 +6,12 @@ import * as fx from '../../ui/fx.js';
 import { addPlane } from '../../systems/sprites.js';
 import { makeCoin } from '../../ui/coins.js';
 import { confetti } from '../../ui/fx-particles.js';
-import { desaturate } from '../../ui/haze.js';
+import { addCard, textStyle } from '../../ui/icons.js';
 
 const Y = 120, SIZE = 140, GAP = 30;   // rad miniatúr hore nad panelmi upgradov (x vycentrované na 500)
 
-// Rad miniatúr lietadiel. Vlastnené = farebné (ťuk vyberie), nevlastnené = zašednuté s cenou
-// (ťuk kúpi a vyberie, bez mincí zatrasie). Po zmene sa hangár prekreslí (scene.restart);
+// Rad miniatúr lietadiel. Vlastnené bez ceny (ťuk vyberie, vybrané má hrubý rám), nevlastnené s cenou:
+// na ktoré sú mince, je v plných farbách, ostatné vyblednuté (ťuk kúpi a vyberie, bez mincí zatrasie). Po zmene sa hangár prekreslí (scene.restart);
 // state.busy je zámok proti dvojťuku, aby sa kúpa neodpočítala dvakrát.
 export function addPlanePicker(scene, input, { counter, state }) {
   const planes = data.get('planes');
@@ -25,18 +25,13 @@ export function addPlanePicker(scene, input, { counter, state }) {
     const owned = s.owned.includes(p.id), active = s.activePlane === p.id;
     const color = Number(p.color) || 0x999999;
     const box = scene.add.container(x, Y).setDepth(5);
-    const frame = scene.add.rectangle(0, 0, SIZE, SIZE, 0xffffff, owned ? 1 : 0.85)
-      .setStrokeStyle(active ? 10 : 5, active ? 0x2e7d32 : 0x9e9e9e);
+    const frame = addCard(scene, 0, 0, SIZE, SIZE, active ? { edge: '$greenDark', edgeWidth: 10 } : {});
     const pic = addPlane(scene, 'side', 0, owned ? 4 : -14, SIZE - 20, { plane: p })
       || scene.add.rectangle(0, owned ? 4 : -14, SIZE - 30, 56, color).setStrokeStyle(4, 0x555555);
     box.add([frame, pic]);
     if (!owned) {
-      desaturate(pic, 'hangarUi');
-      pic.setAlpha(0.55);
-      if (pic.setTint) pic.setTint(0xbbbbbb);
-      box.add([makeCoin(scene, -34, 46, 15), scene.add.text(26, 46, String(p.cost), {
-        fontFamily: 'Arial', fontSize: '30px', fontStyle: 'bold', color: '#666666' }).setOrigin(0.5)]);
-      if (s.coins < p.cost) box.setAlpha(0.6);
+      box.add([makeCoin(scene, -34, 46, 15), scene.add.text(26, 46, String(p.cost), textStyle(30)).setOrigin(0.5)]);
+      if (s.coins < p.cost) box.setAlpha(0.45);
     }
     if (active) scene.tweens.add({ targets: box, scale: 1.05, duration: 700, yoyo: true, repeat: -1 });
 

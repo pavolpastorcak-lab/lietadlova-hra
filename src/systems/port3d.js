@@ -54,7 +54,7 @@ export async function load(progress = () => {}) {
     // Limit len na sťahovanie modulov, stavba potom beží po krokoch.
     const late = new Promise((_, no) => setTimeout(() => no(new Error('3D sa nenačítalo včas')), cfg.loadTimeoutMs));
     const [{ World }, ui] = await Promise.race([Promise.all([import('../three/world.js'), import('../ui/portOverlay.js')]), late]);
-    overlay = ui.createOverlay(cfg.hud);
+    overlay = ui.createOverlay(cfg.hud, data.get('icons'));
     world = new World(overlay.canvas, worldData(), new URLSearchParams(location.search),
       { turn: overlay.turn, fps: overlay.fps, builds: false, coins: false });
     watchContext(overlay.canvas, cfg.contextLoss.repeatMs);

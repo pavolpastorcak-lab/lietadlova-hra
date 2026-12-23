@@ -18,7 +18,7 @@ import { FINISHED } from './airport/finished.js';
 import { security } from './airport/security.js';
 import { addXmasTree } from './airport/xmasTree.js';
 import { addPlane, addSprite, role, personKey } from '../systems/sprites.js';
-import { makePerson, makeScanner, PERSON_COLORS } from './airport/shapes.js';
+import { makePerson, makeScanner, PERSON_COLORS, prepareMarks } from './airport/shapes.js';
 
 const COLORS = { checkin: 0xf0ad4e, bags: 0x5bc0de, gate: 0x9b59b6 };
 const RUNNERS = { checkin, bags, security, boarding: stairs, gate };
@@ -96,6 +96,7 @@ export default class Airport extends Phaser.Scene {
 
     ctx.input = createInput(this);
     addHome(this, ctx.input);
+    prepareMarks(this);
     audio.init(data.get('voice'));
     audio.preload([...stations.map((s) => s.voice), 'sfx_airport', 'sfx_belt', 'sfx_gate', 'sfx_bin']);
     voiceLocal.preloadLocal(stations.map((s) => s.voice), ctx.from);

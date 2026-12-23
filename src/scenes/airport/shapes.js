@@ -1,5 +1,10 @@
 // Zástupná grafika (tvary) je záložná: ak sprite chýba, nakreslí sa tvar. Mená spritov idú z dát.
 import { addSprite, role } from '../../systems/sprites.js';
+import { addIcon, iconTexture } from '../../ui/icons.js';
+
+const TICKET_W = 50, SMILE_W = 42;
+// Letenky a smajlíky pribúdajú počas hry: textúry vopred pri otvorení scény.
+export const prepareMarks = (scene) => { iconTexture(scene, 'ticket', TICKET_W); iconTexture(scene, 'smile', SMILE_W); };
 
 export const PERSON_COLORS = [0xe74c3c, 0x3498db, 0xf39c12, 0x9b59b6, 0x1abc9c, 0xe67e22, 0x2ecc71, 0xe84393];
 
@@ -29,24 +34,16 @@ export function makeBag(scene, x, y, color, spriteKey, gift = null) {
 
 // Letenka nad hlavou (ikona bez textu).
 export function addTicket(scene, person) {
-  const spr = addSprite(scene, role('ticket'), -30, -100, { w: 42 });
-  if (spr) { person.add(spr); return spr; }
-  const t = scene.add.container(-22, -62);
-  t.add([scene.add.rectangle(0, 0, 30, 20, 0xffffff).setStrokeStyle(3, 0x333333), scene.add.rectangle(0, 0, 18, 4, 0x3498db)]);
-  person.add(t);
-  return t;
+  const ticket = addIcon(scene, 'ticket', -30, -100, { w: TICKET_W });
+  person.add(ticket);
+  return ticket;
 }
 
 // Smajlík nad hlavou.
 export function addSmile(scene, person) {
-  const spr = addSprite(scene, role('smile'), 30, -100, { w: 42 });
-  if (spr) { person.add(spr); return spr; }
-  const g = scene.add.graphics();
-  g.fillStyle(0xffd23f).fillCircle(22, -62, 16);
-  g.fillStyle(0x333333).fillCircle(17, -66, 2.5).fillCircle(27, -66, 2.5);
-  g.lineStyle(3, 0x333333).beginPath().arc(22, -62, 9, 0.3, Math.PI - 0.3).strokePath();
-  person.add(g);
-  return g;
+  const smile = addIcon(scene, 'smile', 30, -100, { w: SMILE_W });
+  person.add(smile);
+  return smile;
 }
 
 // ---- Bezpečnostná kontrola: záložné tvary (sprite z role/poľa `sprite`, ak existuje) ----

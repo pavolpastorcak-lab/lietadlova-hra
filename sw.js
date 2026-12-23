@@ -1,7 +1,7 @@
 // Service worker: offline-first. Všetky cesty relatívne k umiestneniu sw.js (podpriečinok na GitHub Pages).
 // CACHE_VERSION zvýš pri KAŽDEJ zmene cachovaného súboru. Nový asset doplň do PRECACHE.
 
-const CACHE_VERSION = 'v58';
+const CACHE_VERSION = 'v59';
 const CACHE_NAME = `lietadla-${CACHE_VERSION}`;
 
 const PRECACHE = [
@@ -82,16 +82,13 @@ const PRECACHE = [
   './assets/sprites/item/item_nohavice.png',
   './assets/sprites/item/item_pribor.png',
   './assets/sprites/item/item_koleso.png',
-  './assets/sprites/item/item_sedadlo.png',
   './assets/sprites/item/item_tricko.png',
-  './assets/sprites/item/item_nadrz.png',
   './assets/sprites/map/map_01_europa.jpg',
   './assets/sprites/map/map_03_europa_azia_afrika.jpg',
   './assets/sprites/map/map_letisko_top.jpg',
   './assets/sprites/obs/obs_auto_top.png',
   './assets/sprites/obs/obs_autobus_top.png',
   './assets/sprites/obs/obs_cisterna_top.png',
-  './assets/sprites/obs/obs_hviezda.png',
   './assets/sprites/obs/obs_oblak_biely_01.png',
   './assets/sprites/obs/obs_oblak_biely_02.png',
   './assets/sprites/obs/obs_oblak_tmavy_01.png',
@@ -106,15 +103,9 @@ const PRECACHE = [
   './assets/sprites/person/person_zena_01.png',
   './assets/sprites/person/person_zena_02.png',
   './assets/sprites/person/person_zena_03.png',
-  './assets/sprites/ui/ui_domov.png',
-  './assets/sprites/ui/ui_hviezda.png',
   './assets/sprites/ui/ui_kos.png',
-  './assets/sprites/ui/ui_letenka.png',
   './assets/sprites/ui/ui_paka_gombik.png',
   './assets/sprites/ui/ui_paka_podstavec.png',
-  './assets/sprites/ui/ui_minca.png',
-  './assets/sprites/ui/ui_pin.png',
-  './assets/sprites/ui/ui_smajlik.png',
   './src/scenes/touchdown/scenery.js',
   './src/ui/weatherFx.js',
   './src/ui/winter.js',
@@ -155,6 +146,10 @@ const PRECACHE = [
   './src/ui/flagPaint.js',
   './src/ui/flags.js',
   './src/systems/flagData.js',
+  './src/ui/layers.js',
+  './src/ui/iconPaint.js',
+  './src/ui/icons.js',
+  './src/systems/iconData.js',
   './src/ui/parent/kit.js',
   './src/ui/parent/page.js',
   './src/ui/parent/playSection.js',
@@ -187,6 +182,7 @@ const PRECACHE = [
   './data/puzzles.json',
   './data/parent.json',
   './data/flags.json',
+  './data/icons.json',
   // 3D letisko (domov): Three, moduly sveta a dáta
   './vendor/three/three.module.min.js', './vendor/three/three.core.min.js',
   './src/three/bridge.js', './src/three/buildings.js', './src/three/builds.js', './src/three/camera.js',

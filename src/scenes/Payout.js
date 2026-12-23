@@ -8,6 +8,7 @@ import * as audio from '../systems/audio.js';
 import * as fx from '../ui/fx.js';
 import { coinFly } from '../ui/fx-particles.js';
 import { makeCoin, addCoinCounter } from '../ui/coins.js';
+import { textStyle } from '../ui/icons.js';
 import * as stats from '../systems/stats.js';
 import * as rest from '../systems/rest.js';
 
@@ -46,9 +47,7 @@ export default class Payout extends Phaser.Scene {
       for (let i = 0; i < n; i++) {
         c.add(makeCoin(this, (i % 3 - 1) * 46 + (i % 2) * 10, 40 - Math.floor(i / 3) * 30, 36));
       }
-      c.add(this.add.text(0, 110, String(p.amount), {
-        fontFamily: 'Arial', fontSize: '64px', fontStyle: 'bold', color: '#333333',
-      }).setOrigin(0.5));
+      c.add(this.add.text(0, 110, String(p.amount), textStyle(64)).setOrigin(0.5));
       this.tweens.add({ targets: c, scale: 1.08, duration: 600, yoyo: true, repeat: -1 });
       let taken = false;
       input.onTapIn(input.hitZone(p.x, y + 40, 260, 300), () => {
