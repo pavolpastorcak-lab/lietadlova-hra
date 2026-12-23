@@ -1089,6 +1089,32 @@ Idú po jednej: **T1a → T1b → T2a → T2b → T2c → T0b**. Od T1b platí p
 
 **Nesmie sa zmeniť:** rozmiestnenie prvkov okrem uvedeného, pravidlá, ceny, save, výplata, 3D scéna letiska.
 
+## [ ] D1b: Letisko mesta, v ktorom syn stojí
+**Cieľ:** Po pristátí stojí lietadlo na letisku cieľa, nie doma. Syn to spozná na prvý pohľad podľa veľkej vlajky, okolia a počasia.
+
+**Súbory:** `src/scenes/Port.js`, `src/systems/port3d.js`, `portData.js`, `src/three/` (`world.js`, `scenery.js`, `terrain.js`, `nature.js`, `day.js`, nový modul pre vlajku a pre dážď so snehom), nové `data/port/places.json`, `data/destinations.json` (len odkaz na typ okolia), `sw.js`, testy, docs. **Najprv plán architektovi.**
+
+**Zadanie:**
+- **Mesto:** `save.location`. Platí pri štarte hry, po výplate aj po návrate z mapy či hangára.
+- **Vlajka krajiny** na vysokom stožiari pri termináli, vlaje, kreslí ju `src/ui/flagPaint.js` z `data/flags.json` (bez druhej kresby). Čitateľná z domáceho pohľadu, nezakrýva lietadlo, ikonu nad terminálom ani tlačidlá.
+- **Typy okolia v dátach** (`places.json`): farby zeme, kopcov a políčok, výška hôr, jazero alebo more, druhy a hustota stromov, farby domov, výškové budovy v pozadí. Návrh: mierne (Bratislava ako dnes, Berlín, Paríž, Londýn, Dublin, Amsterdam), hory (Zürich, Tbilisi), sever (Štokholm, Helsinki, Moskva), stredomorie (Rím, Madrid, Lisabon, Atény, Istanbul, Tunis, Alžír, Baku), púšť (Káhira, Dubaj, Maskat, Marakéš), zelené trópy (Salála), step (Astana, Ulanbátar). Mesto môže typ doplniť vlastnými hodnotami (mrakodrapy v Dubaji, Moskve, Madride, Astane, Baku).
+- **Nové mesto = len dáta.** Neznámy alebo chýbajúci typ použije mierne okolie a test dát to nahlási.
+- **Počasie** z `systems/weather.js` → `at(mesto)`, rovnaké ako pri pristátí: slnko, dážď (kvapky, sivšie svetlo, mokrý odlesk stačí náznakom), sneh (biela zem, strechy a stromy, vločky). Dážď a sneh nesmú zhoršiť čitateľnosť lietadla.
+- **Bratislava** bez snehu a dažďa vyzerá presne ako dnes.
+- **Letisko samo** (dráha, stojisko, terminál, veža, hangár, parkovisko) má všade rovnaké rozloženie, hangár funguje aj v cudzine ako dnes.
+- **Zmena mesta** sa deje za oponou. Starý svet sa uvoľní z pamäte, po 10 zmenách nesmie pribúdať pamäť grafiky.
+
+**Akceptačné kritériá:**
+- Snímky domáceho pohľadu: Bratislava (slnko aj sneh), Londýn, Zürich, Štokholm, Rím, Káhira, Dubaj, Salála, Ulanbátar. Každý typ sa dá na prvý pohľad odlíšiť.
+- **Výkon:** v žiadnom meste viac vykreslení ani trojuholníkov než dnes v Bratislave + 10 %, dážď a sneh vrátane. Postavenie iného mesta zmerané na PC, cieľ do 1 s, počas neho ukazovateľ alebo opona, nie zamrznutý obraz s otvorenou scénou.
+- Let Bratislava → Londýn → Paríž: letisko, vlajka a počasie sedia po každom pristátí aj po obnovení stránky. Rozrobené odbavenie (D1c) funguje v každom meste.
+- Hra bez 3D (`?3d=0` alebo výpadok) funguje ako dnes. Offline funguje.
+- Celý robot a všetky testy OK, nový scenár `letisko-mesta`. `CACHE_VERSION` v60.
+
+**Nesmie sa zmeniť:** pravidlá, ceny, save, výplata, ovládanie kamery, 2D pristátie, striedanie dňa a večera na letisku, prototyp `proto3d/` musí ďalej bežať.
+
+**Nerobiť:** pamiatky miest (balík 5), glóbus (G1), skutočný deň a noc podľa času (neskôr), nové hlasy.
+
 ## Odložené nápady
 - **Suveníry do zbierky** (namiesto albumu pohľadníc): originálny suvenír ako odmena za vzdialenú destináciu. Neskôr, treba kresby alebo Magnific.
 - **Želania cestujúcich:** zatiaľ nie. Ak by každý zo 6 cestujúcich chcel inam, rozhodovanie je pre 6-ročného ťažké; systém treba najprv doladiť (napr. jedno spoločné želanie na let).
