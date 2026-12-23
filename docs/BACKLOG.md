@@ -1208,8 +1208,20 @@ Idú po jednej: **T1a → T1b → T2a → T2b → T2c → T0b**. Od T1b platí p
 
 **Nerobiť:** dĺžka a rýchlosť letu, deň a noc, nové destinácie, ručný výber zastávky.
 
-## Nálezy na opravu
-- **Priamy let vie stratiť celú výplatu** (zistené pri G3, bolo tak aj predtým): `Landing` hneď pri vstupe zapíše polohu a uberie palivo, ale mince sa zapíšu až v `Payout`. Keď dieťa na pristátí ťukne na domov alebo sa hra zavrie, mince, hviezdičky aj let v štatistike sú preč. Riešenie: aj priamy let zapíše pri pristátí dlh `due` ako úsek cesty (`systems/trip.js`), vyplatí sa pri najbližšom otvorení. V G3 sa priame lety zámerne nemenili.
+## [ ] Z2: Výplata priameho letu sa nestratí
+**Problém** (zistené pri G3, bolo tak aj predtým): `Landing` pri vstupe zapíše polohu a uberie palivo, ale mince sa zapíšu až v `Payout`. Keď dieťa na pristátí ťukne na domov alebo sa hra zavrie, mince, hviezdičky aj let v štatistike sú preč. Paľo opravu schválil 2026-12-23, model Sonnet.
+
+**Riešenie (schválené architektom):** priamy let ide tou istou cestou ako úsek cesty v `src/systems/trip.js`: pristátie jedným zápisom zmení polohu, palivo a založí `due`, výplata ho cez `settle` vyplatí práve raz. Tvar `due`, kontrola `cleanDue` a `SAVE_VERSION` 6 sa nemenia. Rozletená cesta s inou polohou sa zahodí v tom istom zápise ako pristátie (dnes `moved()`).
+
+**Akceptačné kritériá:**
+- Ikona domov alebo zatvorenie hry na pristátí: pri najbližšom otvorení letiska, glóbusu alebo mapy sa najprv ukáže výplata, mince, rekord, štatistika a počítadlo prestávky sa zapíšu práve raz. Bez bonusu za kvíz, ak ho dieťa nestihlo.
+- Opakovaný vstup do `Landing` alebo `Payout` pre ten istý let nič nepridá ani neuberie.
+- Dohraný priamy let: výška výplaty (aj s bonusom za kvíz), palivo, poloha, rekord, počet letov a cesta do hangára sú rovnaké ako vo v65.
+- Medzipristátia (G3) sa nezmenia. Let bez platnej trasy (otvorenie scény z URL na skúšku) nespadne.
+- Node testy v `tests/trip.test.mjs`, scenár robota s ikonou domov a so zatvorením hry na pristátí priameho letu (s 3D aj bez neho), celý robot.
+- `CACHE_VERSION` +1, súbory pod 300 riadkov, PROGRESS a ARCHITECTURE.
+
+**Nerobiť:** zavretie hry počas letu alebo dosadania, ceny, nové hlasy, vzhľad.
 
 ## Odložené nápady
 - **Suveníry do zbierky** (namiesto albumu pohľadníc): originálny suvenír ako odmena za vzdialenú destináciu. Neskôr, treba kresby alebo Magnific.
