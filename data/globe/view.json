@@ -9,8 +9,10 @@
     "ice": ["#f7fbff", "#e8f2fb", "#ffffff"]
   },
   "light": { "sun": "#fff1d2", "sunI": 1.9, "sky": "#d6eeff", "ground": "#8ba3c4", "hemiI": 1.5 },
-  "mesh": { "cell": 3, "seaDetail": 19, "lift": 0.004 },
+  "mesh": { "cell": 3, "fine": 2, "seaDetail": 19, "lift": 0.004 },
   "stars": 260,
+  "borders": { "color": "#fffdf0", "edge": "#56704a", "edgeAlpha": 0.45, "width": 0.0024, "lift": 0.0008, "step": 1.2,
+    "fade": [[0.55, 0], [1, 0.65], [1.7, 1]] },
   "atmosphere": { "size": 1.055, "strength": 0.75 },
   "ice": { "north": 70, "south": -62, "ragged": 4 },
   "areas": [
@@ -20,13 +22,13 @@
     [102, 42, 17, 5, "desert"], [84, 40, 11, 4, "desert"], [71, 27, 5, 4, "desert"],
     [20, -22, 8, 8, "desert"], [134, -25, 17, 9, "desert"], [-112, 33, 8, 7, "desert"],
     [-69, -24, 3, 9, "desert"], [-68, -44, 5, 8, "desert"],
-    [10, 46.5, 5, 1.5, "rock"], [44, 42.8, 5, 1.5, "rock"], [85, 31, 16, 5, "rock"],
+    [10.5, 46.4, 5.5, 1.3, "rock", 12], [44, 42.8, 6, 1, "rock", -22], [85, 31, 16, 5, "rock"],
     [88, 48, 8, 3, "rock"], [-110, 45, 6, 12, "rock"], [-71, -18, 3, 16, "rock"],
     [-70, -38, 2, 12, "rock"], [49, 33, 6, 3, "rock"], [72, 37, 6, 3, "rock"],
     [95, 60, 45, 8, "forest"], [30, 62, 14, 6, "forest"], [-95, 54, 35, 7, "forest"],
     [-62, -5, 14, 9, "forest"], [22, 0, 11, 7, "forest"], [105, 2, 18, 9, "forest"]
   ],
-  "zoom": { "globe": 340, "open": 1350, "max": 2400, "double": 2, "cluster": 1.8 },
+  "zoom": { "globe": 340, "open": 1350, "openMax": 2000, "max": 2400, "double": 2, "cluster": 1.8 },
   "limits": { "margin": 15, "latCap": [-10, 70], "returnMs": 1500, "returnRate": 2.5 },
   "control": { "friction": 4, "maxSpin": 3, "doubleTapMs": 450, "doubleTapPx": 70, "flyMs": 600, "minCos": 0.35 },
   "markers": {

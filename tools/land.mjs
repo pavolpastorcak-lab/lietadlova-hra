@@ -4,6 +4,7 @@
 // Výstup: data/globe/land.json = { scale, polys: [[obrys, diera…]] }; kruh = [lon, lat, Δlon, Δlat, …] v stupňoch × scale.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { thin } from './thin.mjs';
 
 const [, , source, tolArg, minArg] = process.argv;
 if (!source) { console.error('Použitie: node tools/land.mjs <ne_50m_land.geojson>'); process.exit(1); }
@@ -20,34 +21,12 @@ function area(r) {
   return Math.abs(a / 2);
 }
 
-// Douglas–Peucker.
-function thin(pts) {
-  const keep = new Uint8Array(pts.length);
-  keep[0] = keep[pts.length - 1] = 1;
-  const stack = [[0, pts.length - 1]];
-  while (stack.length) {
-    const [a, b] = stack.pop();
-    const k = Math.cos(((pts[a][1] + pts[b][1]) * Math.PI) / 360);
-    const ax = pts[a][0] * k, ay = pts[a][1];
-    const dx = pts[b][0] * k - ax, dy = pts[b][1] - ay, len = dx * dx + dy * dy;
-    let max = 0, idx = -1;
-    for (let i = a + 1; i < b; i++) {
-      const px = pts[i][0] * k - ax, py = pts[i][1] - ay;
-      const t = len ? Math.max(0, Math.min(1, (px * dx + py * dy) / len)) : 0;
-      const d = Math.hypot(px - t * dx, py - t * dy);
-      if (d > max) { max = d; idx = i; }
-    }
-    if (max > TOL) { keep[idx] = 1; stack.push([a, idx], [idx, b]); }
-  }
-  return pts.filter((_, i) => keep[i]);
-}
-
 // Uzavretý kruh sa rozdelí v bode najďalej od začiatku, aby mal Douglas–Peucker dva konce.
 function ring(r) {
   const p = r.slice(0, -1);
   let far = 0, max = 0;
   p.forEach((q, i) => { const d = Math.hypot(q[0] - p[0][0], q[1] - p[0][1]); if (d > max) { max = d; far = i; } });
-  return [...thin(p.slice(0, far + 1)), ...thin([...p.slice(far), p[0]]).slice(1, -1)];
+  return [...thin(p.slice(0, far + 1), TOL), ...thin([...p.slice(far), p[0]], TOL).slice(1, -1)];
 }
 
 function pack(r) {

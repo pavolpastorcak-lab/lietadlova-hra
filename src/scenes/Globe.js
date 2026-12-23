@@ -15,9 +15,8 @@ import { openParentPage } from '../ui/parent/page.js';
 import { resume } from './airport/departure.js';
 import { Control } from '../three/globe/control.js';
 import { MIN_FRAME } from '../three/perf.js';
-import { project, limits, maxZoom, levels, hits, box, tapAction, splitView, clamp } from '../three/globe/math.js';
+import { project, limits, maxZoom, ranks, openZoom, levels, hits, box, tapAction, splitView, clamp } from '../three/globe/math.js';
 
-const RANK = { locked: 0, needFuel: 1, open: 2 };   // ktorá značka ustúpi, keď sú tesne pri sebe
 let layer = null, control = null, current = null;   // vrstva a ovládanie sa vytvoria raz, obsluhujú bežiacu návštevu
 
 export default class Globe extends Phaser.Scene {
@@ -86,7 +85,8 @@ export default class Globe extends Phaser.Scene {
     this.zMax = maxZoom(this.cities, cfg.zoom, cfg.markers);
     this.hereAt = Math.max(0, this.cities.findIndex((d) => d.id === this.here));
     control.k = frame().k;
-    control.open(this.cities[this.hereAt].geo, limits(this.cities, cfg.limits), this.zMax);
+    const center = this.cities[this.hereAt].geo;
+    control.open(center, limits(this.cities, cfg.limits), this.zMax);
     this.level = this.cities.map(() => null);
     const view = globe.scene3d();
     view.setPlane(this.world.hero.planes[Math.max(0, data.get('planes').indexOf(plane))]);
@@ -94,6 +94,8 @@ export default class Globe extends Phaser.Scene {
     this.world.perf.low = Infinity;   // ?fps=1 od tejto chvíle meria glóbus
     layer.marks.dropHint();
     this.states();
+    const k = control.k, zoom = cfg.zoom;   // voľné mestá majú mať vlajku: podľa potreby otvoriť o čosi bližšie
+    control.z = openZoom(this.cities, this.rank, center, k, innerWidth, innerHeight, zoom, cfg.markers);
     this.hudVisit = {
       scene: this,
       onFuel: () => this.states(),
@@ -113,7 +115,7 @@ export default class Globe extends Phaser.Scene {
     const plane = economy.activePlane();
     this.zones = this.cities.map((d) => ({ d, state: economy.pinState(d, plane) }));
     this.zones.forEach((z, i) => layer.marks.state(i, z.state, z.d.id === this.here));
-    this.rank = this.zones.map((z) => (z.d.id === this.here ? 3 : RANK[z.state]));
+    this.rank = ranks(this.cities, this.zones.map((z) => z.state), this.hereAt);
   }
 
   update(t) {
@@ -142,6 +144,7 @@ export default class Globe extends Phaser.Scene {
     });
     const view = globe.scene3d(), P = this.cfg.plane, at = pts[this.hereAt];
     view.set(control.view, control.s, w, h);
+    view.showBorders(control.z / this.cfg.zoom.open);
     view.placePlane(at.z > M.limbTap ? { x: at.x, y: at.y + P.below * m * far } : null, P.length * m * far, w, h);
     view.render();
     this.world.perf.tick(ms, true);   // len meria: glóbus nesmie znížiť kvalitu letiska

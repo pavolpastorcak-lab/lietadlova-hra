@@ -2,8 +2,8 @@
 // ciele sa vyberajú na plochej mape ako predtým (letisko funguje ďalej).
 import * as port3d from './port3d.js';
 
-const FILES = { view: 'globe/view', land: 'globe/land' };   // ako text: pokazený súbor nesmie zhodiť hru
-let cfg = null, land = null, mod = null, view = null, building = null, broken = false;
+const FILES = { view: 'globe/view', land: 'globe/land', borders: 'globe/borders' };   // ako text: pokazený súbor nesmie zhodiť hru
+let cfg = null, land = null, borders = null, mod = null, view = null, building = null, broken = false;
 
 export function fail(error) {
   console.error('[glóbus] vypínam, ciele sa vyberajú na mape', error);
@@ -22,11 +22,11 @@ export function check(c, l) {
   ['land', 'forest', 'desert', 'rock', 'ice'].forEach((k) => need(c.colors[k]?.length, `colors.${k}`));
   need(Array.isArray(c.areas) && c.areas.every((a) => c.colors[a[4]]), 'areas');
   nums(c.light, 'light', ['sunI', 'hemiI']);
-  nums(c.mesh, 'mesh', ['cell', 'seaDetail', 'lift']);
+  nums(c.mesh, 'mesh', ['cell', 'fine', 'seaDetail', 'lift']);
   need(c.mesh.cell > 0, 'mesh.cell');
   nums(c.atmosphere, 'atmosphere', ['size', 'strength']);
   nums(c.ice, 'ice', ['north', 'south', 'ragged']);
-  nums(c.zoom, 'zoom', ['globe', 'open', 'max', 'double', 'cluster']);
+  nums(c.zoom, 'zoom', ['globe', 'open', 'openMax', 'max', 'double', 'cluster']);
   nums(c.limits, 'limits', ['margin', 'returnMs', 'returnRate']);
   need(c.limits.latCap?.length === 2, 'limits.latCap');
   nums(c.control, 'control', ['friction', 'maxSpin', 'doubleTapMs', 'doubleTapPx', 'flyMs', 'minCos']);
@@ -37,15 +37,33 @@ export function check(c, l) {
   need(l?.scale > 0 && l.polys?.length, 'land.polys');
 }
 
+/** Hranice sú len ozdoba: keď chýbajú alebo sú zlé, glóbus beží bez nich. */
+export function checkBorders(c, b) {
+  const B = c?.borders;
+  const ok = B && ['width', 'lift', 'step', 'edgeAlpha'].every((k) => Number.isFinite(B[k])) && B.step > 0
+    && typeof B.color === 'string' && typeof B.edge === 'string'
+    && B.fade?.length && B.fade.every((s) => s.length === 2 && s.every(Number.isFinite))
+    && b?.scale > 0 && b.lines?.length && b.lines.every((l) => l.length >= 4 && l.length % 2 === 0);
+  if (!ok) throw new Error('data/globe: chýbajú alebo sú zlé hranice (borders.json, view.json → borders)');
+}
+
 export function collect(scene) {
+  const read = (k) => JSON.parse(scene.cache.text.get(k));
   try {
-    const read = (k) => JSON.parse(scene.cache.text.get(k));
     const c = read(FILES.view), l = read(FILES.land);
     check(c, l);
     cfg = c;
     land = l;
   } catch (error) {
     fail(error);
+    return;
+  }
+  try {
+    const b = read(FILES.borders);
+    checkBorders(cfg, b);
+    borders = b;
+  } catch (error) {
+    console.error('[glóbus] hranice sa nenačítali, glóbus beží bez nich', error);
   }
 }
 
@@ -68,7 +86,7 @@ export const scene3d = () => view;
 /** Postaví scénu pri prvom otvorení (za oponou), potom vracia tú istú. Chybu vyhodí volajúcemu. */
 export function build() {
   building ||= (async () => {
-    const made = new mod.GlobeView(port3d.get().world.renderer, cfg, land);
+    const made = new mod.GlobeView(port3d.get().world.renderer, cfg, land, borders);
     await made.compile();
     view = made;
   })();

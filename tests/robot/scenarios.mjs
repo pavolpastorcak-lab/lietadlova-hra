@@ -17,7 +17,8 @@ import { rozrobene, rozrobeneBez3d } from './pending.mjs';
 import { rozrobeneZahod } from './pendingIcon.mjs';
 import { OLD_SAVES, save5 } from './saves.mjs';
 import { globeSave, globus } from './globe.mjs';
-import { brokenServer, globusChyba } from './globeBroken.mjs';
+import { brokenServer, globusChyba, globusBezHranic } from './globeBroken.mjs';
+import { globusHranice } from './globeBorders.mjs';
 
 const home = save5();
 const inLondon = save5({ location: 'lon', fuel: 1500 });
@@ -51,6 +52,8 @@ export const SCENARIOS = [
   { name: 'letisko', weight: 70, save: portSave, run: letisko },
   { name: 'letisko-mesta', weight: 120, save: placesSave, run: letiskoMesta },
   { name: 'globus', weight: 55, save: globeSave, run: globus },
+  { name: 'globus-hranice', weight: 30, save: globeSave, run: globusHranice },
+  { name: 'globus-chyba-hranice', weight: 8, save: home, server: brokenServer('borders'), run: globusBezHranic },
   { name: 'globus-chyba', weight: 8, save: home, server: brokenServer('land'), run: globusChyba },
   { name: 'globus-chyba-vzhlad', weight: 8, save: home, server: brokenServer('view'), run: globusChyba },
   { name: 'bez-3d', weight: 15, save: home, block: ['*vendor/three/*'], run: bez3d },

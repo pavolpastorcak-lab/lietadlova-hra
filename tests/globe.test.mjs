@@ -3,13 +3,14 @@
 import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
 import * as math from '../src/three/globe/math.js';
-import { check } from '../src/systems/globe.js';
+import { check, checkBorders } from '../src/systems/globe.js';
 import * as THREE from '../src/three/three.js';
 
 const file = (f) => new URL(`../data/${f}.json`, import.meta.url);
 const json = (f) => JSON.parse(readFileSync(file(f), 'utf8'));
 const cfg = json('globe/view'); const land = json('globe/land'); const cities = json('destinations');
 const M = cfg.markers, polys = math.decode(land);
+const zMax = math.maxZoom(cities, cfg.zoom, M);
 
 // Dáta: malé, úplné; pokazený záznam musí spadnúť už pri kontrole (hra potom ostane pri plochej mape).
 assert.ok(statSync(file('globe/land')).size <= 150 * 1024, 'land.json do 150 kB');
@@ -32,6 +33,42 @@ for (const d of cities) {
   const near = [0, 0.2, 0.4].some((r) => [0, 1, 2, 3, 4, 5, 6, 7]
     .some((i) => math.onLand(polys, d.geo.lon + r * Math.cos(i * Math.PI / 4), d.geo.lat + r * Math.sin(i * Math.PI / 4))));
   assert.ok(near, `${d.id} (${d.geo.lat}, ${d.geo.lon}) je na pevnine`);
+}
+
+// Hranice štátov: malý súbor, Slovensko má všetkých susedov, sporné a kontrolné línie chýbajú.
+const borders = json('globe/borders'), lines = math.decodeLines(borders);
+assert.ok(statSync(file('globe/borders')).size <= 60 * 1024, 'borders.json do 60 kB');
+checkBorders(cfg, borders);
+assert.throws(() => checkBorders(cfg, { scale: 100, lines: [] }), /hranice/);
+const toBorder = (x, y) => Math.min(...lines.flatMap((line) => line.slice(1).map((b, i) => {
+  const a = line[i], dx = b[0] - a[0], dy = b[1] - a[1];
+  const t = math.clamp(((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1), 0, 1);
+  return Math.hypot(x - a[0] - t * dx, y - a[1] - t * dy);
+})));
+for (const [name, lon, lat] of [['SK–CZ', 18.1, 49.1], ['SK–AT', 16.93, 48.35], ['SK–HU', 18.1, 47.77], ['SK–PL', 20.1, 49.2],
+  ['SK–UA', 22.4, 48.75], ['USA–Kanada', -100, 49], ['Francúzsko–Španielsko', 0.7, 42.7]]) {
+  assert.ok(toBorder(lon, lat) < 0.25, `hranica ${name} je v dátach`);
+}
+for (const [name, lon, lat] of [['Krym–Ukrajina (Perekop)', 33.7, 46.15], ['Krym–Ukrajina (Čonhar)', 34.8, 45.95],
+  ['demarkačná čiara na Cypre', 33.4, 35.15], ['línia kontroly v Kórei', 127.5, 38.3]]) {
+  assert.ok(toBorder(lon, lat) > 0.3, `${name}: čiara sa nekreslí`);
+}
+assert.equal(math.ramp(cfg.borders.fade, cfg.zoom.globe / cfg.zoom.open), 0, 'pri celej guli hranice nevidno');
+assert.ok(math.ramp(cfg.borders.fade, 1) > 0.3 && math.ramp(cfg.borders.fade, zMax / cfg.zoom.open) === 1);
+
+// Pri otvorení má každé voľné mesto na obrazovke vlajku (dolet začiatočného lietadla 900 km).
+const km = (a, b) => 6371 * Math.acos(Math.min(1, math.unit(a.lon, a.lat).reduce((s, v, i) => s + v * math.unit(b.lon, b.lat)[i], 0)));
+for (const here of ['bts', 'lon', 'dxb', 'tbs']) {
+  const h = cities.findIndex((c) => c.id === here);
+  const states = cities.map((c) => (c.id === here || c.id === 'bts' || km(c.geo, cities[h].geo) <= 900 ? 'open' : 'locked'));
+  const rank = math.ranks(cities, states, h);
+  const z = math.openZoom(cities, rank, cities[h].geo, 1, 1280, 800, cfg.zoom, M);
+  assert.ok(z >= cfg.zoom.open && z <= cfg.zoom.openMax, `${here}: priblíženie pri otvorení ${z}`);
+  const pts = cities.map((c) => math.project(c.geo, cities[h].geo, z, 1280, 800));
+  const seen = pts.map((p, i) => i).filter((i) => pts[i].z > M.limbTap);
+  const level = math.levels(seen.map((i) => ({ ...pts[i], rank: rank[i], top: rank[i] ? 2 : 1 })), 1, M);
+  seen.filter((i) => i !== h && states[i] === 'open' && pts[i].x >= 0 && pts[i].x <= 1280 && pts[i].y >= 0 && pts[i].y <= 800)
+    .forEach((i) => assert.ok(level[seen.indexOf(i)] > 0, `z ${here}: voľné mesto ${cities[i].id} má vlajku`));
 }
 
 // Poloha značky sedí s geo aj s natočením gule v Three (view.js: rotation lat, -lon).
@@ -58,7 +95,6 @@ assert.ok(Math.abs(math.wrap(math.backTo(lim.lonMax + 40, lim) - lim.lonMax)) < 
 assert.ok(Math.abs(math.wrap(math.backTo(lim.lonMin - 40, lim) - lim.lonMin)) < 1e-6);
 
 // Značky viditeľné pri danom pohľade (ako Globe.draw), všetky voľné (top 2) alebo všetky zamknuté (top 1).
-const zMax = math.maxZoom(cities, cfg.zoom, M);
 const SIZES = [2 / 3, 1, 1.6];   // najmenšie herné jednotky, PC 1280×800, veľký displej
 function marks(view, z, k, top = 2) {
   const m = Math.max(k, M.minPx / M.dot), w = 1280 * k, h = 800 * k;

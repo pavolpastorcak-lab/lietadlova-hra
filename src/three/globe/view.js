@@ -2,7 +2,8 @@
 // Svetlo je pripevnené ku kamere (vždy deň). Nočná strana neskôr: slnko pridať do `globe`, aby sa točilo s ňou.
 import * as THREE from '../three.js';
 import { landGeometry } from './land.js';
-import { RAD } from './math.js';
+import { borderMesh } from './borders.js';
+import { RAD, ramp } from './math.js';
 
 const FAR = 20000;   // kamera v pixeloch obrazovky: guľa má polomer s (najviac pár tisíc)
 
@@ -31,8 +32,8 @@ function stars(cfg) {
 }
 
 export class GlobeView {
-  /** renderer = vykresľovač letiska, cfg = data/globe/view.json, land = data/globe/land.json */
-  constructor(renderer, cfg, land) {
+  /** renderer = vykresľovač letiska, cfg a land z data/globe, borders = hranice štátov alebo null */
+  constructor(renderer, cfg, land, borders) {
     this.renderer = renderer;
     this.cfg = cfg;
     this.scene = new THREE.Scene();
@@ -48,6 +49,8 @@ export class GlobeView {
     ground.material.vertexColors = true;
     this.air = atmosphere(cfg);
     this.globe.add(sea, ground, this.air);
+    this.borders = borders ? borderMesh(borders, cfg) : null;
+    if (this.borders) this.globe.add(this.borders);
 
     const L = cfg.light;
     const sun = new THREE.DirectionalLight(L.sun, L.sunI);
@@ -70,6 +73,14 @@ export class GlobeView {
     this.globe.rotation.set(view.lat * RAD, -view.lon * RAD, 0, 'XYZ');
     this.globe.scale.setScalar(s);
     this.radius = s;
+  }
+
+  /** Hranice štátov podľa priblíženia (1 = pri otvorení nad mestom); pri celej guli sa nekreslia vôbec. */
+  showBorders(near) {
+    if (!this.borders) return;
+    const opacity = ramp(this.cfg.borders.fade, near);
+    this.borders.material.opacity = opacity;
+    this.borders.visible = opacity > 0.01;
   }
 
   /** Model aktívneho lietadla z letiska (spoločné tvary, vlastný materiál). */

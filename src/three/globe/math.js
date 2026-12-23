@@ -63,19 +63,38 @@ export function box(p, level, m, marks) {
 
 const cross = (a, b, gap) => a.x0 < b.x1 + gap && b.x0 < a.x1 + gap && a.y0 < b.y1 + gap && b.y0 < a.y1 + gap;
 
+const FREE = 2;   // od tohto ranku („tu stojíš" a voľné mestá) chce mesto aspoň malú vlajku
+const HERE = 3;   // rank miesta, kde lietadlo stojí; ako bodka nikomu neprekáža (nedá sa doň letieť, má krúžok)
+
+/**
+ * Ktorá značka ustúpi (vyššie číslo ostáva väčšie): zamknuté 0 < treba natankovať 1 < „tu stojíš" 3 < voľné 3 až 4,
+ * bližšie voľné mesto pred vzdialenejším. „Tu stojíš" má navyše krúžok a lietadlo, preto ustupuje voľnému.
+ */
+export function ranks(cities, states, here) {
+  const at = unit(cities[here].geo.lon, cities[here].geo.lat);
+  return cities.map((c, i) => {
+    if (i === here) return HERE;
+    if (states[i] !== 'open') return states[i] === 'needFuel' ? 1 : 0;
+    const dot = unit(c.geo.lon, c.geo.lat).reduce((sum, v, n) => sum + v * at[n], 0);
+    return 3 + 1 / (2 + Math.acos(clamp(dot, -1, 1)));
+  });
+}
+
 // Každá značka dostane najväčšiu úroveň, pri ktorej sa jej plocha neprekrýva so susednou. Zo dvoch značiek ustúpi
-// najprv tá s nižším `rank` (zamknuté < treba natankovať < voľné < „tu stojíš"), aby voľné mestá mali vlajku.
+// najprv tá s nižším `rank`; voľné mesto však neskončí ako bodka, kým sused ešte môže zmenšiť veľkú vlajku.
 function fit(points, m, marks, gap) {
   const level = points.map((p) => p.top ?? 2);   // zamknuté mesto najviac malá vlajka
+  const aside = (i) => !level[i] && points[i].rank === HERE;
   for (let again = true; again;) {
     again = false;
     for (let i = 0; i < points.length; i++) {
       for (let j = i + 1; j < points.length; j++) {
         const a = level[i], b = level[j];
-        if ((!a && !b) || !cross(box(points[i], a, m, marks), box(points[j], b, m, marks), gap)) continue;
+        if ((!a && !b) || aside(i) || aside(j) || !cross(box(points[i], a, m, marks), box(points[j], b, m, marks), gap)) continue;
         const ri = points[i].rank || 0, rj = points[j].rank || 0;
-        if (ri < rj && a) level[i] = a - 1;
-        else if (rj < ri && b) level[j] = b - 1;
+        const [lo, hi] = ri <= rj ? [i, j] : [j, i];
+        if (ri !== rj && level[lo] === 1 && level[hi] === 2 && points[lo].rank >= FREE) level[hi] = 1;
+        else if (ri !== rj && level[lo]) level[lo] -= 1;
         else {
           if (a >= b) level[i] = a - 1;
           if (b >= a) level[j] = b - 1;
@@ -97,6 +116,33 @@ export function levels(points, m, marks, prev = []) {
   });
 }
 
+/**
+ * Priblíženie pri otvorení (herné px): zoom.open, alebo o toľko bližšie, aby mali vlajku všetky voľné mestá, ktoré
+ * vtedy vidno, a podľa možnosti aj „tu stojíš" (najviac zoom.openMax); keď sa to nedá, aspoň najbližšie voľné. view = stred, k = herná jednotka v px.
+ */
+export function openZoom(cities, rank, view, k, w, h, zoom, marks) {
+  const m = Math.max(k, marks.minPx / marks.dot);
+  const inside = (p) => p.z > marks.limbTap && p.x >= 0 && p.x <= w && p.y >= 0 && p.y <= h;
+  const look = (z) => {
+    const pts = cities.map((c) => project(c.geo, view, z * k, w, h));
+    const seen = pts.map((p, i) => i).filter((i) => pts[i].z > marks.limbTap);
+    const lv = levels(seen.map((i) => ({ ...pts[i], rank: rank[i], top: rank[i] ? 2 : 1 })), m, marks);
+    return { flag: (i) => lv[seen.indexOf(i)] > 0, inside: (i) => inside(pts[i]) };
+  };
+  const free = cities.map((c, i) => i).filter((i) => rank[i] > HERE).sort((a, b) => rank[b] - rank[a]);
+  const closest = free.find(look(zoom.open).inside);   // najbližšie voľné, ktoré pri bežnom priblížení vidno
+  let all = null, nearest = null;
+  for (let z = zoom.open; closest !== undefined && z <= zoom.openMax; z *= 1.08) {
+    const s = look(z);
+    if (free.filter(s.inside).every(s.flag)) {
+      if (s.flag(rank.indexOf(HERE))) return z;
+      all ??= z;
+    }
+    if (nearest === null && s.inside(closest) && s.flag(closest)) nearest = z;
+  }
+  return all ?? nearest ?? zoom.open;
+}
+
 /** Značky, ktorých plocha obsahuje bod (x, y), zoradené od najbližšej. */
 export function hits(points, level, x, y, m, marks) {
   return points.map((p, i) => ({ p, i, b: box(p, level[i], m, marks) }))
@@ -116,16 +162,29 @@ export function tapAction(found, level, atMax) {
   return { zoom: found };   // pri najväčšom priblížení sa aspoň vycentruje, tam sa plochy rozídu
 }
 
+// [lon, lat, Δlon, Δlat, …] × scale → [[lon, lat]…]
+function points(flat, scale) {
+  const out = [];
+  for (let i = 0, x = 0, y = 0; i < flat.length; i += 2) {
+    x += flat[i]; y += flat[i + 1];
+    out.push([x / scale, y / scale]);
+  }
+  return out;
+}
+
 /** data/globe/land.json → [[obrys, diera…]], kruh = [[lon, lat]…]. */
-export function decode(land) {
-  return land.polys.map((poly) => poly.map((flat) => {
-    const ring = [];
-    for (let i = 0, x = 0, y = 0; i < flat.length; i += 2) {
-      x += flat[i]; y += flat[i + 1];
-      ring.push([x / land.scale, y / land.scale]);
-    }
-    return ring;
-  }));
+export const decode = (land) => land.polys.map((poly) => poly.map((flat) => points(flat, land.scale)));
+/** data/globe/borders.json → [čiara], čiara = [[lon, lat]…]. */
+export const decodeLines = (data) => data.lines.map((flat) => points(flat, data.scale));
+
+/** Hodnota podľa priblíženia: body [x, y] zoradené podľa x, medzi nimi lineárne, mimo nich krajná. */
+export function ramp(stops, x) {
+  if (x <= stops[0][0]) return stops[0][1];
+  for (let i = 1; i < stops.length; i++) {
+    const [x0, y0] = stops[i - 1], [x1, y1] = stops[i];
+    if (x <= x1) return y0 + ((y1 - y0) * (x - x0)) / (x1 - x0);
+  }
+  return stops[stops.length - 1][1];
 }
 
 function inRing(ring, lon, lat) {
