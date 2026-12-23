@@ -57,6 +57,11 @@ Paľo: syn by videl, že keď je u nás deň, inde je noc. Pýtal sa na náročn
 - **Hlavné riziko:** v zime je okolo 17:00 nášho času tma takmer v celej Európe, takže pri podvečernom hraní by syn lietal stále v noci. Preto noc svetlá a čitateľná a v rodičovskom kútiku voľba „skutočný čas / ako doteraz“.
 - **G1:** osvetlenie glóbusu spraviť tak, aby sa nočná strana dala pridať neskôr. Nič viac teraz.
 
+### Nové destinácie až vo finále (Paľo 2026-12-23)
+Paľo: destinácie budeme pridávať až na konci, keď hra funguje ako má a základ je hotový, aby lietanie ostalo lákavé. USA bol len príklad.
+- Dovtedy nové mestá nenavrhovať ani nezadávať.
+- **Dôsledok pre G1 a G3:** glóbus kreslí celý svet a mesto sa pridáva len záznamom v dátach (`geo`, vlajka, hlas), bez ručných súradníc na mape. Hľadanie zastávok nesmie počítať s pevným počtom miest.
+
 - **Technika:** D3 a D4 vznikajú za prepínačom, staré odbavenie sa vymení až v D5, keď fungujú všetky stanice. Hala je všeobecná (dá sa z nej letieť z každého mesta), nie domáce letisko. Pevná kamera, jeden prst.
 - **Výkon na tablete overený (Paľo 2026-12-22, v57):** letisko v hre 60 snímok/s, najmenej 57, kvalita 1/5 (najvyššia). Hala (D3) sa drží pod týmto letiskom: do 20 vykreslení a 56 tis. trojuholníkov.
 - **Výkon bol hlavné riziko:** prototyp má na tablete 30 až 33 snímok/s pri ~62 tis. trojuholníkoch. Hala musí byť výrazne ľahšia. Po D1 krátka kontrola na tablete (2 minúty) skôr, než sa stavia ďalej.
