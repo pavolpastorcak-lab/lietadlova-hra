@@ -1153,6 +1153,32 @@ Idú po jednej: **T1a → T1b → T2a → T2b → T2c → T0b**. Od T1b platí p
 - Chýbajúci alebo pokazený súbor hraníc: glóbus funguje bez nich, chyba len v konzole.
 - Overenie: snímky `globus-hranice-*.png` (celá guľa, Bratislava, Slovensko so susedmi, Arábia, Ukrajina s Krymom), Node test (veľkosť, hranice Slovenska v dátach), celý robot a všetky testy.
 
+## [ ] G2: Trasa letu a potvrdenie na glóbuse
+**Cieľ:** Syn ťukne na mesto a na zemeguli uvidí, kadiaľ poletí. Až veľké tlačidlo let potvrdí, dovtedy si to môže rozmyslieť. Rozhodnutia: `docs/PLAN-3D.md`, „Glóbus a medzipristátie". **Najprv plán architektovi.** Model: Opus odporúča architekt, **spustiť až po Paľovom schválení**.
+
+**Súbory:** `src/scenes/Globe.js` (vstup je `pick()` → `choose(d)`), `src/three/globe/*` (nový súbor na trasu, výpočty do `math.js`), `src/ui/globe/*`, `data/globe/view.json`, `data/icons.json`, `sw.js`, testy, robot, docs.
+
+**Zadanie:**
+- **Prvý ťuk na voľné mesto** ho vyberie: z letiska, kde stojí lietadlo, sa k nemu nakreslí oblúk nad zemeguľou (najkratšia cesta po guli), zaznie `dest_*` („Letíme do Londýna.") a objaví sa veľké tlačidlo. Na odbavenie sa ešte nejde.
+- **Pohľad** sa plynulo nastaví tak, aby bolo vidno štart, cieľ aj celý oblúk a nezakrýval ich HUD ani tlačidlo. Štart a cieľ majú pri tom vždy aspoň malú vlajku, ostatné mestá nech nerušia.
+- **Potvrdenie:** veľké okrúhle tlačidlo dole v strede (aspoň 120 herných px, ikona lietadla kódom do `data/icons.json`, jemné pulzovanie, bez textu). Až ono volá dnešné pokračovanie v `choose` vrátane rozrobeného odbavenia.
+- **Rozmyslenie:** ťuk inam výber zruší (oblúk aj tlačidlo zmiznú). Ťuk na iné voľné mesto vyberie to. Ťuk na mesto, ktoré treba natankovať alebo je zamknuté, výber zruší a zachová sa ako dnes. Opakovaný ťuk na vybraté mesto nič nepotvrdí, aby dvojťuk neodštartoval let. Otáčanie, zoom ani tankovanie výber nerušia.
+- **Pripravené na G3:** trasa je zoznam miest `[štart, …zastávky, cieľ]` a kreslí sa po úsekoch. V G2 má vždy dve miesta. Nič viac z G3 nerobiť.
+- Farba, hrúbka, výška oblúka a časy v `data/globe/view.json`. Oblúk sa musí líšiť od hraníc štátov a byť čitateľný na mori, zelenej, piesku aj ľade.
+
+**Akceptačné kritériá:**
+- Snímky `globus-trasa-*.png`: krátka (Bratislava–Zürich), stredná (Bratislava–Londýn), najdlhšia dnes možná, cez púšť, po zrušení, tablet na šírku aj vyššie okno.
+- Node test: konce oblúka sedia s `geo`, pre všetky dvojice miest v dolete sú pri vybratí oba konce na obrazovke mimo HUD a tlačidla (aj 1280×800 a vyššie okno).
+- Robot: výber, potvrdenie, zrušenie, prepnutie na iné mesto, dvojťuk nepotvrdí, tankovanie počas výberu, rodičovský kútik a prestávka počas výberu, rozrobené odbavenie. Spoločný pomocník robota na výber cieľa ide cez potvrdenie; plochá mapa (`bez-3d`) ostáva na jeden ťuk.
+- Najviac 2 vykreslenia navyše, strop 22 vykreslení a 62 tis. trojuholníkov. Po 10 výberoch nepribúda pamäť grafiky.
+- Všetky testy a celý robot OK, dlhé behy len s pevným limitom. `CACHE_VERSION` +1, súbory pod 300 riadkov, vzhľad v `data/`.
+
+**Hlas:** `dest_bts` („Letíme do Bratislavy.") v `data/voice.json` chýba, ostatných 25 miest hlas má. Nahrávku pripraví architekt v rámci stropu Magnific pred zadaním; bez nej musí výber fungovať potichu.
+
+**Nesmie sa zmeniť:** pravidlá, ceny, dolet, save, výplata, letisko, plochá mapa, `proto3d/`.
+
+**Nerobiť:** medzipristátie (G3), dĺžka letu v číslach, deň a noc, nové destinácie.
+
 ## Odložené nápady
 - **Suveníry do zbierky** (namiesto albumu pohľadníc): originálny suvenír ako odmena za vzdialenú destináciu. Neskôr, treba kresby alebo Magnific.
 - **Želania cestujúcich:** zatiaľ nie. Ak by každý zo 6 cestujúcich chcel inam, rozhodovanie je pre 6-ročného ťažké; systém treba najprv doladiť (napr. jedno spoločné želanie na let).
