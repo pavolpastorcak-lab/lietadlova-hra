@@ -27,7 +27,7 @@ Aktualizované 2026-12-23. Architekt (Opus/Fable) riadi, Sonnet implementuje (CL
 - **Z1 Oprava štartu** (6740b5c, v63, vetva `test`, NEZVEREJNENÉ): Paľo 23. 12. na tablete (v62, testovacia adresa) po zatvorení hry videl modrú obrazovku. Príčina zmeraná na PC: `sw.js` s `ignoreSearch` pri každej požiadavke prešiel všetkých 396 súborov, letisko o 8 až 17 s, po oprave do 1 s. Tablet NEOVERENÝ: ak modrá ostane aj na v63, príčina je inde. Ostrá v51 má to isté pomalé hľadanie (menej súborov), opraví sa zverejnením balíka alebo zvlášť na Paľovo „zverejni".
 - **G2 hotové** (f52a000, v64, vetva `test`, NEZVEREJNENÉ): ťuk na mesto nakreslí oblúk, let potvrdí veľké zelené tlačidlo (prvých 0,7 s nereaguje). Architekt: diff, snímky sú dobré, všetky Node testy, robot 38/38 (seed 11, 252 s). Neoverené: tablet (plynulosť, či syn tlačidlo nájde), hlas `dest_bts` uchom.
 - **ĎALEJ (nový chat začni tu):**
-  1. **G3 (medzipristátie):** Paľo schválil Opus 2026-12-23 (platí len pre G3). Beží v samostatnej session, najprv plán architektovi, potom kód, kontrola a nahratie na `test`.
+  1. **G3 (medzipristátie):** Paľo schválil Opus 2026-12-23 (platí len pre G3). Plán schválený, implementuje session `g3-zastavka`. Potom kontrola architekta a nahratie na `test`.
   2. Potom D3 → D4 → D5 (PLAN-3D). Briefy písať až pred zadaním.
 - **Dohľad nad sessions (Paľo 2026-12-23):** 23. 12. robot zamrzol a session naň čakala 2,5 hodiny, všimol si to Paľo. Odvtedy to stráži architekt: pri každom dlhom behu overiť, že proces pracuje (CPU, čas posledného výstupu), a pustiť vlastné sledovanie s limitom, ktoré ho zobudí. Do každého briefu: dlhé behy len s pevným limitom.
 - **`ROBOT_SHOTS=1` pre celého robota nepoužívať** (zamŕza). Celý robot bez snímok, snímky zvlášť cez `--only=`.

@@ -1196,7 +1196,7 @@ Idú po jednej: **T1a → T1b → T2a → T2b → T2c → T0b**. Od T1b platí p
 - Bez 3D (plochá mapa): cesty so zastávkou sa neponúkajú, rozletená cesta sa dá dokončiť po úsekoch.
 
 **Akceptačné kritériá:**
-- Node test: pre všetky dvojice miest a doletové stupne je trasa platná, s najmenej zastávkami a najkratšia (porovnať s hrubou silou). Z Bratislavy pri 2 600 km je dosiahnuteľných všetkých 25 miest najviac s 2 zastávkami, pri 900 km ich 10 dosiahnuteľných nie je.
+- Node test: pre všetky dvojice miest a doletové stupne je trasa platná, s najmenej zastávkami a najkratšia (porovnať s hrubou silou). Z Bratislavy pri 2 600 km je dosiahnuteľných všetkých 25 miest najviac s 2 zastávkami, pri 900 km ich 14 dosiahnuteľných nie je (10 vôbec, 4 by potrebovali viac než 2 zastávky).
 - Node test: migrácia save, záloha a obnova s rozletenou cestou, výplata za úseky.
 - Robot: cesta s 1 a 2 zastávkami, zatvorenie hry na zastávke aj počas úseku, 0 mincí na zastávke, opustenie cesty, prestávka na zastávke, bez 3D.
 - Snímky trasy s 1 a 2 zastávkami a letiska zastávky.
