@@ -145,23 +145,37 @@ export async function letisko(game, ctx) {
   check((await world(game, (w) => w.hero.cur.P.id)) === 'albatros' && (await readSave(game)).activePlane === 'cervene',
     'po prepnutí v hangári stojí na letisku červené lietadlo (albatros)');
 
-  // 10× letisko → mapa → letisko: nič nepribúda a mimo letiska sa 3D nekreslí.
+  // 10× letisko → glóbus → letisko: nič nepribúda a letisko sa na glóbuse nekreslí (počíta sa každé kreslenie jeho scény).
+  await world(game, (w, R) => {
+    const real = w.renderer.render.bind(w.renderer);
+    R.airportDraws = 0;
+    w.renderer.render = (s, c) => { if (s === w.scene) R.airportDraws += 1; real(s, c); };
+  });
   const memory = () => world(game, (w) => ({ ...w.renderer.info.memory, programs: w.renderer.info.programs.length, objects: w.scene.children.length }));
-  const before = await memory();
+  const quality = () => world(game, (w) => `stupeň ${w.perf.step + 1}, ${w.ratio}×`);
+  const before = await memory(), sharp = await quality();
   let idle = 0;
   for (let i = 0; i < 10; i++) {
     await toMap(game);
-    const f = await world(game, (w) => w.renderer.info.render.frame);
+    const f = await game.run((R) => R.airportDraws);
     await game.pause(500);
-    idle += await world(game, (w) => w.renderer.info.render.frame) - f;
+    idle += await game.run((R) => R.airportDraws) - f;
+    if (!i) {
+      const info = await world(game, (w) => ({ ...w.renderer.info.render }));
+      ctx.log(`  glóbus: ${info.calls} vykreslení, ${info.triangles} trojuholníkov`);
+      check(info.calls <= 22 && info.triangles <= 62000, `glóbus do 22 vykreslení a 62 tis. trojuholníkov (${info.calls}, ${info.triangles})`);
+    }
     await toPort(game);
   }
   const after = await memory();
-  check(JSON.stringify(before) === JSON.stringify(after), `10× na mapu a späť: ${JSON.stringify(before)} → ${JSON.stringify(after)}`);
-  check(idle === 0, `na mape sa 3D nekreslí (snímok navyše: ${idle})`);
-  check(await game.run(() => document.querySelectorAll('#port').length === 1
-    && [...document.querySelectorAll('canvas')].filter((c) => !c.closest('.icon')).length === 2
-    && document.querySelectorAll('.icon canvas').length === 2), 'na stránke sú stále len dve plátna (a dve ikony HUD)');
+  check(await quality() === sharp, `glóbus neznížil kvalitu letiska (${sharp} → ${await quality()})`);
+  ctx.log(`  pamäť po 10 prechodoch: ${JSON.stringify(after)}`);
+  check(JSON.stringify(before) === JSON.stringify(after), `10× na glóbus a späť: ${JSON.stringify(before)} → ${JSON.stringify(after)}`);
+  check(idle === 0, `na glóbuse sa letisko nekreslí (snímok navyše: ${idle})`);
+  check(await game.run(() => document.querySelectorAll('#port').length === 1 && document.querySelectorAll('#globe').length === 1
+    && [...document.querySelectorAll('canvas')].filter((c) => !c.closest('.icon, #globe')).length === 2
+    && [...document.querySelectorAll('.icon canvas')].filter((c) => !c.closest('#globe')).length === 2
+    && document.querySelectorAll('#globe .mark').length === 26), 'na stránke sú stále len dve 3D/2D plátna, jedna vrstva glóbusu a 26 značiek');
 
   // 120 Hz: kreslí sa každá druhá snímka, čas animácií ide ako hodiny. Skrytá stránka čas neposunie skokom.
   const hz = await world(game, (w) => {
@@ -209,6 +223,11 @@ export async function letisko(game, ctx) {
   const back = await sample(game);
   check(differs(good, back) < 0.02, `po obnovení grafiky je obraz rovnaký aj s tieňmi (rozdiel ${(differs(good, back) * 100).toFixed(1)} % bodov)`);
   await shot(game, 'letisko-po-obnove.png');
+  await toMap(game);
+  await game.pause(800);
+  check(await game.run((R) => R.snap().scene === 'Globe' && R.scene().markers().some((m) => m.front) && R.world.renderer.info.render.triangles > 10000),
+    'po obnovení grafiky sa glóbus znova otvorí a kreslí');
+  await toPort(game);
   await world(game, (w) => w.renderer.getContext().getExtension('WEBGL_lose_context').loseContext());
   await waitScene(game, 'Map');
   await game.run((R) => R.ext.restoreContext());

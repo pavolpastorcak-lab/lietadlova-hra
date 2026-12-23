@@ -32,9 +32,9 @@ export async function prestavka(game, ctx) {
   ctx.check((await stored(game, 'lietadla.rest')).rest === null, 'po lete v hangári prestávka ešte nebeží');
   // Koľko objektov mala mapa v každej nakreslenej snímke od tejto chvíle (nemá preblesknúť).
   await game.run((R) => {
-    const map = R.game.scene.getScene('Map');
-    R.mapDraws = [];
-    map.events.on('render', () => R.mapDraws.push(map.children.length));
+    const root = document.getElementById('globe');
+    R.mapDraws = 0;
+    new MutationObserver(() => { if (root.style.display !== 'none') R.mapDraws += 1; }).observe(root, { attributes: true });
   });
   await game.run((R) => {   // ani letisko sa nesmie pred prestávkou ukázať
     const root = document.getElementById('port');
@@ -52,7 +52,7 @@ export async function prestavka(game, ctx) {
   ctx.check(now.coins - before.coins === pay && now.location === 'lon', `prestávka až po výplate: mince ${before.coins} → ${now.coins}`);
   const state = await stored(game, 'lietadla.rest');
   ctx.check(!!state.rest && state.flights === 0 && state.rest.ms === 30000, 'prestávka beží, počítadlo letov je od nuly');
-  ctx.check((await game.run((R) => R.mapDraws)).every((n) => n === 0) && await game.run((R) => R.portShown) === 0, 'mapa ani letisko pred prestávkou nepreblesli');
+  ctx.check(await game.run((R) => R.mapDraws) === 0 && await game.run((R) => R.portShown) === 0, 'glóbus ani letisko pred prestávkou nepreblesli');
   await until(game, (R) => R.played.includes('st_rest'), null, 'hlas st_rest');
   await game.pause(1500);
   shot('prestavka-noc.png', await game.screenshot());

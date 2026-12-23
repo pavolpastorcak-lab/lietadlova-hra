@@ -8,7 +8,8 @@ const LOAD_MS = 60000;           // načítanie hry (skutočný čas)
 
 // Strop herného času na scénu (s) a kam smie scéna prejsť.
 const SCENES = {
-  Port: { sec: 40, next: ['Map', 'Hangar'] },   // 3D letisko (domov)
+  Port: { sec: 40, next: ['Globe', 'Map', 'Hangar'] },   // 3D letisko (domov)
+  Globe: { sec: 40, next: ['Airport', 'Port', 'Map'] },   // výber cieľa (Map len po výpadku 3D)
   Map: { sec: 40, next: ['Airport', 'Port'] },
   Airport: { sec: 120, next: ['Apron', 'Takeoff'] },
   Apron: { sec: 60, next: ['Takeoff'] },
@@ -44,13 +45,22 @@ export async function until(game, fn, arg, what, ms = 20000) {
 // Moduly hry pre čítanie stavu (po obnovení stránky ich treba načítať znova).
 const loadMods = (game) => game.run(async (R) => { await R.load(); });
 
-// Počká na scénu (po načítaní alebo obnovení stránky). Keď sa čaká na mapu a hra stojí na 3D letisku,
+// Výber cieľa: s 3D glóbus, bez neho plochá mapa. Testy píšu 'Map' v oboch prípadoch.
+export const PICKERS = ['Globe', 'Map'];
+const is = (now, want) => (want === 'Map' ? PICKERS.includes(now) : now === want);
+const has3d = (game) => game.run(async () => (await import(new URL('./src/systems/port3d.js', location.href).href)).ready());
+
+// Počká na scénu (po načítaní alebo obnovení stránky). Keď sa čaká na výber cieľa a hra stojí na 3D letisku,
 // ťukne na lietadlo tak ako dieťa.
 export async function waitScene(game, scene, ms = LOAD_MS) {
   const start = Date.now();
   while (Date.now() - start < ms) {
     const s = await game.snap();
-    if (s.scene === scene && !s.going) { await loadMods(game); return s; }
+    if (is(s.scene, scene) && !s.going && (s.scene !== 'Globe' || await game.run((R) => !!R.scene().live))) {   // glóbus sa prvýkrát stavia za oponou
+      if (scene === 'Map' && s.scene === 'Map' && !game.flat && await has3d(game)) throw new RobotFail(s.scene, '3D funguje, ale namiesto glóbusu je plochá mapa');
+      await loadMods(game);
+      return s;
+    }
     if (scene === 'Map' && s.scene === 'Port' && !s.going) await PLAYERS.Port(game);
     checkStart(game);
     await sleep(30);
@@ -74,13 +84,13 @@ export async function drive(game, ctx, { to, hook, next = {} }) {
     ctx.gameSec += (s.now - startGame) / 1000;
     ctx.realSec += (Date.now() - startReal) / 1000;
   };
-  while (scene !== to) {
+  while (!is(scene, to)) {
     s = await game.snap();
     if (s.frame !== lastFrame) { lastFrame = s.frame; frameAt = Date.now(); }
     else if (Date.now() - frameAt > STALL_MS) throw new RobotFail(scene, `hra zamrzla (žiadna snímka ${STALL_MS / 1000} s), čakal som: ${waiting}`);
 
     if (s.scene && s.scene !== scene) {
-      const allowed = [...SCENES[scene].next, ...(next[scene] || [])];
+      const allowed = [...SCENES[scene].next, ...(next[scene] || []), ...(game.flat && scene === 'Hangar' ? ['Map'] : [])];   // bez 3D sa z hangára ide na mapu
       if (!allowed.includes(s.scene)) throw new RobotFail(scene, `neočakávaný prechod ${scene} → ${s.scene}`);
       ctx.log(`  ${scene.padEnd(10)} ${((s.now - since) / 1000).toFixed(1)} s herného času`);
       await game.up();
@@ -156,6 +166,6 @@ export async function checkFlight(game, ctx, { from, to, before, after, payout, 
   check(after.location === to, `poloha "${after.location}", očakávaná "${to}"`);
   check(Math.abs(after.fuel - wantFuel) < 1e-6, `palivo ${before.fuel} → ${after.fuel}, trasa ${exp.km} km, očakávané ${wantFuel}`);
   check(gotBest === wantBest, `rekord hviezdičiek ${route}: ${gotBest}, očakávaný ${wantBest}`);
-  check(exp.scene === 'Map' && now.location === to, `hra je na scéne ${exp.scene}, očakávaná Map`);
+  check(exp.scene === (game.flat ? 'Map' : 'Globe') && now.location === to, `hra je na scéne ${exp.scene}, očakávaný výber cieľa`);
   check(exp.loops === 0, `bežiace zvukové slučky na mape: ${exp.loops}`);
 }

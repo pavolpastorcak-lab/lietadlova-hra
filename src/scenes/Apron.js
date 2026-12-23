@@ -8,6 +8,7 @@ import { addSprite, role } from '../systems/sprites.js';
 import { createBoard, canMove, blocker, remove, isClear, movable, DIRS } from './apron/board.js';
 import { makeVehicle } from './apron/shapes.js';
 import { markDone } from './apron/pick.js';
+import * as globe from '../systems/globe.js';
 
 const ANGLE = { right: 0, down: 90, left: 180, up: 270 };
 
@@ -21,7 +22,7 @@ export default class Apron extends Phaser.Scene {
     const { next, args } = init || {};
     const level = data.puzzle(init && init.level);
     this.board = createBoard(level);
-    this.next = next || 'Map';
+    this.next = !next || next === 'Map' ? globe.picker() : next;   // späť na výber cieľa (glóbus alebo mapa)
     this.args = args;
     this.done = false;
     this.mistakes = 0;

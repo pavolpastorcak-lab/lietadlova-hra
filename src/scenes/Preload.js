@@ -5,6 +5,7 @@ import * as settings from '../systems/settings.js';
 import * as stats from '../systems/stats.js';
 import * as rest from '../systems/rest.js';
 import * as port3d from '../systems/port3d.js';
+import * as globe from '../systems/globe.js';
 import { queuePlaneSprites, queueSprites } from '../systems/sprites.js';
 
 // Načíta JSON dáta, overí ich a načíta save (predvolené hodnoty berie z dát).
@@ -19,10 +20,12 @@ export default class Preload extends Phaser.Scene {
     this.bar = (v) => { bar.width = 600 * (this.span[0] + v * (this.span[1] - this.span[0])); };
     this.load.on('progress', this.bar);
     data.queueLoad(this);
+    globe.queueLoad(this);
   }
 
   create() {
     data.collect(this);
+    globe.collect(this);
     save.load({
       planes: data.get('planes'),
       flights: data.get('flights'),
@@ -37,6 +40,7 @@ export default class Preload extends Phaser.Scene {
     const go = async () => {
       this.span = [0.6, 1];
       await port3d.load(this.bar);   // keď 3D zlyhá, pokračuje sa na mapu
+      await globe.load();
       this.scene.start(...startTarget());
     };
     this.span = [0.1, 0.6];

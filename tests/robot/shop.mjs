@@ -1,25 +1,17 @@
 // Scenáre bez letu: palivo na mape, hangár, staré save a všetky hádanky.
 // Očakávané čísla sú napísané natvrdo, aby hra nekontrolovala samu seba.
 import { drive, readSave, until, waitScene } from './drive.mjs';
-import { PLAYERS, mapPin } from './play.mjs';
+import { PLAYERS, mapPin, coinText } from './play.mjs';
 import { OLD_SAVES, save5 } from './saves.mjs';
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-const coinText = (game) => game.run((R) => {
-  const t = R.scene().children.list.find((o) => o.type === 'Text' && o.depth === 101);
-  return t ? Number(t.text) : null;
-});
-
 // Dolet 2000 km, v nádrži 100 km: Londýn (cez 1200 km) chce natankovať.
 export const tankSave = (coins) => save5({ planes: { zelene: { capacity: 0, range: 4, engine: 0 } }, coins, fuel: 100 });
 
 export async function palivo(game, ctx) {
   ctx.to = 'lon';
   await waitScene(game, 'Map');
-  const pin = () => game.run((R) => {
-    const z = R.scene().zones.find((o) => o.d.id === 'lon');
-    return { state: z.state, drop: !!z.drop, scene: R.snap().scene };
-  });
+  const pin = async () => ({ ...(await mapPin(game, 'lon')), scene: (await game.snap()).scene });
   const tapTank = async () => {
     const t = await game.run((R) => { const c = R.mods.data.get('economy').fuel.tank; return { x: c.x, y: c.y }; });
     await game.tap(t.x, t.y);
@@ -38,7 +30,7 @@ export async function palivo(game, ctx) {
 
   await state('bez mincí', 0, 100, false);
   await tapPin();
-  ctx.check((await pin()).scene === 'Map', 'ťuk na špendlík s kvapkou nikam neodletí');
+  ctx.check(['Globe', 'Map'].includes((await pin()).scene), 'ťuk na špendlík s kvapkou nikam neodletí');
   await tapTank();
   await state('ťuk na nádrž bez mincí nič nezmení', 0, 100, false);
 

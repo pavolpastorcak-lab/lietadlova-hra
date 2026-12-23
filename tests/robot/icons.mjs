@@ -5,7 +5,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { drive, waitScene, until } from './drive.mjs';
-import { airportState, tapGlobe, PLAYERS } from './play.mjs';
+import { airportState, PLAYERS } from './play.mjs';
 import { save5 } from './saves.mjs';
 import { hangarStart, hangarSave } from './shop.mjs';
 
@@ -102,10 +102,6 @@ export async function ikony(game, ctx) {
   await waitScene(game, 'Map');
   await game.pause(1200);
   await shot('ikony-mapa');
-  await tapGlobe(game);
-  await game.pause(600);
-  await shot('ikony-mapa-svet');
-  await tapGlobe(game);
 
   // Jeden let do Londýna, snímka pri každej zmenenej scéne.
   ctx.to = 'lon';
@@ -154,8 +150,18 @@ export async function ikony(game, ctx) {
   ctx.check(after.coins.bg === rgb && after.turn.bg === rgb, `zmena farby v dátach: počítadlo a tlačidlo nad 3D (${after.coins.bg})`);
   await waitScene(game, 'Map');
   await game.pause(800);
-  const colors = await until(game, (R) => Object.keys(R.game.textures.list).some((k) => k.startsWith('ic_card_')), null, 'rámy na mape')
-    && await cardColors(game);
-  ctx.check(colors.length > 0 && colors.every((c) => c === NEW_BG), `zmena farby v dátach: rámy na mape (${colors.join(', ')})`);
+  const globeHud = await game.run(() => ['#globe .coins', '#globe .tank']
+    .map((sel) => getComputedStyle(document.querySelector(sel)).backgroundColor));
+  // Tlačidlo letiska má podklad nakreslený v plátne ikony.
+  const button = await game.run(() => {
+    const c = document.querySelector('#globe .airport canvas');
+    const p = c.getContext('2d').getImageData(Math.floor(c.width / 2), Math.floor(c.height * 0.24), 1, 1).data;
+    return `rgb(${p[0]}, ${p[1]}, ${p[2]})`;
+  });
+  ctx.check([...globeHud, button].every((c) => c === rgb), `zmena farby v dátach: počítadlo, nádrž a tlačidlo na glóbuse (${[...globeHud, button].join(' | ')})`);
   await shot('ikony-farba');
+  await game.run((R) => { R.scene().scene.start('Hangar'); });
+  const colors = await until(game, (R) => Object.keys(R.game.textures.list).some((k) => k.startsWith('ic_card_')), null, 'rámy v Phaseri')
+    && await cardColors(game);
+  ctx.check(colors.length > 0 && colors.every((c) => c === NEW_BG), `zmena farby v dátach: rámy v Phaseri (${colors.join(', ')})`);
 }

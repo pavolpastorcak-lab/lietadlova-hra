@@ -1,7 +1,8 @@
 // „Dieťa robí chyby": zlé ťuky, pustenie páky, dlaň počas ťahania a náhodné ťukanie (opakovateľné cez seed).
 // Každá chyba sa urobí raz (pred krokom hráča) a overí sa, že hra ju zniesla. Potom hráč scénu dohrá.
-import { airportState, leverHandle, mapPin, tapGlobe } from './play.mjs';
+import { airportState, leverHandle, mapPin } from './play.mjs';
 import { readSave, until } from './drive.mjs';
+import { freeSpot } from './globe.mjs';
 
 const near = (a, b, tol = 4) => Math.abs(a - b) <= tol;
 
@@ -50,24 +51,29 @@ async function dragWithPalm(game, x1, y1, x2, y2) {
 }
 
 const MISTAKES = {
-  async Map(game, { check, rng }, once) {
-    if (!once('Map')) return false;
+  async Globe(game, { check, rng }, once) {
+    if (once.done('Map')) return false;
+    if (!(await game.run((R) => R.scene().live))) return hold(game, once, 'Map');   // ešte sa stavia za oponou
+    once('Map');
     const before = await readSave(game);
     const here = await mapPin(game, before.location);
     await game.tap(here.x, here.y);
+    await game.pause(900);
     const locked = await game.run((R) => {
-      const s = R.scene(), cam = s.cameras.main;
-      const z = s.zones.find((o) => o.state === 'locked' && o.cx - cam.scrollX > 170 && o.cx - cam.scrollX < 1100
-        && o.cy - cam.scrollY > 170 && o.cy - cam.scrollY < 620);
-      return z ? { x: z.cx - cam.scrollX, y: z.cy - cam.scrollY, id: z.d.id } : null;
+      const s = R.scene(), k = 1280 / R.game.canvas.getBoundingClientRect().width;
+      const m = s.markers().find((o) => o.front && s.zones.find((z) => z.d.id === o.id).state === 'locked'
+        && o.x * k > 170 && o.x * k < 1100 && o.y * k > 170 && o.y * k < 620);
+      return m ? { x: m.x * k, y: m.y * k, id: m.id } : null;
     });
     if (locked) await game.tap(locked.x, locked.y);
-    await game.tap(1230, 400);   // more bez špendlíka
+    await game.pause(900);
+    const sea = await freeSpot(game);
+    if (sea) await game.tap(sea.x, sea.y);
     await game.pause(700);
     const s = await game.snap();
     const after = await readSave(game);
-    check(s.scene === 'Map' && !s.going && JSON.stringify(after) === JSON.stringify(before),
-      `mapa: ťuk na „si tu", zamknuté mesto (${locked ? locked.id : 'žiadne'}) a more nič neurobil`);
+    check(s.scene === 'Globe' && !s.going && !!sea && JSON.stringify(after) === JSON.stringify(before),
+      `glóbus: ťuk na „si tu", zamknuté mesto (${locked ? locked.id : 'žiadne'}) a prázdne miesto nič neurobil`);
     const t = await game.run((R) => R.mods.data.get('economy').fuel);
     await game.tap(t.tank.x, t.tank.y);
     await game.pause(1500);

@@ -16,6 +16,8 @@ import { prestavka, prestavkaRodic, restStore, parentStore, parentSave } from '.
 import { rozrobene, rozrobeneBez3d } from './pending.mjs';
 import { rozrobeneZahod } from './pendingIcon.mjs';
 import { OLD_SAVES, save5 } from './saves.mjs';
+import { globeSave, globus } from './globe.mjs';
+import { brokenServer, globusChyba } from './globeBroken.mjs';
 
 const home = save5();
 const inLondon = save5({ location: 'lon', fuel: 1500 });
@@ -26,7 +28,7 @@ export const SCENARIOS = [
   { name: 'nova-hra', weight: 25, save: null, run: trips.novaHra },
   { name: 'zahranicie-tam', weight: 35, save: inLondon, run: trips.zahranicieTam },
   { name: 'zahranicie-domov', weight: 35, save: inParis, run: trips.zahranicieDomov },
-  { name: 'mapa', weight: 45, save: trips.mapSave, run: trips.mapa },
+  { name: 'mapa', weight: 45, save: trips.mapSave, block: ['*vendor/three/*'], run: trips.mapa },   // plochá mapa (náhrada bez 3D)
   { name: 'chyby', weight: 60, save: trips.childSave, run: trips.chyby },
   { name: 'domov', weight: 25, save: home, run: trips.domov },
   { name: 'vianoce-ano', weight: 30, save: home, season: 'xmas', run: trips.vianoceAno },
@@ -44,10 +46,13 @@ export const SCENARIOS = [
   { name: 'prestavka-rodic', weight: 20, save: parentSave, store: parentStore, run: prestavkaRodic },
   { name: 'offline', weight: 50, save: home, sw: true, run: offline },
   { name: 'aktualizacia', weight: 75, save: home, sw: true, server: updateServer, run: aktualizacia },
-  { name: 'vlajky', weight: 20, save: home, run: vlajky },
+  { name: 'vlajky', weight: 20, save: home, block: ['*vendor/three/*'], run: vlajky },   // špendlíky plochej mapy
   { name: 'ikony', weight: 40, save: ikonySave, server: ikonyServer, run: ikony },
   { name: 'letisko', weight: 70, save: portSave, run: letisko },
   { name: 'letisko-mesta', weight: 120, save: placesSave, run: letiskoMesta },
+  { name: 'globus', weight: 55, save: globeSave, run: globus },
+  { name: 'globus-chyba', weight: 8, save: home, server: brokenServer('land'), run: globusChyba },
+  { name: 'globus-chyba-vzhlad', weight: 8, save: home, server: brokenServer('view'), run: globusChyba },
   { name: 'bez-3d', weight: 15, save: home, block: ['*vendor/three/*'], run: bez3d },
   { name: 'rozrobene', weight: 90, save: home, run: rozrobene },
   { name: 'rozrobene-zahod', weight: 80, save: home, run: rozrobeneZahod },

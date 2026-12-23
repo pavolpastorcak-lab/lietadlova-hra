@@ -106,7 +106,7 @@ async function routes(game, ctx, list) {
   await waitScene(game, 'Map');
   await game.run((R) => R.listen());
   for (const r of list) await route(game, ctx, r);
-  await game.run((R) => { R.scene().scene.start('Map'); });
+  await game.run((R, k) => { R.scene().scene.start(k); }, game.flat ? 'Map' : 'Globe');
   await waitScene(game, 'Map');
   await game.pause(800);
   const loops = await game.run((R) => R.mods.audio.activeLoops());

@@ -1,6 +1,6 @@
 // Offline pre prototyp. Vlastný rozsah (proto3d/) a vlastný názov cache, s hrou sa nijako nemieša.
 // Najprv sieť, potom cache: pri vývoji je vždy vidno novú verziu, v režime lietadlo sa berie uložená.
-const CACHE = 'proto3d-v4';
+const CACHE = 'proto3d-v5';
 const FILES = [
   './', './style.css', './src/main.js',
   '../data/port/day.json', '../data/port/game.json', '../data/port/layout.json', '../data/port/models.json', '../data/port/palette.json',

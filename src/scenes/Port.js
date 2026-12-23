@@ -4,11 +4,12 @@ import * as economy from '../systems/economy.js';
 import * as audio from '../systems/audio.js';
 import * as rest from '../systems/rest.js';
 import * as port3d from '../systems/port3d.js';
+import * as globe from '../systems/globe.js';
 import * as fx from '../ui/fx.js';
 import * as pending from '../systems/pending.js';
 import { resume as resumeFlight } from './airport/departure.js';
 
-// Domov: 3D letisko (src/three) pod vlastným plátnom. Ťuk na lietadlo → mapa, na hangár → Hangar,
+// Domov: 3D letisko (src/three) pod vlastným plátnom. Ťuk na lietadlo → glóbus (bez neho mapa), na hangár → Hangar,
 // na terminál → rozrobené odbavenie (vtedy je nad ním ikona), inak mapa; veža len poskočí. Kreslí sa zo slučky Phasera, takže naraz beží len jedna. Čísla: data/port/game.json.
 let greeted = false;              // hlas pri prvom otvorení po spustení
 
@@ -116,7 +117,7 @@ export default class Port extends Phaser.Scene {
     const { world } = this, z = this.cfg.zoom, h = world.hero;
     world.locked = true;
     world.rig.focus({ x: h.pos.x, y: 3, z: h.pos.z - h.cur.mid, dist: z.dist + h.cur.P.length * z.lengthK, pitch: z.pitch });
-    this.time.delayedCall(z.ms, () => fx.go(this, 'Map'));
+    this.time.delayedCall(z.ms, () => fx.go(this, globe.picker()));
   }
 
   openHangar() {
@@ -131,7 +132,7 @@ export default class Port extends Phaser.Scene {
     if (this.busy) return;
     this.busy = true;
     this.world.locked = true;
-    const next = this.rec ? resumeFlight(this.rec) : ['Map'];
+    const next = this.rec ? resumeFlight(this.rec) : [globe.picker()];
     this.time.delayedCall(this.cfg.terminalDelayMs, () => fx.go(this, ...next));
   }
 

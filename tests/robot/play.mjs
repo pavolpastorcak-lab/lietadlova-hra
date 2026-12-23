@@ -2,13 +2,29 @@
 // na čo čaká (vypíše sa, keď scéna prekročí strop času). Polohy sa čítajú z hry, neprepisujú sa z kódu.
 // ctx.to = špendlík, na ktorý sa ťuká.
 
-// Špendlík na otvorenej mape: poloha na obrazovke a stav (null = na tejto mape nie je).
+// Cieľ na výbere (glóbus alebo plochá mapa): poloha v herných súradniciach, stav a kvapka (null = nie je tu).
 export const mapPin = (game, id) => game.run((R, id) => {
   const s = R.scene();
+  if (s.sys.settings.key === 'Globe') {
+    if (!s.live) return null;
+    const m = s.markers().find((o) => o.id === id);
+    const r = R.game.canvas.getBoundingClientRect(), k = 1280 / r.width;
+    const drop = document.querySelector(`#globe .mark[data-id="${id}"] .drop`);
+    return { x: (m.x - r.left) * k, y: (m.y - r.top) * k, front: m.front, level: m.level,
+      state: s.zones.find((o) => o.d.id === id).state, drop: getComputedStyle(drop).display !== 'none' };
+  }
   const z = s.zones.find((o) => o.d.id === id);
   const cam = s.cameras.main;
-  return z ? { x: z.cx - cam.scrollX, y: z.cy - cam.scrollY, state: z.state } : null;
+  return z ? { x: z.cx - cam.scrollX, y: z.cy - cam.scrollY, state: z.state, drop: !!z.drop } : null;
 }, id);
+
+// Číslo na počítadle mincí na výbere cieľa (na glóbuse je to HTML, na mape text Phasera).
+export const coinText = (game) => game.run((R) => {
+  const s = R.scene();
+  if (s.sys.settings.key === 'Globe') return Number(document.querySelector('#globe .coins b').textContent);
+  const t = s.children.list.find((o) => o.type === 'Text' && o.depth === 101);
+  return t ? Number(t.text) : null;
+});
 
 export async function tapGlobe(game) {
   const g = await game.run((R) => { const c = R.mods.data.get('sprites').globe; return { x: c.x, y: c.y }; });
@@ -24,6 +40,45 @@ async function panTo(game, p) {
   const dx = Math.max(-560, Math.min(560, p.x - 640)), dy = Math.max(-360, Math.min(360, p.y - 400));
   await game.drag(640 + dx / 2, 400 + dy / 2, 640 - dx / 2, 400 - dy / 2);
   await game.pause(150);
+}
+
+// Miesto na glóbuse: stred plochy na ťuk (herné súradnice), či sa dá ťuknúť a kam treba točiť.
+export async function globePin(game, id) {
+  const pin = await mapPin(game, id);
+  if (!pin) return null;   // ešte sa stavia za oponou
+  const c = await game.run((R, id) => {
+    const s = R.scene(), c = s.steer;
+    const geo = R.mods.data.get('destinations').find((d) => d.id === id).geo;
+    return { s: c.s * (1280 / R.game.canvas.getBoundingClientRect().width), lat: c.view.lat,
+      dlon: ((((geo.lon - c.view.lon) % 360) + 540) % 360) - 180, dlat: geo.lat - c.view.lat };
+  }, id);
+  return { ...pin, ...c };
+}
+
+/** Potiahne glóbus o (dx, dy); pred pustením počká, aby sa neroztočil. */
+export async function turnGlobe(game, dx, dy) {
+  await game.down(640 - dx / 2, 400 - dy / 2);
+  for (let i = 1; i <= 6; i++) await game.move(640 - dx / 2 + (dx * i) / 6, 400 - dy / 2 + (dy * i) / 6);
+  await game.pause(250);
+  await game.up();
+  await game.pause(150);
+}
+
+/** Jeden krok k miestu: otočí k nemu, alebo naň ťukne (bodka v zhluku sa ťukom len priblíži). */
+export async function globeStep(game, id) {
+  const p = await globePin(game, id);
+  if (!p) { await game.pause(100); return 'glóbus sa otvára'; }
+  if (p.front && visible(p)) {
+    await game.tap(p.x, p.y);
+    await game.pause(1000);
+    return `odchod na letisko po ťuku na "${id}"`;
+  }
+  const limit = (v, max) => Math.max(-max, Math.min(max, v));
+  const rad = Math.PI / 180;
+  const dx = p.front ? 640 - p.x : -p.dlon * rad * p.s * Math.cos(p.lat * rad);
+  const dy = p.front ? 400 - p.y : p.dlat * rad * p.s;
+  await turnGlobe(game, limit(dx, 500), limit(dy, 300));
+  return `otočenie glóbusu k "${id}"`;
 }
 
 // Aktuálna stanica letiska a čo s ňou: posledná rozsvietená v poradí (budúce majú alfu 0,35).
@@ -94,6 +149,12 @@ export const PLAYERS = {
     if (at) await game.tap(at.x, at.y);
     await game.pause(400);
     return 'letisko: ťuk na lietadlo otvorí mapu';
+  },
+
+  async Globe(game, ctx) {
+    const p = await globePin(game, ctx.to);
+    if (p && p.state !== 'open') return `miesto "${ctx.to}" nie je otvorené (stav ${p.state})`;
+    return globeStep(game, ctx.to);
   },
 
   async Map(game, ctx) {

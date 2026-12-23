@@ -44,7 +44,7 @@ const setCity = (game, city) => game.run((R, c) => { R.mods.save.get().location 
 // Cez mapu na letisko mesta, tak ako po lete.
 async function visit(game, city) {
   await setCity(game, city);
-  await waitScene(game, 'Map');
+  if ((await game.snap()).scene !== 'Map') await waitScene(game, 'Map');   // po strate grafiky už stojí na plochej mape
   await game.pause(300);
   const b = await game.run((R) => { const c = R.mods.data.get('port/game').mapButton; return { x: c.x, y: c.y }; });
   await game.tap(b.x, b.y);

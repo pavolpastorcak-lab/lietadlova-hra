@@ -1,5 +1,7 @@
 // Meranie (?fps=1) a automatické zníženie kvality, keď tablet nestíha. Stupne a hranice sú v data/port/game.json.
 
+export const MIN_FRAME = 1000 / 75;   // letisko aj glóbus: na 120 Hz displeji každá druhá snímka (menej tepla)
+
 /** Ďalší stupeň, ktorý naozaj niečo zmení (strop rozlíšenia je maxRatio). Keď už niet nižšie, vráti i. */
 export function nextStep(steps, i, maxRatio) {
   const eff = (s) => `${Math.min(s.ratio, maxRatio)}/${!!s.lite}`;
@@ -30,18 +32,18 @@ export class Perf {
   /** Po otvorení letiska sa chvíľu nemeria (zavádza sa, opona). Dosiahnutý stupeň ostáva. */
   settle() { this.wait = this.cfg.settleMs; this.frames = this.sum = this.worst = this.slow = 0; }
 
-  /** ms = skutočný čas od poslednej snímky */
-  tick(ms) {
+  /** ms = skutočný čas od poslednej snímky; only = len merať a vypísať (glóbus), kvalitu letiska nemeniť */
+  tick(ms, only = false) {
     if (ms <= 0 || ms > 1000) return;
-    if (this.w.locked) return; // približovanie k lietadlu nerozhoduje
-    if (this.wait > 0) { this.wait -= ms; return; }
+    if (this.w.locked && !only) return; // približovanie k lietadlu nerozhoduje
+    if (this.wait > 0 && !only) { this.wait -= ms; return; }
     this.frames++; this.sum += ms; this.worst = Math.max(this.worst, ms);
     if (this.sum < 1000) return;
     const fps = this.frames * 1000 / this.sum; const { w } = this;
     this.low = Math.min(this.low, fps);
     // Pomalé sekundy po sebe → o stupeň nižšie. Späť sa nezvyšuje, aby obraz neblikal.
     this.slow = fps < this.cfg.fpsMin ? this.slow + 1 : 0;
-    if (this.slow >= this.cfg.slowSeconds && !this.fixed) {
+    if (this.slow >= this.cfg.slowSeconds && !this.fixed && !only) {
       const next = nextStep(this.cfg.steps, this.step, this.maxRatio);
       if (next !== this.step) { this.step = next; w.applyQuality(this.current); }
       this.slow = 0;

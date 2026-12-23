@@ -14,9 +14,7 @@ import { Builds } from './builds.js';
 import { Play } from './play.js';
 import { Flag } from './flag.js';
 import { Precip } from './precip.js';
-import { Perf } from './perf.js';
-
-const MIN_FRAME = 1000 / 75; // na 120 Hz displeji sa kreslí každá druhá snímka (menej tepla)
+import { Perf, MIN_FRAME } from './perf.js';
 
 /** Prekážky pre kameru: budovy letiska a rad mrakodrapov ako jeden blok, aby cez ne nepreletela. */
 export function solids(houses, place) {

@@ -1115,7 +1115,7 @@ Idú po jednej: **T1a → T1b → T2a → T2b → T2c → T0b**. Od T1b platí p
 
 **Nerobiť:** pamiatky miest (balík 5), glóbus (G1), skutočný deň a noc podľa času (neskôr), nové hlasy.
 
-## [ ] G1: 3D glóbus namiesto mapy
+## [x] G1: 3D glóbus namiesto mapy
 **Cieľ:** Po ťuknutí na lietadlo sa otvorí zemeguľa v štýle 3D letiska. Syn ju prstom otáča a približuje a ľahko trafí aj mestá blízko seba (Omán, Dubaj). Smer a rozhodnutia Paľa: `docs/PLAN-3D.md`, „Glóbus a medzipristátie".
 
 **Súbory:** nová scéna `src/scenes/Globe.js`, `src/three/globe/*`, `src/systems/port3d.js`, `data/globe/*.json` (vzhľad, medze, obrysy), `tools/` (prevod obrysov), prechody v `src/scenes/Port.js`, `sw.js`, testy, robot, docs. `src/scenes/Map.js` ostáva ako náhrada bez 3D. **Najprv plán architektovi.**
@@ -1143,7 +1143,15 @@ Idú po jednej: **T1a → T1b → T2a → T2b → T2c → T0b**. Od T1b platí p
 
 **Nesmie sa zmeniť:** pravidlá, ceny, dolet, save, výplata, letisko, prototyp `proto3d/` musí ďalej bežať.
 
-**Nerobiť:** trasa letu a potvrdenie (G2), medzipristátie (G3), deň a noc, nové destinácie, hranice a názvy štátov, nové hlasy.
+**Nerobiť:** trasa letu a potvrdenie (G2), medzipristátie (G3), deň a noc, nové destinácie, názvy a vyfarbenie štátov, nové hlasy.
+
+**Doplnok (Paľo 2026-12-23, po tom, čo videl glóbus): približné hranice štátov pri priblížení.** Zatiaľ neurobené, samostatný commit.
+- Dáta: `ne_50m_admin_0_boundary_lines_land.geojson` (Natural Earth, 0,76 MB, voľné dielo), stiahnuť mimo projektu; `tools/` z neho spraví zjednodušený súbor v `data/globe/` (do 60 kB), zjednodušenie podobné pobrežiu, aby čiary končili na brehu.
+- Čiary tesne nad pevninou, bez preblikávania, na odvrátenej strane skryté, najviac jedno vykreslenie navyše; rozpočet 22 vykreslení a 62 tis. trojuholníkov platí.
+- Pri celej guli žiadne, potom sa plynulo objavia; hranica a farba v `data/globe/view.json`. Pri otvorení nad mestom (zoom 1000) jemne viditeľné, pri najväčšom priblížení dobre čitateľné. Svetlá jemná čiara čitateľná na zelenej, piesku aj ľade, nesúperí s vlajkami, stavmi miest ani s budúcou trasou (G2); na hustom displeji viditeľná (prípadne tenký pás).
+- Sporné, neurčité a kontrolné línie sa nekreslia; Krym bez čiary medzi ním a Ukrajinou (overiť a vypísať, čo sa vynechalo).
+- Chýbajúci alebo pokazený súbor hraníc: glóbus funguje bez nich, chyba len v konzole.
+- Overenie: snímky `globus-hranice-*.png` (celá guľa, Bratislava, Slovensko so susedmi, Arábia, Ukrajina s Krymom), Node test (veľkosť, hranice Slovenska v dátach), celý robot a všetky testy.
 
 ## Odložené nápady
 - **Suveníry do zbierky** (namiesto albumu pohľadníc): originálny suvenír ako odmena za vzdialenú destináciu. Neskôr, treba kresby alebo Magnific.

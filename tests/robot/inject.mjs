@@ -31,6 +31,7 @@ export function pageSetup(cfg) {
     const STEP = 1000 / 60;
     const realTimeout = window.setTimeout.bind(window);
     const realNow = performance.now.bind(performance);
+    window.__realNow = realNow;   // pre merania výkonu
     let now = realNow();
     const epoch = Date.now() - now;
     const timers = new Map();   // id -> { at, fn, args, every }

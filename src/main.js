@@ -11,6 +11,7 @@ import Hangar from './scenes/Hangar.js';
 import Apron from './scenes/Apron.js';
 import Rest from './scenes/Rest.js';
 import Port from './scenes/Port.js';
+import Globe from './scenes/Globe.js';
 
 new Phaser.Game({
   type: Phaser.AUTO,
@@ -20,7 +21,7 @@ new Phaser.Game({
   backgroundColor: '#1d4f8a',
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   input: { activePointers: 1 },
-  scene: [Boot, Preload, MapScene, Airport, Takeoff, Flight, Touchdown, Landing, Payout, Hangar, Apron, Rest, Port],
+  scene: [Boot, Preload, MapScene, Airport, Takeoff, Flight, Touchdown, Landing, Payout, Hangar, Apron, Rest, Port, Globe],
 });
 
 if ('serviceWorker' in navigator) {

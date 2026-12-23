@@ -3,20 +3,20 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'n
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { drive, readSave, until, waitScene } from './drive.mjs';
-import { mapPin, tapGlobe } from './play.mjs';
+import { mapPin, turnGlobe, coinText } from './play.mjs';
 import { save5 } from './saves.mjs';
 
 const COINS = [1170, 70];
 const RUNNING = 5, PAUSED = 6;   // stavy scény v Phaseri
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// Výber cieľa (glóbus): či je otvorený kútik, či scéna beží a kam sa pozerá.
 const state = (game) => game.run((R) => {
-  const s = R.game.scene.getScene('Map');
+  const s = R.game.scene.getScene('Globe');
   return { page: !!document.getElementById('parent-page'), status: s.sys.settings.status,
-    scroll: [Math.round(s.cameras.main.scrollX), Math.round(s.cameras.main.scrollY)] };
+    look: [Math.round(s.steer.view.lon * 10), Math.round(s.steer.view.lat * 10)] };
 });
 const stored = (game) => game.run(() => localStorage.getItem('lietadla.save'));
-const coinText = (game) => game.run((R) => Number(R.scene().children.list.find((o) => o.type === 'Text' && o.depth === 101).text));
 export const exists = (game, selector) => until(game, (R, sel) => !!document.querySelector(sel), selector, `prvok ${selector}`);
 const message = (game, text) => until(game, (R, t) => {
   const el = document.querySelector('#backup-msg:not([data-videl])');
@@ -121,16 +121,13 @@ export async function kutik(game, ctx) {
     await game.pause(300);
     ctx.check((await state(game)).status === RUNNING, 'po „Späť do hry" mapa beží');
 
-    await tapGlobe(game);
-    await waitScene(game, 'Map');
     const pan = async (what, [x1, y1], [x2, y2]) => {
-      const a = (await state(game)).scroll;
-      await game.drag(x1, y1, x2, y2);
-      await game.pause(300);
-      const b = (await state(game)).scroll;
-      ctx.check(String(a) !== String(b), `${what}: kamera ${a} → ${b}`);
+      const a = (await state(game)).look;
+      await turnGlobe(game, x2 - x1, y2 - y1);
+      const b = (await state(game)).look;
+      ctx.check(String(a) !== String(b), `${what}: pohľad ${a} → ${b}`);
     };
-    await pan('posun mapy funguje', [900, 500], [600, 350]);
+    await pan('otáčanie glóbusu funguje', [900, 500], [600, 350]);
     await game.down(...COINS);
     await game.move(900, 260);
     await game.pause(3500);
@@ -138,18 +135,16 @@ export async function kutik(game, ctx) {
     await closed('posun začatý na minciach');
 
     await game.down(1120, 60);
-    await game.move(1150, 80);   // posun vnútri počítadla: mapa sa pohne, podržanie beží
+    await game.move(1150, 80);   // posun vnútri počítadla: podržanie beží
     await game.pause(3500);
     await exists(game, '#parent-page');
     s = await state(game);
     await game.move(700, 400);
     await game.up();
-    ctx.check(String((await state(game)).scroll) === String(s.scroll), 'po otvorení už prst mapou nehýbe');
+    ctx.check(String((await state(game)).look) === String(s.look), 'po otvorení už prst glóbusom nehýbe');
     await closePage(game);
     await pan('po zavretí vstup nie je zaseknutý', [600, 350], [900, 500]);
 
-    await tapGlobe(game);
-    await waitScene(game, 'Map');
     ctx.to = 'lon';
     await drive(game, ctx, { to: 'Airport' });
     await game.pause(500);

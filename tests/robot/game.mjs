@@ -250,6 +250,7 @@ export async function openGame(browser, { url, own = true, seed, speed, save, se
   await navigate(query);
 
   return {
+    flat: block.some((b) => b.includes('three')),   // bez 3D sa cieľ vyberá na plochej mape
     problems, warnings, responses, run, snap, pause, down, move, up, palm, palmUp, goto, cutNetwork,
     reloadBy, tapElement, dragSlider, downloadsTo, chooseFile,
     get touching() { return fingers.has(1); },

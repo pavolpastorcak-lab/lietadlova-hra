@@ -1,0 +1,37 @@
+{
+  "colors": {
+    "space": "#1e2a40", "stars": "#dbe7ff", "atmosphere": "#bfe8ff",
+    "sea": "#4fb9e6",
+    "land": ["#8fd16a", "#86ca62", "#99d874"],
+    "forest": ["#6fbf5c", "#7dc866", "#64b257"],
+    "desert": ["#f1dfac", "#ecd596", "#f4e4b6"],
+    "rock": ["#b3bfa6", "#a6b39a", "#c3ccb8"],
+    "ice": ["#f7fbff", "#e8f2fb", "#ffffff"]
+  },
+  "light": { "sun": "#fff1d2", "sunI": 1.9, "sky": "#d6eeff", "ground": "#8ba3c4", "hemiI": 1.5 },
+  "mesh": { "cell": 3, "seaDetail": 19, "lift": 0.004 },
+  "stars": 260,
+  "atmosphere": { "size": 1.055, "strength": 0.75 },
+  "ice": { "north": 70, "south": -62, "ragged": 4 },
+  "areas": [
+    [-42, 72, 30, 14, "ice"],
+    [10, 23, 30, 9, "desert"], [-6, 24, 13, 9, "desert"], [28, 21, 13, 10, "desert"],
+    [48, 23, 15, 10, "desert"], [56, 30, 9, 6, "desert"], [62, 42, 12, 6, "desert"],
+    [102, 42, 17, 5, "desert"], [84, 40, 11, 4, "desert"], [71, 27, 5, 4, "desert"],
+    [20, -22, 8, 8, "desert"], [134, -25, 17, 9, "desert"], [-112, 33, 8, 7, "desert"],
+    [-69, -24, 3, 9, "desert"], [-68, -44, 5, 8, "desert"],
+    [10, 46.5, 5, 1.5, "rock"], [44, 42.8, 5, 1.5, "rock"], [85, 31, 16, 5, "rock"],
+    [88, 48, 8, 3, "rock"], [-110, 45, 6, 12, "rock"], [-71, -18, 3, 16, "rock"],
+    [-70, -38, 2, 12, "rock"], [49, 33, 6, 3, "rock"], [72, 37, 6, 3, "rock"],
+    [95, 60, 45, 8, "forest"], [30, 62, 14, 6, "forest"], [-95, 54, 35, 7, "forest"],
+    [-62, -5, 14, 9, "forest"], [22, 0, 11, 7, "forest"], [105, 2, 18, 9, "forest"]
+  ],
+  "zoom": { "globe": 340, "open": 1350, "max": 2400, "double": 2, "cluster": 1.8 },
+  "limits": { "margin": 15, "latCap": [-10, 70], "returnMs": 1500, "returnRate": 2.5 },
+  "control": { "friction": 4, "maxSpin": 3, "doubleTapMs": 450, "doubleTapPx": 70, "flyMs": 600, "minCos": 0.35 },
+  "markers": {
+    "minPx": 48, "hys": 8, "limb": 0.2, "limbTap": 0.34,
+    "big": [55, 130, 36], "small": [38, 58, 36], "dot": 72, "farScale": 0.6
+  },
+  "plane": { "length": 92, "below": 66, "pitch": 0.95, "heading": 2.55 }
+}
