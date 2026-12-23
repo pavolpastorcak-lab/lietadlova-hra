@@ -15,10 +15,10 @@ import { save5 } from './saves.mjs';
 export const atStop = (over = {}, trip = {}) => ({ ...save5({ location: 'ath', coins: 40, owned: ['zelene', 'cervene'],
   planes: { zelene: { capacity: 0, range: 3, engine: 0 }, cervene: { capacity: 0, range: 0, engine: 0 } }, ...over }),
 saveVersion: 6, trip: { route: ['bts', 'ath', 'cai'], at: 1, plane: 'zelene', passengers: 4, smiles: 0, ...trip }, due: null });
-const close = async (game, save) => { await game.goto({ stoj: '1' }, save); };
+export const close = async (game, save) => { await game.goto({ stoj: '1' }, save); };
 const gist = ({ coins, fuel, location, trip, due }) => ({ coins, fuel, location, trip, due });
 // Prvých 90 % letu sa preskočí: tu ide o zavretie hry, celé lety hrajú cesta-1 a cesta-2.
-const short = (game) => {
+export const short = (game) => {
   let done = false;
   return async (scene) => {
     if (scene === 'Flight' && !done) { done = true; await game.run((R) => { const s = R.scene(); s.elapsed = Math.max(s.elapsed, s.flight.durationSec * 0.9); }); }
@@ -26,7 +26,7 @@ const short = (game) => {
   };
 };
 // Spustí scénu tak, ako keby sa hra vrátila na jej začiatok.
-const restart = (game, key, args) => game.run((R, a) => { R.scene().scene.start(a.key, a.args); }, { key, args });
+export const restart = (game, key, args) => game.run((R, a) => { R.scene().scene.start(a.key, a.args); }, { key, args });
 
 export async function cestaZavretie(game, ctx) {
   const { check } = ctx;

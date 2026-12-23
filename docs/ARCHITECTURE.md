@@ -53,7 +53,7 @@ src/
     input.js          # jediný input modul (1 pointer, ťuk + ťahanie)
     save.js           # localStorage, saveVersion, migrácie
     economy.js        # výpočet výplaty a cien
-    trip.js           # cesta so zastávkami a nevyplatený úsek; tripData.js = kontrola ich záznamu v save, pozri časť 13
+    trip.js           # cesta so zastávkami a nevyplatený let (dlh); tripData.js = kontrola ich záznamu v save, pozri časť 13
     weather.js        # jediné miesto, ktoré rozhoduje o počasí v meste (at, landVoice, flightLevels)
     audio.js          # hlas podľa voice.json (fetch + WebAudio, chýbajúci mp3 = ticho); postup nahrávania: docs/AUDIO.md
     data.js           # načítanie a validácia JSON
@@ -275,9 +275,10 @@ Stupeň `byKm` má aj `time` (`day` | `dusk` | `night`, bez poľa = `day`): `rou
   - `trip` = `{ route: [štart, …zastávky, cieľ], at, plane, passengers, smiles }` alebo null; lietadlo stojí v `route[at]`, `smiles` = úsmevy z odbavenia, ktoré sa ešte nevyplatili.
   - `due` = `{ from, to, passengers, smiles, stars }` alebo null: odlietaný úsek, ktorý ešte nie je vyplatený.
   - `tripData.js` ich kontroluje pri každom načítaní aj obnove zálohy; pokazený záznam je null, zvyšok postupu ostane.
-- **Priebeh:** glóbus `begin(trasa)` → odbavenie (`pending.route`) → `Takeoff`: `trip.depart` zapíše cestu → `Landing`: `trip.land` posunie `at`, uberie palivo a zapíše `due` → `Payout`: `trip.settle` vyplatí a zmaže `due`, až potom štatistika a počítadlo prestávky → letisko zastávky, po poslednom úseku hangár. `land` aj `settle` znesú opakovanie. Argumenty úseku nesú `trip: true`; priamy let ide pôvodnou cestou bez zmeny.
-- **Nevyplatený úsek má prednosť:** `Port`, `Globe`, `Map` aj `Airport` pri `due` prejdú do `Payout`, takže sa nový let nezačne. **Nová scéna, z ktorej sa dá odletieť, to potrebuje tiež.**
+- **Priebeh:** glóbus `begin(trasa)` → odbavenie (`pending.route`) → `Takeoff`: `trip.depart` zapíše cestu → `Landing`: `trip.land` posunie `at`, uberie palivo a zapíše `due` → `Payout`: `trip.settle` vyplatí a zmaže `due`, až potom štatistika a počítadlo prestávky → letisko zastávky, po poslednom úseku hangár. `land` aj `settle` znesú opakovanie. Argumenty úseku nesú `trip: true`.
+- **Priamy let (Z2)** platí rovnako, len bez záznamu `trip`: `Landing` → `trip.land` (poloha, palivo, `due` a zahodenie cesty s inou polohou jedným zápisom) → `Payout` → `trip.settle` → hangár. Domov alebo zavretie hry na pristátí teda výplatu nestratí, bonus za kvíz je len pri normálnom dohraní. Dlh vznikne, len keď `from` sedí s polohou v save a záznam prejde `cleanDue`; inak `land` nič nezapíše. `Payout` podľa argumentov bez platnej trasy (`trip.isFlight`, skúška z URL) platí priamo z nich, inak len z `due`, takže druhý vstup nič nepridá.
+- **Nevyplatený let (úsek aj priamy) má prednosť:** `Port`, `Globe`, `Map` aj `Airport` pri `due` prejdú do `Payout`, takže sa nový let nezačne. **Nová scéna, z ktorej sa dá odletieť, to potrebuje tiež.**
 - **Na zastávke:** `scenes/port/trip.js` a `ui/tripButton.js` (HTML nad 3D, bez vykreslenia navyše): natankovať → letíme ďalej, vedľa vlajka ďalšieho mesta. Rozmery a hlasy: `data/port/game.json` → `hud.trip`. Bez 3D to isté na plochej mape (`scenes/map/trip.js`); tam sa nové cesty so zastávkou neponúkajú.
 - **Palivo zadarmo:** keď všetky mince nestačia na najbližší úsek, `economy.refuel(plane, trip.need())` doplní nádrž presne na jeho km a mince nechá. Platí pre tlačidlo aj nádrž na glóbuse a mape, len počas cesty.
 - **Koniec cesty:** potvrdený iný cieľ alebo let iným lietadlom (samotné prepnutie lietadla ju len pozastaví). Cieľ cesty alebo najbližšia zastávka na glóbuse v nej pokračuje. Keď poloha nesedí s `route[at]`, cesta sa zahodí.
-- **Kontroly:** `tests/trip.test.mjs` (trasy proti hrubej sile, zápisy, prerušenia, migrácia, záloha, priame lety), `tests/route.test.mjs` (všetky ponúkané cesty na obrazovke mimo HUD), robot `cesta-*`.
+- **Kontroly:** `tests/trip.test.mjs` (trasy proti hrubej sile, zápisy, prerušenia, migrácia, záloha, priame lety), robot `priamy-*` (domov a zavretie hry na pristátí), `tests/route.test.mjs` (všetky ponúkané cesty na obrazovke mimo HUD), robot `cesta-*`.

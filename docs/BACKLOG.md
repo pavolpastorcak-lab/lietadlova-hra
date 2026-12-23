@@ -1208,7 +1208,7 @@ Idú po jednej: **T1a → T1b → T2a → T2b → T2c → T0b**. Od T1b platí p
 
 **Nerobiť:** dĺžka a rýchlosť letu, deň a noc, nové destinácie, ručný výber zastávky.
 
-## [ ] Z2: Výplata priameho letu sa nestratí
+## [x] Z2: Výplata priameho letu sa nestratí (hotovo, v66)
 **Problém** (zistené pri G3, bolo tak aj predtým): `Landing` pri vstupe zapíše polohu a uberie palivo, ale mince sa zapíšu až v `Payout`. Keď dieťa na pristátí ťukne na domov alebo sa hra zavrie, mince, hviezdičky aj let v štatistike sú preč. Paľo opravu schválil 2026-12-23, model Sonnet.
 
 **Riešenie (schválené architektom):** priamy let ide tou istou cestou ako úsek cesty v `src/systems/trip.js`: pristátie jedným zápisom zmení polohu, palivo a založí `due`, výplata ho cez `settle` vyplatí práve raz. Tvar `due`, kontrola `cleanDue` a `SAVE_VERSION` 6 sa nemenia. Rozletená cesta s inou polohou sa zahodí v tom istom zápise ako pristátie (dnes `moved()`).

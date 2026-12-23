@@ -1,11 +1,13 @@
-// Cesta so zastávkami (G3). Záznam je priamo v lietadla.save (tvar a kontrola: tripData.js), aby sa poloha, palivo,
-// mince a postup menili vždy jedným zápisom: hra sa smie zavrieť kedykoľvek, nič sa nestratí ani nezdvojí.
+// Cesta so zastávkami (G3) a dlh za každý let. Záznam je priamo v lietadla.save (tvar a kontrola: tripData.js), aby sa
+// poloha, palivo, mince a postup menili vždy jedným zápisom: hra sa smie zavrieť kedykoľvek, nič sa nestratí ani nezdvojí.
 //  depart (vzlet z prvého mesta) → land (pristátie: posun a dlh `due`) → settle (výplata) → … → posledné land cestu zruší.
+// Priamy let ide rovnako: land založí dlh, settle ho vyplatí (bez záznamu cesty).
 // Overuje tests/trip.test.mjs.
 import * as data from './data.js';
 import * as save from './save.js';
 import * as economy from './economy.js';
 import * as routes from './routes.js';
+import { cleanDue } from './tripData.js';
 
 const planeOf = (id) => data.get('planes').find((p) => p.id === id);
 
@@ -76,24 +78,33 @@ export function depart(args) {
   return { ...rest, passengers, smiles, trip: true };
 }
 
-/** Pristátie úseku: poloha, palivo, postup aj dlh jedným zápisom. Opakované volanie nič neurobí a vráti false. */
-export function land({ from, to, smiles = 0, stars = 0 }) {
+/** Pomenúvajú argumenty scény skutočný let? Bez toho (skúška z URL) sa neplatí z dlhu. */
+export const isFlight = ({ from, to }) => !!data.destination(from) && !!data.destination(to) && from !== to;
+
+/** Pristátie úseku cesty (`trip`) aj priameho letu: poloha, palivo, postup a dlh jedným zápisom. Opakované volanie
+ *  alebo let, ktorý nesedí s polohou v save, nič nezapíše a vráti false. */
+export function land({ from, to, trip: onTrip, passengers, smiles = 0, stars = 0 }) {
   const s = save.get(), t = s.trip;
-  if (s.due || !t || s.location !== from || t.route[t.at] !== from || t.route[t.at + 1] !== to) return false;
-  s.due = { from, to, passengers: t.passengers, smiles, stars };
-  s.trip = t.at + 2 === t.route.length ? null : { ...t, at: t.at + 1, smiles: 0 };   // úsmevy z letiska sú už v dlhu
+  if (s.due || s.location !== from) return false;
+  if (onTrip) {
+    if (!t || t.route[t.at] !== from || t.route[t.at + 1] !== to) return false;
+    s.due = { from, to, passengers: t.passengers, smiles, stars };
+    s.trip = t.at + 2 === t.route.length ? null : { ...t, at: t.at + 1, smiles: 0 };   // úsmevy z letiska sú už v dlhu
+  } else {
+    if (!isFlight({ from, to })) return false;
+    // Ta istá kontrola ako pri načítaní: nezaloží sa dlh, ktorý by sa po otvorení hry zahodil.
+    const due = cleanDue({ from, to, passengers, smiles, stars }, { location: to },
+      { planes: data.get('planes'), economy: data.get('economy'), destinations: data.get('destinations') });
+    if (!due) return false;
+    s.due = due;
+    if (t && t.route[t.at] !== to) s.trip = null;   // rozletená cesta nesmie ostať s inou polohou
+  }
   s.location = to;
   economy.consumeFuel(from, to);   // zapíše celý save
   return true;
 }
 
-/** Po priamom lete: cesta nesmie ostať s inou polohou. */
-export function moved() {
-  const s = save.get();
-  if (s.trip && s.trip.route[s.trip.at] !== s.location) drop();
-}
-
-/** Odlietaný a nevyplatený úsek alebo null. Kým existuje, nový let sa nezačne: vstupy hry ho najprv vyplatia. */
+/** Odlietaný a nevyplatený let (úsek) alebo null. Kým existuje, nový let sa nezačne: vstupy hry ho najprv vyplatia. */
 export const due = () => save.get().due;
 
 /** Vyplatí úsek: mince, rekord aj zmazanie dlhu jedným zápisom. Vráti { from, to, stars, pay } alebo null (už vyplatené). */

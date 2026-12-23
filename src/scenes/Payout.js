@@ -17,7 +17,7 @@ import { homeScene } from '../systems/port3d.js';
 // Výplata: kôpka za cestujúcich (základ) a kôpka prepitného. Ťuk = mince do počítadla.
 // Mince sa uložia hneď pri vstupe (nič sa nestratí ani pri odchode cez domov),
 // ťuk na kôpku len zobrazí pripočítanie. Po zozbieraní oboch → Hangar, na zastávke cesty → letisko.
-// Úsek cesty sa platí zo save (trip.due), nie z argumentov: sem vedie aj hra otvorená po zavretí pred výplatou.
+// Let sa platí zo save (trip.due), nie z argumentov: sem vedie aj domov či zavretie hry pred výplatou.
 export default class Payout extends Phaser.Scene {
   constructor() { super('Payout'); }
 
@@ -26,7 +26,7 @@ export default class Payout extends Phaser.Scene {
     audio.init(data.get('voice'));
     audio.preload(['sfx_coins']);
     const before = save.get().coins, due = trip.due(), a = args || {};
-    const { pay, flown } = due || a.trip ? this.leg(due, a) : this.direct(a);
+    const { pay, flown } = due || trip.isFlight(a) ? this.settle(due, a) : this.direct(a);
     if (flown) { stats.addFlight(Date.now()); rest.flight(Date.now()); }   // prehľad pre rodiča a počítadlo prestávky
 
     const input = createInput(this);
@@ -70,7 +70,7 @@ export default class Payout extends Phaser.Scene {
     });
   }
 
-  // Priamy let: mince a rekord podľa argumentov scény.
+  // Scéna otvorená bez platného letu (skúška z URL): mince a rekord podľa argumentov.
   direct({ from, to, passengers = 0, smiles = 0, stars = 0, quizFirstTry = false }) {
     const f = to ? routes.flight(from, to) : null;
     const pay = economy.payout(passengers, smiles, stars, f && f.payMult, quizFirstTry);
@@ -79,8 +79,8 @@ export default class Payout extends Phaser.Scene {
     return { pay, flown: !!f };
   }
 
-  // Úsek cesty: dlh sa vyplatí práve raz, druhý vstup do scény nedá nič.
-  leg(due, { to, quizFirstTry = false }) {
+  // Let (priamy aj úsek cesty): dlh sa vyplatí práve raz, druhý vstup do scény nedá nič.
+  settle(due, { to, quizFirstTry = false }) {
     const paid = trip.settle(quizFirstTry && !!due && to === due.to);
     return { pay: paid ? paid.pay : { base: 0, tip: 0, total: 0 }, flown: !!paid };
   }

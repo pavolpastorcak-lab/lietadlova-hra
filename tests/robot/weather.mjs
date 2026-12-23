@@ -106,6 +106,8 @@ async function routes(game, ctx, list) {
   await waitScene(game, 'Map');
   await game.run((R) => R.listen());
   for (const r of list) await route(game, ctx, r);
+  // Vzlety skočené rovno do scény končia na pristátí: nevyplatený let by namiesto mapy otvoril výplatu (Z2).
+  await game.run((R) => { R.mods.save.get().due = null; R.mods.save.save(); });
   await game.run((R, k) => { R.scene().scene.start(k); }, game.flat ? 'Map' : 'Globe');
   await waitScene(game, 'Map');
   await game.pause(800);

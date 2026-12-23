@@ -1,7 +1,5 @@
 import { createInput } from '../systems/input.js';
 import * as data from '../systems/data.js';
-import * as save from '../systems/save.js';
-import * as economy from '../systems/economy.js';
 import * as audio from '../systems/audio.js';
 import * as trip from '../systems/trip.js';
 import { addHome } from '../ui/home.js';
@@ -23,8 +21,7 @@ export default class Landing extends Phaser.Scene {
 
   create(args) {
     const dest = data.destination(args && args.to);
-    if (args && args.trip) trip.land(args);   // úsek cesty so zastávkami: poloha, palivo a dlh jedným zápisom
-    else if (dest) { economy.consumeFuel(save.get().location, dest.id); save.get().location = dest.id; save.save(); trip.moved(); }   // lietadlo pristálo: odtiaľto sa letí ďalej
+    if (args) trip.land(args);   // lietadlo pristálo: poloha, palivo a dlh za let jedným zápisom (vyplatí ho Payout)
     const wx = weather.at(dest && dest.id);   // rovnaké počasie a čas dňa ako pristátie
     const time = daytime.timeOf(args && args.from, args && args.to);   // čas trasy (R2d): len pozadie a závoj
     if (wx === 'sun' && time !== 'night') this.sunny(time);

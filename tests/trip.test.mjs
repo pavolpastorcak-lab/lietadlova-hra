@@ -32,7 +32,6 @@ const reload = () => { save.lockWrites(false); save.load(all); };   // hra sa za
 // Zelené lietadlo s doletom 2 600 km: Maskat cez Tbilisi, Salála cez Tbilisi a Dubaj.
 const far = (over = {}) => save5({ coins: 500, fuel: 2600, planes: { zelene: { capacity: 1, range: 5, engine: 0 } }, ...over });
 const MCT = ['bts', 'tbs', 'mct'], SLL = ['bts', 'tbs', 'dxb', 'sll'];
-const flight = (over = {}) => ({ smiles: 0, stars: 3, ...over });
 
 // 1) Trasy: všetky dvojice miest a všetky dolety proti hrubej sile (zastávky a km, nie presná trasa pri zhode).
 function brute(from, to, range, max) {
@@ -181,9 +180,8 @@ start(stop());
 trip.drop();
 assert.equal(disk().trip, null);
 start(stop());
-save.get().location = 'lon';
-trip.moved();
-assert.equal(disk().trip, null, 'priamy let inam: cesta s inou polohou neostane');
+assert.equal(trip.land({ from: 'tbs', to: 'lon', passengers: 6 }), true);
+assert.deepEqual([writes, disk().location, disk().trip, disk().due.to], [1, 'lon', null, 'lon'], 'priamy let inam: cesta s inou polohou padne v tom istom zápise');
 start(stop());
 save.get().location = 'lon';
 assert.equal(trip.current(), null);
@@ -248,16 +246,43 @@ assert.equal(store.get(KEY), played);
 reload();
 assert.deepEqual([trip.due(), trip.current()], [null, null]);
 
-// 11) Priame lety: depart nič nezapíše a palivo aj výplata sú tie isté čísla ako vo verzii 64.
-start(far());
+// 11) Priame lety: depart nič nezapíše, pristátie založí dlh jedným zápisom a vyplatí sa práve raz. Čísla ako vo v64.
+start(far({ coins: 60 }));
 const direct = { from: 'bts', to: 'lon', passengers: 6, smiles: 9 };
 assert.equal(trip.depart(direct), direct);
 assert.equal(writes, 0);
-assert.equal(trip.land({ ...direct, ...flight() }), false);
-economy.consumeFuel('bts', 'lon');
-assert.deepEqual([disk().fuel, disk().trip, disk().due], [2600 - 1320, null, null]);
-assert.deepEqual([economy.payout(6, 9, 3, routes.flight('bts', 'lon').payMult, true), economy.payout(4, 0, 0, routes.flight('bts', 'zur').payMult)],
-  [{ base: 36, tip: 17, total: 53 }, { base: 20, tip: 0, total: 20 }]);
+const down = { ...direct, stars: 3 }, owed = { from: 'bts', to: 'lon', passengers: 6, smiles: 9, stars: 3 };
+assert.equal(trip.land(down), true);
+assert.equal(writes, 1, 'pristátie je jeden zápis');
+assert.deepEqual([disk().location, disk().fuel, disk().coins, disk().trip, disk().due], ['lon', 2600 - 1320, 60, null, owed]);
+let landedDisk = store.get(KEY);
+reload();   // zavretie hry alebo domov na pristátí: dlh po otvorení ostáva
+assert.deepEqual(trip.due(), owed);
+assert.equal(trip.land(down), false);
+assert.equal(store.get(KEY), landedDisk, 'druhé pristátie toho istého letu nič nezmenilo');
+writes = 0;
+assert.deepEqual(trip.settle(true).pay, { base: 36, tip: 17, total: 53 });
+assert.deepEqual([writes, disk().coins, disk().due, disk().bestStars['bts-lon']], [1, 113, null, 3]);
+assert.equal(trip.settle(true), null);
+reload();
+writes = 0;
+assert.equal(trip.land(down), false, 'po výplate ten istý let dlh znova nezaloží');
+assert.equal(writes, 0);
+assert.deepEqual(economy.payout(4, 0, 0, routes.flight('bts', 'zur').payMult), { base: 20, tip: 0, total: 20 });
+// Let, ktorý nesedí s polohou alebo by po načítaní o dlh prišiel, a skúška z URL: nezapíše sa nič a nespadne to.
+for (const bad of [{ ...down, from: 'par' }, { ...down, to: 'bts' }, { ...down, to: 'xxx' }, { ...down, to: undefined }, { ...down, from: undefined },
+  { ...down, passengers: undefined }, { ...down, passengers: 999 }, { ...down, smiles: 1e6 }, { ...down, stars: 1e6 }, {}]) {
+  start(far());
+  assert.equal(trip.land(bad), false, JSON.stringify(bad));
+  assert.deepEqual([writes, disk().location, disk().fuel, disk().due], [0, 'bts', 2600, null], JSON.stringify(bad));
+}
+assert.deepEqual([trip.isFlight(down), trip.isFlight({ to: 'lon' }), trip.isFlight({}), trip.isFlight({ from: 'lon', to: 'lon' })], [true, false, false, false]);
+// Nevyplatený dlh neprepíše ani ďalší let.
+start(far());
+trip.land(down);
+landedDisk = store.get(KEY);
+assert.equal(trip.land({ from: 'lon', to: 'par', passengers: 6 }), false);
+assert.equal(store.get(KEY), landedDisk);
 start(far({ coins: 10, fuel: 100 }));
 assert.deepEqual([economy.refuel(economy.activePlane()), disk().coins, disk().fuel], [{ coins: 10, km: 500 }, 0, 600]);
 

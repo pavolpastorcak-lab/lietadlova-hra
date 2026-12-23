@@ -23,6 +23,7 @@ import { globusTrasa, globusTrasaNavrat } from './globeRoute.mjs';
 import { farSave, globusTrasaVzhlad } from './globeRouteLook.mjs';
 import * as stops from './stops.mjs';
 import * as breaks from './stopsBreaks.mjs';
+import { priamyZem, priamyBez3d, directSave, directStore } from './direct.mjs';
 import { cestaVzhlad, lookSave } from './stopsLook.mjs';
 
 const home = save5();
@@ -70,6 +71,8 @@ export const SCENARIOS = [
   { name: 'cesta-prestavka', weight: 45, save: breaks.groundSave, store: restStore, run: breaks.cestaPrestavka },
   { name: 'cesta-bez3d', weight: 50, save: breaks.flatSave, block: ['*vendor/three/*'], run: breaks.cestaBez3d },
   { name: 'cesta-vzhlad', weight: 35, save: lookSave, run: cestaVzhlad },
+  { name: 'priamy-zem', weight: 45, save: directSave, store: directStore, run: priamyZem },
+  { name: 'priamy-bez3d', weight: 45, save: directSave, store: directStore, block: ['*vendor/three/*'], run: priamyBez3d },
   { name: 'globus-chyba-hranice', weight: 8, save: home, server: brokenServer('borders'), run: globusBezHranic },
   { name: 'globus-chyba', weight: 8, save: home, server: brokenServer('land'), run: globusChyba },
   { name: 'globus-chyba-vzhlad', weight: 8, save: home, server: brokenServer('view'), run: globusChyba },
