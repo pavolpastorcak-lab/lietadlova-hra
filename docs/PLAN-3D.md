@@ -21,7 +21,7 @@ Bez zmeny sa prenesú pravidlá, dáta (26 miest, ceny, trasy), save, ekonomika 
 
 ## Balík 2 v 3D (SCHVÁLENÝ, Paľo 2026-12-22)
 **Odpovede Paľa:** letisko prvé; v cudzine letisko daného mesta (vlajka, iné okolie, lietadlo na ňom vždy stojí); strop 1000 kreditov; zverejniť až s celým balíkom 2, ostrá hra je dovtedy v51.
-Poradie: **D1a ✔ → D1c ✔ → test na tablete ✔ → D2a ✔ → D2b ✔ → D1b ✔ → G1 ✔ → G2 ✔ → G3 → D3 → D4 → D5.** (G1 až G3 pridal Paľo 2026-12-23.) Nahradí balík 2 a časť balíka 3 nižšie. Hra ostáva hrateľná po každej úlohe, pravidlá, ceny, save a výplata sa nemenia.
+Poradie: **D1a ✔ → D1c ✔ → test na tablete ✔ → D2a ✔ → D2b ✔ → D1b ✔ → G1 ✔ → G2 ✔ → G3 ✔ → D3 → D4 → D5.** (G1 až G3 pridal Paľo 2026-12-23.) Nahradí balík 2 a časť balíka 3 nižšie. Hra ostáva hrateľná po každej úlohe, pravidlá, ceny, save a výplata sa nemenia.
 
 | # | Úloha | Čo syn uvidí | Veľkosť |
 |---|---|---|---|
