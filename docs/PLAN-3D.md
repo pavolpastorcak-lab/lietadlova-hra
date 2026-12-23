@@ -37,6 +37,17 @@ Poradie: **D1a ✔ → D1c ✔ → test na tablete ✔ → D2a ✔ → D2b ✔ �
 | G2 | **Trasa a potvrdenie:** ťuk na mesto nakreslí oblúk letu, veľké tlačidlo ho potvrdí. | Vidí, kam poletí, a môže si to rozmyslieť. | S |
 | G3 | **Medzipristátie:** na ďaleké mesto hra navrhne zastávku na dotankovanie. | Doletí aj ďalej, než má dolet. | M |
 
+### Nové odbavenie D3 až D5 (rozhodol Paľo 2026-12-23)
+- **Pohľad:** kamera šikmo zhora, zblízka na aktuálnu stanicu, k ďalšej sa posunie sama. Prstom sa neovláda.
+- **Cestujúci:** hračkárske figúrky (väčšia hlava, oblé telo, jednoduchá tvár s úsmevom), pri každom lete iní.
+- **Viditeľnosť:** aj na testovacej adrese ostáva staré odbavenie, kým nie je hotové D5. Nová hala sa dovtedy otvorí len odkazom `?hala=1`.
+- **Röntgen (D4):** na veľkej obrazovke farebné obrysy vecí poukladané cez seba, syn ich prstom odsúva a čo do lietadla nepatrí, potiahne do koša.
+  - **Náročnosť rastie podľa počtu letov** („syn je celkom šikovný"), so stropom v dátach.
+  - **Poistka:** keď vec dlhšie nenájde alebo sa viackrát pomýli, ukáže sa tlačidlo pomoci; po ťuku hra zakrúžkuje, čo treba odstrániť. Pomoc nič neberie.
+  - **Striedanie:** asi 20 druhov vecí; niekedy je kufor v poriadku a pustí sa zeleným tlačidlom (asi 2 hlasy); občas treba nájsť stratenú vec podľa obrázka (asi 6 až 10 hlasov). Spolu asi 85 kreditov, len po slovensky.
+- **Nástup (D5):** vonku na 3D letisku mesta, s vlajkou a počasím, syn pritiahne schody. Schody majú všetky lietadlá, rukáv ostáva ako odmena za stavanie v balíku 3.
+- **Bez 3D** (rozhodol architekt): staré 2D odbavenie ostane ako náhrada aj po D5, tak ako plochá mapa pri glóbuse.
+
 ### Glóbus a medzipristátie (Paľo 2026-12-23)
 Zadanie Paľa: mapa posúvateľná a so zoomom, „ideálne ak by to bola rovno zemeguľa v našom 3d štýle", pri oddialení vlajky zmenšené alebo len bodky, pri výbere trasa letu a tlačidlo na potvrdenie, pri dlhej trase návrh letiska na medzipristátie a dotankovanie. Rozhodol: **po D1b, pred odbavením** a **na zastávke cestujúci ostanú sedieť**.
 - **Jeden glóbus** nahradí obe ploché mapy aj prepínač. Polohy miest sa počítajú z `geo` v `data/destinations.json`, nie z ručných súradníc. Otvorí sa nad miestom, kde stojí lietadlo.

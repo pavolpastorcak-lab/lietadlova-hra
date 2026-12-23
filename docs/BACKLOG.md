@@ -1223,6 +1223,53 @@ Idú po jednej: **T1a → T1b → T2a → T2b → T2c → T0b**. Od T1b platí p
 
 **Nerobiť:** zavretie hry počas letu alebo dosadania, ceny, nové hlasy, vzhľad.
 
+## [ ] D3: 3D odbavovacia hala, check-in a kufre
+**Cieľ:** Odbavenie začne v 3D hale: hračkárski cestujúci, pri každom lete iní, dostanú letenky a syn potiahne ich kufre na pás. Pravidlá sú rovnaké ako dnes. Rozhodnutia Paľa: `docs/PLAN-3D.md`, „Nové odbavenie D3 až D5". Model Sonnet. **Najprv plán architektovi** (mení záznam rozrobeného letu a viac súborov).
+
+**Prepínač:** hala sa použije len s `?hala=1` v adrese, inak sa hra správa a vyzerá presne ako vo v66. Moduly haly sa bez prepínača vôbec nenačítajú (štart sa nesmie predĺžiť).
+
+**Súbory:** nová scéna `src/scenes/Hall.js`, `src/scenes/hall/*` (stanice), `src/systems/hall.js` (prepínač, načítanie a kontrola dát), `src/three/hall/*` (hala, ľudia, kufre, kamera), `src/ui/hall/*` (vrstva na dotyk, domov), `data/hall/*.json`, `src/scenes/airport/departure.js`, `src/systems/pending.js`, `src/main.js`, `sw.js`, testy, robot, docs. Vzor, ako kresliť druhú scénu tým istým vykresľovačom: `src/scenes/Globe.js` + `src/systems/globe.js` + `src/three/globe/view.js`.
+
+**Zadanie, napojenie:**
+- `Hall` odohrá stanice `checkin` a `bags`, po každej zapíše záznam (`pending`) a po druhej prejde do starého `Airport`, ktorý už dnes vie pokračovať od prvej nehotovej stanice (`runFlow` → `done`, `FINISHED`). Over to v pláne, druhú cestu nevymýšľaj. Rozhodnutie „hala alebo staré odbavenie" je na jednom mieste (`departure.js`), počíta sa z toho, ktorá stanica je na rade; D4 a D5 len pridajú stanice.
+- Neplatia sa žiadne nové pravidlá: `trip.due()` → `Payout` hneď na začiatku, potvrdený iný cieľ zahodí cestu ako dnes (`openRecord` v `Airport.js`, spoločná funkcia, nie kópia), po `checkin.maxTaps` ťukoch dostanú letenky ostatní sami, úsmev = 1 za kufor na páse (`ctx.smiles`), počet cestujúcich podľa kapacity.
+- **Bez 3D**, pri strate grafiky (aj uprostred stanice), pokazených alebo chýbajúcich dátach haly: staré `Airport` s tým istým letom, od prvej nehotovej stanice. Hra nesmie zamrznúť.
+- **Rovnakí ľudia po návrate:** vzhľad cestujúcich a kufrov sa počíta zo semienka, ktoré sa uloží do `lietadla.pending` ako nové voliteľné pole. `pending.valid` skladá záznam zo známych polí, preto ho treba doplniť aj tam a do `tests/pending.test.mjs`; starý záznam bez poľa ostáva platný, nezmyselná hodnota poľa záznam nezahodí. `save` a `SAVE_VERSION` sa nemenia. Tí istí ľudia sa použijú aj v D4 a D5.
+
+**Zadanie, vzhľad:**
+- Štýl a farby 3D letiska (`data/port/palette.json`): krémové steny, tyrkys, oranžová, plôšky. Hala je vnútro terminálu, všeobecná pre každé mesto: podlaha, zadná stena s oknami, pult check-inu, pás s batožinou miznúci v stene, náznak ďalšej časti haly. Žiadne texty.
+- **Cestujúci:** figúrky s väčšou hlavou a jednoduchou tvárou (oči, ústa). Skladajú sa z dát: dospelí a deti, výška, odtieň pleti, účesy a farby vlasov vrátane šedivých, brada, okuliare, čiapka alebo šiltovka, tričko, bunda, šaty, nohavice, sukňa, farby. V jednom lete nesmú byť dvaja rovnakí. Pred kufrom pokojná tvár, po odovzdaní úsmev a poskočenie; smajlík ako dnes (`data/icons.json`).
+- **Kufre:** kufor na kolieskach, klasický kufor, batoh, športová taška, detský kufrík; veľkosti a farby v dátach. Kufor stojí pri svojom majiteľovi od začiatku.
+- **Vianoce** (`ui/season.js`): darčeky medzi kuframi v rovnakom pomere ako dnes a stromček v hale, mimo sezóny nič.
+- **Pohyb:** jemné dýchanie a pohupovanie, pri ťuku podskok a letenka v ruke. Po check-ine ľudia s kuframi prejdú k pásu a kamera ide s nimi, spolu najviac asi 2 s, potom sa hneď dá hrať.
+- **Kamera:** pevný pohľad stanice v dátach, plynulý prechod. Celá stanica musí byť vidno pri 4 aj 14 cestujúcich, na 1280×800, na širšom aj vyššom okne, a nesmie ju zakrývať tlačidlo domov.
+
+**Zadanie, ovládanie a zvuk:**
+- Jeden prst, druhý prst a dlaň sa ignorujú (pravidlá ako `src/systems/input.js`: posun do 12 px je ťuk). Plocha na ťuk a chytenie aspoň 96 herných px, pri prekryve vyhráva najbližší stred, hotoví cestujúci a kufre sa preskočia.
+- Kufor ide pod prstom po rovine, nezapadá do podlahy ani pultu. Nad pásom sa dá jasne pustiť (pás sa zvýrazní, plocha s rezervou). Pustený inde sa vráti k majiteľovi. Pás sa hýbe, kufor po ňom odíde do steny.
+- Hlasy `st_checkin`, `st_bags` cez `voiceLocal.playStation` (aj miestny jazyk). Slučky `sfx_airport` a `sfx_belt` sa pri každom odchode zo scény zastavia. Žiadne nové hlasy.
+- Domov vedie na letisko, záznam ostane a ikona nad terminálom funguje ako dnes.
+
+**Na čo si dať pozor:**
+- Jeden grafický kontext: plátno a vykresľovač letiska (`port3d`), svet letiska je `locked` a nekreslí sa. Opona skôr ako plátno.
+- `worldMat` a `glossMat` majú spoločné `uniforms.night`, ktoré mení deň na letisku. Hala musí byť stále svetlá a po návrate musí letisko vyzerať rovnako.
+- 14 ľudí a 14 kufrov ako samostatné siete rozpočet prekročí. Použi inštancie alebo spojenú geometriu, tiene stačia mäkké kruhy. Úsporný stupeň kvality (`world.lite`) rešpektuj.
+- `src/three/util.js` → `rand()` je spoločný rad letiska (stromy, autá), nepoužívaj ho; hala má vlastný generátor zo semienka.
+
+**Akceptačné kritériá:**
+- **Výkon:** najviac 20 vykreslení a 56 tis. trojuholníkov so 14 cestujúcimi vrátane Vianoc. Prvé postavenie na PC do 1 s za oponou, ďalšie do 300 ms. Po 10 návštevách nepribúda pamäť grafiky (`renderer.info.memory`).
+- **Snímky** `hala-*.png` (len s `ROBOT_SHOTS=1`): check-in so 4 a 14 cestujúcimi, kufre so 4 a 14, ťahanie nad pásom, Vianoce, širšie a vyššie okno, prehľad aspoň 24 cestujúcich a všetkých druhov kufrov. Session si ich sama pozrie a opraví, čo nesedí (prenikanie častí, vlasy cez čiapku, nečitateľná tvár).
+- **Node test** `tests/hall.test.mjs`: kontrola dát, rovnaké semienko = rovnakí ľudia, rôzne semienka = iní, žiadni dvaja rovnakí v lete (500 semienok, 4 až 14), všetky plochy na ťuk vo voľnej ploche obrazovky pri každej kapacite a troch pomeroch strán, prepínač vypnutý = `Airport`.
+- **Robot** (s `?hala=1`): celý let cez halu s výplatou rovnakou ako bez nej pri rovnakých úsmevoch, najväčšia kapacita, domov uprostred check-inu a po ňom a pokračovanie s rovnakými ľuďmi, zatvorenie hry medzi stanicami, strata grafiky uprostred kufrov, pokazené dáta haly, dlaň a ťuky mimo, pustenie kufra mimo pásu, cesta so zastávkou. Scéna dá robotovi verejné čítanie stavu (stanica, stredy cestujúcich, kufrov a pásu na obrazovke), nie hľadanie podľa textúr.
+- Bez prepínača prejde celý dnešný robot bez zmeny scenárov. Všetky `tests/*.test.mjs` a `node proto3d/tests/pan.test.mjs` OK.
+- `CACHE_VERSION` v67, nové súbory v PRECACHE, súbory pod 300 riadkov, vzhľad a čísla v `data/`, PROGRESS a ARCHITECTURE (nová časť 14, robot).
+
+**Dlhé behy:** robot má vlastný limit (celý beh 10 minút). Každý príkaz púšťaj s pevným limitom, po ňom ho ukonči a ohlás. `ROBOT_SHOTS=1` nikdy pre celého robota, len s `--only=`. Samostatne zopakuj, keď padne len `prestavka-rodic`, `rozrobene`, `chyby` alebo `aktualizacia` (známe občasné pády).
+
+**Nesmie sa zmeniť:** pravidlá, ceny, výplata, save, staré odbavenie, letisko, glóbus, `proto3d/`.
+
+**Nerobiť:** röntgen (D4), nástup a brána (D5), nové hlasy, obrázky, pohyb ďalších ľudí v pozadí, zverejnenie a push.
+
 ## Odložené nápady
 - **Suveníry do zbierky** (namiesto albumu pohľadníc): originálny suvenír ako odmena za vzdialenú destináciu. Neskôr, treba kresby alebo Magnific.
 - **Želania cestujúcich:** zatiaľ nie. Ak by každý zo 6 cestujúcich chcel inam, rozhodovanie je pre 6-ročného ťažké; systém treba najprv doladiť (napr. jedno spoločné želanie na let).
