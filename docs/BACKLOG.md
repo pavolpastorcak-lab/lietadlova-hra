@@ -1062,6 +1062,31 @@ Idú po jednej: **T1a → T1b → T2a → T2b → T2c → T0b**. Od T1b platí p
 
 **Nesmie sa zmeniť:** pravidlá kvízu, výplata, save.
 
+## [ ] D2b: Tlačidlá a ikony kódom
+**Cieľ:** Všetky tlačidlá, ikony a počítadlá v hre vyzerajú ako na 3D letisku (krémový podklad, oblé tvary, mäkký tieň, pokojné farby) a kreslí ich kód podľa dát, bez obrázkov.
+
+**Súbory:** nové `data/icons.json`, `src/ui/flagPaint.js` (vrstvy spoločné s vlajkami, prípadne vyčleniť spoločný modul), `src/ui/home.js`, `coins.js`, `airportButton.js`, `portOverlay.js`, `map/globe.js`, `map/fuel.js`, `Map.js`, `hangar/upgradePanel.js`, `airport/shapes.js` (letenka, smajlík), `flight/shapes.js` (hviezdy), `data/sprites.json`, `sw.js`, testy, docs. **Najprv plán architektovi.**
+
+**Zadanie:**
+- **Jeden štýl v dátach:** farby podkladu, obrysu, textu, tieňa a zaoblenie na jednom mieste. Zmena farby v dátach zmení všetky tlačidlá aj HUD na 3D letisku (dnes má vlastné farby v `data/port/game.json`).
+- **Kódom:** domov, minca a počítadlo mincí, hviezda, hviezda v lete, smajlík, letenka, špendlík mapy, sedadlo, nádrž so stavom paliva, motor, glóbus, tlačidlo letiska, rám panelov upgradu.
+- **Rovnaké počítadlo mincí** na 3D letisku aj v ostatných scénach (tvar, miesto, písmo). Podržanie pre rodičovský kútik ostáva na tom istom mieste.
+- **Domov** má ukazovať letisko (tam teraz vedie), nie dom. Návrh architekta: rovnaký obrázok ako tlačidlo letiska na mape.
+- **Hangár:** panely upgradu v novom štýle a **farebné**, vlajky v pravých farbách. Bez mincí ostáva panel vyblednutý. Sivý štýl `haze.hangarUi` vznikol v novembri pre príliš farebné kresby, už netreba.
+- **Špendlík:** pokojnejšia farba, hrot presne na súradnici ako dnes, stavy (otvorený, treba palivo, zamknutý) rozoznateľné aj bez farby.
+- Zásahové plochy nesmú byť menšie ako dnes, tlačidlá aspoň 96 px.
+- Obrázky, ktoré už nič nepoužíva, preč z `assets/` aj PRECACHE.
+
+**Nerobiť:** páku plynu (balík 5), kôš a predmety röntgenu (D4), ľudí, kufre, budovy a pozadia (D3, D5), mapu (balík 4).
+
+**Akceptačné kritériá:**
+- Prehľadová snímka všetkých ikon v skutočnej veľkosti a snímky každej scény, kde sa menia (mapa, odbavenie, let, výplata, hangár, letisko).
+- Zmena jednej farby v dátach sa prejaví všade (test).
+- Štart hry na PC najviac o 100 ms dlhší, mapa bez viditeľného zaseknutia.
+- Celý robot a všetky testy OK. `CACHE_VERSION` v59.
+
+**Nesmie sa zmeniť:** rozmiestnenie prvkov okrem uvedeného, pravidlá, ceny, save, výplata, 3D scéna letiska.
+
 ## Odložené nápady
 - **Suveníry do zbierky** (namiesto albumu pohľadníc): originálny suvenír ako odmena za vzdialenú destináciu. Neskôr, treba kresby alebo Magnific.
 - **Želania cestujúcich:** zatiaľ nie. Ak by každý zo 6 cestujúcich chcel inam, rozhodovanie je pre 6-ročného ťažké; systém treba najprv doladiť (napr. jedno spoločné želanie na let).

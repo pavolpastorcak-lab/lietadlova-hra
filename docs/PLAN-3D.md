@@ -21,7 +21,7 @@ Bez zmeny sa prenesú pravidlá, dáta (26 miest, ceny, trasy), save, ekonomika 
 
 ## Balík 2 v 3D (SCHVÁLENÝ, Paľo 2026-12-22)
 **Odpovede Paľa:** letisko prvé; v cudzine letisko daného mesta (vlajka, iné okolie, lietadlo na ňom vždy stojí); strop 1000 kreditov; zverejniť až s celým balíkom 2, ostrá hra je dovtedy v51.
-Poradie: **D1a ✔ → D1c ✔ → krátky test na tablete → D2a → D2b → D1b → D3 → D4 → D5.** Nahradí balík 2 a časť balíka 3 nižšie. Hra ostáva hrateľná po každej úlohe, pravidlá, ceny, save a výplata sa nemenia.
+Poradie: **D1a ✔ → D1c ✔ → test na tablete ✔ → D2a ✔ → D2b → D1b → D3 → D4 → D5.** Nahradí balík 2 a časť balíka 3 nižšie. Hra ostáva hrateľná po každej úlohe, pravidlá, ceny, save a výplata sa nemenia.
 
 | # | Úloha | Čo syn uvidí | Veľkosť |
 |---|---|---|---|
@@ -35,7 +35,8 @@ Poradie: **D1a ✔ → D1c ✔ → krátky test na tablete → D2a → D2b → D
 | D5 | **Nástup do 3D lietadla** (schody alebo rukáv, brána) a výmena starého odbavenia za nové. | Celé odbavenie v 3D. | M |
 
 - **Technika:** D3 a D4 vznikajú za prepínačom, staré odbavenie sa vymení až v D5, keď fungujú všetky stanice. Hala je všeobecná (dá sa z nej letieť z každého mesta), nie domáce letisko. Pevná kamera, jeden prst.
-- **Výkon je hlavné riziko:** prototyp má na tablete 30 až 33 snímok/s pri ~62 tis. trojuholníkoch. Hala musí byť výrazne ľahšia. Po D1 krátka kontrola na tablete (2 minúty) skôr, než sa stavia ďalej.
+- **Výkon na tablete overený (Paľo 2026-12-22, v57):** letisko v hre 60 snímok/s, najmenej 57, kvalita 1/5 (najvyššia). Hala (D3) sa drží pod týmto letiskom: do 20 vykreslení a 56 tis. trojuholníkov.
+- **Výkon bol hlavné riziko:** prototyp má na tablete 30 až 33 snímok/s pri ~62 tis. trojuholníkoch. Hala musí byť výrazne ľahšia. Po D1 krátka kontrola na tablete (2 minúty) skôr, než sa stavia ďalej.
 - **Lietadlá:** zelené, modré, červené dostanú 3D podobu troch typov z prototypu. Ceny, dolet a upgrady ostanú.
 - **Robot:** takmer všetky scenáre idú cez odbavenie, preto je jeho úprava súčasťou D3 až D5.
 - **Zverejnenie:** až po D5 na „zverejni". Od D1a hra potrebuje `vendor/three/`, staré pravidlo „zverejniť bez 3D" už neplatí. Vianoce trvajú do 6. 1., v ostrej hre sú v podobe z v51.

@@ -14,14 +14,14 @@ Aktualizované 2026-12-22. Architekt (Opus/Fable) riadi, Sonnet implementuje (CL
 - **SMER POTVRDENÝ (Paľo 2026-12-22):** celá hra z kódu a 3D modelov, realistickejší vzhľad prototypu `proto3d/`, vrátane mapy, tlačidiel, vlajok, mrakov a lietadla v lete. Žiadne nové obrázky. Synovi sa 3D páči oveľa viac ako sprity. Detaily: PLAN-3D „Smer".
 - **BALÍK 2 V 3D SCHVÁLENÝ** (Paľo 2026-12-22, PLAN-3D „Balík 2 v 3D"): strop 1000 kreditov, minuté 6. Zverejnenie až s celým balíkom na „zverejni", ostrá hra dovtedy v51.
 - **D1a hotové** (b12ce16, v56): hra začína na 3D letisku. **D1c hotové** (179f395, v57): rozrobené odbavenie, ikona cestujúcich nad terminálom. Obe na vetve `test`, NEZVEREJNENÉ. Architekt: diff, snímky, všetky testy, robot 26/26.
-- **Neoverené na D1a a D1c:** tablet (snímky/s, dva prsty, uspatie, či syn ikone rozumie), WebGL chýbajúce od začiatku, nový hlas `st_home`.
-- **Aktualizácia:** nová verzia sa ukáže až pri druhom otvorení hry (prvé ide zo starej cache, tak to bolo vždy). Overené z v51, v55, v56 na v57, postup ostáva. **Pred zverejnením treba opraviť** `sw.js`: na ostrej adrese (`max-age=600`) môže nová verzia uložiť staré súbory. Je v briefe D2a.
-- **Robot na testovacej adrese:** púšťať najviac 1–2 scenáre naraz. Pri rýchlom opakovanom načítaní hosting odpovedá robotovi 403 (`rozrobene-zahod`), bežné otvorenie je v poriadku. `letisko` tam raz zo 2 behov nezarátal hlas správne, zrejme pre pomalšie sťahovanie zvuku.
-- **Občas padá test** `prestavka-rodic` („podržanie 1 s"): raz zo 4 celých behov, sám prejde. Príčina neznáma. Beh `letisko` sa session D1a dvakrát zasekol pri výstupe cez rúru: výstup robota smerovať do súboru.
+- **TABLET v57 OK** (Paľo 2026-12-22): „toto som už testoval, funguje" (letisko, ikona nad terminálom, počasie Bratislava → Zürich → Paríž → Bratislava, návrat na letisko). 3D letisko 60 snímok/s, najmenej 57, kvalita 1/5. P1, D1a a D1c brať ako otestované. Nepovedal samostatne, či syn ikone rozumie a ako znejú nové hlasy, výhradu nemal.
+- **D2a hotové** (e36481e, v58, vetva `test`, NEZVEREJNENÉ): 30 vlajok kódom z `data/flags.json`, `sw.js` pri inštalácii obchádza cache prehliadača. Neoverené: tablet, ostrá adresa.
+- **Aktualizácia:** nová verzia sa ukáže až pri druhom otvorení hry. Niekedy čaká, kým stará dokončí sťahovanie, potom naskočí po úplnom zatvorení hry. **Známe malé riziko:** ak nová verzia prevezme cache počas štartu starej stránky, 3D časť sa môže načítať z novej. Hra by v najhoršom otvorila mapu namiesto letiska do ďalšieho otvorenia, nikto to nevidel. Rozhodnutie architekta: nechať tak.
+- **Občas padajú testy bez zmeny kódu:** `prestavka-rodic` („podržanie 1 s") a raz `rozrobene` (odchod zo schodov). Samé prejdú. `pocasie` s `ROBOT_SHOTS=1` a `letisko` sa session občas zasekli, aj pri výstupe do súboru, príčina neznáma.
+- **Robot na testovacej adrese:** najviac 1 až 2 scenáre naraz, inak hosting robotovi odpovie 403.
 - **ĎALEJ (nový chat začni tu):**
-  1. Čaká na Paľa: 2 minúty na tablete, testovacia adresa s `?fps=1`, prečítať snímky/s a „kvalita x/5", spolu s počasím z P1.
-  2. **D2a** (brief v BACKLOG): session až na Paľovo slovo alebo cez kartu. Nezávisí od výkonu na tablete.
-  3. Potom D2b → D1b → D3 → D4 → D5. Briefy písať až pred zadaním.
+  1. **D2b** (brief v BACKLOG): session až na Paľovo slovo alebo cez kartu.
+  2. Potom D1b → D3 → D4 → D5. Briefy písať až pred zadaním.
 - **Kontrola po každej úlohe:** naraz `node tests/robot/run.mjs` a všetky `tests/*.test.mjs`; pri zmene 3D aj `node proto3d/tests/pan.test.mjs`.
 - Kredity Magnific balíka 1: 193 z 500 (20 za hlasy „sneží“, dávka 11).
 
