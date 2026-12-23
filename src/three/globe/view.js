@@ -3,6 +3,7 @@
 import * as THREE from '../three.js';
 import { landGeometry } from './land.js';
 import { borderMesh } from './borders.js';
+import { RouteLine } from './route.js';
 import { RAD, ramp } from './math.js';
 
 const FAR = 20000;   // kamera v pixeloch obrazovky: guľa má polomer s (najviac pár tisíc)
@@ -51,6 +52,9 @@ export class GlobeView {
     this.globe.add(sea, ground, this.air);
     this.borders = borders ? borderMesh(borders, cfg) : null;
     if (this.borders) this.globe.add(this.borders);
+
+    this.route = new RouteLine(cfg.route);
+    this.scene.add(this.route.mesh);
 
     const L = cfg.light;
     const sun = new THREE.DirectionalLight(L.sun, L.sunI);
@@ -108,6 +112,11 @@ export class GlobeView {
     this.model.scale.setScalar(length / this.long);
     this.model.rotation.set(p.pitch, p.heading, 0, 'XYZ');
     this.model.position.set(at.x - w / 2, h / 2 - at.y, this.radius * 1.1 + length);
+  }
+
+  /** Trasa vybratého letu: čiary z path.trace alebo null, k = herná jednotka v px. */
+  setRoute(lines, k, w, h) {
+    this.route.set(lines, this.radius, k, w, h);
   }
 
   /** Úsporný stupeň kvality: bez hviezd a žiary. */

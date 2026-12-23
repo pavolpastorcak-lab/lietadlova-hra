@@ -35,5 +35,11 @@
     "minPx": 48, "hys": 8, "limb": 0.2, "limbTap": 0.34,
     "big": [55, 130, 36], "small": [38, 58, 36], "dot": 72, "farScale": 0.6
   },
+  "route": {
+    "color": "#e8553f", "casing": "#ffffff", "ground": "#1e2a40", "groundAlpha": 0.1, "groundWidth": 10,
+    "width": 11, "edge": 4, "height": 0.25, "lean": 0.17, "maxBend": 1.2, "steps": 48,
+    "drawMs": 650, "armMs": 700, "others": 0.6, "area": [24, 112, 1256, 630],
+    "button": { "x": 640, "y": 712, "size": 132, "pulse": 1.05, "pulseMs": 700 }
+  },
   "plane": { "length": 92, "below": 66, "pitch": 0.95, "heading": 2.55 }
 }

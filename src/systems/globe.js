@@ -34,6 +34,11 @@ export function check(c, l) {
   need(c.markers.big?.length === 3 && c.markers.small?.length === 3, 'markers.big/small');
   nums(c.plane, 'plane', ['length', 'below', 'pitch', 'heading']);
   need(Number.isFinite(c.stars), 'stars');
+  nums(c.route, 'route', ['groundAlpha', 'groundWidth', 'width', 'edge', 'height', 'lean', 'maxBend', 'steps', 'drawMs', 'armMs', 'others']);
+  need(c.route.steps >= 2 && c.route.drawMs > 0, 'route.steps/drawMs');
+  ['color', 'casing', 'ground'].forEach((k) => need(typeof c.route[k] === 'string', `route.${k}`));
+  need(c.route.area?.length === 4 && c.route.area.every(Number.isFinite), 'route.area');
+  nums(c.route.button, 'route.button', ['x', 'y', 'size', 'pulse', 'pulseMs']);
   need(l?.scale > 0 && l.polys?.length, 'land.polys');
 }
 

@@ -7,12 +7,13 @@ const CSS = `
 #globe { position: fixed; inset: 0; z-index: 10; display: none; touch-action: none; user-select: none; }
 #globe > .touch { position: absolute; inset: 0; touch-action: none; }`;
 
-export function createGlobeLayer(icons, flags, cities) {
+/** button = view.json → route.button (tlačidlo na potvrdenie letu) */
+export function createGlobeLayer(icons, flags, cities, button) {
   add(document.head, 'style', { textContent: CSS + MARKS_CSS + HUD_GLOBE_CSS });
   const root = add(document.body, 'div', { id: 'globe', className: 'hud' });
   const surface = add(root, 'div', { className: 'touch' });   // len táto plocha točí glóbusom, HUD je nad ňou
   const marks = createMarks(root, icons, flags, cities);
-  const hud = createGlobeHud(root, icons);
+  const hud = createGlobeHud(root, icons, button);
   root.addEventListener('contextmenu', (e) => e.preventDefault());
   addEventListener('resize', () => hud.place());
   return {

@@ -6,6 +6,7 @@ import * as save from '../../systems/save.js';
 import * as audio from '../../systems/audio.js';
 import { fxCfg, press } from '../fx.js';
 import { add, addIcon, createCoins, frame, rim } from '../hudParts.js';
+import { createConfirm, CONFIRM_CSS } from './confirm.js';
 
 export const HUD_GLOBE_CSS = `
 .gh { position: absolute; inset: 0; pointer-events: none; }
@@ -14,14 +15,14 @@ export const HUD_GLOBE_CSS = `
 .gh .tank, .gh .airport { position: absolute; box-sizing: border-box; }
 .gh .bar { position: absolute; box-sizing: border-box; border: 3px solid; }
 .gh .bar i { position: absolute; left: 0; right: 0; bottom: 0; }
-.gh .fly { position: absolute; left: 0; top: 0; }`;
+.gh .fly { position: absolute; left: 0; top: 0; }${CONFIRM_CSS}`;
 
 const SLOP = 12;   // posun do 12 herných px je ešte ťuk (ako systems/input.js)
 
-/** Ťuk = prst sa zdvihol na tom istom prvku bez posunu. */
-function onTap(node, fn) {
+/** Ťuk = prst sa zdvihol na tom istom prvku bez posunu. ok() = či sa dotyk, ktorý sa práve začal, ráta. */
+function onTap(node, fn, ok = () => true) {
   let from = null;
-  node.addEventListener('pointerdown', (e) => { from = { id: e.pointerId, x: e.clientX, y: e.clientY }; });
+  node.addEventListener('pointerdown', (e) => { from = ok() ? { id: e.pointerId, x: e.clientX, y: e.clientY } : null; });
   node.addEventListener('pointercancel', () => { from = null; });
   node.addEventListener('pointerup', (e) => {
     const f = from;
@@ -30,7 +31,7 @@ function onTap(node, fn) {
   });
 }
 
-export function createGlobeHud(parent, icons) {
+export function createGlobeHud(parent, icons, button) {
   const root = add(parent, 'div', { className: 'gh' });
   const coins = createCoins(root, icons);
   const stage = add(root, 'div', { className: 'stage' });
@@ -45,6 +46,8 @@ export function createGlobeHud(parent, icons) {
   const fill = add(bar, 'i');
   const airport = add(stage, 'div', { className: 'airport' }, { left: `${b.x - b.size / 2}px`, top: `${b.y - b.size / 2}px`, width: `${b.size}px`, height: `${b.size}px` });
   addIcon(airport, icons, 'airport', b.size);
+
+  const confirm = createConfirm(stage, icons, button, onTap);
 
   let cur = null;         // { scene, onFuel, onAirport, onParent } aktuálnej návštevy
   let busy = false, hold = null;
@@ -118,7 +121,7 @@ export function createGlobeHud(parent, icons) {
   for (const n of ['pointerup', 'pointercancel']) coins.node.addEventListener(n, (e) => { if (hold?.id === e.pointerId) drop(); });
 
   return {
-    place, blink,
+    place, blink, confirm,
     bind(visit) {
       cur = visit;
       busy = false;

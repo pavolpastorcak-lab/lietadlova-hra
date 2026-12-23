@@ -39,7 +39,7 @@ usedColors.forEach((key) => {
 
 // Kód tlačidiel a HUD nemá vlastné farby (všetky sú v dátach).
 ['src/ui/icons.js', 'src/ui/iconPaint.js', 'src/ui/coins.js', 'src/ui/home.js', 'src/ui/airportButton.js',
-  'src/scenes/hangar/upgradePanel.js', 'src/scenes/map/globe.js'].forEach((file) => {
+  'src/scenes/hangar/upgradePanel.js', 'src/scenes/map/globe.js', 'src/ui/globe/confirm.js'].forEach((file) => {
   const found = read(file).match(/#[0-9a-f]{6}\b|0x[0-9a-f]{6}\b/gi);
   check(!found, `${file}: farba v kóde ${found && found.join(', ')}`);
 });

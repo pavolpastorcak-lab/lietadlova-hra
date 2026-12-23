@@ -1153,7 +1153,7 @@ Idú po jednej: **T1a → T1b → T2a → T2b → T2c → T0b**. Od T1b platí p
 - Chýbajúci alebo pokazený súbor hraníc: glóbus funguje bez nich, chyba len v konzole.
 - Overenie: snímky `globus-hranice-*.png` (celá guľa, Bratislava, Slovensko so susedmi, Arábia, Ukrajina s Krymom), Node test (veľkosť, hranice Slovenska v dátach), celý robot a všetky testy.
 
-## [ ] G2: Trasa letu a potvrdenie na glóbuse
+## [x] G2: Trasa letu a potvrdenie na glóbuse
 **Cieľ:** Syn ťukne na mesto a na zemeguli uvidí, kadiaľ poletí. Až veľké tlačidlo let potvrdí, dovtedy si to môže rozmyslieť. Rozhodnutia: `docs/PLAN-3D.md`, „Glóbus a medzipristátie". **Najprv plán architektovi.** Model: Opus odporúča architekt, **spustiť až po Paľovom schválení**.
 
 **Súbory:** `src/scenes/Globe.js` (vstup je `pick()` → `choose(d)`), `src/three/globe/*` (nový súbor na trasu, výpočty do `math.js`), `src/ui/globe/*`, `data/globe/view.json`, `data/icons.json`, `sw.js`, testy, robot, docs.

@@ -19,6 +19,8 @@ import { OLD_SAVES, save5 } from './saves.mjs';
 import { globeSave, globus } from './globe.mjs';
 import { brokenServer, globusChyba, globusBezHranic } from './globeBroken.mjs';
 import { globusHranice } from './globeBorders.mjs';
+import { globusTrasa, globusTrasaNavrat } from './globeRoute.mjs';
+import { farSave, globusTrasaVzhlad } from './globeRouteLook.mjs';
 
 const home = save5();
 const inLondon = save5({ location: 'lon', fuel: 1500 });
@@ -53,6 +55,9 @@ export const SCENARIOS = [
   { name: 'letisko-mesta', weight: 120, save: placesSave, run: letiskoMesta },
   { name: 'globus', weight: 55, save: globeSave, run: globus },
   { name: 'globus-hranice', weight: 30, save: globeSave, run: globusHranice },
+  { name: 'globus-trasa', weight: 45, save: globeSave, run: globusTrasa },
+  { name: 'globus-trasa-navrat', weight: 35, save: home, store: restStore, run: globusTrasaNavrat },
+  { name: 'globus-trasa-vzhlad', weight: 40, save: farSave(), run: globusTrasaVzhlad },
   { name: 'globus-chyba-hranice', weight: 8, save: home, server: brokenServer('borders'), run: globusBezHranic },
   { name: 'globus-chyba', weight: 8, save: home, server: brokenServer('land'), run: globusChyba },
   { name: 'globus-chyba-vzhlad', weight: 8, save: home, server: brokenServer('view'), run: globusChyba },

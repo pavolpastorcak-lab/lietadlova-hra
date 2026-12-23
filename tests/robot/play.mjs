@@ -1,6 +1,7 @@
 // Ako hrať jednotlivé scény. Každý hráč: prečíta stav, urobí jeden krok dotykom a vráti vetu,
 // na čo čaká (vypíše sa, keď scéna prekročí strop času). Polohy sa čítajú z hry, neprepisujú sa z kódu.
 // ctx.to = špendlík, na ktorý sa ťuká.
+import { chooseOnGlobe } from './globeHands.mjs';
 
 // Cieľ na výbere (glóbus alebo plochá mapa): poloha v herných súradniciach, stav a kvapka (null = nie je tu).
 export const mapPin = (game, id) => game.run((R, id) => {
@@ -33,52 +34,13 @@ export async function tapGlobe(game) {
 }
 
 // Voľná plocha obrazovky (mimo glóbusu, mincí a nádrže).
-const visible = (p) => p.x > 170 && p.x < 1100 && p.y > 170 && p.y < 620;
+export const visible = (p) => p.x > 170 && p.x < 1100 && p.y > 170 && p.y < 620;
 
 // Posunie mapu prstom tak, aby bol bod bližšie k stredu.
 async function panTo(game, p) {
   const dx = Math.max(-560, Math.min(560, p.x - 640)), dy = Math.max(-360, Math.min(360, p.y - 400));
   await game.drag(640 + dx / 2, 400 + dy / 2, 640 - dx / 2, 400 - dy / 2);
   await game.pause(150);
-}
-
-// Miesto na glóbuse: stred plochy na ťuk (herné súradnice), či sa dá ťuknúť a kam treba točiť.
-export async function globePin(game, id) {
-  const pin = await mapPin(game, id);
-  if (!pin) return null;   // ešte sa stavia za oponou
-  const c = await game.run((R, id) => {
-    const s = R.scene(), c = s.steer;
-    const geo = R.mods.data.get('destinations').find((d) => d.id === id).geo;
-    return { s: c.s * (1280 / R.game.canvas.getBoundingClientRect().width), lat: c.view.lat,
-      dlon: ((((geo.lon - c.view.lon) % 360) + 540) % 360) - 180, dlat: geo.lat - c.view.lat };
-  }, id);
-  return { ...pin, ...c };
-}
-
-/** Potiahne glóbus o (dx, dy); pred pustením počká, aby sa neroztočil. */
-export async function turnGlobe(game, dx, dy) {
-  await game.down(640 - dx / 2, 400 - dy / 2);
-  for (let i = 1; i <= 6; i++) await game.move(640 - dx / 2 + (dx * i) / 6, 400 - dy / 2 + (dy * i) / 6);
-  await game.pause(250);
-  await game.up();
-  await game.pause(150);
-}
-
-/** Jeden krok k miestu: otočí k nemu, alebo naň ťukne (bodka v zhluku sa ťukom len priblíži). */
-export async function globeStep(game, id) {
-  const p = await globePin(game, id);
-  if (!p) { await game.pause(100); return 'glóbus sa otvára'; }
-  if (p.front && visible(p)) {
-    await game.tap(p.x, p.y);
-    await game.pause(1000);
-    return `odchod na letisko po ťuku na "${id}"`;
-  }
-  const limit = (v, max) => Math.max(-max, Math.min(max, v));
-  const rad = Math.PI / 180;
-  const dx = p.front ? 640 - p.x : -p.dlon * rad * p.s * Math.cos(p.lat * rad);
-  const dy = p.front ? 400 - p.y : p.dlat * rad * p.s;
-  await turnGlobe(game, limit(dx, 500), limit(dy, 300));
-  return `otočenie glóbusu k "${id}"`;
 }
 
 // Aktuálna stanica letiska a čo s ňou: posledná rozsvietená v poradí (budúce majú alfu 0,35).
@@ -151,11 +113,7 @@ export const PLAYERS = {
     return 'letisko: ťuk na lietadlo otvorí mapu';
   },
 
-  async Globe(game, ctx) {
-    const p = await globePin(game, ctx.to);
-    if (p && p.state !== 'open') return `miesto "${ctx.to}" nie je otvorené (stav ${p.state})`;
-    return globeStep(game, ctx.to);
-  },
+  Globe: (game, ctx) => chooseOnGlobe(game, ctx.to),
 
   async Map(game, ctx) {
     const z = await mapPin(game, ctx.to);

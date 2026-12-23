@@ -1,7 +1,7 @@
 // Service worker: offline-first. Všetky cesty relatívne k umiestneniu sw.js (podpriečinok na GitHub Pages).
 // CACHE_VERSION zvýš pri KAŽDEJ zmene cachovaného súboru. Nový asset doplň do PRECACHE.
 
-const CACHE_VERSION = 'v63';
+const CACHE_VERSION = 'v64';
 const CACHE_NAME = `lietadla-${CACHE_VERSION}`;
 
 const PRECACHE = [
@@ -198,7 +198,8 @@ const PRECACHE = [
   './data/port/palette.json', './data/port/places.json', './data/port/day.json',
   // Glóbus (výber cieľa)
   './src/scenes/Globe.js', './src/systems/globe.js', './src/ui/hudParts.js',
-  './src/ui/globe/layer.js', './src/ui/globe/marks.js', './src/ui/globe/hud.js',
+  './src/ui/globe/layer.js', './src/ui/globe/marks.js', './src/ui/globe/hud.js', './src/ui/globe/confirm.js',
+  './src/scenes/globe/selection.js', './src/three/globe/path.js', './src/three/globe/route.js',
   './src/three/globe/math.js', './src/three/globe/land.js', './src/three/globe/view.js', './src/three/globe/control.js', './src/three/globe/borders.js',
   './data/globe/view.json', './data/globe/land.json', './data/globe/borders.json',
 ];

@@ -49,7 +49,7 @@ const overview = async (R) => {
   const port = R.mods.data.get('port/game');
   const list = [['airport', 104], ['airport', port.mapButton.size], ['coin', 48], ['coin', 34],
     ['star', 52], ['starFlight', 84], ['smile', 42], ['smileSad', 64], ['ticket', 50], ['pin', 80], ['pinLocked', 80],
-    ['drop', 34], ['tank', 56], ['seat', 46], ['engine', 56], ['chevron', 28], ['globe', 120], ['turn', 70]];
+    ['drop', 34], ['tank', 56], ['seat', 46], ['engine', 56], ['chevron', 28], ['globe', 120], ['turn', 70], ['fly', 132]];
   const game = R.game;
   game.scene.getScenes(true).forEach((s) => game.scene.stop(s.sys.settings.key));
   game.scene.add('IconOverview', {

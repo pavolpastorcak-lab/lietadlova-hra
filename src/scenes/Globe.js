@@ -13,6 +13,7 @@ import { frame } from '../ui/hudParts.js';
 import { createGlobeLayer } from '../ui/globe/layer.js';
 import { openParentPage } from '../ui/parent/page.js';
 import { resume } from './airport/departure.js';
+import { Selection } from './globe/selection.js';
 import { Control } from '../three/globe/control.js';
 import { MIN_FRAME } from '../three/perf.js';
 import { project, limits, maxZoom, ranks, openZoom, levels, hits, box, tapAction, splitView, clamp } from '../three/globe/math.js';
@@ -56,6 +57,8 @@ export default class Globe extends Phaser.Scene {
       this.live = false;
       this.visit = this.world = current = null;
       reset();
+      this.sel?.clear();
+      this.sel = null;
       layer?.marks.dropHint();
       layer?.hide();
       overlay.forGlobe(false);
@@ -76,7 +79,7 @@ export default class Globe extends Phaser.Scene {
 
   open() {
     const cfg = this.cfg = globe.config();
-    if (!layer) layer = createGlobeLayer(data.get('icons'), data.get('flags').flags, this.cities);
+    if (!layer) layer = createGlobeLayer(data.get('icons'), data.get('flags').flags, this.cities, cfg.route.button);
     if (!control) {
       control = new Control(layer.surface, cfg, { tap: (x, y) => !!current?.tap(x, y), locked: () => !current?.live });
     }
@@ -86,7 +89,9 @@ export default class Globe extends Phaser.Scene {
     this.hereAt = Math.max(0, this.cities.findIndex((d) => d.id === this.here));
     control.k = frame().k;
     const center = this.cities[this.hereAt].geo;
-    control.open(center, limits(this.cities, cfg.limits), this.zMax);
+    const lim = limits(this.cities, cfg.limits);
+    control.open(center, lim, this.zMax);
+    this.sel = new Selection({ cfg, cities: this.cities, here: this.hereAt, control, confirm: layer.hud.confirm, lim, zMax: this.zMax, go: (i) => this.confirm(i) });
     this.level = this.cities.map(() => null);
     const view = globe.scene3d();
     view.setPlane(this.world.hero.planes[Math.max(0, data.get('planes').indexOf(plane))]);
@@ -133,19 +138,25 @@ export default class Globe extends Phaser.Scene {
     const m = this.m = Math.max(k, M.minPx / M.dot);   // plocha na ťuk nikdy pod minPx
     const pts = this.cities.map((c) => project(c.geo, control.view, control.s, w, h));
     const seen = pts.map((p, i) => i).filter((i) => pts[i].z > M.limb);
-    const lv = levels(seen.map((i) => ({ ...pts[i], rank: this.rank[i], top: this.rank[i] ? 2 : 1 })), m, M, seen.map((i) => this.level[i]));
-    this.level = this.cities.map(() => null);
-    seen.forEach((i, n) => { this.level[i] = lv[n]; });
+    const line = this.sel.step(w, h), stops = this.sel.route;
+    if (stops) this.level = this.sel.levels(pts, seen, m, this.level, w, h);
+    else {
+      const lv = levels(seen.map((i) => ({ ...pts[i], rank: this.rank[i], top: this.rank[i] ? 2 : 1 })), m, M, seen.map((i) => this.level[i]));
+      this.level = this.cities.map(() => null);
+      seen.forEach((i, n) => { this.level[i] = lv[n]; });
+    }
     this.pts = pts;
     const far = clamp(control.z / this.cfg.zoom.open, M.farScale, 1);   // oddialené: menšie bodky a lietadlo
     pts.forEach((p, i) => {
-      const alpha = p.z > M.limb ? clamp((p.z - M.limb) / (M.limbTap - M.limb), 0, 1) : 0;
+      const shown = this.level[i] === null ? 0 : clamp((p.z - M.limb) / (M.limbTap - M.limb), 0, 1);
+      const alpha = stops && !stops.includes(i) ? shown * this.cfg.route.others : shown;
       layer.marks.place(i, p.x, p.y, m, this.level[i], alpha, far);
     });
     const view = globe.scene3d(), P = this.cfg.plane, at = pts[this.hereAt];
     view.set(control.view, control.s, w, h);
     view.showBorders(control.z / this.cfg.zoom.open);
     view.placePlane(at.z > M.limbTap ? { x: at.x, y: at.y + P.below * m * far } : null, P.length * m * far, w, h);
+    view.setRoute(line, k, w, h);
     view.render();
     this.world.perf.tick(ms, true);   // len meria: glóbus nesmie znížiť kvalitu letiska
   }
@@ -157,22 +168,35 @@ export default class Globe extends Phaser.Scene {
 
   /** Vráti true, keď ťuk patril nejakej značke. */
   tap(x, y) {
-    if (!this.live || this.__going) return true;
+    if (!this.live || this.__going || this.sel.repeated(x, y)) return true;
     const M = this.cfg.markers, ids = this.tappable();
     const level = ids.map((i) => this.level[i]);
-    const act = tapAction(hits(ids.map((i) => this.pts[i]), level, x, y, this.m, M), level, control.atMax);
-    if (!act) return false;
-    if (act.zoom) {
-      const to = splitView(this.cities, act.zoom.map((n) => ids[n]), control.z, this.zMax, this.cfg.zoom.cluster, M);
-      control.flyTo(to.view, to.z);
-    } else {
-      this.pick(ids[act.pick]);
-    }
+    const found = hits(ids.map((i) => this.pts[i]), level, x, y, this.m, M), top = found.length ? this.pts[ids[found[0]]] : null;
+    const under = this.sel.hiddenAt(x, y, this.pts, this.m, top ? Math.hypot(top.x - x, top.y - y) : Infinity);
+    if (under !== null) { this.reveal(under); return true; }
+    const act = tapAction(found, level, control.atMax);
+    if (!act) { this.sel.clear(); return false; }
+    if (act.zoom) this.split(act.zoom.map((n) => ids[n]));
+    else this.pick(ids[act.pick], x, y);
     return true;
   }
 
-  pick(i) {
+  // Priblíži sa tak, aby sa vlajky miest rozišli.
+  split(ids) {
+    const to = splitView(this.cities, ids, control.z, this.zMax, this.cfg.zoom.cluster, this.cfg.markers);
+    control.flyTo(to.view, to.z);
+  }
+
+  // Ťuk na mesto skryté pod vlajkou trasy: výber sa zruší a mesto sa hneď ukáže; keby bolo len bodkou, aj zblízka.
+  reveal(i) {
+    this.sel.clear();
+    this.draw(16);
+    if (!this.level[i]) this.split([i]);
+  }
+
+  pick(i, x, y) {
     const { d, state } = this.zones[i];
+    if (state !== 'open' || d.id === this.here) this.sel.clear();
     if (state === 'needFuel') {
       layer.marks.shake(i);
       layer.hud.blink();
@@ -188,10 +212,16 @@ export default class Globe extends Phaser.Scene {
       return;
     }
     layer.marks.bounce(i);
-    if (d.id !== this.here) this.choose(d);
+    if (i === this.sel.target) this.sel.keepFraming();   // opakovaný ťuk nič nepotvrdí
+    else if (d.id !== this.here) this.sel.pick(i, x, y);
   }
 
-  // Cieľ je vybratý. Trasa letu a potvrdenie (G2) patria sem.
+  // Tlačidlo „letíme".
+  confirm(i) {
+    if (this.live && !this.__going && this.zones[i].state === 'open') this.choose(this.zones[i].d);
+  }
+
+  // Cieľ je potvrdený: rozrobené odbavenie do toho istého mesta pokračuje, inak nové.
   choose(d) {
     const rec = pending.read();
     if (rec && rec.to === d.id) fx.go(this, ...resume(rec));
@@ -209,6 +239,9 @@ export default class Globe extends Phaser.Scene {
   }
 
   get steer() { return control; }
+  /** Pre robota: id vybratého mesta (alebo null) a či sa už dá potvrdiť. */
+  get selected() { return this.sel?.route ? this.cities[this.sel.target].id : null; }
+  get armed() { return !!this.sel?.route && layer.hud.confirm.ready; }
 
   curtainColor() {
     return fx.fxCfg().transition?.color || [0, 0, 0];

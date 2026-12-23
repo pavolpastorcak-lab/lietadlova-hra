@@ -4,7 +4,8 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { drive, readSave, until, waitScene } from './drive.mjs';
-import { globeStep, mapPin, turnGlobe } from './play.mjs';
+import { mapPin } from './play.mjs';
+import { freeSpot, globeStep, turnGlobe } from './globeHands.mjs';
 import { save5 } from './saves.mjs';
 
 const OUT = join(dirname(fileURLToPath(import.meta.url)), 'out');
@@ -39,18 +40,6 @@ const cfgOf = (game) => game.run((R) => {
     latMax: s.cfg.limits.latCap[1], cities: cities.map((d) => ({ id: d.id, ...d.geo })) };
 });
 const picked = (game) => game.run((R) => R.picked);
-// Miesto na obrazovke bez značky a tlačidla.
-export const freeSpot = (game) => game.run((R) => {
-  const s = R.scene(), k = 1280 / R.game.canvas.getBoundingClientRect().width;
-  const boxes = s.markers().filter((o) => o.front).map((o) => o.box);
-  for (let y = 240; y < 600; y += 40) {
-    for (let x = 240; x < 1060; x += 40) {
-      if (!boxes.some((b) => x > b.x0 * k - 30 && x < b.x1 * k + 30 && y > b.y0 * k - 30 && y < b.y1 * k + 30)) return { x, y };
-    }
-  }
-  return null;
-});
-
 // Časy otvorenia skutočnými hodinami (robot má herné zrýchlené).
 const timeOpens = (game) => game.run((R) => {
   const s = R.game.scene.getScene('Globe'), now = () => (window.__realNow || performance.now.bind(performance))();

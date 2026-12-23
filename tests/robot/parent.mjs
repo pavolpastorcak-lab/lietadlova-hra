@@ -3,7 +3,8 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'n
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { drive, readSave, until, waitScene } from './drive.mjs';
-import { mapPin, turnGlobe, coinText } from './play.mjs';
+import { mapPin, coinText } from './play.mjs';
+import { turnGlobe } from './globeHands.mjs';
 import { save5 } from './saves.mjs';
 
 const COINS = [1170, 70];

@@ -2,7 +2,7 @@
 // Každá chyba sa urobí raz (pred krokom hráča) a overí sa, že hra ju zniesla. Potom hráč scénu dohrá.
 import { airportState, leverHandle, mapPin } from './play.mjs';
 import { readSave, until } from './drive.mjs';
-import { freeSpot } from './globe.mjs';
+import { freeSpot } from './globeHands.mjs';
 
 const near = (a, b, tol = 4) => Math.abs(a - b) <= tol;
 
