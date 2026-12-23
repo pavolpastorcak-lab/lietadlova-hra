@@ -1223,7 +1223,7 @@ Idú po jednej: **T1a → T1b → T2a → T2b → T2c → T0b**. Od T1b platí p
 
 **Nerobiť:** zavretie hry počas letu alebo dosadania, ceny, nové hlasy, vzhľad.
 
-## [ ] D3: 3D odbavovacia hala, check-in a kufre
+## [x] D3: 3D odbavovacia hala, check-in a kufre (hotovo, v67, len s ?hala=1)
 **Cieľ:** Odbavenie začne v 3D hale: hračkárski cestujúci, pri každom lete iní, dostanú letenky a syn potiahne ich kufre na pás. Pravidlá sú rovnaké ako dnes. Rozhodnutia Paľa: `docs/PLAN-3D.md`, „Nové odbavenie D3 až D5". Model Sonnet. **Najprv plán architektovi** (mení záznam rozrobeného letu a viac súborov).
 
 **Prepínač:** hala sa použije len s `?hala=1` v adrese, inak sa hra správa a vyzerá presne ako vo v66. Moduly haly sa bez prepínača vôbec nenačítajú (štart sa nesmie predĺžiť).

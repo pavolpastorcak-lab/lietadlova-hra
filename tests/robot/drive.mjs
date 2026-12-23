@@ -8,9 +8,10 @@ const LOAD_MS = 60000;           // načítanie hry (skutočný čas)
 
 // Strop herného času na scénu (s) a kam smie scéna prejsť.
 const SCENES = {
-  Port: { sec: 40, next: ['Globe', 'Map', 'Hangar'] },   // 3D letisko (domov)
-  Globe: { sec: 40, next: ['Airport', 'Port', 'Map'] },   // výber cieľa (Map len po výpadku 3D)
+  Port: { sec: 40, next: ['Globe', 'Map', 'Hangar', 'Hall'] },   // 3D letisko (domov)
+  Globe: { sec: 40, next: ['Airport', 'Hall', 'Port', 'Map'] },   // výber cieľa (Map len po výpadku 3D)
   Map: { sec: 40, next: ['Airport', 'Port'] },
+  Hall: { sec: 60, next: ['Airport', 'Port', 'Map'] },   // 3D hala (?hala=1)
   Airport: { sec: 120, next: ['Apron', 'Takeoff'] },
   Apron: { sec: 60, next: ['Takeoff'] },
   Takeoff: { sec: 40, next: ['Flight'] },

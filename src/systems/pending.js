@@ -1,6 +1,7 @@
 // Rozrobené odbavenie (D1c): kľúč lietadla.pending, v zálohe ani v hlavnom save NIE je.
 // { version: 1, from, to, plane, capacity, done: [id staníc], smiles, route? }
 //  route = celá trasa cesty so zastávkami [from, to, …, cieľ]; pri priamom lete chýba.
+//  seed = semienko vzhľadu cestujúcich v 3D hale (D3), nepovinné.
 //  capacity = počet cestujúcich, smiles = úsmevy len za hotové stanice (preto sa nedajú získať dvakrát).
 // Neplatný záznam sa pri čítaní potichu zmaže. Overuje tests/pending.test.mjs.
 import * as data from './data.js';
@@ -21,6 +22,8 @@ export function valid(raw, env) {
   if (!Array.isArray(done) || done.length > env.stations.length || done.some((id, i) => id !== env.stations[i])) return null;
   if (!Number.isInteger(smiles) || smiles < 0 || smiles > env.maxSmiles) return null;
   const rec = { version: 1, from, to, plane, capacity, done: [...done], smiles };
+  const { seed } = raw;   // vzhľad cestujúcich v 3D hale; nezmyselná hodnota sa zahodí, záznam ostáva
+  if (Number.isInteger(seed) && seed >= 0 && seed <= 0xffffffff) rec.seed = seed;
   if (route === undefined) return rec;
   if (!Array.isArray(route) || route.length < 3 || new Set(route).size !== route.length || route[0] !== from || route[1] !== to) return null;
   return route.slice(1).every((id, i) => env.legal(route[i], id)) ? { ...rec, route: [...route] } : null;
@@ -37,6 +40,9 @@ function current() {
     legal: (a, b) => !!data.destination(b) && routes.legal(a, b, economy.planeRange(plane)),
   };
 }
+
+/** Tá istá kontrola nad záznamom, ktorý neprišiel z úložiska (hala ho podáva letisku v argumentoch). */
+export const check = (raw) => valid(raw, current());
 
 // Platný záznam alebo null. Neplatný (aj poškodený) zmaže.
 export function read() {

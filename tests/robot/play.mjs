@@ -105,7 +105,27 @@ export const planePoint = (game) => game.run((R) => {
   return s && s.sys.settings.key === 'Port' ? s.planePoint() : null;
 });
 
+// 3D hala: stav dáva scéna (polohy stredov v herných súradniciach).
+export const hallState = (game) => game.run((R) => {
+  const s = R.scene();
+  return s && s.sys.settings.key === 'Hall' && s.live ? s.robotState() : { ready: false };
+});
+
 export const PLAYERS = {
+  async Hall(game) {
+    const st = await hallState(game);
+    if (!st.ready) { await game.pause(200); return 'hala: čaká sa na scénu'; }
+    if (st.station === 'checkin') {
+      for (const p of st.people.filter((o) => !o.done)) await game.tap(p.x, p.y);
+      await game.pause(600);
+      return 'hala, check-in: letenky pre cestujúcich';
+    }
+    const bag = st.bags.find((o) => !o.done);
+    if (bag) await game.drag(bag.x, bag.y, st.belt.x, st.belt.y);
+    await game.pause(150);
+    return 'hala, batožina: kufre na pás';
+  },
+
   async Port(game) {
     const at = await planePoint(game);
     if (at) await game.tap(at.x, at.y);

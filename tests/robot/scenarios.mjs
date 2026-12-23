@@ -24,6 +24,8 @@ import { farSave, globusTrasaVzhlad } from './globeRouteLook.mjs';
 import * as stops from './stops.mjs';
 import * as breaks from './stopsBreaks.mjs';
 import { priamyZem, priamyBez3d, directSave, directStore } from './direct.mjs';
+import * as hala from './hall.mjs';
+import { halaZastavka, halaVzhlad, brokenHall, halaPokazena, halaBez3d, servedLog, halaVypnuta } from './hallMore.mjs';
 import { cestaVzhlad, lookSave } from './stopsLook.mjs';
 
 const home = save5();
@@ -31,6 +33,16 @@ const inLondon = save5({ location: 'lon', fuel: 1500 });
 const inParis = save5({ location: 'par', fuel: 1500 });
 
 export const SCENARIOS = [
+  { name: 'hala-let', weight: 40, save: home, query: hala.HALL, run: hala.halaLet },
+  { name: 'hala-plna', weight: 45, save: hala.bigSave, season: 'xmas', query: hala.HALL, run: hala.halaPlna },
+  { name: 'hala-domov', weight: 80, save: home, query: hala.HALL, run: hala.halaDomov },
+  { name: 'hala-dotyk', weight: 35, save: home, query: { ...hala.HALL, kvalita: '4' }, run: hala.halaDotyk },
+  { name: 'hala-strata', weight: 35, save: home, query: hala.HALL, run: hala.halaStrata },
+  { name: 'hala-pokazena', weight: 35, save: home, query: hala.HALL, server: brokenHall, run: halaPokazena },
+  { name: 'hala-bez3d', weight: 30, save: home, query: hala.HALL, block: ['*vendor/three/*'], run: halaBez3d },
+  { name: 'hala-vypnuta', weight: 25, save: home, server: servedLog, run: halaVypnuta },
+  { name: 'hala-zastavka', weight: 70, save: stops.oneSave, query: hala.HALL, run: halaZastavka },
+  { name: 'hala-vzhlad', weight: 30, save: hala.bigSave, query: hala.HALL, run: halaVzhlad },
   { name: 'londyn', weight: 30, save: home, run: trips.londyn },
   { name: 'nova-hra', weight: 25, save: null, run: trips.novaHra },
   { name: 'zahranicie-tam', weight: 35, save: inLondon, run: trips.zahranicieTam },

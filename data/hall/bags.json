@@ -1,0 +1,9 @@
+{
+  "adult": ["wheels", "classic", "backpack", "sport"],
+  "child": ["kid", "backpack"],
+  "colors": ["#e8433f", "#2f7fd6", "#2fa04a", "#ffc21a", "#8b4fc4", "#ff7a1f", "#12a89a", "#ee4f97", "#38475e", "#a9744f"],
+  "trim": ["#343c49", "#ffffff", "#7a4a2a"],
+  "size": [0.94, 1.12],
+  "childSize": [0.82, 0.92],
+  "parts": { "dark": "#2b3140", "metal": "#c3ccd8", "gold": "#ffc928", "white": "#ffffff", "pink": "#ffd3d3" }
+}

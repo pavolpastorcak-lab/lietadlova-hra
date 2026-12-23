@@ -14,7 +14,7 @@ import { stairs } from './airport/stairs.js';
 import { gate } from './airport/gate.js';
 import * as pending from '../systems/pending.js';
 import * as trip from '../systems/trip.js';
-import { departure } from './airport/departure.js';
+import { departure, openRecord } from './airport/departure.js';
 import { FINISHED } from './airport/finished.js';
 import { security } from './airport/security.js';
 import { addXmasTree } from './airport/xmasTree.js';
@@ -23,15 +23,6 @@ import { makePerson, makeScanner, PERSON_COLORS, prepareMarks } from './airport/
 
 const COLORS = { checkin: 0xf0ad4e, bags: 0x5bc0de, gate: 0x9b59b6 };
 const RUNNERS = { checkin, bags, security, boarding: stairs, gate };
-
-// Záznam tohto letu (rovnaké odkiaľ, kam aj zastávky), inak nový: tým sa zruší rozletená cesta. Bez trasy (test z URL) sa nič nepamätá.
-function openRecord(args) {
-  if (!args || !args.from || !args.to) return null;
-  const rec = pending.read();
-  if (rec && rec.from === args.from && rec.to === args.to && String(rec.route) === String(args.route)) return rec;
-  trip.drop();
-  return pending.start(args.from, args.to, args.route);
-}
 
 // Letisko zboku: stanice z airport.json idú po poradí (check-in, batožina, schody, gate) → let.
 // Sprity (pozadie, budovy, ľudia) idú z dát; keď chýbajú, kreslia sa zástupné tvary.
@@ -108,8 +99,9 @@ export default class Airport extends Phaser.Scene {
     this.events.once('shutdown', () => hall.stop());
 
     const rec = openRecord(args);
+    const { carry, ...trail } = args || {};   // záznam z haly patrí len sem, ďalej sa neposiela
     ctx.smiles = rec ? rec.smiles : 0;
-    runFlow(ctx, stations, RUNNERS, () => fx.go(this, ...departure({ ...args, passengers: n, smiles: ctx.smiles })), {
+    runFlow(ctx, stations, RUNNERS, () => fx.go(this, ...departure({ ...trail, passengers: n, smiles: ctx.smiles })), {
       done: rec ? rec.done : [],
       finished: FINISHED,
       onStation: (id) => {

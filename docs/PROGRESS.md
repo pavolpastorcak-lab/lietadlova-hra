@@ -177,6 +177,14 @@
 - [ ] spracovať ďalšie kresby syna na sprity (ľudia, kufre, budovy; hrubá fixka, 1 objekt na papier)
 - [ ] nahrať vlastné hlasové mp3 podľa `docs/AUDIO.md` (po pridaní zvýšiť CACHE_VERSION)
 
+- **Úloha D3: 3D odbavovacia hala, check-in a kufre** (2026-12-23, CACHE_VERSION v67, save ostáva verzia 6, len s `?hala=1`)
+  - S prepínačom začne odbavenie v 3D hale: cestujúci pri každom lete iní, ťuk im dá letenku, potom potiahneš kufor na pás. Po nich pokračuje staré letisko (bezpečnosť, schody, brána). Bez prepínača je hra bez zmeny. Ako to funguje: `docs/ARCHITECTURE.md`, časť 14.
+  - Rozhodnuté (schválil architekt): záznam rozrobeného letu nesie aj semienko vzhľadu (`seed`) a hala ho podáva letisku aj v argumentoch; hala sa nepreberá, kým `?hala=1` nezmizne v D5.
+  - Rozhodnuté pri práci: cestujúci nemajú obočie (pri pohľade zhora vyzeralo zamračene); držaný kufor sa kreslí pred všetkým, aby ho neschoval pás ani človek; smajlík a usmiata tvár sa ukážu po odovzdaní kufra.
+  - Po kontrole snímok architektom: pokojná tvár má drobný úsmev; do 6 cestujúcich stoja v jednom rade, inak sú rady ďalej od seba (nikto nezakrýva kufor ani tvár); farba vlasov sa žrebuje podľa pleti a odtiene pleti sú v lete rovnomerné; nad pultom je letenka, nad pásom kufor; lietadlo v okne je preč; ústie búdky pásu je tmavé; šilt čiapky vychádza spod nej.
+  - OTESTOVANÉ (tento PC): 14 cestujúcich s Vianocami 7 vykreslení a 44,5 tis. trojuholníkov pri check-ine, 8 a 44,7 tis. pri batožine, 9 počas ťahu (strop 20 a 56 tis.); prvé postavenie 369 ms, ďalší vstup 66 ms (strop 1 s a 300 ms); po 10 vstupoch geometrie 37 → 37 a textúry 3 → 3. Celý robot 58/58 (386 s, pred úpravami vzhľadu; tie sa týkajú len haly), po nich všetkých 10 scenárov haly, 17 Node testov a `proto3d/tests/pan.test.mjs`. Výplata cez halu sedí so starou (65 = 24 + 41). Snímky `tests/robot/out/hala-*.png` pozreté (4 až 14 miest, obe stanice, širšie a vyššie okno, večer, po obnovení grafiky). Všetky plochy na ťuk sú vo voľnej časti okna, okrem rezervy okolo pásu (cieľ na pustenie), ktorá môže o pár px presahovať okraj; pod tlačidlo domov nejde.
+  - NEOTESTOVANÉ: tablet (plynulosť, či syn kufor trafí na pás, či sa mu hala páči), zvuk uchom (`st_checkin`, `st_bags` sú tie isté ako doteraz), aktualizácia zo starej cache v66 na testovacej ani ostrej adrese. Časy postavenia sú z PC, nie z tabletu.
+
 ## Ďalšie nápady syna (nerealizované)
 - **v1.5:** počasie počas letu, mraky sa menia z malých bielych na tmavo sivé búrkové (napr. let do Londýna, kde prší).
 

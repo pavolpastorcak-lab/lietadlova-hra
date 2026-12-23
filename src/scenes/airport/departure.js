@@ -2,7 +2,26 @@
 import * as data from '../../systems/data.js';
 import * as pending from '../../systems/pending.js';
 import * as trip from '../../systems/trip.js';
+import * as hall from '../../systems/hall.js';
 import { pickLevel } from '../apron/pick.js';
+
+// Odbavenie od stanice č. done: v 3D hale, ak ju tá stanica má (systems/hall.js), inak na letisku zboku.
+// Jediné miesto, ktoré o tom rozhoduje.
+export const station = (args, done = 0) => [hall.takes(done) ? 'Hall' : 'Airport', args];
+
+// Záznam tohto letu (rovnaké odkiaľ, kam aj zastávky), inak nový: tým sa zruší rozletená cesta. Bez trasy (test z URL)
+// sa nič nepamätá. args.carry = záznam, ktorý nesie hala: platí len vtedy, keď má viac hotových staníc než uložený
+// (zápis do úložiska zlyhal).
+export function openRecord(args) {
+  if (!args || !args.from || !args.to) return null;
+  const same = (r) => !!r && r.from === args.from && r.to === args.to && String(r.route) === String(args.route);
+  const stored = pending.read();
+  const carried = args.carry ? pending.check(args.carry) : null;
+  if (same(carried) && carried.done.length > (same(stored) ? stored.done.length : 0)) { pending.write(carried); return carried; }
+  if (same(stored)) return stored;
+  trip.drop();
+  return pending.start(args.from, args.to, args.route);
+}
 
 // Po poslednej stanici: hádanka, ak ju trasa má, inak rovno vzlet. args = { from, to, passengers, smiles }.
 export function departure(args) {
@@ -13,7 +32,7 @@ export function departure(args) {
 // Rozrobený let (systems/pending.js): chýbajú stanice → odbavenie, inak to, čo ide po ňom.
 export function resume({ from, to, done, capacity, smiles, route }) {
   const args = { from, to, ...(route && { route }) };
-  if (done.length < data.get('airport').stations.length) return ['Airport', args];
+  if (done.length < data.get('airport').stations.length) return station(args, done.length);
   return departure({ ...args, passengers: capacity, smiles });
 }
 
@@ -31,5 +50,5 @@ export function begin(route) {
   if (next) return ['Takeoff', next];
   const rec = pending.read();
   if (rec && (rec.route || [rec.from, rec.to]).join() === route.join()) return resume(rec);
-  return ['Airport', { from: route[0], to: route[1], ...(route.length > 2 && { route }) }];
+  return station({ from: route[0], to: route[1], ...(route.length > 2 && { route }) });
 }

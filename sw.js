@@ -1,7 +1,7 @@
 // Service worker: offline-first. Všetky cesty relatívne k umiestneniu sw.js (podpriečinok na GitHub Pages).
 // CACHE_VERSION zvýš pri KAŽDEJ zmene cachovaného súboru. Nový asset doplň do PRECACHE.
 
-const CACHE_VERSION = 'v66';
+const CACHE_VERSION = 'v67';
 const CACHE_NAME = `lietadla-${CACHE_VERSION}`;
 
 const PRECACHE = [
@@ -205,6 +205,12 @@ const PRECACHE = [
   './src/scenes/globe/selection.js', './src/three/globe/path.js', './src/three/globe/route.js',
   './src/three/globe/math.js', './src/three/globe/land.js', './src/three/globe/view.js', './src/three/globe/control.js', './src/three/globe/borders.js',
   './data/globe/view.json', './data/globe/land.json', './data/globe/borders.json',
+  // 3D odbavovacia hala (D3, zatiaľ len s ?hala=1)
+  './src/scenes/Hall.js', './src/scenes/hall/actors.js', './src/scenes/hall/checkin.js', './src/scenes/hall/bags.js',
+  './src/systems/hall.js', './src/systems/hallPeople.js', './src/ui/hall/layer.js',
+  './src/three/hall/math.js', './src/three/hall/view.js', './src/three/hall/room.js', './src/three/hall/crowd.js',
+  './src/three/hall/people.js', './src/three/hall/bags.js',
+  './data/hall/hall.json', './data/hall/people.json', './data/hall/bags.json',
 ];
 
 // Inštalácia sa pýta servera, nie cache prehliadača (GitHub Pages: max-age=600), inak by si nová verzia

@@ -1,0 +1,37 @@
+{
+  "childShare": 0.35,
+  "height": { "adult": [0.96, 1.07], "child": [0.72, 0.82] },
+  "skin": ["#ffdcbc", "#f5c294", "#e3a474", "#c4855a", "#9c6541", "#74492f"],
+  "hair": {
+    "natural": ["#2a1a10", "#5b3a1f", "#8e5b2a", "#d39236", "#f1cd62", "#c2481f"],
+    "gray": ["#9b9b9b", "#eeeeee"]
+  },
+  "hairBySkin": [
+    [1, 3, 3, 2, 3, 2],
+    [2, 4, 3, 2, 2, 1],
+    [6, 5, 2, 1, 0, 0],
+    [7, 4, 1, 0, 0, 0],
+    [8, 3, 0, 0, 0, 0],
+    [9, 2, 0, 0, 0, 0]
+  ],
+  "gray": 0.22,
+  "styles": {
+    "man": ["short", "side", "spiky", "curly", "bald"],
+    "woman": ["long", "bob", "bun", "ponytail", "curly"],
+    "boy": ["short", "side", "spiky", "curly"],
+    "girl": ["pigtails", "long", "bob", "ponytail"]
+  },
+  "beard": 0.35, "glasses": 0.25, "hat": 0.28,
+  "hats": ["cap", "beanie"],
+  "hatColor": ["#e8433f", "#2f7fd6", "#2fa04a", "#ffb018", "#7d49b8", "#343c49", "#ffffff"],
+  "tops": ["#e8433f", "#2f7fd6", "#2fa04a", "#ffc21a", "#8b4fc4", "#ff7a1f", "#12a89a", "#ee4f97",
+    "#38475e", "#8fd14f", "#62c7ee", "#a9744f", "#c92a5c", "#5b62d6", "#f4f1e8", "#7a8b99"],
+  "topKinds": { "man": ["shirt", "jacket"], "woman": ["shirt", "jacket", "dress"], "boy": ["shirt", "jacket"], "girl": ["shirt", "dress"] },
+  "bottomKinds": { "man": ["pants"], "woman": ["pants", "skirt"], "boy": ["pants"], "girl": ["pants", "skirt"] },
+  "pants": ["#35507a", "#454d5c", "#7a5a3a", "#2f6b52", "#8a3b4a", "#b9a47e", "#3f6fa8"],
+  "under": ["#ffffff", "#ffe9a8", "#cfe9ff", "#ffd3d3"],
+  "shoes": ["#343c49", "#7a4a2a", "#e8433f", "#ffffff"],
+  "prints": ["none", "stripes", "dot", "none"],
+  "colors": { "eye": "#2b1b12", "glint": "#ffffff", "lip": "#8f2530", "teeth": "#ffffff", "cheek": "#ff8d8d", "tie": "#ff5d8f", "zip": "#2b3140", "frame": "#343c49", "trim": "#ffffff", "trimOnWhite": "#2f7fd6" },
+  "ticket": { "paper": "#ffffff", "head": "#1f6fb8", "line": "#9aa3b2", "stamp": "#ff9800" }
+}

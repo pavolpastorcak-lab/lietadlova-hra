@@ -34,6 +34,11 @@ const bad = [null, 1, 'x', [], {}, { ...ok, version: 2 }, { ...ok, from: 'par' }
   { ...ok, done: ['a', 'b', 'c', 'd'] }, { ...ok, done: [null] }, { ...ok, smiles: -1 }, { ...ok, smiles: 1.5 }, { ...ok, smiles: 10 }, { ...ok, smiles: '6' }];
 bad.forEach((raw) => assert.equal(pending.valid(raw, env), null, JSON.stringify(raw)));
 
+// 1b) Semienko vzhľadu cestujúcich v 3D hale (D3): voliteľné; nezmyselné sa zahodí, záznam ostáva.
+for (const seed of [0, 1, 123456789, 0xffffffff]) assert.equal(pending.valid({ ...ok, seed }, env).seed, seed);
+for (const seed of [-1, 1.5, 0x100000000, '5', null, NaN, {}]) assert.deepEqual(pending.valid({ ...ok, seed }, env), ok, `semienko ${seed}`);
+assert.ok(!('seed' in pending.valid(ok, env)), 'starý záznam bez semienka ostáva platný');
+
 // 2) Zápis, čítanie, mazanie s dátami hry.
 const start = (state = save5()) => { store = new Map([['lietadla.save', JSON.stringify(state)]]); save.lockWrites(false); save.load(all); writes = 0; };
 const stored = () => (store.has(pending.KEY) ? JSON.parse(store.get(pending.KEY)) : null);
@@ -48,6 +53,12 @@ assert.deepEqual(pending.read().done, ['checkin', 'bags']);
 assert.equal(pending.read().smiles, 4);
 pending.clear();
 assert.equal(stored(), null);
+
+pending.write({ ...rec, seed: 77 });
+assert.equal(pending.read().seed, 77, 'semienko prežije zápis a čítanie');
+assert.equal(pending.check({ ...rec, seed: 77 }).seed, 77);
+assert.equal(pending.check({ ...rec, from: 'par' }), null, 'záznam z argumentov prejde tou istou kontrolou');
+pending.clear();
 
 // 3) Neplatný záznam sa pri čítaní zmaže: poloha, sedadlá, lietadlo, palivo a dolet, poškodený text.
 const gone = (what, change) => {
