@@ -1,6 +1,6 @@
 # STATE: stav orchestrácie (pre architekta po /clear)
 
-Aktualizované 2026-12-22. Architekt (Opus/Fable) riadi, Sonnet implementuje (CLAUDE.md, sekcia Režim orchestrátora).
+Aktualizované 2026-12-23. Architekt (Opus/Fable) riadi, Sonnet implementuje (CLAUDE.md, sekcia Režim orchestrátora).
 
 ## Práve teraz (2026-12-22, čítaj ako prvé)
 - Plán: `docs/PLAN-3D.md`, rozhodnutia o nápadoch: BACKLOG, sekcia „Rozhodnutia o návrhoch". Platí samostatný režim z CLAUDE.md.
@@ -17,12 +17,13 @@ Aktualizované 2026-12-22. Architekt (Opus/Fable) riadi, Sonnet implementuje (CL
 - **TABLET v57 OK** (Paľo 2026-12-22): „toto som už testoval, funguje" (letisko, ikona nad terminálom, počasie Bratislava → Zürich → Paríž → Bratislava, návrat na letisko). 3D letisko 60 snímok/s, najmenej 57, kvalita 1/5. P1, D1a a D1c brať ako otestované. Nepovedal samostatne, či syn ikone rozumie a ako znejú nové hlasy, výhradu nemal.
 - **D2a hotové** (e36481e, v58, vetva `test`, NEZVEREJNENÉ): 30 vlajok kódom z `data/flags.json`, `sw.js` pri inštalácii obchádza cache prehliadača. Neoverené: tablet, ostrá adresa.
 - **D2b hotové** (5869cff, v59, vetva `test`, NEZVEREJNENÉ): tlačidlá, ikony a počítadlo mincí kódom z `data/icons.json`, hangár farebný. Architekt videl snímky, sú dobré. Neoverené: tablet. Na mape sveta sa špendlíky v hustých miestach (Omán) prekrývajú ako predtým, vyrieši G1.
+- **D1b hotové** (bac1576, v60, vetva `test`, NEZVEREJNENÉ): letisko mesta, vlajka na stožiari (aj v Bratislave), 7 typov okolia a mrakodrapy z `data/port/places.json`, dážď a sneh. Architekt: diff, snímky 13 pohľadov sú dobré, všetky testy, robot 30/30. PC: 20–22 vykreslení, najviac asi 57 tis. trojuholníkov, prestavba 58 ms, pamäť po 10 zmenách bez rastu. Neoverené: tablet (plynulosť dažďa a snehu, čas prestavby, či syn mestá rozozná). Do 6. 1. sneží v Bratislave, Berlíne, Zürichu, Astane a Ulanbátare; Štokholm, Helsinki a Moskva majú v dátach vždy dážď (sneh by chcel aj nové hlasy, Paľo o tom vie).
 - **Aktualizácia:** nová verzia sa ukáže až pri druhom otvorení hry. Niekedy čaká, kým stará dokončí sťahovanie, potom naskočí po úplnom zatvorení hry. **Známe malé riziko:** ak nová verzia prevezme cache počas štartu starej stránky, 3D časť sa môže načítať z novej. Hra by v najhoršom otvorila mapu namiesto letiska do ďalšieho otvorenia, nikto to nevidel. Rozhodnutie architekta: nechať tak.
 - **Občas padajú testy bez zmeny kódu:** `prestavka-rodic` („podržanie 1 s") a raz `rozrobene` (odchod zo schodov). Samé prejdú. `pocasie` s `ROBOT_SHOTS=1` a `letisko` sa session občas zasekli, aj pri výstupe do súboru, príčina neznáma.
 - **Robot na testovacej adrese:** najviac 1 až 2 scenáre naraz, inak hosting robotovi odpovie 403.
 - **ĎALEJ (nový chat začni tu):**
-  1. **D1b** (brief v BACKLOG): session až na Paľovo slovo alebo cez kartu.
-  2. Potom G1 → G2 → G3 (3D glóbus, trasa, medzipristátie, Paľo 2026-12-23, PLAN-3D) → D3 → D4 → D5. Briefy písať až pred zadaním.
+  1. **G1 (3D glóbus):** treba Paľov súhlas so stiahnutím obrysov pevnín (Natural Earth), potom brief do BACKLOG a karta.
+  2. Potom G2 → G3 → D3 → D4 → D5 (PLAN-3D). Briefy písať až pred zadaním.
 - **Kontrola po každej úlohe:** naraz `node tests/robot/run.mjs` a všetky `tests/*.test.mjs`; pri zmene 3D aj `node proto3d/tests/pan.test.mjs`.
 - Kredity Magnific balíka 1: 193 z 500 (20 za hlasy „sneží“, dávka 11).
 

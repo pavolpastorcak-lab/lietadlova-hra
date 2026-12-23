@@ -1115,6 +1115,36 @@ Idú po jednej: **T1a → T1b → T2a → T2b → T2c → T0b**. Od T1b platí p
 
 **Nerobiť:** pamiatky miest (balík 5), glóbus (G1), skutočný deň a noc podľa času (neskôr), nové hlasy.
 
+## [ ] G1: 3D glóbus namiesto mapy
+**Cieľ:** Po ťuknutí na lietadlo sa otvorí zemeguľa v štýle 3D letiska. Syn ju prstom otáča a približuje a ľahko trafí aj mestá blízko seba (Omán, Dubaj). Smer a rozhodnutia Paľa: `docs/PLAN-3D.md`, „Glóbus a medzipristátie".
+
+**Súbory:** nová scéna `src/scenes/Globe.js`, `src/three/globe/*`, `src/systems/port3d.js`, `data/globe/*.json` (vzhľad, medze, obrysy), `tools/` (prevod obrysov), prechody v `src/scenes/Port.js`, `sw.js`, testy, robot, docs. `src/scenes/Map.js` ostáva ako náhrada bez 3D. **Najprv plán architektovi.**
+
+**Predpoklad:** Paľo potvrdil stiahnutie `ne_50m_land.geojson` (Natural Earth, voľné dielo, 1,6 MB). Session stiahne len tento súbor, mimo projektu, a do hry dá len zjednodušený výsledok (cieľ do 150 kB). Bez potvrdenia nesťahuj nič.
+
+**Zadanie:**
+- **Zemeguľa:** pevniny z obrysov, plôšky a farby ako na letisku (zelená, piesok púští, biele póly a hory), more, jemná atmosféra, mraky len ak neprekážajú čitateľnosti. Pevniny musia byť spoznateľné (Taliansko, Škandinávia, Arábia). Kaspické more pri Baku nesmie chýbať. Celý svet, nie len dnešné mestá.
+- **Jeden grafický kontext:** použi plátno a vykresľovač letiska (`port3d`), nie druhý. Letisko sa počas glóbusu nekreslí a nestavia nanovo. Strata grafiky na glóbuse vedie na plochú mapu, hra nesmie zamrznúť.
+- **Otvorenie:** nad miestom, kde stojí lietadlo, v priblížení, kde je vidieť okolité ciele. Prechod za oponou ako dnes.
+- **Ovládanie:** jeden prst otáča, dva prsty približujú, dvojťuk priblíži, zotrvačnosť jemná. Sever ostáva hore. Medze otáčania a zoomu v dátach, aby sa syn nestratil nad prázdnym oceánom.
+- **Mestá z `geo`:** kde je miesto, vlajka na špendlíku (`flagPaint`), inak menšia vlajka a pri oddialení bodka. Značky majú stálu veľkosť na obrazovke, na odvrátenej strane sa skryjú. Ťuk na zhluk priblíži tak, aby sa mestá rozdelili, nikdy nevyberie náhodné. Plocha na ťuk aspoň 48 px (cieľ 72 px).
+- **Stavy ako dnes:** voľné, treba natankovať (kvapka, nádrž zabliká, hlas), zamknuté (zámok, nádrž), „tu stojíš" s lietadlom. Pravidlá len z `economy.pinState`.
+- **HUD ako dnes:** mince (podržanie = rodičovský kútik), nádrž s tankovaním, tlačidlo letisko. Vzhľad z `data/icons.json`. Prepínač máp na glóbuse nie je.
+- **Výber:** ťuk na voľné mesto pokračuje ako dnes na odbavenie, rozrobené odbavenie do toho istého cieľa pokračuje. Trasa a potvrdenie prídu v G2, priprav na ne miesto v kóde, nič viac.
+- **Osvetlenie** rob tak, aby sa neskôr dala pridať nočná strana. Teraz je celý glóbus denný.
+- **Bez 3D** (Three sa nenačíta alebo je pokazené) funguje dnešná plochá mapa.
+
+**Akceptačné kritériá:**
+- Snímky: otvorenie nad Bratislavou, celá zemeguľa, Omán a Dubaj po priblížení, Londýn a Paríž, stavy treba natankovať a zamknuté, najviac vľavo a vpravo po medzu.
+- Všetkých 26 miest sa dá vybrať prstom (robot), pri najväčšom priblížení sa žiadne dve plochy na ťuk neprekrývajú. Poloha mesta na glóbuse sedí s `geo` (Node test), nové mesto = len záznam v dátach.
+- **Výkon:** vykreslení najviac 22, trojuholníkov najviac 62 tis. Otvorenie glóbusu na PC do 300 ms okrem opony, prvé postavenie do 1 s za oponou. Po 10 prechodoch letisko ↔ glóbus nepribúda pamäť grafiky.
+- Prestávka, rodičovský kútik, tankovanie, rozrobené odbavenie a obnovenie stránky fungujú ako dnes. Offline funguje.
+- Všetky testy a celý robot OK, scenáre prejdú cez glóbus, plochá mapa ostane pokrytá v `bez-3d`. Nový scenár `globus`. `CACHE_VERSION` v61, súbory pod 300 riadkov.
+
+**Nesmie sa zmeniť:** pravidlá, ceny, dolet, save, výplata, letisko, prototyp `proto3d/` musí ďalej bežať.
+
+**Nerobiť:** trasa letu a potvrdenie (G2), medzipristátie (G3), deň a noc, nové destinácie, hranice a názvy štátov, nové hlasy.
+
 ## Odložené nápady
 - **Suveníry do zbierky** (namiesto albumu pohľadníc): originálny suvenír ako odmena za vzdialenú destináciu. Neskôr, treba kresby alebo Magnific.
 - **Želania cestujúcich:** zatiaľ nie. Ak by každý zo 6 cestujúcich chcel inam, rozhodovanie je pre 6-ročného ťažké; systém treba najprv doladiť (napr. jedno spoločné želanie na let).
