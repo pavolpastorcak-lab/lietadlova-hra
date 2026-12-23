@@ -5,7 +5,9 @@ import * as economy from '../../systems/economy.js';
 import * as save from '../../systems/save.js';
 import * as audio from '../../systems/audio.js';
 import { fxCfg, press } from '../fx.js';
-import { add, addIcon, createCoins, frame, rim } from '../hudParts.js';
+import * as trip from '../../systems/trip.js';
+import { add, addIcon, createCoins, frame, onTap, rim } from '../hudParts.js';
+import { flyCoins, dropCoins } from '../coinFlight.js';
 import { createConfirm, CONFIRM_CSS } from './confirm.js';
 
 export const HUD_GLOBE_CSS = `
@@ -17,25 +19,11 @@ export const HUD_GLOBE_CSS = `
 .gh .bar i { position: absolute; left: 0; right: 0; bottom: 0; }
 .gh .fly { position: absolute; left: 0; top: 0; }${CONFIRM_CSS}`;
 
-const SLOP = 12;   // posun do 12 herných px je ešte ťuk (ako systems/input.js)
-
-/** Ťuk = prst sa zdvihol na tom istom prvku bez posunu. ok() = či sa dotyk, ktorý sa práve začal, ráta. */
-function onTap(node, fn, ok = () => true) {
-  let from = null;
-  node.addEventListener('pointerdown', (e) => { from = ok() ? { id: e.pointerId, x: e.clientX, y: e.clientY } : null; });
-  node.addEventListener('pointercancel', () => { from = null; });
-  node.addEventListener('pointerup', (e) => {
-    const f = from;
-    from = null;
-    if (f && f.id === e.pointerId && Math.hypot(e.clientX - f.x, e.clientY - f.y) <= SLOP * frame().k) fn();
-  });
-}
-
 export function createGlobeHud(parent, icons, button) {
   const root = add(parent, 'div', { className: 'gh' });
   const coins = createCoins(root, icons);
   const stage = add(root, 'div', { className: 'stage' });
-  const { style, colors, counter: c } = icons;
+  const { style, colors } = icons;
   const cfg = data.get('economy').fuel, t = cfg.tank, b = data.get('port/game').mapButton;
 
   const tank = add(stage, 'div', { className: 'tank' }, { ...rim(style), left: `${t.x - t.hit / 2}px`, top: `${t.y - t.hit / 2}px`,
@@ -66,39 +54,20 @@ export function createGlobeHud(parent, icons, button) {
   const blink = () => tween({ from: 1, to: 1.25, duration: 160, yoyo: true, repeat: 2, onUpdate: (tw) => { tank.style.transform = `scale(${tw.getValue()})`; }, onComplete: () => { tank.style.transform = ''; } });
   const shake = () => tween({ from: 0, to: 10, duration: 60, yoyo: true, repeat: 3, onUpdate: (tw) => { tank.style.transform = `translateX(${tw.getValue()}px)`; }, onComplete: () => { tank.style.transform = ''; } });
 
-  // Mince preletia z počítadla do nádrže (ako na mape, fx coinFly).
-  function fly(amount, onCoin, onDone) {
-    const f = fxCfg().coinFly;
-    const n = f ? Math.max(1, Math.min(f.max, amount)) : 0;
-    if (!n) { onDone(); return; }
-    const size = Math.round((f.size / 2.2) * 2), x = c.x + c.coinX, y = c.y + c.h / 2;
-    let arrived = 0;
-    for (let i = 0; i < n; i++) {
-      const coin = addIcon(stage, icons, 'coin', size, { position: 'absolute', left: `${-size / 2}px`, top: `${-size / 2}px`, visibility: 'hidden' });
-      coin.classList.add('fly-coin');
-      tween({ from: 0, to: 1, duration: f.ms, delay: i * f.gapMs, ease: 'Sine.inOut',
-        onStart: () => { coin.style.visibility = ''; },
-        onUpdate: (tw) => {
-          const p = tw.getValue();
-          coin.style.transform = `translate(${x + (t.x - x) * p}px, ${y + (t.y - y) * p - Math.sin(Math.PI * p) * f.arc}px) scale(${1 + (f.endScale - 1) * p})`;
-        },
-        onComplete: () => { coin.remove(); onCoin(i, n); if (++arrived === n) onDone(); } });
-    }
-  }
-
   onTap(tank, () => {
     if (!cur || busy) return;
     const plane = economy.activePlane(), before = economy.fuelInfo(plane);
     if (before.missing <= 0) { audio.play('st_fuel_full'); blink(); return; }
     const coins0 = save.get().coins;
-    const res = economy.refuel(plane);
-    if (!res.coins) { shake(); return; }          // 0 mincí: len zatrasie
+    const res = economy.refuel(plane, trip.need());
+    if (!res.km) { shake(); return; }          // 0 mincí: len zatrasie (na rozletenej ceste sa na úsek doplní zadarmo)
     busy = true;
     audio.play('sfx_fuel');
     cur.onFuel();
     tween({ from: before.fuel, to: before.fuel + res.km, duration: cfg.fillSec * 1000, onUpdate: (tw) => draw(tw.getValue()), onComplete: () => draw(before.fuel + res.km) });
-    fly(res.coins, (i, n) => coins.set(coins0 - Math.round((res.coins * (i + 1)) / n)),
-      () => { coins.set(save.get().coins); busy = false; });
+    flyCoins({ scene: cur.scene, stage, icons, to: t, amount: res.coins,
+      onCoin: (i, n) => coins.set(coins0 - Math.round((res.coins * (i + 1)) / n)),
+      onDone: () => { coins.set(save.get().coins); busy = false; } });
   });
 
   onTap(airport, () => {
@@ -133,7 +102,7 @@ export function createGlobeHud(parent, icons, button) {
       drop();
       cur = null;
       tank.style.transform = '';
-      stage.querySelectorAll('.fly-coin').forEach((n) => n.remove());
+      dropCoins(stage);
     },
   };
 }

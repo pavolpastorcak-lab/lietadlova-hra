@@ -1,24 +1,29 @@
 // Rozrobené odbavenie (D1c): kľúč lietadla.pending, v zálohe ani v hlavnom save NIE je.
-// { version: 1, from, to, plane, capacity, done: [id staníc], smiles }
+// { version: 1, from, to, plane, capacity, done: [id staníc], smiles, route? }
+//  route = celá trasa cesty so zastávkami [from, to, …, cieľ]; pri priamom lete chýba.
 //  capacity = počet cestujúcich, smiles = úsmevy len za hotové stanice (preto sa nedajú získať dvakrát).
 // Neplatný záznam sa pri čítaní potichu zmaže. Overuje tests/pending.test.mjs.
 import * as data from './data.js';
 import * as save from './save.js';
 import * as economy from './economy.js';
+import * as routes from './routes.js';
 
 export const KEY = 'lietadla.pending';
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 
-/** Čistá kontrola. env = { here, plane, capacity, stations: [id], maxSmiles, open(to) }. Vráti záznam alebo null. */
+/** Čistá kontrola. env = { here, plane, capacity, stations: [id], maxSmiles, open(to), legal(a, b) }. Vráti záznam alebo null. */
 export function valid(raw, env) {
   if (!isObj(raw) || raw.version !== 1) return null;
-  const { from, to, plane, capacity, done, smiles } = raw;
+  const { from, to, plane, capacity, done, smiles, route } = raw;
   if (from !== env.here || typeof to !== 'string' || to === from || !env.open(to)) return null;
   if (plane !== env.plane || capacity !== env.capacity) return null;
   if (!Array.isArray(done) || done.length > env.stations.length || done.some((id, i) => id !== env.stations[i])) return null;
   if (!Number.isInteger(smiles) || smiles < 0 || smiles > env.maxSmiles) return null;
-  return { version: 1, from, to, plane, capacity, done: [...done], smiles };
+  const rec = { version: 1, from, to, plane, capacity, done: [...done], smiles };
+  if (route === undefined) return rec;
+  if (!Array.isArray(route) || route.length < 3 || new Set(route).size !== route.length || route[0] !== from || route[1] !== to) return null;
+  return route.slice(1).every((id, i) => env.legal(route[i], id)) ? { ...rec, route: [...route] } : null;
 }
 
 function current() {
@@ -29,6 +34,7 @@ function current() {
     here: save.get().location, plane: plane.id, capacity,
     stations: ap.stations.map((s) => s.id), maxSmiles: capacity + ap.security.bags,
     open: (to) => { const d = data.destination(to); return !!d && economy.pinState(d, plane) === 'open'; },
+    legal: (a, b) => !!data.destination(b) && routes.legal(a, b, economy.planeRange(plane)),
   };
 }
 
@@ -56,9 +62,9 @@ export function clear() {
 }
 
 // Nový let: starý záznam ide preč aj vtedy, keď sa nový nepodarí zapísať.
-export function start(from, to) {
+export function start(from, to, route) {
   const env = current();
-  const rec = { version: 1, from, to, plane: env.plane, capacity: env.capacity, done: [], smiles: 0 };
+  const rec = { version: 1, from, to, plane: env.plane, capacity: env.capacity, done: [], smiles: 0, ...(route && { route }) };
   clear();
   write(rec);
   return rec;

@@ -21,6 +21,9 @@ import { brokenServer, globusChyba, globusBezHranic } from './globeBroken.mjs';
 import { globusHranice } from './globeBorders.mjs';
 import { globusTrasa, globusTrasaNavrat } from './globeRoute.mjs';
 import { farSave, globusTrasaVzhlad } from './globeRouteLook.mjs';
+import * as stops from './stops.mjs';
+import * as breaks from './stopsBreaks.mjs';
+import { cestaVzhlad, lookSave } from './stopsLook.mjs';
 
 const home = save5();
 const inLondon = save5({ location: 'lon', fuel: 1500 });
@@ -58,6 +61,15 @@ export const SCENARIOS = [
   { name: 'globus-trasa', weight: 45, save: globeSave, run: globusTrasa },
   { name: 'globus-trasa-navrat', weight: 35, save: home, store: restStore, run: globusTrasaNavrat },
   { name: 'globus-trasa-vzhlad', weight: 40, save: farSave(), run: globusTrasaVzhlad },
+  { name: 'cesta-1', weight: 60, save: stops.oneSave, run: stops.cesta1 },
+  { name: 'cesta-2', weight: 75, save: stops.twoSave, run: stops.cesta2 },
+  { name: 'cesta-zavretie', weight: 50, save: stops.oneSave, run: breaks.cestaZavretie },
+  { name: 'cesta-zavretie-zem', weight: 50, save: breaks.groundSave, run: breaks.cestaZavretieZem },
+  { name: 'cesta-nula', weight: 40, save: breaks.emptySave, run: breaks.cestaNula },
+  { name: 'cesta-opustenie', weight: 25, save: breaks.atStop(), run: breaks.cestaOpustenie },
+  { name: 'cesta-prestavka', weight: 45, save: breaks.groundSave, store: restStore, run: breaks.cestaPrestavka },
+  { name: 'cesta-bez3d', weight: 50, save: breaks.flatSave, block: ['*vendor/three/*'], run: breaks.cestaBez3d },
+  { name: 'cesta-vzhlad', weight: 35, save: lookSave, run: cestaVzhlad },
   { name: 'globus-chyba-hranice', weight: 8, save: home, server: brokenServer('borders'), run: globusBezHranic },
   { name: 'globus-chyba', weight: 8, save: home, server: brokenServer('land'), run: globusChyba },
   { name: 'globus-chyba-vzhlad', weight: 8, save: home, server: brokenServer('view'), run: globusChyba },

@@ -9,7 +9,7 @@ export const CONFIRM_CSS = `
 .gh .go.ready { animation: ghGo var(--ms) ease-in-out infinite alternate; }
 @keyframes ghGo { to { transform: scale(var(--to)); } }`;
 
-/** onTap(node, fn, ok) je z hud.js; fn sa zavolá len pri dotyku, ktorý sa začal na pripravenom tlačidle. */
+/** onTap(node, fn, ok) je z hudParts.js; fn sa zavolá len pri dotyku, ktorý sa začal na pripravenom tlačidle. */
 export function createConfirm(stage, icons, cfg, onTap) {
   const node = add(stage, 'div', { className: 'go' }, { left: `${cfg.x - cfg.size / 2}px`, top: `${cfg.y - cfg.size / 2}px`,
     width: `${cfg.size}px`, height: `${cfg.size}px` });

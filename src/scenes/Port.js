@@ -6,11 +6,14 @@ import * as rest from '../systems/rest.js';
 import * as port3d from '../systems/port3d.js';
 import * as globe from '../systems/globe.js';
 import * as fx from '../ui/fx.js';
-import * as pending from '../systems/pending.js';
-import { resume as resumeFlight } from './airport/departure.js';
+import * as trip from '../systems/trip.js';
+import { openTrip } from './port/trip.js';
+import { resume as resumeFlight, waiting } from './airport/departure.js';
 
 // Domov: 3D letisko (src/three) pod vlastným plátnom. Ťuk na lietadlo → glóbus (bez neho mapa), na hangár → Hangar,
-// na terminál → rozrobené odbavenie (vtedy je nad ním ikona), inak mapa; veža len poskočí. Kreslí sa zo slučky Phasera, takže naraz beží len jedna. Čísla: data/port/game.json.
+// na terminál → rozrobené odbavenie (vtedy je nad ním ikona), inak mapa; veža len poskočí.
+// Rozletená cesta (systems/trip.js) má dole veľké tlačidlo natankovať / letíme ďalej (port/trip.js) a vlastný hlas.
+// Kreslí sa zo slučky Phasera, takže naraz beží len jedna. Čísla: data/port/game.json.
 let greeted = false;              // hlas pri prvom otvorení po spustení
 
 export default class Port extends Phaser.Scene {
@@ -20,7 +23,8 @@ export default class Port extends Phaser.Scene {
     this.world = null;
     // Prestávka má prednosť ako na mape.
     if (rest.check(Date.now())) { this.scene.start('Rest'); return; }
-    const rec = pending.read();   // neplatný rozrobený let sa tu zahodí
+    if (trip.due()) { this.scene.start('Payout', {}); return; }   // odlietaný úsek cesty sa najprv vyplatí
+    const rec = waiting();   // neplatný rozrobený let sa tu zahodí
     if (!port3d.ready()) { this.scene.start('Map'); return; }
     const { world, overlay } = port3d.get();
     const cfg = this.cfg = data.get('port/game');
@@ -31,6 +35,7 @@ export default class Port extends Phaser.Scene {
     this.busy = this.building;
     this.zooming = false;
     this.rec = rec;
+    this.trip = null;
     this.idle = 0;
     this.said = 0;
     world.hero.show(Math.max(0, data.get('planes').indexOf(economy.activePlane())));
@@ -57,6 +62,8 @@ export default class Port extends Phaser.Scene {
     this.game.events.on('visible', resume);
     this.events.once('shutdown', () => {
       off();
+      this.trip?.close();
+      this.trip = null;
       overlay.root.removeEventListener('pointerdown', touched);
       this.game.events.off('visible', resume);
       world.tapPlane = world.tapHouse = world.iconHit = null;
@@ -67,8 +74,8 @@ export default class Port extends Phaser.Scene {
       audio.stopVoice();
     });
     // Pred prvým dotykom môže prehliadač zvuk pozdržať; dohrá sa po ňom.
-    // Pri rozrobenom lete sa hlas neozýva: posielal by na lietadlo.
-    if (!greeted) { greeted = true; if (!rec) audio.play(cfg.voice.key); }
+    // Pri rozrobenom lete a na ceste sa neozýva: posielal by na lietadlo. Cesta má vlastný hlas pri každom príchode.
+    if (!greeted) { greeted = true; if (!rec && !trip.step()) audio.play(cfg.voice.key); }
   }
 
   curtainColor() {
@@ -79,6 +86,8 @@ export default class Port extends Phaser.Scene {
     this.building = false;
     this.world.wake();   // po stavbe neposkočí čas a kvalita sa neznižuje
     this.frame(this.time.now);
+    this.trip = openTrip({ scene: this, overlay: this.overlay, leave: () => this.leave() });
+    if (this.trip) audio.play(this.trip.voice);
     this.openCurtain();
   }
 
@@ -109,11 +118,19 @@ export default class Port extends Phaser.Scene {
     this.tweens.addCounter({ from: 0, to: 1, duration: ms, onUpdate: (tw) => this.overlay.curtain(tw.getValue(), color), onComplete: done });
   }
 
+  // Odchod tlačidlom cesty: ostatné ťuky už neplatia.
+  leave() {
+    if (this.busy) return false;
+    this.busy = this.world.locked = true;
+    return true;
+  }
+
   // Kamera sa plynulo priblíži k lietadlu a otvorí sa mapa.
   openMap() {
     if (this.busy) return;
     this.busy = true;
     this.zooming = true;
+    this.trip?.close();
     const { world } = this, z = this.cfg.zoom, h = world.hero;
     world.locked = true;
     world.rig.focus({ x: h.pos.x, y: 3, z: h.pos.z - h.cur.mid, dist: z.dist + h.cur.P.length * z.lengthK, pitch: z.pitch });
@@ -169,6 +186,6 @@ export default class Port extends Phaser.Scene {
     if (this.idle < v.idleMs) return;
     this.idle = 0;
     this.said += 1;
-    audio.play(v.key);
+    audio.play(this.trip ? this.trip.voice : v.key);
   }
 }

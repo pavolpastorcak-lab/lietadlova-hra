@@ -1179,7 +1179,7 @@ Idú po jednej: **T1a → T1b → T2a → T2b → T2c → T0b**. Od T1b platí p
 
 **Nerobiť:** medzipristátie (G3), dĺžka letu v číslach, deň a noc, nové destinácie.
 
-## [ ] G3: Medzipristátie
+## [x] G3: Medzipristátie
 **Cieľ:** Syn si na glóbuse vyberie aj mesto, ktoré je ďalej než dolet. Hra navrhne cestu so zastávkou, na nej natankuje a letí ďalej. Rozhodnutia: `docs/PLAN-3D.md`, „Glóbus a medzipristátie". **Najprv plán architektovi** (mení save a výplatu). Model: Opus odporúča architekt, **spustiť až po Paľovom schválení**.
 
 **Súbory:** `src/systems/routes.js` (hľadanie trasy), `economy.js`, `pending.js`, `save.js`, `backup.js`, `src/scenes/Globe.js` a `globe/selection.js`, `Port.js`, `Payout.js`, `Flight.js` a prechody po pristátí, `data/economy.json`, `sw.js`, testy, robot, docs.
@@ -1207,6 +1207,9 @@ Idú po jednej: **T1a → T1b → T2a → T2b → T2c → T0b**. Od T1b platí p
 **Nesmie sa zmeniť:** ceny, dolet, výplata a priebeh priamych letov, odbavenie, `proto3d/`.
 
 **Nerobiť:** dĺžka a rýchlosť letu, deň a noc, nové destinácie, ručný výber zastávky.
+
+## Nálezy na opravu
+- **Priamy let vie stratiť celú výplatu** (zistené pri G3, bolo tak aj predtým): `Landing` hneď pri vstupe zapíše polohu a uberie palivo, ale mince sa zapíšu až v `Payout`. Keď dieťa na pristátí ťukne na domov alebo sa hra zavrie, mince, hviezdičky aj let v štatistike sú preč. Riešenie: aj priamy let zapíše pri pristátí dlh `due` ako úsek cesty (`systems/trip.js`), vyplatí sa pri najbližšom otvorení. V G3 sa priame lety zámerne nemenili.
 
 ## Odložené nápady
 - **Suveníry do zbierky** (namiesto albumu pohľadníc): originálny suvenír ako odmena za vzdialenú destináciu. Neskôr, treba kresby alebo Magnific.

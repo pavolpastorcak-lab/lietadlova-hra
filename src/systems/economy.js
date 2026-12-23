@@ -89,15 +89,17 @@ export function fuelInfo(plane) {
 }
 
 // Natankuje za mince: toľko celých mincí, koľko stačí (alebo koľko má); posledná minca doplní do plna, zvyšok prepadne.
-// Vráti { coins, km } (km = o koľko stúplo palivo).
-export function refuel(plane) {
-  const i = fuelInfo(plane);
-  const n = Math.min(save.get().coins, i.coinsToFill);
-  if (n <= 0) return { coins: 0, km: 0 };
-  const km = Math.min(i.missing, n * fuelCfg().kmPerCoin);
+// need = km najbližšieho úseku rozletenej cesty (trip.need): keď naň všetky mince nestačia, doplní sa presne naň zadarmo.
+// Vráti { coins, km } (km = o koľko stúplo palivo). Mince aj palivo idú jedným zápisom.
+export function refuel(plane, need = 0) {
+  const i = fuelInfo(plane), s = save.get();
+  const lack = Math.min(need, i.max) - i.fuel;
+  const free = lack > s.coins * fuelCfg().kmPerCoin;
+  const n = free ? 0 : Math.min(s.coins, i.coinsToFill);
+  if (n <= 0 && !free) return { coins: 0, km: 0 };
+  const km = free ? lack : Math.min(i.missing, n * fuelCfg().kmPerCoin);
+  s.fuel = i.fuel + km;
   save.addCoins(-n);
-  save.get().fuel = i.fuel + km;
-  save.save();
   return { coins: n, km };
 }
 

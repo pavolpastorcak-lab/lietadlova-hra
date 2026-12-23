@@ -14,16 +14,20 @@ export class Selection {
   /** Index vybraného mesta alebo null. */
   get target() { return this.route ? this.route[this.route.length - 1] : null; }
 
-  pick(i, x, y) {
+  /** route = indexy miest [štart, …zastávky, cieľ] */
+  pick(route, x, y) {
     const now = performance.now();
-    this.route = [this.here, i];
+    this.route = route;
     this.legs = track(this.stops(), this.cfg.route);
     this.t0 = now;
     this.tapped = { x, y, now };
     this.confirm.set('wait', () => this.go(this.target));
     this.frame();
     audio.stopVoice();   // predchádzajúce mesto dohovorí, aj keby tomuto hlas chýbal
-    audio.play(this.cities[i].voice);
+    // Cesta so zastávkou: po mene mesta aj to, že sa cestou natankuje (len kým platí tento výber).
+    audio.play(this.cities[this.target].voice).then(() => {
+      if (this.route === route && this.t0 === now && route.length > 2) audio.play('st_trip_via');
+    });
   }
 
   /** Zruší výber; hlas o lete už neplatí. */

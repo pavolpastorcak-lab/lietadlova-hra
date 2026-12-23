@@ -27,10 +27,11 @@ const look = async (game, lon, lat, z) => {
   });
 };
 
-// Voľné mestá na obrazovke, ktoré ostali len bodkou (bez vlajky).
+// Voľné mestá v dolete na obrazovke, ktoré ostali len bodkou (bez vlajky). Mesto so zastávkou (G3) smie byť v zhluku
+// bodkou: glóbus sa kvôli nemu neotvára bližšie, bodka sa ťukom priblíži.
 const dotted = (game) => game.run((R) => {
   const s = R.scene(), box = R.game.canvas.getBoundingClientRect(), k = box.width / 1280;
-  return s.markers().filter((o, i) => o.front && s.zones[i].state === 'open' && s.zones[i].d.id !== s.here
+  return s.markers().filter((o, i) => o.front && s.zones[i].state === 'open' && s.zones[i].route.length === 2 && s.zones[i].d.id !== s.here
     && o.level === 0 && s.pts[i].x >= 0 && s.pts[i].x <= 1280 * k && s.pts[i].y >= 0 && s.pts[i].y <= 800 * k).map((o) => o.id);
 });
 
@@ -42,7 +43,7 @@ export async function globusHranice(game, ctx) {
     await waitScene(game, 'Map');
     await game.pause(1200);
     const dots = await dotted(game);
-    check(!dots.length, `otvorenie z ${here}: každé voľné mesto na obrazovke má vlajku${dots.length ? ` (bodky: ${dots.join(', ')})` : ''}`);
+    check(!dots.length, `otvorenie z ${here}: každé voľné mesto v dolete na obrazovke má vlajku${dots.length ? ` (bodky: ${dots.join(', ')})` : ''}`);
     await shot(game, `start-${here}`);
   }
 

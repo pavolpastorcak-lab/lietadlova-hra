@@ -3,7 +3,7 @@ import { LAYERS } from '../ui/layers.js';
 import { tokens } from '../ui/iconPaint.js';
 
 export const REQUIRED_ICONS = ['airport', 'coin', 'star', 'starFlight', 'smile', 'smileSad', 'ticket', 'pin', 'pinLocked',
-  'drop', 'seat', 'tank', 'engine', 'chevron', 'globe', 'turn', 'fly'];
+  'drop', 'seat', 'tank', 'engine', 'chevron', 'globe', 'turn', 'fly', 'refuel'];
 
 const HEX = /^#[0-9A-F]{6}([0-9A-F]{2})?$/i;
 const COLORS_AT = { shape: [0, 1], rays: [0] };   // ktoré argumenty vrstvy sú farby (inak len prvý)

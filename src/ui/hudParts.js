@@ -34,6 +34,20 @@ export function addIcon(parent, cfg, name, width, style = {}) {
   return node;
 }
 
+const SLOP = 12;   // posun do 12 herných px je ešte ťuk (ako systems/input.js)
+
+/** Ťuk = prst sa zdvihol na tom istom prvku bez posunu. ok() = či sa dotyk, ktorý sa práve začal, ráta. */
+export function onTap(node, fn, ok = () => true) {
+  let from = null;
+  node.addEventListener('pointerdown', (e) => { from = ok() ? { id: e.pointerId, x: e.clientX, y: e.clientY } : null; });
+  node.addEventListener('pointercancel', () => { from = null; });
+  node.addEventListener('pointerup', (e) => {
+    const f = from;
+    from = null;
+    if (f && f.id === e.pointerId && Math.hypot(e.clientX - f.x, e.clientY - f.y) <= SLOP * frame().k) fn();
+  });
+}
+
 export const rim = (style) => ({ background: style.bg, borderColor: style.edge, borderWidth: `${style.edgeWidth}px` });
 
 /** Počítadlo mincí na mieste podľa icons.counter. place() ho prispôsobí oknu. */

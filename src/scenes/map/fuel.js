@@ -3,11 +3,12 @@
 import * as data from '../../systems/data.js';
 import * as economy from '../../systems/economy.js';
 import * as save from '../../systems/save.js';
+import * as trip from '../../systems/trip.js';
 import * as audio from '../../systems/audio.js';
 import { addIcon, addCard, color } from '../../ui/icons.js';
 import { coinFly } from '../../ui/fx-particles.js';
 
-// Vráti { blink, zone, box }. onChange() sa zavolá hneď po zmene paliva (prekreslenie špendlíkov).
+// Vráti { blink, zone, box, use } (use = to isté ako ťuk na nádrž). onChange() sa zavolá hneď po zmene paliva (prekreslenie špendlíkov).
 export function addFuelTank(scene, input, plane, counter, onChange) {
   const cfg = data.get('economy').fuel;
   const t = cfg.tank;
@@ -32,21 +33,23 @@ export function addFuelTank(scene, input, plane, counter, onChange) {
 
   let busy = false;
   const zone = input.hitZone(t.x, t.y, t.hit, t.hit);
-  input.on('tap', (pt) => {
-    if (busy || !zone.contains(pt.x, pt.y)) return;
+  const use = () => {
+    if (busy) return;
     const before = economy.fuelInfo(plane);
     if (before.missing <= 0) { audio.play('st_fuel_full'); blink(); return; }
     const coins0 = save.get().coins;
-    const res = economy.refuel(plane);
-    if (!res.coins) { shake(); return; }          // 0 mincí: len zatrasie
+    const res = economy.refuel(plane, trip.need());
+    if (!res.km) { shake(); return; }          // 0 mincí: len zatrasie (na rozletenej ceste sa na úsek doplní zadarmo)
     busy = true;
     audio.play('sfx_fuel');
     onChange();
     const p = { km: before.fuel };
     scene.tweens.add({ targets: p, km: before.fuel + res.km, duration: cfg.fillSec * 1000, onUpdate: () => draw(p.km), onComplete: () => draw(before.fuel + res.km) });
     const done = () => { counter.set(save.get().coins); counter.tick(); busy = false; };
+    if (!res.coins) { busy = false; return; }
     coinFly(scene, counter.icon.x, counter.icon.y, { x: t.x, y: t.y }, res.coins,
       (i, n) => counter.set(coins0 - Math.round((res.coins * (i + 1)) / n)), done);
-  });
-  return { blink, zone, box };
+  };
+  input.on('tap', (pt) => { if (zone.contains(pt.x, pt.y)) use(); });
+  return { blink, zone, box, use };
 }

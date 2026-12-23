@@ -23,6 +23,12 @@ export function checkPort(store, errors) {
   if (!p || ['edge', 'skin', 'case'].some((k) => typeof p[k] !== 'string') || !Array.isArray(p.people) || p.people.length !== 3) {
     errors.push('port/game.hud.pending: chýba farba (edge, skin, case) alebo tri farby people');
   }
+  const t = g && g.hud && g.hud.trip;
+  nums(t, 'hud.trip', ['x', 'y', 'size', 'pulse', 'pulseMs', 'armMs']);
+  nums(t && t.flag, 'hud.trip.flag', ['w', 'dx']);
+  nums(t && t.bar, 'hud.trip.bar', ['w', 'h', 'dx']);
+  if (t && t.size < 120) errors.push('port/game.hud.trip.size: aspoň 120 px');
+  if (!t || !t.voice || !store.voice || ['fuel', 'go'].some((k) => !store.voice[t.voice[k]])) errors.push('port/game.hud.trip.voice: chýba kľúč (fuel, go) vo voice.json');
   const models = store['port/models'] || [];
   (store.planes || []).forEach((p) => {
     const m = p.model;

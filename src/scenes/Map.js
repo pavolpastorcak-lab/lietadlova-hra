@@ -15,12 +15,14 @@ import { addPan, centerOn } from './map/pan.js';
 import { openParentPage } from '../ui/parent/page.js';
 import * as rest from '../systems/rest.js';
 import { addAirportButton } from '../ui/airportButton.js';
-import * as pending from '../systems/pending.js';
-import { resume } from './airport/departure.js';
+import * as trip from '../systems/trip.js';
+import { addTripButton } from './map/trip.js';
+import { begin, waiting } from './airport/departure.js';
 
 const PIN_H = 100;   // výška špendlíka; hrot sedí presne na súradnici
 
 // Mapa zhora: špendlíky destinácií, ťuk na cieľ → letisko. Ten istý cieľ ako v rozrobenom lete = pokračovanie.
+// Cesty so zastávkou sa tu neponúkajú (len na glóbuse), rozletená sa dá dokončiť tlačidlom (map/trip.js).
 // Pozadie = vrstva zvolenej mapy (sprites.json → maps), špendlík (icons.json → pin, pinLocked) s vlajkou nad ním; polohy v destinations.json → maps[view].
 // Veľká mapa (sprites.json → mapZoom) je zväčšená v súradniciach (pozadie aj polohy ×zoom, špendlíky nie) a posúva sa jedným prstom (map/pan.js).
 // Špendlíky žijú vo svete (zásahová plocha = svet), HUD (glóbus, nádrž, mince, závoj, tiene) je pripnutý k obrazovke (scrollFactor 0).
@@ -31,8 +33,9 @@ export default class MapScene extends Phaser.Scene {
   create(args) {
     // Jediný vstup do prestávky (aj po obnovení stránky). Pred kreslením, aby mapa nepreblesla.
     if (rest.check(Date.now())) { this.scene.start('Rest'); return; }
+    if (trip.due()) { this.scene.start('Payout', {}); return; }   // hra sa zavrela po pristátí, pred výplatou
     this.cameras.main.setBackgroundColor('#4aa3df');
-    pending.read();                                   // neplatný rozrobený let zahodí aj hra bez 3D
+    waiting();                                        // neplatný rozrobený let zahodí aj hra bez 3D
     const here = save.get().location;                 // tu lietadlo stojí, odtiaľ sa letí
     const dests = data.get('destinations').filter((d) => d.maps[this.pickView(args, here)]);
     const view = this.pickView(args, here);
@@ -72,10 +75,11 @@ export default class MapScene extends Phaser.Scene {
     this.zones = zones;
     const globe = addGlobe(this, input, view);
     const counter = addCoinCounter(this, save.get().coins);
-    const tank = addFuelTank(this, input, plane, counter, () => zones.forEach((z) => this.applyState(z, plane)));
+    const tank = addFuelTank(this, input, plane, counter, () => { zones.forEach((z) => this.applyState(z, plane)); go.refresh(); });
+    const go = this.trip = addTripButton(this, input, tank);
     [globe.box, tank.box, ...counter.objs].forEach((o) => o.setScrollFactor(0));   // HUD stojí na mieste
     const airport = addAirportButton(this, input);
-    const hud = [globe.zone, tank.zone, counter.zone, airport.zone];
+    const hud = [globe.zone, tank.zone, counter.zone, airport.zone, ...(go.zone ? [go.zone] : [])];
     const hereZ = zones.find((z) => z.d.id === here);
     const c0 = hereZ ? { x: hereZ.cx, y: hereZ.cy } : { x: W / 2, y: H / 2 };
     const s0 = centerOn(c0.x, c0.y, W, H);
@@ -100,9 +104,7 @@ export default class MapScene extends Phaser.Scene {
         return;
       }
       fx.press(this, pin);
-      const rec = pending.read();
-      if (rec && rec.to === d.id) fx.go(this, ...resume(rec));
-      else fx.go(this, 'Airport', { from: here, to: d.id });
+      fx.go(this, ...begin([here, d.id]));
     });
     if (!(args && args.switched)) fx.dropPins(this, drops);
   }
@@ -116,7 +118,7 @@ export default class MapScene extends Phaser.Scene {
 
   // Stav špendlíka podľa paliva: open = ako dnes, needFuel = priesvitný + kvapka, locked = priesvitnejší, sivý so zámkom.
   applyState(z, plane) {
-    z.state = economy.pinState(z.d, plane);
+    z.state = trip.state(z.d, plane);
     z.pin.setAlpha(z.state === 'open' ? 1 : z.state === 'needFuel' ? 0.6 : 0.45);
     z.head.setTexture(iconTexture(this, z.state === 'locked' ? 'pinLocked' : 'pin', (PIN_H * 80) / 100));   // rovnaká veľkosť, iná kresba
     if (z.drop) { z.drop.destroy(); z.drop = null; }

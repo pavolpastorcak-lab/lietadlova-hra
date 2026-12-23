@@ -19,13 +19,13 @@ const shot = async (game, name) => {
 export const farSave = (location = 'bts') => save5({ location, coins: 300, fuel: 3200, activePlane: 'cervene', owned: ['zelene', 'cervene'],
   planes: { zelene: { capacity: 0, range: 3, engine: 0 }, cervene: { capacity: 0, range: 2, engine: 0 } } });
 
-const stats = (game) => game.run(async () => {
+export const stats = (game) => game.run(async () => {
   const { renderer, route } = (await import('./src/systems/globe.js')).scene3d();
   const { calls, triangles } = renderer.info.render, { geometries, textures } = renderer.info.memory;
   return { calls, triangles, geometries, textures, line: route.mesh.visible };
 });
 // Vlajky oboch miest trasy v skutočnej stránke: sú vidno, na obrazovke a nezakrýva ich HUD.
-const flags = (game, ids) => game.run((R, ids) => {
+export const flags = (game, ids) => game.run((R, ids) => {
   const hud = ['.coins', '.tank', '.airport', '.go'].map((q) => document.querySelector(`#globe ${q}`).getBoundingClientRect());
   return ids.filter((id) => {
     const f = document.querySelector(`#globe .mark[data-id="${id}"] .small .flag`).getBoundingClientRect();

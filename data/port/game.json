@@ -8,6 +8,11 @@
   "voice": { "key": "st_home", "idleMs": 12000, "repeats": 2 },
   "hud": {
     "turn": { "size": 112 },
+    "trip": {
+      "x": 640, "y": 712, "size": 132, "pulse": 1.05, "pulseMs": 700, "armMs": 700,
+      "flag": { "w": 112, "dx": 132 }, "bar": { "w": 34, "h": 116, "dx": -100 },
+      "voice": { "fuel": "st_trip_fuel", "go": "st_trip_go" }
+    },
     "pending": {
       "size": 128, "anchor": { "x": 0, "y": 13, "z": 0 }, "bob": 8, "bobMs": 1400,
       "edge": "#ff9800", "skin": "#f1c27d", "case": "#ffc928",

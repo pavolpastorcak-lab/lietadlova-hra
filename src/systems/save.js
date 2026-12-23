@@ -1,15 +1,17 @@
 // Uloženie hry v localStorage so saveVersion a migráciami.
 // Poškodený save sa nemaže: odloží sa do lietadla.save.bak a hra začne odznova.
+import { cleanTrip, cleanDue } from './tripData.js';
 
 export const KEY = 'lietadla.save';
 const BAK = KEY + '.bak';
-export const SAVE_VERSION = 5;
+export const SAVE_VERSION = 6;
 
 // migrations[n] prevedie save z verzie n na n+1.
 // 1 → 2: poloha lietadla (`location`), lety idú z miesta pristátia.
 // 2 → 3: motor (`engine` = 0) a nový rad doletu (900…2600): starý index 0/1/2 (1500/2000/2600) → 3/4/5.
 // 3 → 4: palivo (`fuel` v km); null = `load` doplní plnú nádrž podľa doletu.
 // 4 → 5: aktívne lietadlo (`activePlane`) a vlastnené lietadlá (`owned`).
+// 5 → 6: rozletená cesta so zastávkami (`trip`) a odlietaný nevyplatený úsek (`due`), pozri trip.js.
 const migrations = [null, (s) => ({ ...s, location: 'bts' }), (s) => {
   const planes = {};
   Object.entries(s.planes || {}).forEach(([id, p]) => {
@@ -17,7 +19,7 @@ const migrations = [null, (s) => ({ ...s, location: 'bts' }), (s) => {
   });
   return { ...s, planes };
 }, (s) => ({ ...s, fuel: null }),
-(s) => ({ ...s, activePlane: 'zelene', owned: ['zelene'] })];
+(s) => ({ ...s, activePlane: 'zelene', owned: ['zelene'] }), (s) => ({ ...s, trip: null, due: null })];
 
 let state = null;
 
@@ -35,6 +37,8 @@ function defaults(data) {
     location: 'bts',
     fuel: maxFuel(data, planes, data.planes[0]),
     bestStars: {},   // kľúče `from-to`, nové páry vznikajú pri prvom rekorde
+    trip: null,
+    due: null,
   };
 }
 
@@ -70,6 +74,8 @@ export function normalize(s, data) {
   out.fuel = typeof out.fuel === 'number' ? Math.min(Math.max(0, out.fuel), mx) : mx;
   if (!data.destinations.some((d) => d.id === out.location)) out.location = 'bts';
   if (!out.bestStars || typeof out.bestStars !== 'object') out.bestStars = {};
+  out.trip = cleanTrip(out.trip, out, data);   // pokazený záznam cesty sa zahodí, zvyšok postupu ostane
+  out.due = cleanDue(out.due, out, data);
   return out;
 }
 

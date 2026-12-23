@@ -255,6 +255,8 @@ export function collect(scene) {
   checkItems('economy', [store.economy], REQUIRED.economy, errors);
   const fu = store.economy && store.economy.fuel;
   if (!fu || !(fu.kmPerCoin > 0) || !(fu.fillSec > 0) || !fu.tank) errors.push('economy.fuel: chýba kmPerCoin, fillSec alebo tank');
+  const tr = store.economy && store.economy.trip;
+  if (!tr || ['maxStops', 'maxSmiles', 'maxStars'].some((k) => !(Number.isInteger(tr[k]) && tr[k] >= 0))) errors.push('economy.trip: chýba celé číslo maxStops, maxSmiles alebo maxStars');
   const qz = store.economy && store.economy.quiz;
   ['options', 'tipFirstTry', 'flagW', 'gap', 'y', 'gapMs', 'maxWaitMs', 'idleMs', 'tapAfterMs'].forEach((f) => {
     if (!qz || typeof qz[f] !== 'number') errors.push(`economy.quiz: chýba "${f}"`);

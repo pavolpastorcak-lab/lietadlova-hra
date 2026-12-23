@@ -84,7 +84,7 @@ export async function globusTrasa(game, ctx) {
 
   // Treba natankovať a zamknuté: výber sa zruší, mesto sa zachová ako predtým.
   const states = await game.run((R) => Object.fromEntries(R.scene().zones.map((z) => [z.d.id, z.state])));
-  for (const [id, state] of [['lon', 'needFuel'], ['cai', 'locked']]) {
+  for (const [id, state] of [['lon', 'needFuel'], ['dxb', 'locked']]) {
     await select(game, 'ber');
     await game.pause(700);
     for (let i = 0; i < 14 && (await chosen(game)).id; i++) await globeStep(game, id);

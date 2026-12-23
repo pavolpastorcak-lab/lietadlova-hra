@@ -20,6 +20,31 @@ export function reachable(from, to, range) {
   return to === HOME || km(from, to) <= range;
 }
 
+// Úsek, ktorý sa smie letieť: v dolete, domov a do najbližšieho mesta vždy.
+export const legal = (from, to, range) => from !== to && (reachable(from, to, range) || to === nearest(from));
+
+// Trasy z mesta `from` do všetkých miest, kam sa dá dostať s najviac `maxStops` zastávkami: Map id → [from, …zastávky, id].
+// Najmenej zastávok, z nich najmenej km, pri zhode poradie v dátach. Po vrstvách: k mestu s n úsekmi vedie najkratšia
+// trasa cez mesto, ktoré je najmenej n − 1 úsekov ďaleko.
+export function plan(from, range, maxStops) {
+  const ids = data.get('destinations').map((d) => d.id), found = new Map();
+  let layer = new Map([[from, { len: 0, route: [from] }]]);
+  for (let legs = 1; legs <= maxStops + 1 && layer.size; legs++) {
+    const next = new Map();
+    for (const [a, { len, route }] of layer) {
+      const close = nearest(a);
+      for (const b of ids) {
+        if (b === from || found.has(b) || layer.has(b) || !(b === close || reachable(a, b, range))) continue;
+        const sum = len + km(a, b);
+        if (!next.has(b) || sum < next.get(b).len) next.set(b, { len: sum, route: [...route, b] });
+      }
+    }
+    layer = new Map(ids.filter((id) => next.has(id)).map((id) => [id, next.get(id)]));
+    layer.forEach((v, id) => found.set(id, v.route));
+  }
+  return found;
+}
+
 // Najbližšie mesto od `from` (iné než `from`); pri rovnosti prvé v dátach.
 export function nearest(from) {
   let best = null, bd = Infinity;

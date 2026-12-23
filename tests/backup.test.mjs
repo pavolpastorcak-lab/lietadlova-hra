@@ -116,7 +116,7 @@ OLD_SAVES.forEach((v) => {
   assert.equal(backup.restore(parsed(backupOf(v.stary))), true, v.name);
   const s = reload(), w = v.chcem;
   assert.deepEqual({ coins: s.coins, location: s.location, zelene: s.planes.zelene, fuel: s.fuel }, w, v.name);
-  assert.equal(s.saveVersion, 5);
+  assert.equal(s.saveVersion, 6);
 });
 
 // 7) Zlé súbory: zrozumiteľný dôvod a ani jeden zápis.
@@ -126,7 +126,7 @@ const bad = [
   ['nie JSON', 'ahoj', 'unreadable'], ['orezaný súbor', good.slice(0, 80), 'unreadable'],
   ['cudzí JSON', '{"name":"x"}', 'foreign'], ['pole', '[1,2]', 'foreign'], ['null', 'null', 'foreign'],
   ['holý save bez obalu', JSON.stringify(child), 'foreign'],
-  ['novší save', backupOf({ ...child, saveVersion: 6 }), 'newer'],
+  ['novší save', backupOf({ ...child, saveVersion: 7 }), 'newer'],
   ['novšia záloha', backupOf(child, {}, { backupVersion: 2 }), 'newer'],
   ['bez save', backupOf(undefined), 'damaged'], ['verzia 0', backupOf({ ...child, saveVersion: 0 }), 'damaged'],
   ['verzia text', backupOf({ ...child, saveVersion: '5' }), 'damaged'],

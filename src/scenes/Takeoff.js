@@ -11,6 +11,7 @@ import { addSnowStrip } from '../ui/snow.js';
 import { createWeatherFx } from '../ui/weatherFx.js';
 import * as weather from '../systems/weather.js';
 import * as pending from '../systems/pending.js';
+import * as trip from '../systems/trip.js';
 
 const RUNWAY_Y = 660;          // horný okraj dráhy
 const START_X = 200, END_X = 300, END_Y = 400;   // END_* = štart lietadla vo Flight
@@ -22,8 +23,8 @@ export default class Takeoff extends Phaser.Scene {
   constructor() { super('Takeoff'); }
 
   create(args) {
-    pending.clear();   // odlieta sa: rozrobené odbavenie už nie je
-    this.args = args || {};
+    this.args = trip.depart(args || {});   // cesta so zastávkami sa zapíše skôr, než zmizne odbavenie
+    pending.clear();                       // odlieta sa: rozrobené odbavenie už nie je
     this.cfg = data.get('airport').takeoff;
     this.speed = 0;
     this.throttle = 0;

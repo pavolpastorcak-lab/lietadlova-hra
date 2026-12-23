@@ -18,6 +18,9 @@ Každý riadok = jeden mp3 súbor. **Názov súboru musí byť presne ako v tabu
 | `st_fuel_full.mp3` | Nádrž je plná. (ťuk na plnú nádrž) |
 | `st_rest.mp3` | Lietadielko si teraz oddýchne. Oddýchni si aj ty. (začiatok prestávky, ťuk na spiace lietadlo ho zopakuje) |
 | `st_home.mp3` | Ťukni na lietadlo a poletíme. (3D letisko, prvé otvorenie a nečinnosť) |
+| `st_trip_via.mp3` | Cestou si natankujeme. (glóbus, výber mesta so zastávkou, po mene mesta) |
+| `st_trip_fuel.mp3` | Tu natankujeme. (letisko zastávky, treba natankovať; aj pri nečinnosti namiesto `st_home`) |
+| `st_trip_go.mp3` | Letíme ďalej. (letisko zastávky po natankovaní) |
 | `st_takeoff.mp3` | Potiahni páku hore. |
 | `st_brake.mp3` | Potiahni páku dole. |
 | `st_stand.mp3` | Nájdi stojisko číslo. |

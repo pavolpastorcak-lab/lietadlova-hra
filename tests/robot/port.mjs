@@ -174,7 +174,8 @@ export async function letisko(game, ctx) {
   check(idle === 0, `na glóbuse sa letisko nekreslí (snímok navyše: ${idle})`);
   check(await game.run(() => document.querySelectorAll('#port').length === 1 && document.querySelectorAll('#globe').length === 1
     && [...document.querySelectorAll('canvas')].filter((c) => !c.closest('.icon, #globe')).length === 2
-    && [...document.querySelectorAll('.icon canvas')].filter((c) => !c.closest('#globe')).length === 2
+    && [...document.querySelectorAll('.icon canvas')].filter((c) => !c.closest('#globe, .trip')).length === 2
+    && document.querySelectorAll('#port .trip canvas').length === 2   // tlačidlo cesty: nádrž a lietadlo, vlajka len počas cesty
     && document.querySelectorAll('#globe .mark').length === 26), 'na stránke sú stále len dve 3D/2D plátna, jedna vrstva glóbusu a 26 značiek');
 
   // 120 Hz: kreslí sa každá druhá snímka, čas animácií ide ako hodiny. Skrytá stránka čas neposunie skokom.

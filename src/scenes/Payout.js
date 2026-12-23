@@ -11,24 +11,23 @@ import { makeCoin, addCoinCounter } from '../ui/coins.js';
 import { textStyle } from '../ui/icons.js';
 import * as stats from '../systems/stats.js';
 import * as rest from '../systems/rest.js';
+import * as trip from '../systems/trip.js';
+import { homeScene } from '../systems/port3d.js';
 
 // Výplata: kôpka za cestujúcich (základ) a kôpka prepitného. Ťuk = mince do počítadla.
 // Mince sa uložia hneď pri vstupe (nič sa nestratí ani pri odchode cez domov),
-// ťuk na kôpku len zobrazí pripočítanie. Po zozbieraní oboch → Hangar.
+// ťuk na kôpku len zobrazí pripočítanie. Po zozbieraní oboch → Hangar, na zastávke cesty → letisko.
+// Úsek cesty sa platí zo save (trip.due), nie z argumentov: sem vedie aj hra otvorená po zavretí pred výplatou.
 export default class Payout extends Phaser.Scene {
   constructor() { super('Payout'); }
 
   create(args) {
-    const { from, to, passengers = 0, smiles = 0, stars = 0, quizFirstTry = false } = args || {};
     this.cameras.main.setBackgroundColor('#fff3d6');
     audio.init(data.get('voice'));
     audio.preload(['sfx_coins']);
-    const f = to ? routes.flight(from, to) : null;
-    const pay = economy.payout(passengers, smiles, stars, f && f.payMult, quizFirstTry);
-    if (f) save.setBestStars(`${f.from}-${f.to}`, stars);
-    const before = save.get().coins;
-    save.addCoins(pay.total);
-    if (f) { stats.addFlight(Date.now()); rest.flight(Date.now()); }   // prehľad pre rodiča a počítadlo prestávky
+    const before = save.get().coins, due = trip.due(), a = args || {};
+    const { pay, flown } = due || a.trip ? this.leg(due, a) : this.direct(a);
+    if (flown) { stats.addFlight(Date.now()); rest.flight(Date.now()); }   // prehľad pre rodiča a počítadlo prestávky
 
     const input = createInput(this);
     addHome(this, input);
@@ -37,7 +36,7 @@ export default class Payout extends Phaser.Scene {
     let shown = before;
     const piles = [{ x: 420, amount: pay.base }, { x: 860, amount: pay.tip }].filter((p) => p.amount > 0);
     let left = piles.length;
-    const finish = () => this.time.delayedCall(700, () => fx.go(this, 'Hangar'));
+    const finish = () => this.time.delayedCall(700, () => fx.go(this, save.get().trip ? homeScene() : 'Hangar'));
     if (left === 0) finish();
 
     piles.forEach((p) => {
@@ -69,5 +68,20 @@ export default class Payout extends Phaser.Scene {
         });
       });
     });
+  }
+
+  // Priamy let: mince a rekord podľa argumentov scény.
+  direct({ from, to, passengers = 0, smiles = 0, stars = 0, quizFirstTry = false }) {
+    const f = to ? routes.flight(from, to) : null;
+    const pay = economy.payout(passengers, smiles, stars, f && f.payMult, quizFirstTry);
+    if (f) save.setBestStars(`${f.from}-${f.to}`, stars);
+    save.addCoins(pay.total);
+    return { pay, flown: !!f };
+  }
+
+  // Úsek cesty: dlh sa vyplatí práve raz, druhý vstup do scény nedá nič.
+  leg(due, { to, quizFirstTry = false }) {
+    const paid = trip.settle(quizFirstTry && !!due && to === due.to);
+    return { pay: paid ? paid.pay : { base: 0, tip: 0, total: 0 }, flown: !!paid };
   }
 }

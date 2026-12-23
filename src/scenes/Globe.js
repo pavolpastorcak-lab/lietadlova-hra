@@ -1,5 +1,6 @@
 // Výber cieľa na 3D zemeguli (náhrada plochej mapy, keď 3D funguje). Kreslí sa vykresľovačom letiska na jeho
-// plátne, nad ním HTML značky miest a HUD (ui/globe). Pravidlá miest sú z economy.pinState ako na mape.
+// plátne, nad ním HTML značky miest a HUD (ui/globe). Pravidlá miest sú z economy.pinState ako na mape,
+// navyše sa dá vybrať mesto za doletom, ak k nemu vedie cesta so zastávkami (systems/trip.js).
 import * as data from '../systems/data.js';
 import * as save from '../systems/save.js';
 import * as economy from '../systems/economy.js';
@@ -7,12 +8,12 @@ import * as audio from '../systems/audio.js';
 import * as rest from '../systems/rest.js';
 import * as port3d from '../systems/port3d.js';
 import * as globe from '../systems/globe.js';
-import * as pending from '../systems/pending.js';
+import * as trip from '../systems/trip.js';
 import * as fx from '../ui/fx.js';
 import { frame } from '../ui/hudParts.js';
 import { createGlobeLayer } from '../ui/globe/layer.js';
 import { openParentPage } from '../ui/parent/page.js';
-import { resume } from './airport/departure.js';
+import { begin, waiting } from './airport/departure.js';
 import { Selection } from './globe/selection.js';
 import { Control } from '../three/globe/control.js';
 import { MIN_FRAME } from '../three/perf.js';
@@ -27,7 +28,8 @@ export default class Globe extends Phaser.Scene {
     this.live = false;
     this.world = null;
     if (rest.check(Date.now())) { this.scene.start('Rest'); return; }   // prestávka má prednosť ako na mape
-    pending.read();                                                    // neplatný rozrobený let sa zahodí
+    if (trip.due()) { this.scene.start('Payout', {}); return; }         // odlietaný úsek cesty sa najprv vyplatí
+    waiting();                                                         // neplatný rozrobený let sa zahodí
     if (!globe.ready()) { this.scene.start('Map'); return; }
     const { world, overlay } = port3d.get();
     this.world = world;
@@ -115,12 +117,14 @@ export default class Globe extends Phaser.Scene {
     this.openCurtain();
   }
 
-  // Stav miest podľa paliva a doletu (open, needFuel, locked).
+  // Stav miest podľa paliva a doletu (open, needFuel, locked) a trasa k nim.
   states() {
     const plane = economy.activePlane();
-    this.zones = this.cities.map((d) => ({ d, state: economy.pinState(d, plane) }));
+    const ways = trip.options(plane);
+    this.zones = this.cities.map((d, i) => ({ d, ...ways[i] }));
     this.zones.forEach((z, i) => layer.marks.state(i, z.state, z.d.id === this.here));
-    this.rank = ranks(this.cities, this.zones.map((z) => z.state), this.hereAt);
+    // Mesto so zastávkou má pri zhluku nižšiu prednosť než mesto v dolete: glóbus sa otvára rovnako blízko ako predtým.
+    this.rank = ranks(this.cities, this.zones.map((z) => (z.state === 'open' && z.route.length > 2 ? 'needFuel' : z.state)), this.hereAt);
   }
 
   update(t) {
@@ -213,19 +217,12 @@ export default class Globe extends Phaser.Scene {
     }
     layer.marks.bounce(i);
     if (i === this.sel.target) this.sel.keepFraming();   // opakovaný ťuk nič nepotvrdí
-    else if (d.id !== this.here) this.sel.pick(i, x, y);
+    else if (d.id !== this.here) this.sel.pick(this.zones[i].route.map((id) => this.cities.findIndex((c) => c.id === id)), x, y);
   }
 
   // Tlačidlo „letíme".
   confirm(i) {
-    if (this.live && !this.__going && this.zones[i].state === 'open') this.choose(this.zones[i].d);
-  }
-
-  // Cieľ je potvrdený: rozrobené odbavenie do toho istého mesta pokračuje, inak nové.
-  choose(d) {
-    const rec = pending.read();
-    if (rec && rec.to === d.id) fx.go(this, ...resume(rec));
-    else fx.go(this, 'Airport', { from: this.here, to: d.id });
+    if (this.live && !this.__going && this.zones[i].state === 'open') fx.go(this, ...begin(this.zones[i].route));
   }
 
   /** Pre robota: miesta, ktoré vidno, so stredom ich plochy na ťuk. */
