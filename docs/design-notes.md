@@ -47,6 +47,11 @@ Zdroj: Wikipédia „Flag of …" a SVG na Wikimedia Commons, farby sú čísla 
 | Ľahko zameniteľné | ie/it, nl/fr, ru/sk, at/pl, tr/tn: kontrolovať pri zmene farieb |
 | Biela | vždy #FFFFFF (ae má na Wikipédii #E1E1E1) |
 
+## Uvoľňovanie cesty: predloha (balík 3, C1)
+- Syn hrá **Arrows – Puzzle Escape** (Lessmore), aj vysoké stupne. Mriežka plná šípok, každá ide len smerom, kam ukazuje; treba nájsť poradie, aby sa žiadna nezrazila. Bez časomiery, s nápovedou.
+- Na snímkach sú šípky **dlhé čiary zalomené cez viac políčok**, nie jednotlivé políčka. U nás to budú vláčiky s kuframi a dlhé vozidlá.
+- Ťažké levely sú tam veľmi veľké. **To nepreberáme** (Paľo 2026-12-24): u nás je to krátka minihra. Srdiečka (životy) tiež nie, nič sa nestráca.
+
 ## Ďalšie zásady
 - Hlas a ikony namiesto textu. Hlas = Paľove nahrávky, TTS len ako zástupka.
 - Žiadne násilie, výbuchy, smrť ani definitívna prehra.
