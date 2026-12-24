@@ -1324,6 +1324,48 @@ Idú po jednej: **T1a → T1b → T2a → T2b → T2c → T0b**. Od T1b platí p
 
 **Nerobiť:** nástup a brána (D5), váženie kufrov, nové hlasy a obrázky, časomiera viditeľná pre dieťa, body alebo rebríčky, zverejnenie a push.
 
+## [ ] D5: Nástup vonku v 3D a nové odbavenie pre všetkých
+**Cieľ:** Po röntgene sa hra prenesie von na 3D letisko mesta (vlajka, počasie, skutočné lietadlo). Syn pritiahne schody k dverám, otvorí bránu a cestujúci z haly prejdú k lietadlu, vystúpia po schodoch a nastúpia. Potom sa celé nové odbavenie (D3, D4, D5) zapne pre každého, bez `?hala=1`. Rozhodnutia Paľa: `docs/PLAN-3D.md`, „Nové odbavenie D3 až D5". Model Sonnet. **Najprv plán architektovi.**
+
+**Poradie práce:** celý nástup vznikne za `?hala=1`, session pošle architektovi snímky a **až po jeho súhlase** je posledný krok zapnutie pre všetkých, na jedinom mieste (`systems/hall.js`).
+
+**Priebeh:**
+1. **Schody** (`boarding`, hlas `st_boarding` „Pritiahni schody k lietadlu."): kamera stojí blízko pri boku lietadla s dverami, vidno lietadlo, schody, bránu terminálu a podľa možnosti vlajku. Pojazdné schody stoja kúsok od lietadla, cieľ pri dverách jemne pulzuje. Syn ich potiahne prstom; blízko dverí samy docvaknú, inak sa vrátia. Po docvaknutí sa dvere otvoria.
+2. **Brána** (`gate`, hlas `st_gate` „Otvor bránu."): výrazná brána na termináli (plocha na ťuk aspoň 96 px, pulzuje). Po ťuku sa otvorí (`sfx_gate`) a vychádzajú **tí istí cestujúci ako v hale** (rovnaké `seed`), idú k schodom, vystúpia po nich, vo dverách sa usmejú a zmiznú vnútri. Aj pri 14 cestujúcich najviac asi 10 s, idú za sebou s rozostupom. Potom sa dvere zavrú, schody odídu a pokračuje sa ako dnes (`departure()` → hádanka alebo vzlet).
+- Kamera je pevná, prstom sa neovláda, medzi krokmi sa nanajvýš jemne posunie. Bez textu.
+- Kufre vonku nie sú. Nové hlasy ani zvuky netreba, texty všetkých 12 jazykov musia sedieť s tým, čo je vidno.
+
+**Schody pre všetky tri lietadlá:** výška a miesto pristavenia sa počítajú z bodu dverí každého modelu (`hero.doorWorld`, `plane.js`). Vrábček (`gearFixed`) dnes dvere nakreslené nemá, jeho `doorWorld()` vracia null a dvere sú pri krídle so vzperou: potrebuje viditeľné dvere, nízke schodíky a cestu, ktorá nejde cez krídlo, vzperu ani vrtuľu. Rukáv sa nerobí (balík 3).
+
+**Letisko počas nástupu:** plán musí povedať, kto vlastní a kreslí `World` (nová scéna alebo rozšírenie haly), a ošetriť:
+- ovládanie letiska prstami je vypnuté, lietadlo neposkakuje, pulzujúci kruh pod ním nie je; po odchode je letisko presne ako predtým (kamera, kvalita, žiadne zvyšky),
+- iné mesto alebo počasie (`port3d.stale`) sa postaví za oponou ako v `Port`,
+- večer, dážď a sneh: ľudia, schody aj brána sú dobre vidieť,
+- `trip.due()` má prednosť a ide do `Payout` (`docs/ARCHITECTURE.md`, časť 13),
+- domov, zavretie hry a pokračovanie: rovno na schodoch aj rovno na bráne (schody už pristavené), s tými istými ľuďmi a rovnakými úsmevmi,
+- strata grafiky, chyba alebo pokazené dáta: staré odbavenie pokračuje od tej istej stanice.
+
+**Výkon (najväčšie riziko):** letisko má dnes okolo 56,6 tis. trojuholníkov a strop 22 vykreslení a 62,2 tis. (`tests/robot/places.mjs`). **Strop sa nezvyšuje** a platí aj pri nástupe so 14 cestujúcimi v najťažšom meste so snehom. Plán uvedie namerané trojuholníky na jednu postavu a spôsob, ako sa zmestiť (návrh: počas nástupu skryť to, čo v zábere nie je, napríklad mesto, autá, vzdialené stromy; ľahšie postavy). Bežné letisko (`Port`) ostáva bez zmeny vzhľadu, vykreslení aj trojuholníkov. Prvý vstup do haly aj von prebehne za oponou, po 10 letoch nepribúda pamäť grafiky.
+
+**Zapnutie pre všetkých (posledný krok):**
+- `?hala=1` prestane byť potrebné, parameter sa ignoruje. Staré 2D odbavenie ostáva v kóde a hrá bez 3D alebo pri chybe.
+- Rozrobené odbavenie uložené v ostrej verzii v66 (bez `seed`, po ľubovoľnej stanici) musí po aktualizácii pokračovať. Záznam `lietadla.pending`, save, ceny, úsmevy a výplata sa nemenia.
+- Cesta so zastávkami: na zastávke cestujúci sedia, nástup sa nehrá, ako dnes.
+
+**Robot:** celý beh trvá 434 s a po zapnutí pôjde každý let cez halu, röntgen aj nástup. Plán uvedie odmeraný čas odbavenia jedného letu a ako sa **celý beh zmestí pod 8,5 minúty bez zvýšenia limitu a bez straty kontrol**: scenáre, ktoré odbavenie neskúšajú, môžu začať s uloženým hotovým `pending` (vzor `store`), podobné scenáre haly sa zlúčia. `hala-vypnuta` stratí zmysel a nahradí sa. Celým novým odbavením musia ísť aspoň: bežný let, `offline`, `aktualizacia`, cesta so zastávkou, 14 cestujúcich s Vianocami. Scenáre bez 3D prejdú bez zmeny.
+
+**Akceptačné kritériá:**
+- **Snímky** (`ROBOT_SHOTS=1`, len s `--only=`): schody a brána pri všetkých troch lietadlách, ťahanie, nástup v polovici so 4 aj 14 cestujúcimi, dvere, večer, dážď, sneh, zahraničné mesto s vlajkou, okná 1600×720 a 1024×900. Session si ich pozrie a chyby opraví (človek nesmie prechádzať cez lietadlo, krídlo, schody ani bránu, nesmie sa vznášať).
+- **Node test:** pre tri lietadlá a tri okná sú schody, cieľ aj brána na obrazovke, aspoň 96 px, neprekrývajú sa navzájom ani s tlačidlom domov; schody siahajú k dverám; cesta cestujúcich nepretína lietadlo; odtlačky `places.test` a `proto3d` prejdú.
+- **Robot:** nástup s každým lietadlom, schody pustené vedľa, ťuk mimo brány, dlaň, domov počas schodov aj počas nástupu a návrat, strata grafiky, pokazené dáta, mesto iné než postavené, rozrobený záznam zo starej verzie, po nástupe výplata s rovnakými úsmevmi.
+- `CACHE_VERSION` v69, súbory pod 300 riadkov (nový kód do nových modulov), čísla v `data/`, PROGRESS, ARCHITECTURE (časti 10 a 14, prepínač preč), BACKLOG.
+
+**Dlhé behy:** ako v D3 (pevný limit, `ROBOT_SHOTS=1` len s `--only=`), Node testy súbežne, celý robot raz po poslednej zmene kódu hry.
+
+**Nesmie sa zmeniť:** ceny, výplata, save (`SAVE_VERSION` 6), check-in, kufre a röntgen, hádanka, vzlet, vzhľad bežného letiska, glóbus, správanie `proto3d/`.
+
+**Nerobiť:** rukáv, stavanie, 3D vzlet, nové hlasy, zvuky a obrázky, zverejnenie a push.
+
 ## Odložené nápady
 - **Suveníry do zbierky** (namiesto albumu pohľadníc): originálny suvenír ako odmena za vzdialenú destináciu. Neskôr, treba kresby alebo Magnific.
 - **Želania cestujúcich:** zatiaľ nie. Ak by každý zo 6 cestujúcich chcel inam, rozhodovanie je pre 6-ročného ťažké; systém treba najprv doladiť (napr. jedno spoločné želanie na let).
