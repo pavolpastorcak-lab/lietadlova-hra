@@ -22,6 +22,7 @@ Záväzné rozhodnutia. Pred každou úlohou ich skontroluj. Webové referencie 
 ## Rozhodnutie 2: Ovládanie, jedno gesto
 **Pravidlá**
 - **Žiadne tlačidlá okrem ikony domov.** Postup sa deje priamo na objektoch (ťukni na cestujúceho, potiahni kufor).
+- Výnimky, ktoré schválil Paľo: zelené potvrdenie letu (G2), röntgen (D4), otočenie pohľadu, a pri pristátí (L3) dve veľké šípky s 3D knipelom medzi nimi.
 - Jediné gesto: **ťuk a ťahanie**. Žiadny pinch, swipe, dlhé podržanie ani dvojťuk.
 - **Let:** celá obrazovka je ovládacia zóna. Lietadlo **plynulo sleduje prst v oboch smeroch** (hore/dole aj dopredu/dozadu, kúsok vľavo od prsta, drag-to-steer, lerp, nie skok; X dobieha pomalšie).
 - **Len jeden aktívny pointer.** Druhý prst (alebo dlaň opretá o tablet) sa ignoruje.

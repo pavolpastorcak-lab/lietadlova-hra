@@ -1366,6 +1366,41 @@ Idú po jednej: **T1a → T1b → T2a → T2b → T2c → T0b**. Od T1b platí p
 
 **Nerobiť:** rukáv, stavanie, 3D vzlet, nové hlasy, zvuky a obrázky, zverejnenie a push.
 
+## [ ] T3: Rýchlejší robot (balík 3)
+**Cieľ:** Celý beh robota trvá 463 s (68 scenárov, 4 naraz, strop 510 s) a balík 3 pridá ďalšie scenáre. Urob miesto **bez straty jedinej kontroly**. Hra sa nemení, mení sa len `tests/robot/`. Model Sonnet. **Najprv plán architektovi.**
+
+**Cieľové číslo:** celý beh na tomto počítači do **340 s** (prijateľné do 370 s) pri dnešných 4 scenároch naraz.
+
+**Krok 1, meranie (pred plánom):**
+- Jeden celý beh s `--seed=11 --verbose` do súboru: čas každého scenára, zoznam mien a počet riadkov kontrol (`OK`/`CHYBA`) na scenár. To je východisko.
+- Pri najdlhších scenároch zisti, na čo čas ide: štart prehliadača a hry, odbavenie v hale, hádanka, vzlet, let, pristátie, čakanie na hlas či animáciu, pevné pauzy.
+
+**Krok 2, plán architektovi:** tabuľka východiska, kam ide čas, čo navrhuješ a odhad úspory každého kroku. Potom počkaj na súhlas. Návrhy na preverenie:
+- Scenár, ktorý odbavenie neskúša, začne s hotovým odbavením (`pendingStore` v `boarding.mjs`).
+- Scenár, ktorý neskúša samotný let, dostane kratší let cez `rewrite` servera (`server.mjs`) v `data/flights.json`. Pozor na `offline` a `aktualizacia`, kde záleží na skutočných súboroch, a na kontroly, ktoré závisia od dĺžky letu.
+- Zlúčenie scenárov s rovnakým save a rovnakým začiatkom, keď sa kontroly navzájom neovplyvnia.
+- Pevné pauzy nahradiť čakaním na stav hry, lepšie poradie podľa skutočných časov (`weight`).
+- Viac scenárov naraz je riziko (`aktualizacia` a sieť Windows padajú pod záťažou): navrhni ho len s dôkazom z meraní, nie ako prvú možnosť.
+
+**Čo musí ostať:**
+- Každá dnešná kontrola. Porovnanie pred a po: mená scenárov (pri zlúčení tabuľka „odkiaľ → kam") a počet kontrol, ktorý v súčte neklesne okrem kontrol, ktoré sa opakovali len preto, že tou istou cestou išlo viac scenárov; každú takú vymenuj.
+- Celou skutočnou slučkou bez skratiek (odbavenie v hale, hádanka, vzlet, let v plnej dĺžke, pristátie, výplata) idú ďalej aspoň: bežný let z domu, nová hra, let zo zahraničia domov, cesta so zastávkou, `offline`, `aktualizacia`, 14 cestujúcich s Vianocami. Skratka nesmie zakryť chybu medzi scénami.
+- Voľby `--only`, `--seed`, `--url`, `--limit`, strážca (T1c) aj opakovanie pri výpadku siete fungujú ako predtým. Na testovacej adrese (`--url`) sa `rewrite` nedá použiť, scenáre tam musia prejsť aj s plným letom.
+
+**Pripraviť na balík 3:** let, vzlet, hádanka a pristátie dostanú v ďalších úlohách 3D podobu, nejaký čas za prepínačom popri starej. Hranie týchto scén nech je v robotovi na jednom mieste, aby sa k starému spôsobu dal pridať nový. Nové spôsoby zatiaľ nepíš.
+
+**Akceptačné kritériá:**
+- Tri celé behy po poslednej zmene (`--seed=11`, `7`, `37`), každý do cieľového času, `--seed=11` aj s `--verbose` na porovnanie kontrol. Známe nestále scenáre (`rozrobene`, `chyby`, `aktualizacia`, `prestavka-rodic`) smú padnúť najviac tak často ako dnes a samostatne prejdú; ak nájdeš príčinu, oprav ju v robotovi.
+- Skúška, že robot chyby stále chytá: na dočasnej kópii alebo cez `rewrite` pokaz aspoň výplatu, prechod hádanka → vzlet a koniec letu, a ukáž, ktorý scenár to nahlási. Pokazený kód sa necommitne.
+- Všetky `tests/*.test.mjs` a `node proto3d/tests/pan.test.mjs` OK.
+- Súbory pod 300 riadkov, `docs/ARCHITECTURE.md` (časť 7, robot), `docs/PROGRESS.md`, BACKLOG [x], jeden commit. `CACHE_VERSION` ostáva v69, lebo sa nemení žiadny súbor hry.
+
+**Dlhé behy:** len na pozadí, s výstupom do súboru a pevným limitom (`--limit=10`). Po limite beh ukonči a ohlás architektovi, čo sa zaseklo, nečakaj ďalej. Naraz beží len jeden celý robot a popri ňom nič náročné. `ROBOT_SHOTS=1` nikdy pre celého robota.
+
+**Nesmie sa zmeniť:** `src/`, `data/`, `sw.js`, `index.html`, `assets/`, `proto3d/`.
+
+**Nerobiť:** nové scenáre pre 3D let, zmeny v hre kvôli testom, zverejnenie a push.
+
 ## Odložené nápady
 - **Suveníry do zbierky** (namiesto albumu pohľadníc): originálny suvenír ako odmena za vzdialenú destináciu. Neskôr, treba kresby alebo Magnific.
 - **Želania cestujúcich:** zatiaľ nie. Ak by každý zo 6 cestujúcich chcel inam, rozhodovanie je pre 6-ročného ťažké; systém treba najprv doladiť (napr. jedno spoločné želanie na let).
