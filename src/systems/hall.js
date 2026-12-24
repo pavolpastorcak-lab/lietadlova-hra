@@ -1,18 +1,17 @@
-// 3D odbavovacia hala (D3): prepínač ?hala=1, dáta data/hall/*.json a rozhodnutie, či stanicu hrá hala alebo staré
-// letisko. Bez prepínača sa nenačíta nič z haly (ani moduly, ani dáta) a hra sa správa ako bez nej.
+// Nové 3D odbavenie (D3 hala, D5 nástup vonku): dáta a jediné rozhodnutie, ktorá scéna hrá ktorú stanicu.
+// Bez 3D, po chybe alebo s pokazenými dátami hrá staré letisko zboku.
 import * as data from './data.js';
 import * as port3d from './port3d.js';
 
-export const STATIONS = ['checkin', 'bags', 'security'];   // stanice, ktoré hala vie (D5 pridá ďalšie)
-const FILES = { hall: 'hall/hall', people: 'hall/people', bags: 'hall/bags', xray: 'hall/xray', items: 'hall/items' };   // ako text: pokazený súbor nezhodí hru
+const SCENES = { checkin: 'Hall', bags: 'Hall', security: 'Hall', boarding: 'Boarding', gate: 'Boarding' };
+export const STATIONS = Object.keys(SCENES).filter((id) => SCENES[id] === 'Hall');   // stanice vo vnútri haly
+const FILES = {   // ako text: pokazený súbor nezhodí hru
+  hall: 'hall/hall', people: 'hall/people', bags: 'hall/bags', xray: 'hall/xray', items: 'hall/items', boarding: 'port/boarding',
+};
 let cfg = null, registered = false;
 
-export function enabled() {
-  return typeof location !== 'undefined' && new URLSearchParams(location.search).get('hala') === '1';
-}
-
 export function queueLoad(scene) {
-  if (enabled()) Object.values(FILES).forEach((k) => scene.load.text(k, `./data/${k}.json`));
+  Object.values(FILES).forEach((k) => scene.load.text(k, `./data/${k}.json`));
 }
 
 /** Overí to, bez čoho by sa hala nedala postaviť alebo ovládať. Vyhodí chybu s menom chýbajúcej veci. */
@@ -50,7 +49,6 @@ export function check({ hall, people, bags }) {
 }
 
 export function collect(scene) {
-  if (!enabled()) return;
   try {
     const read = (k) => JSON.parse(scene.cache.text.get(k));
     const all = Object.fromEntries(Object.entries(FILES).map(([name, key]) => [name, read(key)]));
@@ -66,13 +64,17 @@ export function fail(error) {
   cfg = null;
 }
 
-/** Po načítaní 3D letiska: scéna a kreslenie haly (potrebujú Three, preto až za behu). */
+/** Po načítaní 3D letiska: scény a kreslenie odbavenia (potrebujú Three, preto až za behu). */
 export async function load(scene) {
   if (!cfg || !port3d.ready() || registered) return;
   try {
-    const [{ default: Hall }, xray] = await Promise.all([import('../scenes/Hall.js'), import('./xray.js'), import('../three/hall/view.js')]);
-    xray.check(cfg.xray, cfg.items);   // až tu: bez prepínača sa modul kontroly nenačíta
+    const [{ default: Hall }, xray, { default: Boarding }, outside] = await Promise.all([
+      import('../scenes/Hall.js'), import('./xray.js'), import('../scenes/Boarding.js'), import('../three/boarding/math.js'), import('../three/hall/view.js'),
+    ]);
+    xray.check(cfg.xray, cfg.items);   // až tu: ich moduly potrebujú Three
+    outside.check(cfg.boarding);
     scene.scene.add('Hall', Hall);
+    scene.scene.add('Boarding', Boarding);
     registered = true;
   } catch (error) {
     fail(error);
@@ -80,11 +82,11 @@ export async function load(scene) {
 }
 
 export const config = () => cfg;
-export const ready = () => enabled() && registered && !!cfg && port3d.ready();
+export const ready = () => registered && !!cfg && port3d.ready();
 
-/** done = počet hotových staníc: hrá ďalšiu z nich hala? */
-export function takes(done) {
-  if (!ready()) return false;
+/** done = počet hotových staníc: scéna nového odbavenia, ktorá hrá ďalšiu, inak null (staré letisko). */
+export function sceneFor(done) {
+  if (!ready()) return null;
   const next = data.get('airport').stations[done];
-  return !!next && STATIONS.includes(next.id);
+  return SCENES[next?.id] || null;
 }

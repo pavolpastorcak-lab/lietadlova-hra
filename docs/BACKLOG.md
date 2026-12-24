@@ -1324,7 +1324,7 @@ Idú po jednej: **T1a → T1b → T2a → T2b → T2c → T0b**. Od T1b platí p
 
 **Nerobiť:** nástup a brána (D5), váženie kufrov, nové hlasy a obrázky, časomiera viditeľná pre dieťa, body alebo rebríčky, zverejnenie a push.
 
-## [ ] D5: Nástup vonku v 3D a nové odbavenie pre všetkých
+## [x] D5: Nástup vonku v 3D a nové odbavenie pre všetkých (hotovo, v69)
 **Cieľ:** Po röntgene sa hra prenesie von na 3D letisko mesta (vlajka, počasie, skutočné lietadlo). Syn pritiahne schody k dverám, otvorí bránu a cestujúci z haly prejdú k lietadlu, vystúpia po schodoch a nastúpia. Potom sa celé nové odbavenie (D3, D4, D5) zapne pre každého, bez `?hala=1`. Rozhodnutia Paľa: `docs/PLAN-3D.md`, „Nové odbavenie D3 až D5". Model Sonnet. **Najprv plán architektovi.**
 
 **Poradie práce:** celý nástup vznikne za `?hala=1`, session pošle architektovi snímky a **až po jeho súhlase** je posledný krok zapnutie pre všetkých, na jedinom mieste (`systems/hall.js`).

@@ -1,7 +1,7 @@
 // Aktualizácia hry: server ako na ostrej adrese (max-age=600), stará verzia a hneď po nej nová.
 // Pri prvom otvorení ide ešte stará, pri druhom už nová aj bez siete. Nepodarená inštalácia nechá starú.
 // „Verzia" = značka, ktorú server pripíše do sw.js, src/main.js a na koniec mp3.
-import { readSave, until, waitScene } from './drive.mjs';
+import { flight, newCheckin, readSave, until, waitScene } from './drive.mjs';
 import { PROBE } from './game.mjs';
 import { save5 } from './saves.mjs';
 
@@ -105,4 +105,8 @@ export async function aktualizacia(game, ctx) {
   ctx.check(await open(game) === 'b', 'nová verzia sa otvorí aj bez siete');
   await waitScene(game, 'Map');
   ctx.check(await game.run(() => !!navigator.serviceWorker.controller), 'bez siete sa dá prejsť na mapu');
+  // Po aktualizácii musí z novej cache bez siete prejsť celý let.
+  ctx.to = 'lon';
+  await flight(game, ctx);
+  newCheckin(ctx);
 }

@@ -1,5 +1,5 @@
 // Scenáre s letom: Londýn, nová hra, zahraničie, veľká mapa, chyby dieťaťa, domov, Vianoce.
-import { drive, flight, readSave, until, waitScene, spent } from './drive.mjs';
+import { drive, flight, newCheckin, readSave, until, waitScene, spent, CHECKIN } from './drive.mjs';
 import { PLAYERS, airportState, leverHandle, tapGlobe } from './play.mjs';
 import { createChaos } from './chaos.mjs';
 import { save5 } from './saves.mjs';
@@ -7,6 +7,7 @@ import { save5 } from './saves.mjs';
 export async function londyn(game, ctx) {
   ctx.to = 'lon';
   await flight(game, ctx);
+  newCheckin(ctx);
 }
 
 // Úplne nová hra bez save: prvý let dieťaťa na mesto, ktoré je hneď otvorené.
@@ -17,6 +18,7 @@ export async function novaHra(game, ctx) {
   // Bez zastávky (z.route má len glóbus; cesty so zastávkou hrá stops.mjs).
   ctx.to = await game.run((R) => R.scene().zones.find((z) => z.state === 'open' && z.d.id !== R.mods.save.get().location && (!z.route || z.route.length === 2)).d.id);
   await flight(game, ctx);
+  newCheckin(ctx);
 }
 
 // Odlet zo zahraničia: po slovenskom pokyne musí naozaj zaznieť aj veta v jazyku mesta.
@@ -25,7 +27,7 @@ async function fromAbroad(game, ctx, lang) {
   await game.run((R) => R.listen());
   let waited = false;
   const hook = async (scene) => {
-    if (scene === 'Airport' && !waited) {   // dieťa počúva pokyn a až potom ťuká
+    if (CHECKIN.includes(scene) && !waited) {   // dieťa počúva pokyn a až potom ťuká
       waited = true;
       await until(game, (R, k) => R.played.includes(k), `st_checkin_${lang}`, `zvuk st_checkin_${lang}`);
     }

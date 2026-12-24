@@ -27,39 +27,46 @@ import { priamyZem, priamyBez3d, directSave, directStore } from './direct.mjs';
 import * as hala from './hall.mjs';
 import * as rontgen from './hallXray.mjs';
 import * as rontgenViac from './hallXrayMore.mjs';
-import { halaZastavka, halaVzhlad, brokenHall, brokenXray, halaPokazena, halaBez3d, servedLog, halaVypnuta } from './hallMore.mjs';
+import { halaZastavka, halaVzhlad, brokenHall, brokenXray, brokenBoarding, halaPokazena, halaBez3d } from './hallMore.mjs';
 import { cestaVzhlad, lookSave } from './stopsLook.mjs';
+import { nastupLet, nastupPlny, nastupPoruchy, pendingStore, zaznamV66 } from './boarding.mjs';
 
 const home = save5();
 const inLondon = save5({ location: 'lon', fuel: 1500 });
 const inParis = save5({ location: 'par', fuel: 1500 });
 
+// Scenáre starého 2D odbavenia (náhrada pri chybe): dáta haly sa nenačítajú, hra to nahlási do konzoly.
+const old2d = { block: ['*data/hall/hall.json*'], expect: '[hala]' };
+
 export const SCENARIOS = [
-  { name: 'hala-let', weight: 40, save: home, query: hala.HALL, run: hala.halaLet },
-  { name: 'hala-plna', weight: 45, save: hala.bigSave, season: 'xmas', query: hala.HALL, run: hala.halaPlna },
-  { name: 'hala-domov', weight: 80, save: home, query: hala.HALL, run: hala.halaDomov },
-  { name: 'hala-dotyk', weight: 35, save: home, query: { ...hala.HALL, kvalita: '4' }, run: hala.halaDotyk },
-  { name: 'hala-strata', weight: 35, save: home, query: hala.HALL, run: hala.halaStrata },
-  { name: 'hala-pokazena', weight: 35, save: home, query: hala.HALL, server: brokenHall, run: halaPokazena },
-  { name: 'hala-bez3d', weight: 30, save: home, query: hala.HALL, block: ['*vendor/three/*'], run: halaBez3d },
-  { name: 'hala-vypnuta', weight: 25, save: home, server: servedLog, run: halaVypnuta },
-  { name: 'hala-zastavka', weight: 70, save: stops.oneSave, query: hala.HALL, run: halaZastavka },
-  { name: 'hala-vzhlad', weight: 30, save: hala.bigSave, query: hala.HALL, run: halaVzhlad },
-  { name: 'rontgen-vzhlad', weight: 40, save: home, query: hala.HALL, run: rontgen.rontgenVzhlad },
-  { name: 'rontgen-druhy', weight: 70, save: home, query: hala.HALL, run: rontgenViac.rontgenDruhy },
-  { name: 'rontgen-chyby', weight: 80, save: home, query: hala.HALL, run: rontgenViac.rontgenChyby },
-  { name: 'rontgen-domov', weight: 60, save: home, query: hala.HALL, run: rontgenViac.rontgenDomov },
-  { name: 'rontgen-plna', weight: 60, save: hala.bigSave, season: 'xmas', query: hala.HALL, run: rontgenViac.rontgenPlna },
-  { name: 'rontgen-pokazena', weight: 30, save: home, query: hala.HALL, server: brokenXray, run: halaPokazena },
+  { name: 'hala-let', weight: 40, save: home, run: hala.halaLet },
+  { name: 'hala-plna', weight: 45, save: hala.bigSave, season: 'xmas', run: async (g, c) => { await hala.halaPlna(g, c); await nastupPlny(g, c); } },
+  { name: 'hala-domov', weight: 80, save: home, run: hala.halaDomov },
+  { name: 'hala-dotyk', weight: 35, save: home, query: { kvalita: '4' }, run: hala.halaDotyk },
+  { name: 'hala-strata', weight: 35, save: home, run: hala.halaStrata },
+  { name: 'hala-pokazena', weight: 35, save: home, server: brokenHall, run: halaPokazena },
+  { name: 'hala-bez3d', weight: 30, save: home, block: ['*vendor/three/*'], run: halaBez3d },
+  { name: 'zaznam-v66', weight: 45, save: home, run: zaznamV66 },
+  { name: 'hala-zastavka', weight: 70, save: stops.oneSave, run: halaZastavka },
+  { name: 'hala-vzhlad', weight: 30, save: hala.bigSave, run: halaVzhlad },
+  { name: 'nastup-let', weight: 45, save: home, store: pendingStore(), run: nastupLet },
+  { name: 'nastup-poruchy', weight: 40, save: home, store: pendingStore(), run: nastupPoruchy },
+  { name: 'nastup-pokazeny', weight: 30, save: home, server: brokenBoarding, run: halaPokazena },
+  { name: 'rontgen-vzhlad', weight: 40, save: home, run: rontgen.rontgenVzhlad },
+  { name: 'rontgen-druhy', weight: 70, save: home, run: rontgenViac.rontgenDruhy },
+  { name: 'rontgen-chyby', weight: 80, save: home, run: rontgenViac.rontgenChyby },
+  { name: 'rontgen-domov', weight: 60, save: home, run: rontgenViac.rontgenDomov },
+  { name: 'rontgen-plna', weight: 60, save: hala.bigSave, season: 'xmas', run: rontgenViac.rontgenPlna },
+  { name: 'rontgen-pokazena', weight: 30, save: home, server: brokenXray, run: halaPokazena },
   { name: 'londyn', weight: 30, save: home, run: trips.londyn },
   { name: 'nova-hra', weight: 25, save: null, run: trips.novaHra },
   { name: 'zahranicie-tam', weight: 35, save: inLondon, run: trips.zahranicieTam },
   { name: 'zahranicie-domov', weight: 35, save: inParis, run: trips.zahranicieDomov },
   { name: 'mapa', weight: 45, save: trips.mapSave, block: ['*vendor/three/*'], run: trips.mapa },   // plochá mapa (náhrada bez 3D)
-  { name: 'chyby', weight: 60, save: trips.childSave, run: trips.chyby },
-  { name: 'domov', weight: 25, save: home, run: trips.domov },
-  { name: 'vianoce-ano', weight: 30, save: home, season: 'xmas', run: trips.vianoceAno },
-  { name: 'vianoce-nie', weight: 30, save: home, run: trips.vianoceNie },
+  { name: 'chyby', ...old2d, weight: 60, save: trips.childSave, run: trips.chyby },
+  { name: 'domov', ...old2d, weight: 25, save: home, run: trips.domov },
+  { name: 'vianoce-ano', ...old2d, weight: 30, save: home, season: 'xmas', run: trips.vianoceAno },
+  { name: 'vianoce-nie', ...old2d, weight: 30, save: home, run: trips.vianoceNie },
   { name: 'pocasie', weight: 55, save: home, run: pocasie },
   { name: 'pocasie-sneh', weight: 55, save: home, season: 'xmas', run: pocasieSneh },
   { name: 'palivo', weight: 10, save: shop.tankSave(0), run: shop.palivo },
@@ -74,7 +81,7 @@ export const SCENARIOS = [
   { name: 'offline', weight: 50, save: home, sw: true, run: offline },
   { name: 'aktualizacia', weight: 75, save: home, sw: true, server: updateServer, run: aktualizacia },
   { name: 'vlajky', weight: 20, save: home, block: ['*vendor/three/*'], run: vlajky },   // špendlíky plochej mapy
-  { name: 'ikony', weight: 40, save: ikonySave, server: ikonyServer, run: ikony },
+  { name: 'ikony', ...old2d, weight: 40, save: ikonySave, server: ikonyServer, run: ikony },
   { name: 'letisko', weight: 70, save: portSave, run: letisko },
   { name: 'letisko-mesta', weight: 120, save: placesSave, run: letiskoMesta },
   { name: 'globus', weight: 55, save: globeSave, run: globus },
@@ -97,7 +104,7 @@ export const SCENARIOS = [
   { name: 'globus-chyba', weight: 8, save: home, server: brokenServer('land'), run: globusChyba },
   { name: 'globus-chyba-vzhlad', weight: 8, save: home, server: brokenServer('view'), run: globusChyba },
   { name: 'bez-3d', weight: 15, save: home, block: ['*vendor/three/*'], run: bez3d },
-  { name: 'rozrobene', weight: 90, save: home, run: rozrobene },
-  { name: 'rozrobene-zahod', weight: 80, save: home, run: rozrobeneZahod },
+  { name: 'rozrobene', ...old2d, weight: 90, save: home, run: rozrobene },
+  { name: 'rozrobene-zahod', ...old2d, weight: 80, save: home, run: rozrobeneZahod },
   { name: 'rozrobene-bez3d', weight: 20, save: home, block: ['*vendor/three/*'], run: rozrobeneBez3d },
 ];

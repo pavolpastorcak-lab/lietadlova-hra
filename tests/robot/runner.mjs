@@ -69,6 +69,8 @@ async function runScenario(sc, opt) {
   });
   try {
     await Promise.race([play(), late]);   // opustený play() spadne na zavretom prehliadači, race jeho chybu prevezme
+    // expect = chyba v konzole, ktorú scenár sám vyvoláva (staré odbavenie cez nenačítané dáta haly).
+    if (sc.expect) for (let i = game.problems.length - 1; i >= 0; i--) if (game.problems[i].includes(sc.expect)) game.problems.splice(i, 1);
     if (failed) failure = `neprešlo kontrol: ${failed}`;
     else if (game.problems.length) failure = 'scenár prešiel, ale hra hlásila chyby';
   } catch (e) {

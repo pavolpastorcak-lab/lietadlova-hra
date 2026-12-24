@@ -73,9 +73,9 @@ export async function cestaZavretieZem(game, ctx) {
   await game.pause(500);
   check(same(gist(await disk(game)), landed), 'druhý vstup do pristátia nič nezmenil');
   const owe = () => game.run((R, d) => { const s = R.mods.save.get(); s.coins = d.coins; s.due = d.due; R.mods.save.save(); }, landed);
-  for (const scene of ['Globe', 'Map', 'Port', 'Airport']) {
+  for (const scene of ['Globe', 'Map', 'Port', 'Airport', 'Hall', 'Boarding']) {
     await owe();
-    await restart(game, scene, scene === 'Airport' ? { from: 'ath', to: 'ist' } : {});
+    await restart(game, scene, ['Airport', 'Hall', 'Boarding'].includes(scene) ? { from: 'ath', to: 'ist' } : {});
     await until(game, (R) => R.mods.save.get().due === null && R.snap().scene === 'Payout', null, `výplata namiesto scény ${scene}`);
   }
   check(!(await record(game)), 'kým je úsek nevyplatený, výber cieľa, letisko ani odbavenie sa neotvoria, najprv je výplata');

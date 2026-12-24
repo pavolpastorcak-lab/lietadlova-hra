@@ -5,9 +5,8 @@ import * as trip from '../../systems/trip.js';
 import * as hall from '../../systems/hall.js';
 import { pickLevel } from '../apron/pick.js';
 
-// Odbavenie od stanice č. done: v 3D hale, ak ju tá stanica má (systems/hall.js), inak na letisku zboku.
-// Jediné miesto, ktoré o tom rozhoduje.
-export const station = (args, done = 0) => [hall.takes(done) ? 'Hall' : 'Airport', args];
+// Odbavenie od stanice č. done: v novej 3D scéne, ak ju tá stanica má (systems/hall.js), inak na letisku zboku.
+export const station = (args, done = 0) => [hall.sceneFor(done) || 'Airport', args];
 
 // Záznam tohto letu (rovnaké odkiaľ, kam aj zastávky), inak nový: tým sa zruší rozletená cesta. Bez trasy (test z URL)
 // sa nič nepamätá. args.carry = záznam, ktorý nesie hala: platí len vtedy, keď má viac hotových staníc než uložený

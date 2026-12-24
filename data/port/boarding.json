@@ -1,0 +1,16 @@
+{
+  "figure": 0.68,
+  "walk": { "speed": 3.8, "stairSpeed": 2.4, "openSec": 0.55, "maxGap": 0.7, "limit": [[4, 10], [14, 14]], "enterLen": 1.3, "smileLen": 2.2 },
+  "camera": { "yaw": -0.85, "pitch": 0.4, "safe": { "top": 30, "side": 24, "bottom": 24 } },
+  "stairs": { "rise": 1.45, "landing": 0.9, "width": 1.8, "rail": 0.9 },
+  "gate": { "x": -13.5, "z": -25.2, "w": 4.4, "h": 4.2, "color": "#2fbf71" },
+  "flag": { "x": -22, "z": -24, "mast": 6, "height": 2 },
+  "snap": { "px": 110, "world": 2.8 },
+  "times": { "dockMs": 260, "doorSec": 0.6, "leaveSec": 1.1, "afterSec": 0.4 },
+  "night": 0.45,
+  "planes": {
+    "vrabcek": { "doorT": 0.53, "park": [-5.5, 7], "way": [[-7.4, -0.2]], "zone": { "dx": -9, "dz": [-0.5, 8] } },
+    "lastovicka": { "park": [-3.5, -3.5], "way": [], "zone": { "dx": -9, "dz": [-6, 1.2] } },
+    "albatros": { "park": [-4.5, -3.5], "way": [], "zone": { "dx": -9, "dz": [-6, 1.2] } }
+  }
+}

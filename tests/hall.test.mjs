@@ -1,4 +1,4 @@
-// 3D hala (D3): dáta, cestujúci zo semienka, plochy na ťuk v okne a prepínač ?hala=1. Bez prehliadača.
+// 3D hala (D3): dáta, cestujúci zo semienka, plochy na ťuk v okne a výber scény odbavenia. Bez prehliadača.
 // Spustenie: node tests/hall.test.mjs
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -130,18 +130,12 @@ for (const [w, h] of windows) {
 assert.equal(math.pickZone([null, { x: 0, y: 0, w: 10, h: 10 }], 0, 0), 1, 'hotový sa preskočí');
 assert.equal(math.pickZone([{ x: 0, y: 0, w: 10, h: 10 }], 50, 0), -1);
 
-// 5) Prepínač: bez ?hala=1 nič z haly, odbavenie hrá staré letisko.
-assert.equal(hall.enabled(), false);
-let loaded = 0;
-hall.queueLoad({ load: { text: () => { loaded++; } } });
-assert.equal(loaded, 0, 'bez prepínača sa dáta haly nenačítajú');
-globalThis.location.search = '?hala=0';
-assert.equal(hall.enabled(), false);
-globalThis.location.search = '?hala=1';
-assert.equal(hall.enabled(), true);
+// 5) Dáta sa načítajú vždy (prepínač už nie je); kým scény nie sú zaregistrované (bez 3D, chyba), hrá staré letisko.
+const loaded = [];
+hall.queueLoad({ load: { text: (key, url) => loaded.push(url) } });
+assert.deepEqual(loaded.sort(), ['hall/hall', 'hall/people', 'hall/bags', 'hall/xray', 'hall/items', 'port/boarding'].map((k) => `./data/${k}.json`).sort());
 assert.equal(hall.ready(), false, 'kým scéna nie je zaregistrovaná, hrá letisko');
-assert.equal(hall.takes(0), false);
-globalThis.location.search = '';
+assert.equal(hall.sceneFor(0), null);
 const { station } = await import('../src/scenes/airport/departure.js');
 assert.deepEqual(station({ from: 'bts', to: 'lon' }), ['Airport', { from: 'bts', to: 'lon' }]);
 

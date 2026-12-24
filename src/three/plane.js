@@ -61,7 +61,7 @@ function body(g, P, shape) {
 }
 
 /** Kúsok povrchu trupu (okná kabíny, dvere). ang(u) vráti [od, do] pre u 0..1 pozdĺž t. */
-function patch(g, surf, t0, t1, ang, off, color, o = {}) {
+export function patch(g, surf, t0, t1, ang, off, color, o = {}) {
   const nt = o.nt || 3; const na = o.na || 4; const p = [];
   for (let i = 0; i < nt; i++) {
     for (let j = 0; j < na; j++) {
@@ -206,6 +206,9 @@ function gearGeo(P, pal, noseZ, mainX) {
   }
   return g.build();
 }
+
+/** Povrch trupu modelu bez stavby siete: (t, uhol, odsadenie) → bod v súradniciach lietadla (nástup, scenes/Boarding). */
+export const bodySurface = (P) => surface(P, bodyShape(P));
 
 /** Postaví lietadlo. Vráti { geo, gear, props, lights, door, noseZ, params } */
 export function makePlaneParts(P, pal) {

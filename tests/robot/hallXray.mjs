@@ -1,4 +1,4 @@
-// Kontrola kufrov röntgenom (D4, ?hala=1). Úlohu určuje semienko letu a počet hotových kontrol, preto si ich
+// Kontrola kufrov röntgenom (D4). Úlohu určuje semienko letu a počet hotových kontrol, preto si ich
 // scenár pripraví vopred (systems/xray.js beží aj v Node) a nezávisí od náhody. Snímky: out/rontgen-*.png.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -38,7 +38,7 @@ export async function toXray(game, { seed, checks, to = 'lon', query = {} }) {
       version: 1, from: save.location, to: o.to, plane: plane.id, capacity, done: ['checkin', 'bags'], smiles: 0, seed: o.seed,
     }));
   }, { seed, checks, to });
-  await game.goto({ stoj: '1', hala: '1', ...query });
+  await game.goto({ stoj: '1', ...query });
   await atPort(game);
   await game.run((R) => R.listen());
   await tapIcon(game);

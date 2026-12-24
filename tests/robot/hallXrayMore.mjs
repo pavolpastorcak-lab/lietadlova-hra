@@ -8,9 +8,9 @@ import { XRAY, center, solveBag, state, throwOut, wanted, xrayReady } from './ha
 
 const L = XRAY.layout;
 const checksDone = (game) => game.run(() => JSON.parse(localStorage.getItem('lietadla.stats')).checks);
-// S čím prešla hala na letisko (nástup).
+// S čím prešla hala na nástup.
 const carried = async (game) => {
-  await waitScene(game, 'Airport');
+  await waitScene(game, 'Boarding');
   return game.run((R) => R.scene().sys.settings.data.carry);
 };
 const at = (x, id) => x.items.find((o) => o.id === id);

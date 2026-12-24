@@ -8,10 +8,11 @@ const LOAD_MS = 60000;           // načítanie hry (skutočný čas)
 
 // Strop herného času na scénu (s) a kam smie scéna prejsť.
 const SCENES = {
-  Port: { sec: 40, next: ['Globe', 'Map', 'Hangar', 'Hall'] },   // 3D letisko (domov)
-  Globe: { sec: 40, next: ['Airport', 'Hall', 'Port', 'Map'] },   // výber cieľa (Map len po výpadku 3D)
-  Map: { sec: 40, next: ['Airport', 'Port'] },
-  Hall: { sec: 120, next: ['Airport', 'Port', 'Map'] },   // 3D hala (?hala=1)
+  Port: { sec: 40, next: ['Globe', 'Map', 'Hangar', 'Hall', 'Boarding'] },   // 3D letisko (domov)
+  Globe: { sec: 40, next: ['Airport', 'Hall', 'Boarding', 'Port', 'Map'] },   // výber cieľa (Map len po výpadku 3D)
+  Map: { sec: 40, next: ['Airport', 'Hall', 'Boarding', 'Port'] },
+  Hall: { sec: 120, next: ['Boarding', 'Airport', 'Port', 'Map'] },   // 3D hala
+  Boarding: { sec: 60, next: ['Apron', 'Takeoff', 'Airport', 'Port', 'Map'] },   // nástup vonku v 3D
   Airport: { sec: 120, next: ['Apron', 'Takeoff'] },
   Apron: { sec: 60, next: ['Takeoff'] },
   Takeoff: { sec: 40, next: ['Flight'] },
@@ -48,7 +49,10 @@ const loadMods = (game) => game.run(async (R) => { await R.load(); });
 
 // Výber cieľa: s 3D glóbus, bez neho plochá mapa. Testy píšu 'Map' v oboch prípadoch.
 export const PICKERS = ['Globe', 'Map'];
-const is = (now, want) => (want === 'Map' ? PICKERS.includes(now) : now === want);
+// Odbavenie: s 3D nová hala, inak staré letisko. Testy píšu 'Airport' v oboch prípadoch.
+export const CHECKIN = ['Hall', 'Airport'];
+const ALIAS = { Map: PICKERS, Airport: CHECKIN };
+const is = (now, want) => (ALIAS[want] ? ALIAS[want].includes(now) : now === want);
 const has3d = (game) => game.run(async () => (await import(new URL('./src/systems/port3d.js', location.href).href)).ready());
 
 // Počká na scénu (po načítaní alebo obnovení stránky). Keď sa čaká na výber cieľa a hra stojí na 3D letisku,
@@ -100,6 +104,8 @@ export async function drive(game, ctx, { to, hook, next = {} }) {
       waiting = `začiatok scény ${scene}`;
       const data = await game.run((R) => { const sc = R.scene(); return sc ? JSON.parse(JSON.stringify(sc.sys.settings.data || {})) : {}; });
       ctx.entries[scene] = { data, save: await readSave(game) };
+      if (scene === 'Hall') ctx.entries.Airport = ctx.entries.Hall;
+      if (scene === 'Airport') ctx.entries.oldAirport = true;
       continue;
     }
     if ((s.now - since) / 1000 > SCENES[scene].sec) throw new RobotFail(scene, `prekročený strop ${SCENES[scene].sec} s, čakal som: ${waiting}`);
@@ -123,6 +129,10 @@ export const spent = (game, a, b) => game.run((R, x) => R.mods.data.get('planes'
   ['capacity', 'range', 'engine'].forEach((k) => { for (let i = (before[k] || 0) + 1; i <= (after[k] || 0); i++) sum += p[k][i].cost; });
   return sum + (x.b.owned.includes(p.id) && !x.a.owned.includes(p.id) ? p.cost : 0);
 }, 0), { a, b });
+
+// Poistka proti tichému pádu na staré letisko: odbavenie prešlo halou aj nástupom vonku.
+// Do haly sa mohlo prísť ešte pred jazdou (waitScene), preto sa pozerá na nástup a na to, že staré letisko neprišlo.
+export const newCheckin = (ctx) => ctx.check(!!ctx.entries.Boarding && !ctx.entries.oldAirport, 'let prešiel novým odbavením (nástup vonku, bez starého letiska)');
 
 // Jeden celý let z mapy späť na mapu + kontroly. ctx.to = cieľ, na ktorý sa ťuká.
 export async function flight(game, ctx, { hook } = {}) {

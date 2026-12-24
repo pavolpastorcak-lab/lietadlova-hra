@@ -92,7 +92,7 @@ export class Hero {
     // Vrtuľa: na stojisku stojí, inak sa točí
     const spin = this.state === 'fly' ? 1 : 0; this.rpm = damp(this.rpm || 0, spin, 1.6, dt);
     k.props.forEach(({ m, d }) => { m.rotation.z += this.rpm * 26 * dt; d.material.opacity = 0.22 * this.rpm; d.visible = this.rpm > 0.05; });
-    const g = k.g; const idle = this.state === 'stand' ? Math.max(0, Math.sin(t * 0.9)) ** 24 * 0.5 : 0; // občas poskočí: „ťukni na mňa"
+    const g = k.g; const idle = this.state === 'stand' && !this.calm ? Math.max(0, Math.sin(t * 0.9)) ** 24 * 0.5 : 0; // občas poskočí: „ťukni na mňa"
     this.wave = Math.max(0, this.wave - dt * 0.7);
     g.position.copy(this.pos); g.position.y += idle;
     g.rotation.set(-this.pitch, this.yaw, this.bank + Math.sin(this.wave * 14) * this.wave * 0.5);
@@ -102,7 +102,7 @@ export class Hero {
     k.shadow.matrix.multiplyMatrices(this.shadowM, g.matrixWorld);
     k.shadow.visible = this.pos.y < 40;
     this.shadowMat.opacity = 0.34 * (1 - 0.75 * this.w.night) * (1 - smooth(4, 40, this.pos.y) * 0.8);
-    const r = this.ring; r.visible = this.state === 'stand';
+    const r = this.ring; r.visible = this.state === 'stand' && !this.calm;   // calm = pri nástupe neposkakuje a nemá kruh
     if (r.visible) { r.position.set(this.pos.x, 0.17, this.pos.z + k.mid * -1); r.scale.setScalar(k.P.length * (0.56 + 0.02 * Math.sin(t * 3))); r.material.opacity = 0.5 + 0.25 * Math.sin(t * 3); }
   }
 

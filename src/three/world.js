@@ -196,6 +196,7 @@ export class World {
     this.flag?.update(time, cam);
     this.precip?.update(this.rig.now);
     this.day.sky.mesh.position.copy(cam.position);
+    this.beforeRender?.(dt);   // nástup vonku (scenes/Boarding.js) tu hýbe svojimi vecami a skryje to, čo nekreslí
     this.renderer.render(this.scene, cam);
   }
 }

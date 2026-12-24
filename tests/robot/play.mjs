@@ -112,7 +112,29 @@ export const hallState = (game) => game.run((R) => {
   return s && s.sys.settings.key === 'Hall' && s.live ? s.robotState() : { ready: false };
 });
 
+// Nástup vonku (D5): fáza a plochy na dotyk v herných súradniciach.
+export const boardingState = (game) => game.run((R) => {
+  const s = R.scene();
+  return s && s.sys.settings.key === 'Boarding' && s.live ? s.robotState() : { ready: false, phase: null };
+});
+
 export const PLAYERS = {
+  async Boarding(game) {
+    const st = await boardingState(game);
+    if (st.phase === 'stairs') {
+      await game.drag(st.stairs.x, st.stairs.y, st.target.x, st.target.y);
+      await game.pause(600);
+      return 'nástup: schody k dverám';
+    }
+    if (st.phase === 'gate') {
+      await game.tap(st.gate.x, st.gate.y);
+      await game.pause(400);
+      return 'nástup: ťuk na bránu';
+    }
+    await game.pause(400);
+    return `nástup: čaká sa (${st.phase || 'scéna sa stavia'})`;
+  },
+
   async Hall(game) {
     const st = await hallState(game);
     if (!st.ready) { await game.pause(200); return 'hala: čaká sa na scénu'; }
@@ -159,6 +181,7 @@ export const PLAYERS = {
   },
 
   async Airport(game) {
+    if ((await game.snap()).scene === 'Hall') return PLAYERS.Hall(game);   // scenáre píšu 'Airport' aj pre halu
     const st = await airportState(game);
     if (st.error) return st.error;
     if (st.id === 'checkin') {

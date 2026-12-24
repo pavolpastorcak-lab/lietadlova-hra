@@ -1,5 +1,5 @@
-// HTML vrstva nad halou: dotyková plocha, tlačidlo domov a smajlíky nad hlavami. Vytvorí sa raz a obsluhuje bežiacu
-// návštevu. Dotyk posiela ako udalosti pointerdown/move/up v herných súradniciach, takže pravidlá (ťuk, ťahanie,
+// HTML vrstva nad halou aj nad nástupom vonku: dotyková plocha, tlačidlo domov a smajlíky nad hlavami. Vytvorí sa raz
+// a obsluhuje bežiacu návštevu. Dotyk posiela ako udalosti pointerdown/move/up v herných súradniciach, takže pravidlá (ťuk, ťahanie,
 // druhý prst a dlaň) rieši ten istý systems/input.js ako v ostatných scénach.
 import { HUD_CSS, add, addIcon, onTap, frame } from '../hudParts.js';
 import { MAX } from '../../three/hall/crowd.js';
@@ -13,8 +13,12 @@ const CSS = `
 #hall > .home { display: flex; align-items: center; justify-content: center; touch-action: none; }
 #hall > .smile { pointer-events: none; display: none; transform: translate(-50%, -50%); }`;
 
+let shared = null;
+
 /** icons = data/icons.json, smile = šírka smajlíka v herných px. */
-export function createHallLayer(icons, smile) {
+export const hallLayer = (icons, smile) => (shared ||= createHallLayer(icons, smile));
+
+function createHallLayer(icons, smile) {
   add(document.head, 'style', { textContent: HUD_CSS + CSS });
   const root = add(document.body, 'div', { id: 'hall', className: 'hud' });
   const surface = add(root, 'div', { className: 'touch' });

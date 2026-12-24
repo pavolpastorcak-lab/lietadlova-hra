@@ -1,6 +1,6 @@
 // Cesta so zastávkami (G3): spoločné ruky a kontroly + celé cesty z glóbusu. cesta-1: jedna zastávka, cesta-2: dve
 // a dokončenie cez glóbus. Zavretie hry, mince, zrušenie, prestávka a hra bez 3D sú v stopsBreaks.mjs, vzhľad v stopsLook.mjs.
-import { drive, readSave, until, waitScene } from './drive.mjs';
+import { drive, readSave, until, waitScene, newCheckin } from './drive.mjs';
 import { chosen, confirmFlight } from './globeHands.mjs';
 import { select } from './globeRoute.mjs';
 import { atPort, icon, record } from './pending.mjs';
@@ -104,6 +104,7 @@ async function setOut(game, ctx, route) {
 export const oneSave = save5({ coins: 30 });
 export async function cesta1(game, ctx) {
   await setOut(game, ctx, ['bts', 'ath', 'cai']);
+  newCheckin(ctx);
   await fly(game, ctx, { from: 'bts', to: 'ath', first: true });
   await arrived(game, ctx, 'ath', 'st_trip_fuel');
   // Nečinnosť: ozýva sa hlas cesty, nie pokyn ťuknúť na lietadlo.

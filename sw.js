@@ -1,7 +1,7 @@
 // Service worker: offline-first. Všetky cesty relatívne k umiestneniu sw.js (podpriečinok na GitHub Pages).
 // CACHE_VERSION zvýš pri KAŽDEJ zmene cachovaného súboru. Nový asset doplň do PRECACHE.
 
-const CACHE_VERSION = 'v68';
+const CACHE_VERSION = 'v69';
 const CACHE_NAME = `lietadla-${CACHE_VERSION}`;
 
 const PRECACHE = [
@@ -205,7 +205,7 @@ const PRECACHE = [
   './src/scenes/globe/selection.js', './src/three/globe/path.js', './src/three/globe/route.js',
   './src/three/globe/math.js', './src/three/globe/land.js', './src/three/globe/view.js', './src/three/globe/control.js', './src/three/globe/borders.js',
   './data/globe/view.json', './data/globe/land.json', './data/globe/borders.json',
-  // 3D odbavovacia hala (D3, zatiaľ len s ?hala=1)
+  // 3D odbavovacia hala (D3, D4)
   './src/scenes/Hall.js', './src/scenes/hall/actors.js', './src/scenes/hall/checkin.js', './src/scenes/hall/bags.js',
   './src/systems/hall.js', './src/systems/hallPeople.js', './src/ui/hall/layer.js',
   './src/three/hall/math.js', './src/three/hall/view.js', './src/three/hall/room.js', './src/three/hall/crowd.js',
@@ -215,6 +215,9 @@ const PRECACHE = [
   './src/systems/xray.js', './src/systems/xrayShapes.js', './src/ui/hall/xrayScreen.js', './src/ui/hall/xrayHud.js',
   './src/three/hall/xrayMath.js', './src/three/hall/xrayRoom.js', './src/three/hall/xrayItem.js', './src/three/hall/xrayView.js',
   './data/hall/xray.json', './data/hall/items.json',
+  './src/scenes/Boarding.js', './src/scenes/boarding/touch.js',
+  './src/three/boarding/math.js', './src/three/boarding/stage.js', './src/three/boarding/view.js',
+  './data/port/boarding.json',
 ];
 
 // Inštalácia sa pýta servera, nie cache prehliadača (GitHub Pages: max-age=600), inak by si nová verzia

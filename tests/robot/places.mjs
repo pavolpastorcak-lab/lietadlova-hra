@@ -11,7 +11,7 @@ import { save5 } from './saves.mjs';
 
 const OUT = join(dirname(fileURLToPath(import.meta.url)), 'out');
 // Domáci aj oddialený pohľad na Bratislavu pred D1b: 20 vykreslení, 56 587 trojuholníkov.
-const LIMIT = { calls: 22, tris: Math.round(56587 * 1.1) };
+export const LIMIT = { calls: 22, tris: Math.round(56587 * 1.1) };
 export const placesSave = save5({ coins: 50, unlocked: ['bts', 'lon', 'par'] });
 
 const shot = async (game, name) => {

@@ -1,4 +1,4 @@
-// 3D odbavovacia hala (D3, ?hala=1). Každý scenár si najprv overí, že naozaj beží scéna Hall: inak by záložné
+// 3D odbavovacia hala (D3). Každý scenár si najprv overí, že naozaj beží scéna Hall: inak by záložné
 // staré letisko prešlo potichu. Snímky (ROBOT_SHOTS=1) idú do out/hala-*.png.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -9,7 +9,6 @@ import { PLAYERS, hallState } from './play.mjs';
 import { save5 } from './saves.mjs';
 
 const OUT = join(dirname(fileURLToPath(import.meta.url)), 'out');
-export const HALL = { hala: '1' };
 
 /** Najväčšie lietadlo s najviac miestami (14 cestujúcich). */
 export const bigSave = save5({ planes: { cervene: { capacity: 2, range: 3, engine: 0 } }, activePlane: 'cervene', owned: ['zelene', 'modre', 'cervene'] });
@@ -60,10 +59,10 @@ export async function halaLet(game, ctx) {
   await game.pause(150);
   await shot(game, 'drag-4');
   await game.up();
-  await drive(game, ctx, { to: 'Airport' });
-  const heard = await game.run((R) => R.played);
-  ctx.check(['st_checkin', 'st_bags', 'st_security'].every((k) => heard.includes(k)), `v hale zazneli st_checkin, st_bags a st_security (${[...new Set(heard)].join(', ')})`);
+  await drive(game, ctx, { to: 'Boarding' });
   await drive(game, ctx, { to: 'Hangar' });
+  const heard = await game.run((R) => R.played);
+  ctx.check(['st_checkin', 'st_bags', 'st_security', 'st_boarding', 'st_gate'].every((k) => heard.includes(k)), `v hale aj vonku zazneli hlasy všetkých staníc (${[...new Set(heard)].join(', ')})`);
   const after = ctx.entries.Hangar.save;
   const payout = ctx.entries.Payout.data;
   await drive(game, ctx, { to: 'Map' });
@@ -109,9 +108,9 @@ export async function halaPlna(game, ctx) {
   ctx.check([a, b, c].every((x) => x.calls <= 20 && x.triangles <= 56000), `najviac 20 vykreslení a 56 000 trojuholníkov`);
   await game.pause(1200);
   await shot(game, `smiles-14${ctx.tag || ''}`);
-  await drive(game, ctx, { to: 'Airport' });
-  await shot(game, `po-hale-letisko${ctx.tag || ''}`);
-  const rec = ctx.entries.Airport.data.carry;
+  await drive(game, ctx, { to: 'Boarding' });
+  await shot(game, `po-hale-nastup${ctx.tag || ''}`);
+  const rec = ctx.entries.Boarding.data.carry;
   ctx.check(rec.done.join() === 'checkin,bags,security' && rec.smiles === 17, `po hale: hotové ${rec.done.join()}, úsmevy ${rec.smiles}`);
 }
 
@@ -172,7 +171,7 @@ export async function halaDomov(game, ctx) {
   st = await inHall(game, 'bags');
   check(sameCrowd(st, first) && st.smiles === 0 && st.bags.every((b) => !b.done), 'po návrate tí istí ľudia pri páse, kufre všetky');
 
-  await game.goto({ stoj: '1', hala: '1', cas: 'vecer' });
+  await game.goto({ stoj: '1', cas: 'vecer' });
   await atPort(game);
   const night = await game.run((R) => R.scene().world.night);
   await tapTerminal(game);

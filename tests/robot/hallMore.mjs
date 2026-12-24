@@ -1,4 +1,4 @@
-// Hala (D3): kedy sa nepoužije (vypnutá, bez 3D, pokazené dáta), cesta so zastávkou a vzhľad. Vzhľad: širšie a vyššie okno (všetko vidno, tlačidlo domov nič nezakrýva)
+// Hala (D3): kedy sa nepoužije (bez 3D, pokazené dáta), cesta so zastávkou a vzhľad. Vzhľad: širšie a vyššie okno (všetko vidno, tlačidlo domov nič nezakrýva)
 // a prehľad 24 cestujúcich so všetkými druhmi kufrov (snímky len s ROBOT_SHOTS=1).
 import { drive, waitScene } from './drive.mjs';
 import { confirmFlight } from './globeHands.mjs';
@@ -10,6 +10,7 @@ import { inHall, shot, toBags } from './hall.mjs';
 // Pokazené data/hall/hall.json: hra ostane pri starom odbavení.
 export const brokenHall = { rewrite: (name, body) => (name === '/data/hall/hall.json' ? Buffer.from('{"layout":') : body) };
 export const brokenXray = { rewrite: (name, body) => (name === '/data/hall/items.json' ? Buffer.from('{"items":[]}') : body) };
+export const brokenBoarding = { rewrite: (name, body) => (name === '/data/port/boarding.json' ? Buffer.from('{"walk":{}}') : body) };
 export async function halaPokazena(game, ctx) {
   ctx.to = 'lon';
   await waitScene(game, 'Map');
@@ -20,29 +21,13 @@ export async function halaPokazena(game, ctx) {
   logged.forEach((p) => game.problems.splice(game.problems.indexOf(p), 1));
 }
 
-// ?hala=1 bez 3D: staré odbavenie, scéna haly sa nezaregistruje.
+// Bez 3D: staré odbavenie, scéna haly sa nezaregistruje.
 export async function halaBez3d(game, ctx) {
   ctx.to = 'lon';
   await waitScene(game, 'Map');
   await drive(game, ctx, { to: 'Airport' });
   ctx.check(await game.run((R) => !R.game.scene.keys.Hall), 'bez 3D: staré odbavenie, scéna haly nie je');
   await drive(game, ctx, { to: 'Takeoff' });
-}
-
-// Bez prepínača: server nesmie dostať ani jednu požiadavku na súbor haly. S prepínačom ich dostane (kontrola merania).
-const served = [];
-export const servedLog = { rewrite: (name, body) => { served.push(name); return body; } };
-const hallFiles = () => served.filter((n) => /\/(data\/hall|three\/hall|scenes\/hall|scenes\/Hall|ui\/hall|systems\/hallPeople|systems\/xray)/.test(n));
-export async function halaVypnuta(game, ctx) {
-  ctx.to = 'lon';
-  await waitScene(game, 'Map');
-  await drive(game, ctx, { to: 'Airport' });
-  const off = hallFiles().length;
-  ctx.check(served.length > 100 && off === 0 && await game.run((R) => !R.game.scene.keys.Hall && !document.getElementById('hall')),
-    `bez prepínača sa z haly nenačítalo nič (${off} zo ${served.length} požiadaviek)`);
-  await game.goto({ hala: '1' });
-  for (let i = 0; i < 40 && !await game.run((R) => !!R.game?.scene?.keys.Hall); i++) await game.pause(500);
-  ctx.check(hallFiles().length >= 10, `s prepínačom sa súbory haly načítajú (${hallFiles().length})`);
 }
 
 export async function halaZastavka(game, ctx) {
