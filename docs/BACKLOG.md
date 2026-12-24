@@ -1401,6 +1401,55 @@ Idú po jednej: **T1a → T1b → T2a → T2b → T2c → T0b**. Od T1b platí p
 
 **Nerobiť:** nové scenáre pre 3D let, zmeny v hre kvôli testom, zverejnenie a push.
 
+## [ ] C1: Uvoľňovanie cesty v 3D (balík 3)
+**Cieľ:** Po nástupe ostane hra na 3D letisku. Lietadlu stoja v ceste autá, autobusy, nákladné autá a vláčiky s kuframi. Syn otáča pohľad prstom, ťukne na vozidlo, ktoré má voľnú cestu, a to odíde. Keď je voľno, letí sa. Rozhodnutia Paľa: `docs/PLAN-3D.md`, „Nový balík 3"; predloha: `docs/design-notes.md`, „Uvoľňovanie cesty". Model Sonnet. **Najprv plán architektovi** (mení prehľad hrania a viac súborov).
+
+**Poradie práce:** nová hádanka vznikne za `?cesta3d=1`, session pošle architektovi snímky a **až po jeho súhlase** je posledný krok zapnutie pre všetkých na jednom mieste (vzor `systems/hall.js`). Parameter potom zmizne.
+
+**Pravidlá hádanky:**
+- Vozidlo ide **len dopredu**, smerom, kam ukazuje predok. Odíde, keď má pred predkom voľno až po okraj plochy. Inak ostane stáť. Odobratie vozidla nikdy nič nezablokuje, preto sa hádanka nedá pokaziť.
+- Druhy: auto a dodávka (1 políčko), autobus a nákladné auto (2 až 3 políčka rovno), **vláčik s kuframi** (ťahač a 2 až 4 vozíky, 3 až 5 políčok, môže byť zabočený cez rohy). Vláčik ide ako had: ťahač rovno dopredu, vozíky idú jeho stopou. V ceste mu nesmie stáť ani jeho vlastný vozík (generátor také nevytvorí).
+- Ťuk na zablokované vozidlo: kúsok sa pohne, zatrúbi (`sfx_honk`), vráti sa a vozidlo, ktoré mu bráni, sa na chvíľu zvýrazní. Nič sa nestráca, bez životov, bez časomiery. Bez chyby = 1 úsmev navyše ako dnes.
+- Viac vozidiel smie odchádzať naraz, logika sa mení hneď, animácia je len obraz.
+- Odchádzajúce vozidlo prejde kúsok za okraj plochy a zmizne tak, aby **nikdy neprešlo cez lietadlo, budovu, schody ani iné vozidlo**.
+
+**Smer sa musí dať spoznať:** podľa predku (svetlá, sklo, tvar) a podľa veľkej šípky na streche alebo na korbe. Šípku smie zakryť iné vozidlo, preto sa pohľad otáča. Predok a zadok sa musia líšiť na prvý pohľad z každej strany, aj večer a v snehu.
+
+**Pohľad:**
+- Ťah jedným prstom do strán otáča **úplne voľne** okolo stredu plochy a pohľad ostane tam, kde ho syn pustí (jemné dobehnutie je v poriadku, docvaknutie nie). Tlačidlo otočenia (to isté ako na letisku) otočí plynulo o kus, číslo v dátach.
+- Sklon je pevný a dosť strmý, aby sa vozidlá nezakrývali celé; priblíženie sa prispôsobí tak, aby bola celá plocha na obrazovke pri každom otočení a v oknách 1280×800, 1600×720 a 1024×900. Žiadne približovanie dvoma prstami, druhý prst a dlaň sa ignorujú.
+- Ťuk sa od ťahu odlišuje ako v `three/input.js`. Ťuk vyberá vozidlo, ktoré je pod prstom naozaj vidno (nie to za ním); vedľa vozidla platí najbližšie v dosahu 48 px. Najmenšie vozidlo na najťažšom stupni má na obrazovke aspoň 70 px.
+- Pri prvých troch hádankách zaznie po `st_apron` a krátkej pauze nový hlas `st_apron_turn` „Potiahni prstom a pozri sa z druhej strany." (súbor je hotový), len ak syn ešte neotáčal.
+
+**Miesto:** voľná časť odbavovacej plochy pred lietadlom smerom k dráhe, na 3D letisku mesta, kde lietadlo stojí (vlajka, počasie, sneh). Pod vozidlami jemne nakreslená plocha, nie šachovnica. Lietadlo je vidno, aspoň pri základnom otočení. Presné miesto a veľkosť políčka navrhni v pláne podľa `data/port/layout.json`.
+
+**Levely:**
+- Skladá ich **generátor** zo semienka (čistý modul, beží aj v Node). Riešiteľnosť overí existujúce pravidlo z `apron/board.js` rozšírené na dlhé a zabočené vozidlá; ručné levely `p1` až `p8` ostávajú starej 2D hádanke, ktorá sa správa ako dnes.
+- Semienko sa počíta z rozrobeného letu (`pending.seed`) a poradia hádanky: po odchode domov a návrate je **rovnaká** hádanka od začiatku, ďalší let má inú. Záznam `lietadla.pending` sa nemení.
+- **Náročnosť podľa počtu vyriešených hádaniek**, nie podľa trasy. Nové počítadlo v `systems/stats.js` (vzor `checks` z D4, ide aj do zálohy, starý prehľad a stará záloha sa načítajú bez straty). Zvyšuje sa až po vyriešení.
+- Stupne sú tabuľka v dátach: veľkosť plochy, počet vozidiel, podiel dlhých, počet vláčikov, zákruty a **hĺbka** (najdlhšia reťaz „toto musí odísť pred týmto") a koľko vozidiel sa smie pohnúť na začiatku. Syn perfektne hrá Arrows, dnešné hádanky sú mu ľahké, preto začni asi tam, kde dnes končia ťažšie. Návrh: 0 vyriešených 6 vozidiel a hĺbka 3; 2: 8 a jeden autobus; 4: prvý vláčik, rovný; 7: 10 a zabočený vláčik; 12: 13, hĺbka 6; 18: 16, dva vláčiky; 25: 19; 35: 22, hĺbka 9, na začiatku voľné najviac 3. Ďalej už nerastie.
+- **Ostáva krátkou minihrou:** aj najvyšší stupeň asi do 2 minút pre dieťa (odhad: ťuk každé 4 s plus otáčanie).
+
+**Pomoc:** ako v röntgene (D4): po 25 s bez správneho ťuku alebo po 3 chybách sa ukáže tlačidlo s lampou a zaznie `st_xray_help` „Ťukni na lampu, pomôžem ti.". Lampa zakrúžkuje jedno vozidlo, ktoré môže odísť, a ak je z tejto strany zakryté, pohľad sa k nemu otočí. Dnešné automatické poskočenie po 8 s v novej hádanke nie je, po nečinnosti sa len zopakuje `st_apron`. Čas beží len pri viditeľnej hre.
+
+**Letisko počas hádanky:** rovnaké zásady ako pri nástupe (D5, `scenes/Boarding.js`, `World.beforeRender`): ovládanie letiska zamknuté, po odchode je letisko presne ako predtým, domov funguje, `trip.due()` má prednosť, iné mesto alebo počasie sa postaví za oponou, strata grafiky, chyba alebo pokazené dáta = stará 2D hádanka toho istého letu. Prechod nástup → hádanka je bez opony, ak sa to dá čisto. Bez 3D hrá stará hádanka. Pokračovanie rozrobeného letu po poslednej stanici ide rovno sem.
+
+**Výkon:** strop letiska sa nezvyšuje (22 vykreslení, 62 246 trojuholníkov) ani v zasneženej Bratislave s Albatrosom, ktorý má dnes sám 62 743. Ako pri nástupe skry, čo v zábere nie je. Vozidlá sú inštancie alebo spojená geometria. Po 10 hádankách nepribúda pamäť grafiky, aspoň 55 snímok/s na PC.
+
+**Zvuk:** `sfx_drive`, `sfx_honk` existujú. Nové zvuky netreba.
+
+**Akceptačné kritériá:**
+- **Snímky** (`ROBOT_SHOTS=1`, len s `--only=`): všetky druhy vozidiel spredu, zboku a zozadu; prvý, stredný a najťažší stupeň zo 4 uhlov; odchod vláčika cez zákrutu v troch fázach; zablokované vozidlo; lampa s krúžkom; večer, dážď, sneh; tri okná. Session si ich pozrie a nečitateľné veci opraví (človek musí zo snímky určiť smer každého nezakrytého vozidla).
+- **Node test:** aspoň 2 000 hádaniek na každom stupni je riešiteľných a spĺňa čísla z tabuľky, rovnaké semienko = rovnaká hádanka, vozidlá sa neprekrývajú, každé vozidlo sa dá trafiť aspoň z jedného uhla pohľadu, celá plocha je pri 24 uhloch a troch oknách na obrazovke a neprekrýva sa s tlačidlami, priemerný čas výpočtu levelu do 50 ms. Pravidlá starých levelov bez zmeny.
+- **Robot:** otočenie prstom aj tlačidlom a ťuk na auto po otočení, ťah nespustí auto, zablokované vozidlo a výplata bez úsmevu navyše, odchod vláčika, pomoc po čase aj po chybách, domov uprostred a rovnaká hádanka po návrate, dlaň a druhý prst, strata grafiky, pokazené dáta, najťažší stupeň, cesta so zastávkou, počítadlo v zálohe. Hranie novej hádanky pridaj do `tests/robot/playFlight.mjs`. Celý robot (dnes asi 356 s pri 5 naraz) ostane do **420 s**, scenáre zlučuj. `chaos.mjs` má 299 riadkov, pred doplnením ho rozdeľ.
+- `CACHE_VERSION` v70 (jedno zvýšenie za úlohu), nové súbory a hlas `assets/audio/voice/sk/st_apron_turn.mp3` v PRECACHE, `data/voice.json` a tabuľke `docs/AUDIO.md`, súbory pod 300 riadkov, čísla v `data/`, PROGRESS, ARCHITECTURE (časť 6; súbor má 299 riadkov, skracuj), BACKLOG [x], jeden commit.
+
+**Dlhé behy:** na pozadí, výstup do súboru, `--limit=10`, naraz jeden celý robot, `ROBOT_SHOTS=1` len s `--only=`. Po limite ukončiť a ohlásiť. Celý robot raz po poslednej zmene kódu hry.
+
+**Nesmie sa zmeniť:** ceny, výplata, save (`SAVE_VERSION` 6), odbavenie, vzlet, vzhľad bežného letiska, glóbus, stará 2D hádanka, `proto3d/`.
+
+**Nerobiť:** 3D vzlet, stavanie letiska, nové hlasy a obrázky, body, hviezdičky ani rebríčky v hádanke, zverejnenie a push.
+
 ## Odložené nápady
 - **Suveníry do zbierky** (namiesto albumu pohľadníc): originálny suvenír ako odmena za vzdialenú destináciu. Neskôr, treba kresby alebo Magnific.
 - **Želania cestujúcich:** zatiaľ nie. Ak by každý zo 6 cestujúcich chcel inam, rozhodovanie je pre 6-ročného ťažké; systém treba najprv doladiť (napr. jedno spoločné želanie na let).

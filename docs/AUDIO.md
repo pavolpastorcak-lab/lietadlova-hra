@@ -253,3 +253,4 @@ Všetky kľúče z `data/voice.json` majú súbor. Hlasové zástupky sú TTS, k
 - **Dávka 13 (2026-12-23, balík 2):** `dest_bts.mp3` „Letíme do Bratislavy.“ (Katarína, `eleven_v4`, 6 kreditov) pre G2, v `data/voice.json` od v64 (výber Bratislavy na glóbuse a začiatok letu domov). Hlasitosť a dĺžka zmerané, sedia s `dest_zur`, `dest_mct` a ďalšími (súbor má 320 kb/s, 87 kB). Nikto ho zatiaľ nepočul.
 - **Dávka 14 (2026-12-23, balík 2):** `st_trip_via`, `st_trip_fuel`, `st_trip_go` (14 kreditov) pre G3.
 - **Dávka 15 (2026-12-23, balík 2):** röntgen D4, 11 hlasov: `st_xray_go`, `st_xray_ok`, `st_xray_help`, `find_macko`, `find_kniha`, `find_auticko`, `find_lopta`, `find_topanka`, `find_sluchadla`, `find_okuliare`, `find_fotoaparat` (Katarína, `eleven_v4`, 54 kreditov). Nikto ich zatiaľ nepočul.
+- **Dávka 16 (2026-12-24, balík 3):** `st_apron_turn.mp3` „Potiahni prstom a pozri sa z druhej strany." (Katarína, `eleven_v4`, 10 kreditov) pre C1. Nikto ho zatiaľ nepočul.
