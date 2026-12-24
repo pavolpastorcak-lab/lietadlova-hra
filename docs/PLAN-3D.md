@@ -83,6 +83,38 @@ Paľo: destinácie budeme pridávať až na konci, keď hra funguje ako má a z�
 - **Kredity:** strop 1000, len hlasy a zvuky, odhad ~120. Dnešné pokyny staníc vrátane 11 jazykov sa použijú znova, nové pokyny sú len po slovensky.
 - **Potom balík 3:** stavanie za mince, parkovisko, živý ruch, váženie kufrov, čas a rýchlosť letu.
 
+## Roadmapa po balíku 2 (NÁVRH architekta 2026-12-24, NESCHVÁLENÉ)
+Paľo 2026-12-24: pred rozširovaním letiska prerobiť do 3D uvoľňovanie cesty a celý let (lietadlo, vzlet, krajina, vtáky, pridávanie a spomaľovanie), lebo staré sprity nesedia k zvyšku. Prípadne jedna nová minihra počas letu. Uvoľňovanie: otáčanie kamery, šípku nie je vždy vidno, vyššia obtiažnosť (terajšia je ľahká, syn perfektne hrá Arrows z Google Play aj na vysokých stupňoch). **Po schválení toto poradie nahradí poradie v časti „Balíky".**
+
+### Nový balík 3: uvoľňovanie cesty a let v 3D (5 úloh, návrh stropu 100 kreditov)
+| # | Úloha | Obsah |
+|---|---|---|
+| T3 | Robot rýchlejší | Celý beh má 463 s z 510 s a skoro každý scenár letí. Najprv urobiť miesto, nič nevyhodiť. |
+| C1 | **Uvoľňovanie cesty v 3D** | Autá na 3D letisku, ťah prstom (aj tlačidlo) otáča pohľad, ťuk pošle auto. Smer sa pozná podľa predku auta, šípku môže zakryť iné auto. Levely skladá generátor s kontrolou riešiteľnosti (`apron/board.js` ju už vie). Náročnosť rastie podľa počtu vyriešených hádaniek, nie podľa dĺžky trasy; strop v dátach. Dnes 4 až 12 áut na mriežke najviac 5 × 4. Dlhé vozidlá a vláčiky s kuframi zabočené cez viac políčok. Bez životov a časomiery. |
+| L1 | **Let v 3D** | 3D model lietadla, krajina, mraky, vtáky a hviezdy, tie isté pravidlá a obtiažnosť. Prekážka sa musí na prvý pohľad líšiť od mrakov v pozadí. Pripraviť kameru, aby neskôr mohla ísť aj za lietadlo. |
+| L2 | **Vzlet v 3D** | Z dráhy letiska, kde lietadlo stojí; pridávanie plynu ostáva, páka je nová. |
+| L3 | **Pristátie s navádzaním** (nová minihra) | Letisko cieľa pred lietadlom, veľké šípky vľavo a vpravo držia lietadlo na strede dráhy, vietor ho mierne odsúva. V správnej výške tlačidlo podvozku a klapiek, dosadnutie je automatické. Potom brzdenie a stojisko 1 až 9 ako dnes. Posledný krok: zapnúť celý 3D let naraz. |
+
+- **Zapnúť naraz:** vzlet, let a pristátie na seba plynulo nadväzujú. Vznikajú za prepínačom ako D3 až D5, inak by sa lietadlo počas letu menilo z 3D na kresbu.
+- **Bez 3D:** starý 2D let ostáva ako náhrada, takže jeho obrázky ostanú v hre.
+- **Pristátie nejde pokaziť:** mimo stredu hra lietadlo sama dorovná, presnosť dá len odmenu navyše.
+- **Overené v kóde:** Vrábček má pevný podvozok (dostane len klapky), Lastovička a Albatros ho zaťahujú. Klapky žiadny model nemá, treba ich dorobiť. Zostup a dosadnutie okolo letiska už vie `three/hero.js`.
+
+### Nový balík 4: nové minihry (návrh stropu 300 kreditov)
+1. **Stojisko 100 až 999:** hlas povie číslo, syn ho poskladá z rozhádzaných číslic, stojisko sa rozsvieti. Kontroluje sa len zhoda s hľadaným číslom, žiadne kombinácie. Hlas sa skladá z 36 nahrávok (stovky 9, desiatky 8, 1 až 19), asi 180 kreditov. Číslo musí zaznieť, samotné prepisovanie z tabule by nič neučilo.
+2. **Pohľad zozadu:** v strede letu kamera zájde za lietadlo, syn zbiera hviezdy, bez prekážok.
+3. **Turbulencie:** minihra s týmto menom v kóde ani v histórii nie je. Je len poryv vetra hore a dole na trasách do Dublinu, Madridu a Lisabonu (R2c). Návrh: rozšíriť na viac trás a dať ho viditeľne cítiť aj v 3D.
+4. **Váženie kufrov** a po pristátí **skutočný čas a rýchlosť letu** (zo starého balíka 2).
+5. **Vzhľad zvyšku:** pozadie kvízu s vlajkami a prestávky.
+
+### Potom
+- **Balík 5:** rozširovanie letiska (starý balík 3 nižšie, jeho bod 1 je hotový).
+- **Balík 6:** nové lietadlá a hangár v 3D (starý balík 4).
+- **Finále:** pamiatky, riadiaca veža, zvláštne lety, skutočný deň a noc, nové destinácie.
+
+### Otvorené otázky pre Paľa (opýtať sa naraz pred briefmi)
+Poradie a rozsah balíka 3, strop kreditov. Ktorá presne je hra Arrows (na Google Play je ich viac s podobným menom) a čím je tam vysoký stupeň ťažký. Otáčanie: voľne, alebo po štvrtinách. Navádzanie: šípky, alebo prst ako v lete. Či zverejniť v69 pred balíkom 3. Modely pre L1 a L3.
+
 ## Balíky
 S = 1 úloha, M = 2–3, L = 4 a viac. Po každom balíku jeden test na tablete.
 
