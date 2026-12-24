@@ -6,7 +6,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { drive, readSave, until, waitScene } from './drive.mjs';
-import { atPort, goHome, icon, tapTerminal } from './pending.mjs';
+import { atPort, goHome, icon, pendingStore, tapTerminal } from './pending.mjs';
 import { save5 } from './saves.mjs';
 
 const OUT = join(dirname(fileURLToPath(import.meta.url)), 'out');
@@ -155,7 +155,9 @@ export async function letiskoMesta(game, ctx) {
   await visit(game, 'bts');
 
   // Lety BTS → LON → PAR; v Londýne rozrobené odbavenie s ikonou vedľa vlajky.
+  // Prvý let začína po hale (rozrobený záznam), halu hrá a záznam v cudzine zapisuje druhý, v Londýne.
   await waitScene(game, 'Map');
+  await game.run((R, x) => { for (const [k, v] of Object.entries(x)) localStorage.setItem(k, JSON.stringify(v)); }, pendingStore());
   await fly(game, ctx, 'lon');
   let now = await state(game);
   let drawn = await built(game, 'lon');

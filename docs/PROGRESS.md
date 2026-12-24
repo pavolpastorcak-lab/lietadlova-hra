@@ -200,6 +200,19 @@
   - NEOTESTOVANÉ: tablet (plynulosť hneď po hale, či syn trafí schody a bránu, či nie sú vonku postavy a dvere Vrábčeka príliš malé), zvuk uchom (`st_boarding`, `st_gate`, `sfx_gate` sú tie isté ako doteraz), aktualizácia zo starej cache v66 na testovacej ani ostrej adrese. Nezverejnené: ostrá verzia je stále v66.
   - Známe, mimo D5: už dnešný `Port` s Albatrosom v zasneženej Bratislave má 62 743 trojuholníkov, teda nad stropom 62 246 (nástup sa do stropu zmestí).
 
+- **Úloha T3: rýchlejší robot** (2026-12-24, hra sa nemenila, `CACHE_VERSION` ostáva v69)
+  - Celý beh 354 s (seed 11) a 356 s (seed 37) pri 5 naraz, predtým 472 s pri 4 naraz (seed 11), 68 scenárov. Cieľ architekt upravil na 370 s pri 5 naraz; pri 6 bol procesor na 80 až 98 %.
+  - Čo zrýchlilo: 18 scenárov a 2. a 3. úsek `cesta-2` má krátke lety (`short: true`, preskočí sa prvých 90 % trasy); `prestavka` a prvý let `letisko-mesta` začínajú po hale (`pendingStore`); 5 scenárov naraz (limit celého behu ostáva 10 minút).
+  - Hádanka, vzlet, let a pristátie hrajú na jednom mieste `playFlight.mjs` (pripravené na 3D).
+  - Celé lety ostali len v `londyn`, `nova-hra`, `zahranicie-domov`, `cesta-1`, `offline`, `aktualizacia`, `hala-plna`, `ikony` a 1. úseku `cesta-2`. Ostatné už neprechádzajú prekážky, hviezdičky ani deň → noc po celej trase.
+  - Kontroly: 764 → 772, žiadna nechýba. Pribudlo 7 v `hala-plna` (celá slučka po výplatu) a 1 v `globus-trasa`. Scenáre sa nezlučovali.
+  - `pendingStore` sa nepoužil v `cesta-2` (odbavenie má len na 1. úseku, hotový záznam by zakryl kontroly výberu trasy) ani v `cesta-zavretie` (skúša zavretie počas odbavenia).
+  - Opravené nestále: `rozrobene` a `chyby` (robot po poslednej skúšanej stanici urobil ešte krok na ďalšej, záznam sa zmenil počas odchodu); `rozrobene` potom 5× po sebe OK.
+  - `globus-trasa` padol pri 5 naraz raz z troch behov: 4 rýchle ťuky musia vojsť do 700 ms hry, pod záťažou trvali 433 až 500 ms a občas viac, potom sa let naozaj začal. Teraz robot počas nich zastaví virtuálne hodiny a posúva ich sám (83 a 250 ms), pribudla kontrola, že po zapnutí tlačidla ťuk let spustí. Pod záťažou 5× OK.
+  - `ikony` musí letieť celý let: snímku z letu robí až po 60 krokoch.
+  - OTESTOVANÉ: dva celé behy (seed 11 a 37) 68/68; všetkých 19 `tests/*.test.mjs` a `pan.test.mjs` OK; pokazená výplata, prechod hádanka → vzlet a koniec letu (nahlásil `londyn` aj krátky `hala-let`) a bledé tlačidlo na glóbuse (`globus-trasa`); `--url` na vlastnej adrese 5 vybraných scenárov; `globus-trasa` pri `--speed=1`.
+  - NEOTESTOVANÉ: `--url` na skutočnej testovacej adrese, iný počítač, celý beh pri inej `--speed` alebo `--jobs`.
+
 ## Ďalšie nápady syna (nerealizované)
 - **v1.5:** počasie počas letu, mraky sa menia z malých bielych na tmavo sivé búrkové (napr. let do Londýna, kde prší).
 

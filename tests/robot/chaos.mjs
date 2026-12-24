@@ -1,6 +1,6 @@
-// „Dieťa robí chyby": zlé ťuky, pustenie páky, dlaň počas ťahania a náhodné ťukanie (opakovateľné cez seed).
-// Každá chyba sa urobí raz (pred krokom hráča) a overí sa, že hra ju zniesla. Potom hráč scénu dohrá.
-import { airportState, leverHandle, mapPin } from './play.mjs';
+// „Dieťa robí chyby": zlé ťuky, pustenie páky, dlaň počas ťahania a náhodné ťukanie (opakovateľné cez seed). Každá sa urobí raz pred krokom hráča, overí sa, že ju hra zniesla, a hráč dohrá.
+import { PLAYERS, airportState, mapPin } from './play.mjs';
+import { leverHandle } from './playFlight.mjs';
 import { readSave, until } from './drive.mjs';
 import { freeSpot } from './globeHands.mjs';
 
@@ -91,6 +91,7 @@ const MISTAKES = {
     const st = await airportState(game);
     if (st.error) return false;
     const key = `Airport:${st.id}`;
+    if (once.done(key)) { await PLAYERS.Airport(game, ctx, st.id); return true; }   // hrá sa tu: hráč by po prepnutí dohral stanicu bez chýb
     const still = async () => { const s = await game.snap(); return s.scene === 'Airport' && (await airportState(game)).id === st.id; };
     if (st.id === 'checkin') {
       if (!once(key)) return false;

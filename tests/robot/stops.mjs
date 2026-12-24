@@ -126,7 +126,8 @@ export async function cesta1(game, ctx) {
 export const twoSave = save5({ coins: 200, fuel: 2600, planes: { zelene: { capacity: 0, range: 5, engine: 0 } } });
 export async function cesta2(game, ctx) {
   await setOut(game, ctx, ['bts', 'tbs', 'dxb', 'sll']);
-  await fly(game, ctx, { from: 'bts', to: 'tbs', first: true });
+  await fly(game, ctx, { from: 'bts', to: 'tbs', first: true });   // celý: jediný dlhý nočný let v robotovi, neskracovať
+  game.short = true;                                                // 2. a 3. úsek sú krátke
   await arrived(game, ctx, 'tbs', 'st_trip_fuel');
   await refuel(game, ctx);
   await press(game, 'go');

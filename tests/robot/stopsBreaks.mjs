@@ -17,14 +17,6 @@ export const atStop = (over = {}, trip = {}) => ({ ...save5({ location: 'ath', c
 saveVersion: 6, trip: { route: ['bts', 'ath', 'cai'], at: 1, plane: 'zelene', passengers: 4, smiles: 0, ...trip }, due: null });
 export const close = async (game, save) => { await game.goto({ stoj: '1' }, save); };
 const gist = ({ coins, fuel, location, trip, due }) => ({ coins, fuel, location, trip, due });
-// Prvých 90 % letu sa preskočí: tu ide o zavretie hry, celé lety hrajú cesta-1 a cesta-2.
-export const short = (game) => {
-  let done = false;
-  return async (scene) => {
-    if (scene === 'Flight' && !done) { done = true; await game.run((R) => { const s = R.scene(); s.elapsed = Math.max(s.elapsed, s.flight.durationSec * 0.9); }); }
-    return false;
-  };
-};
 // Spustí scénu tak, ako keby sa hra vrátila na jej začiatok.
 export const restart = (game, key, args) => game.run((R, a) => { R.scene().scene.start(a.key, a.args); }, { key, args });
 
@@ -46,7 +38,7 @@ export async function cestaZavretie(game, ctx) {
   // Vzduch: pred pristátím sa po otvorení letí ten istý úsek znova.
   const start = gist(await disk(game));
   for (const scene of ['Takeoff', 'Flight', 'Touchdown']) {
-    if (scene !== 'Takeoff') await drive(game, ctx, { to: scene, hook: short(game) });
+    if (scene !== 'Takeoff') await drive(game, ctx, { to: scene });
     await game.pause(400);
     await close(game);
     await atPort(game);
@@ -66,7 +58,7 @@ export async function cestaZavretieZem(game, ctx) {
   await waitScene(game, 'Takeoff');
   const start = gist(await disk(game));
   // Pristátie: poloha, palivo a dlh naraz; opakovaný vstup nič nepridá, po otvorení príde výplata.
-  await drive(game, ctx, { to: 'Landing', hook: short(game) });
+  await drive(game, ctx, { to: 'Landing' });
   const landed = gist(await disk(game)), len = await km(game, 'bts', 'ath');
   check(landed.location === 'ath' && landed.fuel === start.fuel - len && landed.trip.at === 1 && !!landed.due && landed.coins === start.coins, `pristátie zapísalo polohu, palivo a dlh ${JSON.stringify(landed.due)}`);
   await restart(game, 'Landing', ctx.entries.Landing.data);
@@ -99,7 +91,7 @@ export async function cestaZavretieZem(game, ctx) {
   await waitScene(game, 'Takeoff');
 
   // Posledný úsek: domov z pristátia vedie cez výplatu, cesta skončí.
-  await drive(game, ctx, { to: 'Landing', hook: short(game) });
+  await drive(game, ctx, { to: 'Landing' });
   const end = gist(await disk(game));
   check(end.trip === null && end.location === 'cai' && !!end.due, 'pristátie v cieli cestu ukončilo, dlh ostal');
   await game.pause(400);

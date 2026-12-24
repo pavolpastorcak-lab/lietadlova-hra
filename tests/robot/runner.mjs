@@ -56,6 +56,7 @@ async function runScenario(sc, opt) {
     game = await openGame(browser, {
       url: opt.url || server.url, own: !opt.url, seed: opt.seed, speed: opt.speed, save: sc.save, season: sc.season, sw: sc.sw, query: sc.query, store: sc.store, block: sc.block,
     });
+    game.short = !!sc.short;   // krátke lety (playFlight.mjs)
     const ctx = {
       log, server, entries: {}, gameSec: 0, realSec: 0, rng: random(opt.seed),
       check(ok, text) { if (!ok) failed++; log(`  ${ok ? 'OK   ' : 'CHYBA'} ${text}`); },

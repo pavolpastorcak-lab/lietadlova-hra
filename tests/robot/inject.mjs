@@ -68,9 +68,11 @@ export function pageSetup(cfg) {
     // Viac krokov naraz: prehliadač neplánuje vnorené časovače častejšie ako raz za 4 ms.
     const perPump = Math.ceil(cfg.speed / 2);
     const interval = (STEP * perPump) / cfg.speed;
-    let due = realNow();
+    let due = realNow(), held = false;
+    // Riadené hodiny (rýchle ťuky v globeRoute.mjs): hold zastaví samovoľný chod, advance posunie herný čas po snímkach.
+    window.__clock = { hold: (on) => { held = on; }, advance: (ms) => { for (let i = 0; i < Math.round(ms / STEP); i++) step(); } };
     const pump = () => {
-      for (let i = 0; i < perPump; i++) step();
+      for (let i = 0; !held && i < perPump; i++) step();
       due = Math.max(due + interval, realNow());
       realTimeout(pump, due - realNow());
     };

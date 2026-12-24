@@ -114,6 +114,16 @@ export async function halaPlna(game, ctx) {
   ctx.check(rec.done.join() === 'checkin,bags,security' && rec.smiles === 17, `po hale: hotové ${rec.done.join()}, úsmevy ${rec.smiles}`);
 }
 
+/** Od vzletu po výplatu a späť na mapu: celá slučka so 14 cestujúcimi, let sa neskracuje. */
+export async function doVyplaty(game, ctx) {
+  const before = ctx.entries.Hall.save;
+  const { from, to } = ctx.entries.Hall.data;
+  await drive(game, ctx, { to: 'Hangar' });
+  const after = ctx.entries.Hangar.save, payout = ctx.entries.Payout.data;
+  await drive(game, ctx, { to: 'Map' });
+  await checkFlight(game, ctx, { from, to, before, after, payout });
+}
+
 /** Ako dlho trvá prvé postavenie haly a ďalší vstup (skutočné ms, v tomto prehliadači na PC). */
 export const buildTime = (game) => game.run(async () => {
   const now = window.__realNow || (() => performance.now());

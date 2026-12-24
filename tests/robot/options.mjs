@@ -1,7 +1,8 @@
 // Voľby robota; číta ich strážca (run.mjs) aj samotný beh (runner.mjs).
 export const DEFAULT_SPEED = 4;
-export const DEFAULT_JOBS = 4;
-export const DEFAULT_LIMIT_MIN = 10;   // celý beh pri predvolených --jobs a --speed
+export const DEFAULT_JOBS = 5;
+export const DEFAULT_LIMIT_MIN = 10;   // celý beh pri predvolenej --speed a aspoň LIMIT_JOBS naraz
+const LIMIT_JOBS = 4;
 const MAX_LIMIT_MIN = 1440;
 
 export function options(argv) {
@@ -24,4 +25,4 @@ export function options(argv) {
 
 // Menej scenárov naraz alebo pomalšia hra = dlhší beh, predvolený limit sa preto úmerne predĺži. --limit platí vždy.
 export const limitMinutes = (o) => o.limit
-  ?? DEFAULT_LIMIT_MIN * Math.max(1, DEFAULT_JOBS / o.jobs) * Math.max(1, DEFAULT_SPEED / o.speed);
+  ?? DEFAULT_LIMIT_MIN * Math.max(1, LIMIT_JOBS / o.jobs) * Math.max(1, DEFAULT_SPEED / o.speed);

@@ -1,7 +1,7 @@
 // Testovací robot: node tests/robot/run.mjs [--only=a,b] [--jobs=N] [--speed=N] [--seed=N] [--show] [--url=…] [--verbose] [--limit=minúty]
 // Bez závislostí (Node ≥ 22). Hru nemení. Návratový kód: 0 = všetko OK, 1 = chyba, 2 = prekročený limit celého behu.
 // Tento proces je strážca: beh (runner.mjs) pustí ako dieťa s tým istým výstupom. Keď nedobehne do limitu (predvolene
-// 10 minút, pri menšom --jobs alebo --speed úmerne viac), ukončí ho, uprace jeho prehliadače a profily a vypíše,
+// 10 minút, pri --jobs alebo --speed pod 4 úmerne viac), ukončí ho, uprace jeho prehliadače a profily a vypíše,
 // čo sa zaseklo (aj do out/limit-<čas>.txt). Funguje aj vtedy, keď beh stojí celý.
 import { spawn, spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';

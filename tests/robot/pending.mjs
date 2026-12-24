@@ -5,6 +5,9 @@ import { PLAYERS, airportState, mapPin, planePoint } from './play.mjs';
 import { save5 } from './saves.mjs';
 
 export const KEY = 'lietadla.pending';
+export const HALL_DONE = ['checkin', 'bags', 'security'];
+/** Odbavenie s hotovou halou: scenáre, ktoré halu neskúšajú, ním začnú rovno nástupom. */
+export const pendingStore = (extra) => ({ [KEY]: { version: 1, from: 'bts', to: 'lon', plane: 'zelene', capacity: 4, done: HALL_DONE, smiles: 2, ...extra } });
 export const record = (game) => game.run((R, k) => JSON.parse(localStorage.getItem(k)), KEY);
 const scene = async (game) => (await game.snap()).scene;
 export const icon = (game) => game.run((R) => { const s = R.scene(); return s && s.sys.settings.key === 'Port' ? s.overlay.icon.box : null; });
@@ -44,12 +47,12 @@ const look = (game) => game.run((R) => {
   };
 });
 
-// Hrá, kým nie je stanica `id` hotová.
+// Hrá, kým nie je stanica `id` hotová. Ďalšej stanice sa nedotkne (inak by bola hotová skôr, než ju scenár skúsi).
 async function finish(game, id) {
   for (let i = 0; i < 80; i++) {
     const rec = await record(game);
     if (!rec || rec.done.includes(id)) return;
-    await PLAYERS.Airport(game);
+    await PLAYERS.Airport(game, null, id);
   }
   throw new Error(`stanica ${id} sa nedohrala`);
 }

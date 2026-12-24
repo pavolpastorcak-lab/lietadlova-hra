@@ -2,7 +2,7 @@
 // priamy-zem s 3D, priamy-bez3d s plochou mapou. Bežný dohraný priamy let (aj s bonusom za kvíz) hrajú londyn a mapa.
 import { drive, until, waitScene } from './drive.mjs';
 import { disk, flights, same } from './stops.mjs';
-import { close, restart, short } from './stopsBreaks.mjs';
+import { close, restart } from './stopsBreaks.mjs';
 import { save5 } from './saves.mjs';
 
 export const directSave = save5({ coins: 20, fuel: 1500 });
@@ -24,7 +24,7 @@ async function fly(game, ctx, args) {
   const before = await state(game);
   await restart(game, 'Takeoff', args);
   await waitScene(game, 'Takeoff');
-  await drive(game, ctx, { to: 'Landing', hook: short(game) });
+  await drive(game, ctx, { to: 'Landing' });
   const now = await state(game);
   const len = await game.run((R, a) => R.mods.routes.km(a.from, a.to), args);
   const { due } = now.save;

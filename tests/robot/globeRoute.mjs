@@ -22,6 +22,34 @@ const spot = (game, id) => game.run((R, id) => {
   return { x: (s.pts[i].x - r.left) * k, y: (s.pts[i].y - r.top) * k, level: s.level[i] };
 }, id);
 
+// Rýchle ťuky v presnom hernom čase: hodiny hry stoja a medzi ťukmi ich robot posunie o 90 ms, aby zaťažený počítač
+// neroztiahol ťuky cez armMs. Pri --speed=1 virtuálne hodiny nie sú a čaká sa ako inde.
+async function quickTaps(game, pin, taps) {
+  const held = await game.run(() => { window.__clock?.hold(true); return !!window.__clock; });
+  try {
+    const from = (await game.snap()).now;
+    for (let i = 0; i < taps; i++) {
+      await game.tap(pin.x, pin.y);
+      if (i === taps - 1) break;
+      if (held) await game.run(() => window.__clock.advance(90)); else await game.pause(90);
+    }
+    return { ms: Math.round((await game.snap()).now - from), button: await chosen(game) };
+  } finally {
+    if (held) await game.run(() => window.__clock.hold(false));
+  }
+}
+// Posunie glóbus tak, aby Berlín ležal presne tam, kde sa po výbere objaví tlačidlo.
+async function cityUnderButton(game) {
+  await game.run((R) => {
+    const s = R.scene(), st = s.steer, b = s.cfg.route.button, geo = s.cities.find((d) => d.id === 'ber').geo;
+    st.reset();
+    st.z = s.cfg.zoom.open;
+    st.view = { lon: geo.lon, lat: geo.lat + ((b.y - 400) / st.z) * (180 / Math.PI) };
+  });
+  await game.pause(300);
+  return mapPin(game, 'ber');
+}
+
 export async function globusTrasa(game, ctx) {
   const { check } = ctx;
   await waitScene(game, 'Map');
@@ -64,19 +92,14 @@ export async function globusTrasa(game, ctx) {
   check(c.id === null && !c.shown && !(await line(game)) && await onGlobe(game), 'ťuk inam zrušil výber, oblúk aj tlačidlo zmizli');
 
   // Dvojťuk na mesto, ktoré leží presne tam, kde sa objaví tlačidlo; aj búchanie prstom.
+  const armMs = await game.run((R) => R.scene().cfg.route.armMs);
   for (const taps of [2, 4]) {
-    await game.run((R) => {
-      const s = R.scene(), st = s.steer, b = s.cfg.route.button, geo = s.cities.find((d) => d.id === 'ber').geo;
-      st.reset();
-      st.z = s.cfg.zoom.open;
-      st.view = { lon: geo.lon, lat: geo.lat + ((b.y - 400) / st.z) * (180 / Math.PI) };
-    });
-    await game.pause(300);
-    pin = await mapPin(game, 'ber');
-    for (let i = 0; i < taps; i++) { await game.tap(pin.x, pin.y); await game.pause(90); }
+    pin = await cityUnderButton(game);
+    const quick = await quickTaps(game, pin, taps);
+    ctx.log(`  ${taps} ťuky za ${quick.ms} ms hry, tlačidlo sa zapne po ${armMs} ms`);
     await game.pause(1500);
     c = await chosen(game);
-    check(Math.hypot(pin.x - 640, pin.y - 712) < 60 && c.id === 'ber' && await onGlobe(game) && !(await record(game)), `${taps} rýchle ťuky na mesto pod tlačidlom: vybraté ${c.id}, let sa nezačal`);
+    check(quick.ms < armMs && quick.button.shown && !quick.button.ready && Math.hypot(pin.x - 640, pin.y - 712) < 60 && c.id === 'ber' && await onGlobe(game) && !(await record(game)), `${taps} rýchle ťuky na mesto pod tlačidlom: vybraté ${c.id}, let sa nezačal`);
     sea = await freeSpot(game);
     await game.tap(sea.x, sea.y);
     await game.pause(300);
@@ -128,6 +151,18 @@ export async function globusTrasa(game, ctx) {
   await game.pause(500);
   const rec = await record(game);
   check(rec && rec.from === 'bts' && rec.to === 'lon', `až tlačidlo začalo let ${rec && `${rec.from} → ${rec.to}`}`);
+
+  // Opačná strana: po armMs ten istý druhý ťuk na mesto pod tlačidlom let naozaj spustí.
+  await goHome(game);
+  await waitScene(game, 'Map');
+  pin = await cityUnderButton(game);
+  await game.tap(pin.x, pin.y);
+  await game.pause(armMs + 300);
+  await game.tap(pin.x, pin.y);
+  await waitScene(game, 'Airport');
+  await game.pause(500);
+  const late = await record(game);
+  check(late && late.to === 'ber', `po zapnutí tlačidla druhý ťuk na to isté miesto začal let ${late && `${late.from} → ${late.to}`}`);
 }
 
 export async function globusTrasaNavrat(game, ctx) {

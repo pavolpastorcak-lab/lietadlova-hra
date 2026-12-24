@@ -25,8 +25,8 @@ export async function prestavka(game, ctx) {
   await game.run((R) => R.listen());
   const began = await pageNow(game);
   ctx.to = 'lon';
-  await drive(game, ctx, { to: 'Airport' });
-  const before = ctx.entries.Airport.save;
+  await drive(game, ctx, { to: 'Boarding' });   // halu preskočí rozrobený záznam (store), skúšajú ju iné scenáre
+  const before = ctx.entries.Boarding.save;
   await drive(game, ctx, { to: 'Hangar' });
   const payout = ctx.entries.Payout.data;
   ctx.check((await stored(game, 'lietadla.rest')).rest === null, 'po lete v hangári prestávka ešte nebeží');

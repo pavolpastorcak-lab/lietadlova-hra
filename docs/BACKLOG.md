@@ -1366,7 +1366,7 @@ Idú po jednej: **T1a → T1b → T2a → T2b → T2c → T0b**. Od T1b platí p
 
 **Nerobiť:** rukáv, stavanie, 3D vzlet, nové hlasy, zvuky a obrázky, zverejnenie a push.
 
-## [ ] T3: Rýchlejší robot (balík 3)
+## [x] T3: Rýchlejší robot (balík 3)
 **Cieľ:** Celý beh robota trvá 463 s (68 scenárov, 4 naraz, strop 510 s) a balík 3 pridá ďalšie scenáre. Urob miesto **bez straty jedinej kontroly**. Hra sa nemení, mení sa len `tests/robot/`. Model Sonnet. **Najprv plán architektovi.**
 
 **Cieľové číslo:** celý beh na tomto počítači do **340 s** (prijateľné do 370 s) pri dnešných 4 scenároch naraz.

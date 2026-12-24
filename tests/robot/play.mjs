@@ -3,6 +3,7 @@
 // ctx.to = špendlík, na ktorý sa ťuká.
 import { chooseOnGlobe } from './globeHands.mjs';
 import { solveBag } from './hallXrayPlay.mjs';
+import { FLIGHT_PLAYERS } from './playFlight.mjs';
 
 // Cieľ na výbere (glóbus alebo plochá mapa): poloha v herných súradniciach, stav a kvapka (null = nie je tu).
 export const mapPin = (game, id) => game.run((R, id) => {
@@ -94,12 +95,6 @@ export const airportState = (game) => game.run((R) => {
   return out;
 });
 
-export const leverHandle = (game) => game.run((R) => {
-  const lever = R.scene().lever;
-  const h = lever.root.list.find((o) => o.type === 'Container');
-  return h ? { x: h.x, y: h.y, value: lever.value } : null;
-});
-
 // Kde je na 3D letisku lietadlo (body obrazovky 1280×800); null, kým sa naň nedá ťuknúť.
 export const planePoint = (game) => game.run((R) => {
   const s = R.scene();
@@ -180,10 +175,12 @@ export const PLAYERS = {
     return `odchod na letisko po ťuku na "${ctx.to}"`;
   },
 
-  async Airport(game) {
+  // only = smie hrať len túto stanicu: medzi pozretím scenára a krokom sa môže prepnúť na ďalšiu.
+  async Airport(game, ctx, only) {
     if ((await game.snap()).scene === 'Hall') return PLAYERS.Hall(game);   // scenáre píšu 'Airport' aj pre halu
     const st = await airportState(game);
     if (st.error) return st.error;
+    if (only && st.id !== only) { await game.pause(100); return `čaká sa, svieti už stanica ${st.id}`; }
     if (st.id === 'checkin') {
       for (const p of st.people) await game.tap(p.x, p.y);
       await game.pause(600);
@@ -204,60 +201,7 @@ export const PLAYERS = {
     return 'brána: cestujúci nastúpia a letisko sa skončí';
   },
 
-  async Apron(game) {
-    const v = await game.run((R) => {
-      const s = R.scene();
-      if (s.done) return null;
-      const p = R.mods.board.movable(s.board)[0];
-      return p ? { x: s.cx(p.x), y: s.cy(p.y) } : { stuck: s.board.pieces.length };
-    });
-    if (v && v.stuck !== undefined) return `hádanka nemá pohyblivé vozidlo (ostáva ${v.stuck})`;
-    if (v) await game.tap(v.x, v.y);
-    await game.pause(300);
-    return 'hádanka: všetky vozidlá preč';
-  },
-
-  async Takeoff(game) {
-    const h = await leverHandle(game);
-    if (h && h.value < 1) await game.drag(h.x, h.y, h.x, h.y - 500);
-    await game.pause(500);
-    return `vzlet: lietadlo vzlietne po plnom plyne (páka ${h ? h.value.toFixed(2) : '?'})`;
-  },
-
-  // Drží prst na obrazovke a naháňa najbližšiu hviezdičku.
-  async Flight(game) {
-    const f = await game.run((R) => {
-      const s = R.scene();
-      const star = s.items.filter((o) => o.kind === 'star' && o.x > s.plane.x - 80).sort((a, b) => a.x - b.x)[0];
-      return { returning: s.returning, x: s.cfg.returnX - s.cfg.fingerOffsetX, y: star ? star.y : s.plane.y };
-    });
-    if (f.returning) { await game.up(); await game.pause(100); return 'let: návrat na pristátie'; }
-    if (!game.touching) {
-      await game.down(f.x + 60, f.y);
-    }
-    await game.move(f.x, f.y);
-    await game.pause(30);
-    return 'let: koniec trasy';
-  },
-
-  async Touchdown(game) {
-    const state = await game.run((R) => R.scene().state);
-    if (state === 'brake') {
-      const h = await leverHandle(game);
-      if (h && h.value > 0) await game.drag(h.x, h.y, h.x, h.y + 500);
-      await game.pause(500);
-      return 'pristátie: brzdenie pákou až do zastavenia';
-    }
-    if (state === 'stand') {
-      const pad = await game.run((R) => { const st = R.scene().stands; const p = st.pads[st.target]; return { x: p.x, y: p.y }; });
-      await game.pause(600);
-      await game.tap(pad.x, pad.y);
-      await game.pause(500);
-      return 'pristátie: ťuk na správne stojisko';
-    }
-    await game.pause(200);
-    return `pristátie: stav "${state}" sa posunie ďalej`;
-  },
+  ...FLIGHT_PLAYERS,   // Apron, Takeoff, Flight, Touchdown (playFlight.mjs)
 
   // Správna vlajka; po správnej odpovedi v kvíze treba ťuknúť ešte raz.
   async Landing(game) {

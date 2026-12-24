@@ -161,7 +161,7 @@ async function changes(game, ctx) {
   ctx.to = 'lon';
   await drive(game, ctx, { to: 'Airport' });
   await game.pause(900);
-  for (let i = 0; i < 40 && (await airportState(game)).id === 'checkin'; i++) await PLAYERS.Airport(game);
+  for (let i = 0; i < 40 && (await airportState(game)).id === 'checkin'; i++) await PLAYERS.Airport(game, ctx, 'checkin');
   await game.pause(900);
   ctx.check((await airportState(game)).id === 'bags' && await record(game) === null, 'plné úložisko: check-in sa dokončil a pokračuje batožina');
 }

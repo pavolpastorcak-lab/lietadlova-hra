@@ -1,17 +1,15 @@
 // Nástup vonku (D5): schody a brána prstom, omyly, domov a návrat, strata grafiky, starý záznam, iné mesto, pamäť.
-// Lety začínajú rozrobeným odbavením po kontrole (store). Snímky (ROBOT_SHOTS=1) idú do out/nastup-*.png.
+// Lety začínajú rozrobeným odbavením po kontrole (store, pendingStore z pending.mjs). Snímky (ROBOT_SHOTS=1) idú do out/nastup-*.png.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { drive, waitScene } from './drive.mjs';
 import { boardingState } from './play.mjs';
-import { KEY, atPort, goHome, record, tapIcon } from './pending.mjs';
+import { HALL_DONE, KEY, atPort, goHome, record, tapIcon } from './pending.mjs';
 import { cost, inHall } from './hall.mjs';
 import { LIMIT } from './places.mjs';
 
 const OUT = join(dirname(fileURLToPath(import.meta.url)), 'out');
-const HALL_DONE = ['checkin', 'bags', 'security'];
-export const pendingStore = (extra) => ({ [KEY]: { version: 1, from: 'bts', to: 'lon', plane: 'zelene', capacity: 4, done: HALL_DONE, smiles: 2, ...extra } });
 
 async function shot(game, name) {
   if (!process.env.ROBOT_SHOTS) return;

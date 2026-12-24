@@ -1,6 +1,7 @@
 // Scenáre s letom: Londýn, nová hra, zahraničie, veľká mapa, chyby dieťaťa, domov, Vianoce.
 import { drive, flight, newCheckin, readSave, until, waitScene, spent, CHECKIN } from './drive.mjs';
-import { PLAYERS, airportState, leverHandle, tapGlobe } from './play.mjs';
+import { PLAYERS, airportState, tapGlobe } from './play.mjs';
+import { leverHandle } from './playFlight.mjs';
 import { createChaos } from './chaos.mjs';
 import { save5 } from './saves.mjs';
 
