@@ -1,6 +1,6 @@
 // Trasa a potvrdenie na glóbuse (G2). globus-trasa: výber, zrušenie, prepnutie, dvojťuk, skryté mesto, tankovanie,
 // kútik; globus-trasa-navrat: rozrobené odbavenie, prestávka, strata 3D. Vzhľad a rozpočet: globeRouteLook.mjs.
-import { drive, readSave, until, waitScene } from './drive.mjs';
+import { drive, readSave, timedTaps, until, waitScene } from './drive.mjs';
 import { PLAYERS, mapPin } from './play.mjs';
 import { chosen, confirmFlight, freeSpot, globeStep, selectStep, turnGlobe } from './globeHands.mjs';
 import { closePage, holdCoins, exists } from './parent.mjs';
@@ -22,22 +22,6 @@ const spot = (game, id) => game.run((R, id) => {
   return { x: (s.pts[i].x - r.left) * k, y: (s.pts[i].y - r.top) * k, level: s.level[i] };
 }, id);
 
-// Rýchle ťuky v presnom hernom čase: hodiny hry stoja a medzi ťukmi ich robot posunie o 90 ms, aby zaťažený počítač
-// neroztiahol ťuky cez armMs. Pri --speed=1 virtuálne hodiny nie sú a čaká sa ako inde.
-async function quickTaps(game, pin, taps) {
-  const held = await game.run(() => { window.__clock?.hold(true); return !!window.__clock; });
-  try {
-    const from = (await game.snap()).now;
-    for (let i = 0; i < taps; i++) {
-      await game.tap(pin.x, pin.y);
-      if (i === taps - 1) break;
-      if (held) await game.run(() => window.__clock.advance(90)); else await game.pause(90);
-    }
-    return { ms: Math.round((await game.snap()).now - from), button: await chosen(game) };
-  } finally {
-    if (held) await game.run(() => window.__clock.hold(false));
-  }
-}
 // Posunie glóbus tak, aby Berlín ležal presne tam, kde sa po výbere objaví tlačidlo.
 async function cityUnderButton(game) {
   await game.run((R) => {
@@ -95,11 +79,11 @@ export async function globusTrasa(game, ctx) {
   const armMs = await game.run((R) => R.scene().cfg.route.armMs);
   for (const taps of [2, 4]) {
     pin = await cityUnderButton(game);
-    const quick = await quickTaps(game, pin, taps);
+    const quick = await timedTaps(game, pin, taps, 90, () => chosen(game));
     ctx.log(`  ${taps} ťuky za ${quick.ms} ms hry, tlačidlo sa zapne po ${armMs} ms`);
     await game.pause(1500);
     c = await chosen(game);
-    check(quick.ms < armMs && quick.button.shown && !quick.button.ready && Math.hypot(pin.x - 640, pin.y - 712) < 60 && c.id === 'ber' && await onGlobe(game) && !(await record(game)), `${taps} rýchle ťuky na mesto pod tlačidlom: vybraté ${c.id}, let sa nezačal`);
+    check(quick.ms < armMs && quick.seen.shown && !quick.seen.ready && Math.hypot(pin.x - 640, pin.y - 712) < 60 && c.id === 'ber' && await onGlobe(game) && !(await record(game)), `${taps} rýchle ťuky na mesto pod tlačidlom: vybraté ${c.id}, let sa nezačal`);
     sea = await freeSpot(game);
     await game.tap(sea.x, sea.y);
     await game.pause(300);

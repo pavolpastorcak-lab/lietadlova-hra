@@ -3,7 +3,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { drive, readSave, until, waitScene } from './drive.mjs';
+import { drive, readSave, timedTaps, until, waitScene } from './drive.mjs';
 import { mapPin } from './play.mjs';
 import { freeSpot, globeStep, turnGlobe } from './globeHands.mjs';
 import { save5 } from './saves.mjs';
@@ -36,7 +36,7 @@ const reopen = async (game) => {
 const cfgOf = (game) => game.run((R) => {
   const s = R.scene(), cities = R.mods.data.get('destinations');
   const lons = cities.map((d) => d.geo.lon), margin = s.cfg.limits.margin;
-  return { zoom: s.cfg.zoom, zMax: s.zMax, lonMin: Math.min(...lons) - margin, lonMax: Math.max(...lons) + margin,
+  return { zoom: s.cfg.zoom, control: s.cfg.control, zMax: s.zMax, lonMin: Math.min(...lons) - margin, lonMax: Math.max(...lons) + margin,
     latMax: s.cfg.limits.latCap[1], cities: cities.map((d) => ({ id: d.id, ...d.geo })) };
 });
 const picked = (game) => game.run((R) => R.picked);
@@ -162,11 +162,16 @@ export async function globus(game, ctx) {
   check(Math.abs(pinched.z / 600 - 2) < 0.2, `dva prsty od seba priblížili ${(pinched.z / 600).toFixed(2)}×`);
   await look(game, -40, 40, 600);
   const spot = await freeSpot(game);
-  await game.tap(spot.x, spot.y);
-  await game.tap(spot.x, spot.y);
+  await timedTaps(game, spot, 2);
   await game.pause(1500);
   const doubled = await steer(game);
   check(Math.abs(doubled.z / 600 - cfg.zoom.double) < 0.1, `dvojťuk priblížil ${(doubled.z / 600).toFixed(2)}×`);
+  await look(game, -40, 40, 600);
+  const apart = cfg.control.doubleTapMs + 100;
+  await timedTaps(game, await freeSpot(game), 2, apart);
+  await game.pause(1500);
+  const single = await steer(game);
+  check(Math.abs(single.z / 600 - 1) < 0.1, `dva ťuky ${apart} ms od seba glóbus nepriblížili (${(single.z / 600).toFixed(2)}×)`);
 
   // Pri najväčšom priblížení sa žiadne dve plochy na ťuk neprekrývajú a sú aspoň 48 px.
   const bad = [];

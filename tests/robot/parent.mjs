@@ -2,7 +2,7 @@
 import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { drive, readSave, until, waitScene } from './drive.mjs';
+import { drive, readSave, until, waitScene, timed } from './drive.mjs';
 import { mapPin, coinText } from './play.mjs';
 import { turnGlobe } from './globeHands.mjs';
 import { save5 } from './saves.mjs';
@@ -26,15 +26,19 @@ const message = (game, text) => until(game, (R, t) => {
   return el.textContent;
 }, text, `hláška „${text}"`);
 
-// Prst na počítadle mincí s drobným chvením; čísla sú ďaleko od hranice 3 s.
+// Prst na počítadle mincí s drobným chvením. Krátke podržanie ide v presnom hernom čase: pod záťažou sa z 1 s
+// stávalo až 2,6 s, blízko hranice 3 s.
 export async function holdCoins(game, ms = 3500) {
   const [x, y] = COINS;
-  await game.down(x, y);
-  for (let t = 0; t < ms; t += 250) {
-    await game.pause(250);
-    await game.move(x + (t % 500 ? 5 : -5), y);
-  }
-  await game.up();
+  const hold = async (wait) => {
+    await game.down(x, y);
+    for (let t = 0; t < ms; t += 250) {
+      await wait(250);
+      await game.move(x + (t % 500 ? 5 : -5), y);
+    }
+    await game.up();
+  };
+  if (ms < 3000) await timed(game, hold); else await hold((t) => game.pause(t));
 }
 
 export async function openPage(game) {

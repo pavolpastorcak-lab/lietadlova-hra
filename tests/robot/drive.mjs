@@ -180,3 +180,21 @@ export async function checkFlight(game, ctx, { from, to, before, after, payout, 
   check(exp.scene === (game.flat ? 'Map' : 'Globe') && now.location === to, `hra je na scéne ${exp.scene}, očakávaný výber cieľa`);
   check(exp.loops === 0, `bežiace zvukové slučky na mape: ${exp.loops}`);
 }
+
+// Presný herný čas okolo dotykov: hodiny hry stoja a posúva ich len `wait`, aby zaťažený počítač neroztiahol okno,
+// ktoré hra meria (dvojťuk, armMs, holdMs). Pri --speed=1 virtuálne hodiny nie sú a čaká sa ako inde.
+export async function timed(game, body) {
+  const held = await game.run(() => { window.__clock?.hold(true); return !!window.__clock; });
+  const wait = held ? (ms) => game.run((R, x) => window.__clock.advance(x), ms) : (ms) => game.pause(ms);
+  try { return await body(wait); } finally { if (held) await game.run(() => window.__clock.hold(false)); }
+}
+
+/** `n` ťukov na bod, medzi nimi `gap` ms herného času. Vráti ich rozpätie a `read()` prečítané pri stojacich hodinách. */
+export const timedTaps = (game, { x, y }, n, gap = 90, read = null) => timed(game, async (wait) => {
+  const from = (await game.snap()).now;
+  for (let i = 0; i < n; i++) {
+    if (i) await wait(gap);
+    await game.tap(x, y);
+  }
+  return { ms: Math.round((await game.snap()).now - from), seen: read && await read() };
+});

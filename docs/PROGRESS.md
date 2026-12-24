@@ -210,6 +210,8 @@
   - Opravené nestále: `rozrobene` a `chyby` (robot po poslednej skúšanej stanici urobil ešte krok na ďalšej, záznam sa zmenil počas odchodu); `rozrobene` potom 5× po sebe OK.
   - `globus-trasa` padol pri 5 naraz raz z troch behov: 4 rýchle ťuky musia vojsť do 700 ms hry, pod záťažou trvali 433 až 500 ms a občas viac, potom sa let naozaj začal. Teraz robot počas nich zastaví virtuálne hodiny a posúva ich sám (83 a 250 ms), pribudla kontrola, že po zapnutí tlačidla ťuk let spustí. Pod záťažou 5× OK.
   - `ikony` musí letieť celý let: snímku z letu robí až po 60 krokoch.
+  - Po kontrole architektom (jeho beh so seedom 7: `globus` „dvojťuk priblížil 1.00×", rovnaká príčina, pri ťukoch 500 ms od seba sa zopakoval): dvojťuk aj krátke podržanie v kútiku a prestávke (z 1 s bývalo 1,5 až 2,6 s z hranice 3 s) idú v riadenom čase, pomocník `timed` / `timedTaps` v `drive.mjs`. Pribudla kontrola, že ťuky 550 ms od seba nepriblížia. Kontrol 773, celý beh seed 7 68/68 za 360 s, `globus` pod záťažou 5× OK.
+  - Ostatné krátke okná, neopravené: „tlačidlo je ešte bledé" v `globus-trasa` (čítanie po 200 až 233 ms zo 700), dvojťuk v hangári (133 ms; kúpu chráni zámok, falošne padnúť nemôže), „prst odišiel z počítadla" v kútiku (má 1 s z 3 s, nemerané).
   - OTESTOVANÉ: dva celé behy (seed 11 a 37) 68/68; všetkých 19 `tests/*.test.mjs` a `pan.test.mjs` OK; pokazená výplata, prechod hádanka → vzlet a koniec letu (nahlásil `londyn` aj krátky `hala-let`) a bledé tlačidlo na glóbuse (`globus-trasa`); `--url` na vlastnej adrese 5 vybraných scenárov; `globus-trasa` pri `--speed=1`.
   - NEOTESTOVANÉ: `--url` na skutočnej testovacej adrese, iný počítač, celý beh pri inej `--speed` alebo `--jobs`.
 
