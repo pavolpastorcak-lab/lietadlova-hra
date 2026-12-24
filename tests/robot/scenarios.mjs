@@ -32,6 +32,8 @@ import * as rontgenViac from './hallXrayMore.mjs';
 import { halaZastavka, halaVzhlad, brokenHall, brokenXray, brokenBoarding, halaPokazena, halaBez3d } from './hallMore.mjs';
 import { cestaVzhlad, lookSave } from './stopsLook.mjs';
 import { nastupLet, nastupPlny, nastupPoruchy, zaznamV66 } from './boarding.mjs';
+import * as cesta from './apron3d.mjs';
+import * as cestaHra from './apron3dPlay.mjs';
 
 const home = save5();
 const inLondon = save5({ location: 'lon', fuel: 1500 });
@@ -51,6 +53,11 @@ export const SCENARIOS = [
   { name: 'zaznam-v66', weight: 45, save: home, run: zaznamV66 },
   { name: 'hala-zastavka', short: true, weight: 70, save: stops.oneSave, run: halaZastavka },
   { name: 'hala-vzhlad', weight: 30, save: hala.bigSave, run: halaVzhlad },
+  { name: 'cesta3d-hra', weight: 30, save: home, store: pendingStore({ seed: 1234 }), query: cesta.QUERY, run: cestaHra.cesta3dHra },
+  { name: 'cesta3d-pomoc', weight: 30, save: home, query: cesta.QUERY, run: cestaHra.cesta3dPomoc },
+  { name: 'cesta3d-navrat', weight: 35, save: home, query: cesta.QUERY, run: cestaHra.cesta3dNavrat },
+  { name: 'cesta3d-pokazena', weight: 15, save: home, store: cesta.apronStore(), query: cesta.QUERY, server: cestaHra.brokenApron, run: cestaHra.cesta3dPokazena },
+  { name: 'cesta3d-vzhlad', weight: 30, save: home, query: cesta.QUERY, run: (g, c) => cesta.cesta3dVzhlad(g, { ...c, rainSave: inLondon }) },
   { name: 'nastup-let', weight: 45, save: home, store: pendingStore(), run: nastupLet },
   { name: 'nastup-poruchy', weight: 40, save: home, store: pendingStore(), run: nastupPoruchy },
   { name: 'nastup-pokazeny', weight: 30, save: home, server: brokenBoarding, run: halaPokazena },

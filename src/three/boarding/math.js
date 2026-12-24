@@ -102,7 +102,7 @@ export function poseAt(plan, u) {
 }
 
 // Kamera ako three/camera.js: pozerá na cieľ (x, y, z) zo vzdialenosti dist pod uhlami yaw a pitch.
-function basis({ x, y, z, dist, yaw, pitch, fov }) {
+export function basis({ x, y, z, dist, yaw, pitch, fov }) {
   const cp = Math.cos(pitch), back = [Math.sin(yaw) * cp, Math.sin(pitch), Math.cos(yaw) * cp];
   const right = [Math.cos(yaw), 0, -Math.sin(yaw)];
   const up = [-Math.sin(yaw) * Math.sin(pitch), cp, -Math.cos(yaw) * Math.sin(pitch)];

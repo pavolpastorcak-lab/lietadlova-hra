@@ -8,6 +8,7 @@ import * as audio from '../systems/audio.js';
 import * as voiceLocal from '../systems/voiceLocal.js';
 import * as port3d from '../systems/port3d.js';
 import * as hall from '../systems/hall.js';
+import * as clear from '../systems/clear.js';
 import * as pending from '../systems/pending.js';
 import * as trip from '../systems/trip.js';
 import * as fx from '../ui/fx.js';
@@ -24,7 +25,7 @@ export default class Boarding extends Phaser.Scene {
   constructor() { super('Boarding'); }
 
   create(args) {
-    this.live = this.gone = false;
+    this.live = this.gone = this.handed = false;
     this.view = this.rec = this.world = this.plan = null;
     if (trip.due()) { this.scene.start('Payout', {}); return; }   // najprv vyplatiť odlietaný úsek
     const { from, to, route } = args || {};
@@ -33,6 +34,7 @@ export default class Boarding extends Phaser.Scene {
     if (!rec || hall.sceneFor(rec.done.length) !== 'Boarding') { this.scene.start('Airport', args); return; }
     this.rec = rec;
     if (rec.seed === undefined) { rec.seed = newSeed(); pending.write(rec); }
+    this.seek = clear.prepare(this.trail);   // hádanka po nástupe (C1) sa hľadá vopred po kúskoch
     const all = hall.config();
     this.cfg = all.boarding;
     this.look = all.people;
@@ -183,7 +185,12 @@ export default class Boarding extends Phaser.Scene {
       onComplete: () => {
         this.done('gate');
         this.phase = 'done';
-        fx.go(this, ...departure({ ...this.trail, passengers: this.rec.capacity, smiles: this.smiles }));
+        const [scene, args] = departure({ ...this.trail, passengers: this.rec.capacity, smiles: this.smiles });
+        if (scene !== 'Apron3d') { fx.go(this, scene, args); return; }
+        // Uvoľňovanie v 3D hrá na tom istom letisku: bez opony, kamera z tohto záberu plynule prejde. Schody, brána
+        // a vlajka ostanú stáť (nič nezmizne na očiach), uprace ich až hádanka pri odchode.
+        this.handed = true;   // kulisy tejto scéne ostávajú len na kreslenie, neupratuje ich
+        this.scene.start(scene, { ...args, handoff: { shot: this.shot, view: this.view } });
       },
     });
   }
@@ -198,6 +205,7 @@ export default class Boarding extends Phaser.Scene {
   animate(dt) {
     if (`${innerWidth}x${innerHeight}` !== this.size) this.aim();
     this.clock += dt;
+    this.seek();
     const view = this.view, walking = this.phase === 'walk';
     view.trim();
     view.stairsAt(this.off);
@@ -231,7 +239,7 @@ export default class Boarding extends Phaser.Scene {
     this.world = null;
     world.beforeRender = null;
     world.hero.calm = false;
-    this.view?.dispose();
+    if (!this.handed) this.view?.dispose();
     this.view = null;
     world.play.input.reset();
     world.rig.reset();

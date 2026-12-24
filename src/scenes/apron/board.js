@@ -1,24 +1,32 @@
 // Logika hádanky Arrows. Čistý modul bez Phaseru (testuje sa aj bez prehliadača).
-// Dielik: { x, y, dir: up|down|left|right, kind }. Odíde, ak má v smere šípky voľnú cestu po okraj mriežky.
+// Dielik: { x, y, dir: up|down|left|right, kind }, v 3D (jam.js) { cells: [[x, y], …] predok prvý, dir, kind }.
+// Odíde, ak má od predku v smere šípky voľnú cestu po okraj mriežky.
 
 export const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+
+export const cellsOf = (p) => p.cells || [[p.x, p.y]];
 
 export function createBoard(level) {
   return { cols: level.cols, rows: level.rows, pieces: level.pieces.map((p) => ({ ...p })) };
 }
 
-// Najbližší dielik v ceste šípky (alebo null, ak je cesta voľná).
-export function blocker(board, piece) {
+// Najbližší cudzí dielik pred predkom a počet voľných políčok po neho (alebo null, ak je cesta voľná).
+export function obstacle(board, piece) {
   const [dx, dy] = DIRS[piece.dir];
-  let best = null, bestD = Infinity;
+  const [hx, hy] = cellsOf(piece)[0];
+  let found = null, best = Infinity;
   board.pieces.forEach((o) => {
     if (o === piece) return;
-    const d = (o.x - piece.x) * dx + (o.y - piece.y) * dy;                    // vzdialenosť po smere šípky
-    const side = (o.x - piece.x) * dy + (o.y - piece.y) * dx;                  // 0 = rovnaká čiara
-    if (side === 0 && d > 0 && d < bestD) { best = o; bestD = d; }
+    cellsOf(o).forEach(([x, y]) => {
+      const d = (x - hx) * dx + (y - hy) * dy;                    // vzdialenosť po smere šípky
+      const side = (x - hx) * dy + (y - hy) * dx;                 // 0 = rovnaká čiara
+      if (side === 0 && d > 0 && d < best) { found = o; best = d; }
+    });
   });
-  return best;
+  return found && { piece: found, gap: best - 1 };
 }
+
+export const blocker = (board, piece) => obstacle(board, piece)?.piece || null;
 
 export const canMove = (board, piece) => blocker(board, piece) === null;
 

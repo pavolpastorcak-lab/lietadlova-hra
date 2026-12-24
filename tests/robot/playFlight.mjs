@@ -11,6 +11,18 @@ export const leverHandle = (game) => game.run((R) => {
 });
 
 export const FLIGHT_PLAYERS = {
+  async Apron3d(game) {
+    const st = await game.run((R) => { const s = R.scene(); return s.sys.settings.key === 'Apron3d' ? s.robotState() : null; });
+    if (st?.ready && st.vehicles.length) {
+      const v = st.vehicles.filter((o) => o.free).sort((a, b) => b.share - a.share)[0];
+      if (!v) return `hádanka 3D nemá pohyblivé vozidlo (ostáva ${st.vehicles.length})`;
+      if (v.share < 0.3) await game.tapElement('#hall > .a3turn');   // zakryté: pozrieť z inej strany
+      else await game.tap(v.x, v.y);
+    }
+    await game.pause(250);
+    return 'hádanka 3D: všetky vozidlá preč';
+  },
+
   async Apron(game) {
     const v = await game.run((R) => {
       const s = R.scene();

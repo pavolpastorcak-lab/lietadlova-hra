@@ -3,6 +3,7 @@ import * as data from '../../systems/data.js';
 import * as pending from '../../systems/pending.js';
 import * as trip from '../../systems/trip.js';
 import * as hall from '../../systems/hall.js';
+import * as clear from '../../systems/clear.js';
 import { pickLevel } from '../apron/pick.js';
 
 // Odbavenie od stanice č. done: v novej 3D scéne, ak ju tá stanica má (systems/hall.js), inak na letisku zboku.
@@ -22,10 +23,12 @@ export function openRecord(args) {
   return pending.start(args.from, args.to, args.route);
 }
 
-// Po poslednej stanici: hádanka, ak ju trasa má, inak rovno vzlet. args = { from, to, passengers, smiles }.
+// Po poslednej stanici: hádanka, ak ju trasa má (v 3D na letisku, systems/clear.js, inak 2D), inak rovno vzlet.
+// args = { from, to, passengers, smiles }.
 export function departure(args) {
   const level = pickLevel(args.from, args.to);
-  return level ? ['Apron', { level, next: 'Takeoff', args }] : ['Takeoff', args];
+  if (!level) return ['Takeoff', args];
+  return clear.ready() ? ['Apron3d', args] : ['Apron', { level, next: 'Takeoff', args }];
 }
 
 // Rozrobený let (systems/pending.js): chýbajú stanice → odbavenie, inak to, čo ide po ňom.

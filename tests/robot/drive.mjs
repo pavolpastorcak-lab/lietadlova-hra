@@ -12,9 +12,10 @@ const SCENES = {
   Globe: { sec: 40, next: ['Airport', 'Hall', 'Boarding', 'Port', 'Map'] },   // výber cieľa (Map len po výpadku 3D)
   Map: { sec: 40, next: ['Airport', 'Hall', 'Boarding', 'Port'] },
   Hall: { sec: 120, next: ['Boarding', 'Airport', 'Port', 'Map'] },   // 3D hala
-  Boarding: { sec: 60, next: ['Apron', 'Takeoff', 'Airport', 'Port', 'Map'] },   // nástup vonku v 3D
-  Airport: { sec: 120, next: ['Apron', 'Takeoff'] },
+  Boarding: { sec: 60, next: ['Apron', 'Apron3d', 'Takeoff', 'Airport', 'Port', 'Map'] },   // nástup vonku v 3D
+  Airport: { sec: 120, next: ['Apron', 'Apron3d', 'Takeoff'] },
   Apron: { sec: 60, next: ['Takeoff'] },
+  Apron3d: { sec: 180, next: ['Takeoff', 'Apron'] },   // uvoľňovanie v 3D, po chybe stará 2D
   Takeoff: { sec: 40, next: ['Flight'] },
   Flight: { sec: 100, next: ['Touchdown'] },
   Touchdown: { sec: 60, next: ['Landing'] },
