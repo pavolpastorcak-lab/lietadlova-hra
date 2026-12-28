@@ -32,6 +32,7 @@ export default class Flight3d extends Phaser.Scene {
     delete init?.handoff;   // Phaser drží dáta scény aj po odchode
     this.args = args;
     this.live = this.gone = false;
+    this.leaving = null;
     this.view = this.hud = this.rules = this.rain = null;
     this.last = this.late = 0;
     if (!flight3d.ready()) { this.scene.start('Flight', this.args); return; }
@@ -48,7 +49,7 @@ export default class Flight3d extends Phaser.Scene {
     const input = createInput({ input: emitter, events: this.events, time: this.time });
     for (const name of ['dragStart', 'drag', 'dragEnd']) input.on(name, (p) => this.rules?.[name](p));
     const layer = this.layer = hallLayer(data.get('icons'), hall.config()?.hall.smile || 54);   // vrstva je spoločná s halou
-    layer.show({ emitter, onHome: () => fx.go(this, port3d.homeScene()) });
+    layer.show({ emitter, onHome: () => this.leave(() => port3d.homeScene()) });
 
     audio.init(data.get('voice'));
     audio.preload(SOUNDS);
@@ -74,10 +75,18 @@ export default class Flight3d extends Phaser.Scene {
     });
   }
 
-  /** Starý let: s rozletenými pravidlami z toho istého miesta, inak od začiatku. */
+  /** Odchod cez oponu. where = funkcia: pri strate grafiky sa domov mení na mapu. Platí prvý odchod. */
+  leave(where, args) {
+    if (this.leaving) return;
+    this.leaving = { where, args };
+    fx.go(this, where(), args);
+  }
+
+  /** Bez 3D: rozbehnutý odchod sa hneď dokončí, inak starý let s rozletenými pravidlami z toho istého miesta alebo od začiatku. */
   bail() {
     if (this.gone) return;
     this.gone = true;
+    if (this.leaving) { this.live = false; this.scene.start(this.leaving.where(), this.leaving.args); return; }
     const carry = this.live && !this.rules.ended ? this.rules : null;
     this.live = false;
     carry?.dragEnd();   // prst treba položiť znova, dotyk starého letu je iný
@@ -172,7 +181,7 @@ export default class Flight3d extends Phaser.Scene {
     const { to, passengers, smiles } = this.args;
     this.live = false;   // posledný obraz ostane pod oponou
     this.cruise.stop();
-    fx.go(this, 'Touchdown', { ...this.args, to, passengers, smiles: (smiles || 0) + flightSmiles, flightSmiles, stars });
+    this.leave(() => 'Touchdown', { ...this.args, to, passengers, smiles: (smiles || 0) + flightSmiles, flightSmiles, stars });
   }
 
   /** Odovzdanie pristátiu v 3D (L3): záber a pohľad letu, ktorý ďalej drží krajinu, oblohu aj lietadlo. */
@@ -199,6 +208,6 @@ export default class Flight3d extends Phaser.Scene {
 
   // Volá fx.go pri odchode: opona cez 3D (kamera Phasera ho nezakryje).
   closeCurtain(ms, color, done) {
-    this.tweens.addCounter({ from: 0, to: 1, duration: ms, onUpdate: (tw) => this.overlay.curtain(tw.getValue(), color), onComplete: done });
+    this.tweens.addCounter({ from: 0, to: 1, duration: ms, onUpdate: (tw) => this.overlay.curtain(tw.getValue(), color), onComplete: () => { if (!this.gone) { this.gone = true; done(); } } });
   }
 }

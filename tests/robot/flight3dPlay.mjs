@@ -172,12 +172,67 @@ async function breakdown(game, ctx, what, home, fault) {
   check(await game.run((R) => R.mods.audio.activeLoops() === 0), `${what}: po návrate domov nehrajú slučky`);
 }
 
+// Grafika sa stratí, keď sa už zaťahuje odchodová opona. Vráti, čo let v tej chvíli odovzdával; počet štartov starého letu je R.old.
+async function lostCurtain(game, leave) {
+  await game.goto({ let3d: '1' });
+  await atPort(game);
+  await game.run((R) => R.load());
+  await startFlight(game, { to: 'zur' });
+  await game.run((R) => {
+    const s = R.scene(), close = s.closeCurtain, F = R.game.scene.getScene('Flight'), create = F.create;
+    R.old = 0;
+    F.create = function (a) { R.old++; return create.call(this, a); };
+    s.closeCurtain = (...a) => {
+      close.apply(s, a);
+      s.world.renderer.domElement.addEventListener('webglcontextlost', () => { R.lost = { scene: R.scene().sys.settings.key, going: !!s.__going, leaving: !!s.leaving }; }, { capture: true, once: true });
+      R.want = { stars: s.rules.stars, flightSmiles: s.rules.faces.smiling(), smiles: s.args.smiles };
+      s.world.renderer.getContext().getExtension('WEBGL_lose_context').loseContext();
+    };
+  });
+  await leave();
+}
+const lost = (game) => game.run((R) => ({ ...R.lost, want: R.want, old: R.old }));
+
+/** Koniec letu a domov so stratou grafiky počas opony: ten istý odchod, žiadny nový let, výplata raz. */
+async function lostLeaving(game, ctx) {
+  const { check } = ctx;
+  ctx.entries = {};
+  await lostCurtain(game, async () => {
+    ctx.before = await readSave(game);
+    await game.run((R) => {
+      const s = R.scene(), r = s.rules, item = { kind: 'star', x: r.plane.x + 60, y: r.plane.y, dx: 0, hit: { w: 60, h: 60 } };
+      r.items.push(item);
+      s.view.react({ type: 'spawn', item });
+    });
+    await game.pause(400);
+    await game.run((R) => { const s = R.scene(); s.elapsed = s.flight.durationSec - 0.3; });
+  });
+  await waitScene(game, 'Touchdown');
+  const a = await lost(game), got = await game.run((R) => R.scene().args);
+  check(a.scene === 'Flight3d' && a.going && a.leaving && a.old === 0, 'strata počas opony: scéna už odchádzala, starý let sa nespustil');
+  check(a.want.stars >= 1 && got.stars === a.want.stars && got.flightSmiles === a.want.flightSmiles && got.smiles === a.want.smiles + a.want.flightSmiles, `strata počas opony: pristátie dostalo hviezdy ${got.stars} (${a.want.stars}) a úsmevy z letu ${got.flightSmiles} (${a.want.flightSmiles})`);
+  await drive(game, ctx, { to: 'Hangar' });
+  const after = ctx.entries.Hangar.save, payout = ctx.entries.Payout.data;
+  game.flat = true;   // bez grafiky je domovom mapa
+  await drive(game, ctx, { to: 'Map' });
+  await checkFlight(game, ctx, { from: 'bts', to: 'zur', before: ctx.before, after, payout });
+  const now = await readSave(game);
+  check(now.coins === after.coins && !now.due && await game.run((R) => R.old) === 0, `výplata raz: mince ${after.coins} → ${now.coins}, dlh ${now.due ? 'ostal' : 'žiadny'}`);
+
+  await lostCurtain(game, async () => { await game.up(); await game.pause(300); await game.tap(70, 70); });
+  await waitScene(game, 'Map', 15000);
+  game.flat = false;
+  const h = await lost(game);
+  check(h.scene === 'Flight3d' && h.leaving && h.old === 0 && (await game.snap()).scene === 'Map', 'strata po ťuknutí na domov: mapa, starý let sa nespustil');
+}
+
 const takeLogged = (game, tag) => { const l = game.problems.filter((p) => p.includes(tag)); l.forEach((p) => game.problems.splice(game.problems.indexOf(p), 1)); return l.length; };
 
 export async function let3dStrata(game, ctx) {
   await atPort(game);
   await game.run((R) => R.load());
   await breakdown(game, ctx, 'strata grafiky', 'Map', () => game.run((R) => { R.scene().world.renderer.getContext().getExtension('WEBGL_lose_context').loseContext(); }));
+  await lostLeaving(game, ctx);
   await game.goto({ let3d: '1' });
   await atPort(game);
   await game.run((R) => R.load());

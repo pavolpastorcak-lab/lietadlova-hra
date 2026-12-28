@@ -162,7 +162,7 @@ export async function takeOver(game, { check }) {
   await inFlight(game);
   const look = () => game.run((R) => { const s = R.scene(); return { shot: s.handoff.shot, same: s.handoff.view === s.view, x: s.plane.x, y: s.plane.y, items: s.items.length, args: 'handoff' in s.args, dark: R.seen.dark, turn: !!s.view.turn }; });
   const first = await look();
-  await game.pause(500);
+  await game.pause(350);
   const mid = await look();
   await game.pause(1200);
   const last = await look();

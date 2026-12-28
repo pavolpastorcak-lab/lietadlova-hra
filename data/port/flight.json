@@ -1,6 +1,6 @@
 {
   "camera": {
-    "dist": 120, "height": -4, "handoffMs": 1200,
+    "dist": 120, "height": -4, "handoffMs": 800,
     "rear": { "yaw": 85, "pitch": 14, "dist": 52, "ahead": 4, "up": 2 },
     "near": 6, "far": 5000
   },
