@@ -131,7 +131,7 @@ Paľo 2026-12-24: pred rozširovaním letiska prerobiť do 3D uvoľňovanie cest
 - **Výdrž:** všetko odomknuté asi po **40 hodinách** (pri 5 minútach na let asi 480 letov).
 - **Hlavný ťah:** suveníry a letisko. Suveníry plnia album, hotová zbierka odomkne stavbu alebo ozdobu, ktorú si syn sám umiestni.
 - **Poradie:** až po minihrách (balík 4), teda spolu s rozširovaním letiska v balíku 5.
-- **Smie sa niečo pokaziť a treba to zopakovať** („myslím, že by to bolo ok, nútilo by ho to viac skillovať svoje zručnosti"). Platí pre nové minihry a pristátie (L3). Opakuje sa len krátky kúsok (pokus), nie celý let; nič získané sa neodoberá, nič nevybuchne, prehra nie je definitívna. Po druhom nepodarenom pokuse hra pridá pomoc, aby sa syn nezasekol. Lepší výkon dá lepšiu odmenu.
+- **Smie sa niečo pokaziť a treba to zopakovať** („myslím, že by to bolo ok, nútilo by ho to viac skillovať svoje zručnosti"). Platí pre nové minihry a pristátie (L3). Opakuje sa len krátky kúsok (pokus), nie celý let; nič získané sa neodoberá, nič nevybuchne, prehra nie je definitívna. Po druhom nepodarenom pokuse hra pridá pomoc, aby sa syn nezasekol. Doplnené po teste 28. 12.: aj nevysunuté klapky alebo kolesá znamenajú oblet, na treťom pokuse pomôžu (L6). Lepší výkon dá lepšiu odmenu.
 
 **Návrh architekta (podrobnosti sa schvália pred balíkom 5):**
 - Tri vrstvy cieľov naraz: **krátky** (každý let niečo dá: suvenír, kúsok do zbierky), **stredný** (úroveň pilota alebo hotová zbierka asi raz za hranie, vždy odomkne niečo viditeľné), **dlhý** (nové lietadlo, veľká budova letiska).

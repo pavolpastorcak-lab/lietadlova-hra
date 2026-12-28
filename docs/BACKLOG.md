@@ -1636,6 +1636,44 @@ Ostatné zvuky existujú (`sfx_engine`, `sfx_wind`, `sfx_touchdown`, `st_brake`,
 
 **Dokončenie:** Node testy (`jam` zvlášť, nie súčasne s robotom), celý robot raz s `--limit=10`, ARCHITECTURE časť 15 (do 300 riadkov), PROGRESS, BACKLOG, jeden commit `L4: 3D let pre všetkých, v74`. Bez pushu, `docs/STATE.md` nemeniť, zverejnenie len na Paľovo „zverejni".
 
+## [ ] L5: Denný čas bez skokov a cesta bez zbytočnej druhej zastávky (balík 3, Sonnet, v75)
+**Odkiaľ:** Paľo so synom testovali 28. 12. (v73). „Pristávali sme v noci, dotankovali v noci počas sneženia, dali sme vzlet a síce snežilo, ale bol deň." A cesta Bratislava – Lisabon mala druhú zastávku v Španielsku, kde sa netankovalo. **Najprv plán architektovi** (mení pravidlá cesty uložené v save).
+
+**1. Denný čas**
+- **Príčina (overené v kóde):** letisko má vlastné hodiny (`three/day.js`, deň 75 s, stmievanie 14, večer 55, svitanie 12), let však vždy začína podľa dĺžky trasy (`Flight3d.js`: `startTime(time)`, teda dňom, nad 2000 km súmrakom). Pristátie potom čas letu prevezme správne (`three/landing/stage.js`, `setDay`).
+- **Pravidlo:** svetlo, ktoré syn vidí na letisku pri vzlete, je presne to, v ktorom sa začne let. Počas letu sa mení plynulo a len dopredu: deň → súmrak → noc → deň. Trasa s `time` „day" svetlo nemení, „dusk" posunie o jeden stupeň, „night" o dva. Odlet cez deň teda dopadne ako dnes.
+- Rovnaký čas je po celej ceste: letisko, hala, nástup, uvoľňovanie cesty, vzlet, let, pristátie, stojisko, vlajka a kvíz (`Landing`), výplata, letisko. Čas príletu ide v argumentoch scén, do save nie; po zavretí hry ostane dnešný výpočet.
+- Stará 2D náhrada sa nemení.
+- **Medzera z L4:** robot kontroluje počasie a zvuk dažďa len v 2D lete. Pridať kontrolu počasia, zvuku dažďa a zhody svetla aj na predvolenej 3D ceste, najlepšie do existujúcich scenárov.
+
+**2. Druhá zastávka**
+- **Príčina (overené výpočtom):** pri dolete 1300 km je trasa Bratislava – Zürich – Madrid – Lisabon (650 + 1240 + 510 km). V Madride sa netankuje, lebo let do najbližšieho mesta je vždy zadarmo (`economy.pinState`). Zürich – Lisabon má 1720 km, viac ako dolet.
+- **Rozhodol Paľo:** keď má cesta dve zastávky a posledný úsek je zadarmo (cieľ je najbližšie mesto druhej zastávky), druhá sa vynechá a letí sa z prvej rovno do cieľa, aj keď je to ďalej ako dolet. Pred takým úsekom treba plnú nádrž, po ňom je prázdna. Týka sa to napr. par–mad–lis, rim–ath–ist, ber–sto–fin, zur–mad–lis, ist–tbs–gyd.
+- **Jedna zastávka a priamy let sa nemenia**, dolet tam platí presne ako dnes. Dosiahnuteľné mestá musia ostať tie isté.
+- Ukazovateľ nádrže, tlačidlo tankovania, `trip.need`, `routes.legal`, `pending.js`, kontrola save a záloha musia taký úsek poznať. Rozletená cesta uložená v starej verzii (aj s Madridom) sa doletí tak, ako bola uložená. `SAVE_VERSION` ostáva 6; keby to nešlo, zastaviť a ozvať sa.
+- V pláne tabuľka všetkých dotknutých ciest z Bratislavy pre každý dolet: trasa pred a po, o koľko km je posledný úsek dlhší ako dolet.
+
+**Hotovo:** Node testy pre obe pravidlá, celý robot raz (`--limit=10`, najviac 480 s), snímky odletu v noci a za súmraku (letisko tesne pred oblakom a prvý obraz letu vedľa seba), PROGRESS, ARCHITECTURE, jeden commit. Bez pushu, `docs/STATE.md` nemeniť.
+
+## [ ] L6: Klapky a kolesá sú povinné, na stojisku stojí cudzie lietadlo (balík 3, Sonnet, v76)
+**Odkiaľ:** Paľo so synom, 28. 12.: klapky sa dnes po pár sekundách vysunú samy; správne stojisko sa dá ľahko uhádnuť. **Najprv plán architektovi** (hlavne rozpočet kreslenia). Až po L5.
+
+**1. Klapky a kolesá**
+- Pristane sa, len keď je lietadlo v strede dráhy **a** sú vysunuté klapky aj kolesá (Vrábček má kolesá pevné, tam len klapky). Inak oblet a ďalší pokus, ako dnes pri zlom smere. Čo je vysunuté, ostane.
+- Na prvom a druhom pokuse sa nič nevysunie samo (dnes `parts.autoSec` 3 s a poistka `if (o.ask) o.extend()` pri rozhodnutí). Tlačidlo svieti až do rozhodnutia a postupne bliká výraznejšie, hlas výzvu raz zopakuje. Stihnúť sa musia obe tlačidlá aj pri pomalšom ťuku (test ako „pomalé dieťa").
+- **Tretí pokus pomôže:** tlačidlo bliká výrazne od začiatku, hlas ho zopakuje, a keď ho syn ani tak nestlačí, vysunie sa samo. Nikdy sa nezasekne.
+- Pred obletom povie hlas, čo chýbalo: `st_land_noflaps`, `st_land_nogear` (nahrávky dodá architekt pred začiatkom, zapísať do `voice.json`, AUDIO.md, PRECACHE). Keď chýba stred aj časť, povie sa len jedna vec.
+- Všetky časy v `data/port/landing.json`.
+
+**2. Stojiská**
+- **Rozhodol Paľo:** na jednom z troch stojísk stojí cudzie lietadlo (obsadené, bez čísla), na dvoch voľných sú čísla. Hlas povie jedno z nich. Ťuk na obsadené len jemne zatrasie.
+- Obsadené miesto aj správne číslo sa žrebujú. Správne miesto nesmie byť to isté trikrát po sebe (pamätať len za behu hry, nie v save). Dnešné žrebovanie je rovnomerné (overené, 33 % každé), séria 7 z 8 v strede bola náhoda.
+- Cudzie lietadlo: hotový model s iným náterom z dát, nie ten istý ako synov. Nesmie prekážať ceste na voľné stojisko.
+- Rozpočet je na hranici (22 vykreslení, 62 246 trojuholníkov). V pláne nameraný najhorší záber a čo sa za cudzie lietadlo uberie.
+- 2D náhrada sa nemení (tri čísla).
+
+**Hotovo:** ako L5.
+
 ## Odložené nápady
 - **Suveníry do zbierky** (namiesto albumu pohľadníc): originálny suvenír ako odmena za vzdialenú destináciu. Neskôr, treba kresby alebo Magnific.
 - **Želania cestujúcich:** zatiaľ nie. Ak by každý zo 6 cestujúcich chcel inam, rozhodovanie je pre 6-ročného ťažké; systém treba najprv doladiť (napr. jedno spoločné želanie na let).
