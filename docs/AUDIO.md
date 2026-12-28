@@ -36,6 +36,11 @@ Každý riadok = jeden mp3 súbor. **Názov súboru musí byť presne ako v tabu
 | `st_takeoff.mp3` | Potiahni páku hore. |
 | `st_brake.mp3` | Potiahni páku dole. |
 | `st_stand.mp3` | Nájdi stojisko číslo. |
+| `st_land_steer.mp3` | Drž lietadlo v strede dráhy. (3D pristátie L3) |
+| `st_land_flaps.mp3` | Vysuň klapky. (3D pristátie L3) |
+| `st_land_gear.mp3` | Vysuň kolesá. (3D pristátie L3) |
+| `st_land_again.mp3` | Nevadí, skúsime to ešte raz. (3D pristátie L3) |
+| `st_land_great.mp3` | Krásne pristátie! (3D pristátie L3) |
 | `num_1.mp3` až `num_9.mp3` | Jeden. Dva. Tri. Štyri. Päť. Šesť. Sedem. Osem. Deväť. (každé číslo zvlášť) |
 | `dest_lon.mp3` | Letíme do Londýna. |
 | `land_lon.mp3` | V Londýne prší. |
@@ -97,7 +102,7 @@ Navyše jeden **zvuk** (nie hlas): `assets/audio/sfx/bump.mp3`, krátke jemné �
 
 Ďalšie dva **zvuky** (nie hlas) pre vzlet, tiež do `assets/audio/sfx/`: `engine.mp3` (motor lietadla, plynulá **slučka** ~2 s bez ticha na konci, hra mení jeho výšku podľa rýchlosti) a `takeoff.mp3` (nábeh a odlepenie, ~2 s).
 
-Pre pristátie jeden **zvuk** do `assets/audio/sfx/`: `touchdown.mp3` (dosadnutie kolies na dráhu, ~1 s). Motor sa pri pristátí používa ten istý `engine.mp3`.
+Pre pristátie jeden **zvuk** do `assets/audio/sfx/`: `touchdown.mp3` (dosadnutie kolies na dráhu, ~1 s). Motor sa pri pristátí používa ten istý `engine.mp3`. Pre 3D pristátie (L3) navyše `gear.mp3` (`sfx_gear`, vysunutie kolies a klapiek, 1 s, hlasitosť 0,6).
 
 Zvuky v hre (4c), všetky v `assets/audio/sfx/`, hlasitosť je v `data/voice.json` (pole `volume`):
 
@@ -255,3 +260,4 @@ Všetky kľúče z `data/voice.json` majú súbor. Hlasové zástupky sú TTS, k
 - **Dávka 14 (2026-12-23, balík 2):** `st_trip_via`, `st_trip_fuel`, `st_trip_go` (14 kreditov) pre G3.
 - **Dávka 15 (2026-12-23, balík 2):** röntgen D4, 11 hlasov: `st_xray_go`, `st_xray_ok`, `st_xray_help`, `find_macko`, `find_kniha`, `find_auticko`, `find_lopta`, `find_topanka`, `find_sluchadla`, `find_okuliare`, `find_fotoaparat` (Katarína, `eleven_v4`, 54 kreditov). Nikto ich zatiaľ nepočul.
 - **Dávka 16 (2026-12-24, balík 3):** `st_apron_turn.mp3` „Potiahni prstom a pozri sa z druhej strany." (Katarína, `eleven_v4`, 10 kreditov) pre C1. Nikto ho zatiaľ nepočul.
+- **Dávka 17 (2026-12-28, balík 3):** `st_land_steer`, `st_land_flaps`, `st_land_gear`, `st_land_again`, `st_land_great` (Katarína, `eleven_v4`, 24 kreditov) a `sfx/gear.mp3` (1 s, 5 kreditov) pre L3. Dĺžka a hlasitosť zmerané, sedia so `st_apron_turn`. Nikto ich zatiaľ nepočul.
