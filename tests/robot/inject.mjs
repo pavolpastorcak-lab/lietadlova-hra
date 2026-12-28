@@ -69,8 +69,8 @@ export function pageSetup(cfg) {
     const perPump = Math.ceil(cfg.speed / 2);
     const interval = (STEP * perPump) / cfg.speed;
     let due = realNow(), held = false;
-    // Riadené hodiny (rýchle ťuky v globeRoute.mjs): hold zastaví samovoľný chod, advance posunie herný čas po snímkach.
-    window.__clock = { hold: (on) => { held = on; }, advance: (ms) => { for (let i = 0; i < Math.round(ms / STEP); i++) step(); } };
+    // Riadené hodiny (každý ťuk, rýchle ťuky): hold zastaví samovoľný chod a vráti, či už stál, advance posunie herný čas po snímkach.
+    window.__clock = { hold: (on) => { const was = held; held = on; return was; }, advance: (ms) => { for (let i = 0; i < Math.round(ms / STEP); i++) step(); } };
     const pump = () => {
       for (let i = 0; !held && i < perPump; i++) step();
       due = Math.max(due + interval, realNow());

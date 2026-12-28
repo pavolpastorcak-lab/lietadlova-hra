@@ -2,6 +2,7 @@
 // vrátane druhého prsta (dlaň), obnovenie stránky a vypnutie siete.
 import { pageSetup } from './inject.mjs';
 import { LoadFail, loadFail } from './netfail.mjs';
+import { still } from './still.mjs';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const AUDIO_404 = /\/assets\/audio\/[^?]*\.mp3(\?|$)/;   // chýbajúci mp3 = ticho, hra to dovoľuje
@@ -195,10 +196,12 @@ export async function openGame(browser, { url, own = true, seed, speed, save, se
       return el.contains(document.elementFromPoint(x, y)) ? { x, y } : null;
     }, selector);
     if (!at) throw new Error(`prvok ${selector} sa nedá ťuknúť`);
-    fingers.set(1, at);
-    await dispatch('touchStart');
-    fingers.clear();
-    await dispatch('touchEnd');
+    await still(run, async () => {
+      fingers.set(1, at);
+      await dispatch('touchStart');
+      fingers.clear();
+      await dispatch('touchEnd');
+    });
   }
 
   // Ťah po vodorovnom posuvníku: prst chytí gombík (52 px, kit.js) a pustí ho na `to` (0 = vľavo, 1 = vpravo,
@@ -257,7 +260,7 @@ export async function openGame(browser, { url, own = true, seed, speed, save, se
     get fatal() { return fatal; },
     // Výnimka skôr, než sa hra vôbec rozbehla (zlý skript alebo dáta).
     get loadError() { return started ? null : problems.slice(loadFrom).find((p) => p.startsWith('výnimka:')) || null; },
-    async tap(x, y) { await down(x, y); await up(); },
+    tap: (x, y) => still(run, async () => { await down(x, y); await up(); }),
     async drag(x1, y1, x2, y2, steps = 8) {
       await down(x1, y1);
       for (let i = 1; i <= steps; i++) await move(x1 + ((x2 - x1) * i) / steps, y1 + ((y2 - y1) * i) / steps);

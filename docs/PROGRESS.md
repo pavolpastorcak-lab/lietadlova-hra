@@ -439,4 +439,5 @@ v1.1 dolet + nové destinácie · v1.2 bezpečnostná kontrola · v1.3 hádanka 
   - Rozhodnuté pri práci: schody, brána a vlajka z nástupu ostávajú stáť počas hádanky; šípka na bielych strechách je tmavá, ťahač má jednu; večerný vláčik a ťahač svietia vlastnou farbou.
   - Namerané (PC, RTX 2060, 1280×800): najťažší stupeň v snehu po nástupe 60 snímok/s (najdlhšia snímka 18 ms), 18 vykreslení a 51 761 trojuholníkov (strop 22 a 62 246). Najmenšie auto 71 px (okno 1600×720).
   - OTESTOVANÉ: všetky tests/*.test.mjs a proto3d/tests/pan.test.mjs OK; celý robot --seed=11 73/73 (379 s, strop 420), z toho 5 nových scenárov cesta3d-*; rozrobený let z v66 po poslednej stanici a starý prehľad bez počítadla (zaznam-v66) pokračujú 3D hádankou od najľahšej.
+  - Oprava robota po kontrole: `game.tap` a `tapElement` prebehnú pri stojacich herných hodinách (`tests/robot/still.mjs`); pod záťažou sa ťuk menil na dlhé podržanie a 3D letisko ho neuznalo (`cesta3d-navrat`). Hra sa nezmenila.
   - NEOTESTOVANÉ: tablet (dotyk, plynulosť, čitateľnosť šípok, či je hádanka syna primerane ťažká), hlas st_apron_turn uchom, aktualizácia zo starej cache v66 na zverejnenej adrese.
