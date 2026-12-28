@@ -163,3 +163,15 @@ export async function rozrobeneBez3d(game, ctx) {
   const st = await airportState(game);
   ctx.check(st.id === 'bags' && (await look(game)).tickets === 4, `ten istý cieľ na mape pokračuje stanicou ${st.id}`);
 }
+
+// Domov a strata grafiky, keď sa už zaťahuje opona (scéna s 3D svetom): ide sa domov, žiadny iný odchod sa nezačne.
+export async function lostGoingHome(game, { check }, what) {
+  await game.run((R) => {
+    const s = R.scene(), close = s.closeCurtain;
+    s.closeCurtain = (...a) => { close.apply(s, a); s.world.renderer.getContext().getExtension('WEBGL_lose_context').loseContext(); };
+  });
+  await game.tap(70, 70);
+  await waitScene(game, 'Map');
+  await game.pause(1500);
+  check(await game.run((R) => R.scene().sys.settings.key === 'Map' && document.getElementById('hall').style.display !== 'block'), `${what}: domov so stratou grafiky počas opony vedie domov`);
+}

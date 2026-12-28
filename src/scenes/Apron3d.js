@@ -34,6 +34,7 @@ export default class Apron3d extends Phaser.Scene {
     this.args = args;
     this.before = handoff?.view || null;   // kulisy nástupu (schody, brána), patria už tejto scéne
     this.live = this.gone = this.rotated = false;
+    this.leaving = this.next = null;
     this.world = this.view = this.board = this.help = this.fit = this.blend = this.turnTo = this.pending = null;
     this.phase = null;
     this.spin = this.clock = this.last = this.mistakes = 0;
@@ -44,7 +45,7 @@ export default class Apron3d extends Phaser.Scene {
     const { world, overlay } = port3d.get();
     this.overlay = overlay;
     const visit = this.visit = {};
-    if (!handoff) overlay.curtain(1, this.curtainColor());   // z nástupu sa prechádza bez opony
+    if (!handoff) overlay.curtain(1, fx.curtainColor());   // z nástupu sa prechádza bez opony
     overlay.forGlobe(true);
     overlay.icon.hide();
     overlay.show();
@@ -54,7 +55,7 @@ export default class Apron3d extends Phaser.Scene {
     const emitter = new Phaser.Events.EventEmitter();
     this.touch = createInput({ input: emitter, events: this.events, time: this.time });
     const layer = hallLayer(data.get('icons'), hall.config()?.hall.smile || 54);   // vrstva je spoločná s halou
-    layer.show({ emitter, onHome: () => fx.go(this, port3d.homeScene()) });
+    layer.show({ emitter, onHome: () => fx.leave(this, () => port3d.homeScene()) });
     const buttons = createButtons(layer.root, { turn: () => this.turn(), lamp: () => this.help?.lamp() });
 
     audio.init(data.get('voice'));
@@ -113,6 +114,7 @@ export default class Apron3d extends Phaser.Scene {
     if (this.gone) return;
     this.gone = true;
     this.live = false;
+    if (fx.resume(this)) return;
     this.fallback();
   }
 
@@ -135,7 +137,7 @@ export default class Apron3d extends Phaser.Scene {
     world.last = 0;
     this.live = true;
     world.frame(this.time.now);
-    if (!handoff) this.openCurtain();
+    if (!handoff) fx.openCurtain(this);
     this.help.start(plan.solved);
   }
 
@@ -244,7 +246,8 @@ export default class Apron3d extends Phaser.Scene {
     const args = this.mistakes === 0 && typeof smiles === 'number' ? { ...this.args, smiles: smiles + 1 } : this.args;
     const { x, z } = this.cfg.place;
     for (const dx of [-7, 0, 7]) this.world.fx.confetti(this.world.hero.pos.clone().set(x + dx, 3, z), 50);
-    this.time.delayedCall(this.cfg.doneMs, () => fx.go(this, 'Takeoff', args));
+    this.next = { where: () => 'Takeoff', args };   // vyriešené: ani strata grafiky počas konfiet sa nevracia k 2D hádanke
+    this.time.delayedCall(this.cfg.doneMs, () => fx.leave(this, this.next.where, args));
   }
 
   update(t) {
@@ -282,18 +285,6 @@ export default class Apron3d extends Phaser.Scene {
     return robotProject(this, point);
   }
 
-  curtainColor() {
-    return fx.fxCfg().transition?.color || [0, 0, 0];
-  }
-
-  openCurtain() {
-    const t = fx.fxCfg().transition;
-    if (!t) { this.overlay.curtain(0, [0, 0, 0]); return; }
-    this.tweens.addCounter({ from: 1, to: 0, duration: t.ms, onUpdate: (tw) => this.overlay.curtain(tw.getValue(), t.color) });
-  }
-
   // Volá fx.go pri odchode: opona cez 3D (kamera Phasera ho nezakryje).
-  closeCurtain(ms, color, done) {
-    this.tweens.addCounter({ from: 0, to: 1, duration: ms, onUpdate: (tw) => this.overlay.curtain(tw.getValue(), color), onComplete: done });
-  }
+  closeCurtain(ms, color, done) { fx.closeCurtain(this, ms, color, done); }
 }

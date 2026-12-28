@@ -89,8 +89,8 @@ export class Hero {
   update(dt) {
     const k = this.cur; const t = this.w.time;
     if (this.state === 'fly') this.travel(dt, k);
-    // Vrtuľa: na stojisku stojí, inak sa točí
-    const spin = this.state === 'fly' ? 1 : 0; this.rpm = damp(this.rpm || 0, spin, 1.6, dt);
+    // Vrtuľa: na stojisku stojí, inak sa točí; 3D vzlet (scenes/Takeoff3d.js) určuje otáčky sám cez engine
+    const spin = this.engine ?? (this.state === 'fly' ? 1 : 0); this.rpm = damp(this.rpm || 0, spin, 1.6, dt);
     k.props.forEach(({ m, d }) => { m.rotation.z += this.rpm * 26 * dt; d.material.opacity = 0.22 * this.rpm; d.visible = this.rpm > 0.05; });
     const g = k.g; const idle = this.state === 'stand' && !this.calm ? Math.max(0, Math.sin(t * 0.9)) ** 24 * 0.5 : 0; // občas poskočí: „ťukni na mňa"
     this.wave = Math.max(0, this.wave - dt * 0.7);

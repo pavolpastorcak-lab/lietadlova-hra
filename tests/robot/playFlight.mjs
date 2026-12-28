@@ -6,6 +6,7 @@
 
 export const leverHandle = (game) => game.run((R) => {
   const lever = R.scene().lever;
+  if (!lever?.root) return null;
   const h = lever.root.list.find((o) => o.type === 'Container');
   return h ? { x: h.x, y: h.y, value: lever.value } : null;
 });
@@ -43,6 +44,13 @@ export const FLIGHT_PLAYERS = {
     if (v) await game.tap(v.x, v.y);
     await game.pause(300);
     return 'hádanka: všetky vozidlá preč';
+  },
+
+  async Takeoff3d(game) {
+    const st = await game.run((R) => { const s = R.scene(); return s.sys.settings.key === 'Takeoff3d' ? s.robotState() : null; });
+    if (st?.live && !st.cloud && st.phase === 'roll' && st.throttle < 1) await game.drag(st.lever.x, st.lever.y, st.lever.x, st.lever.top - 40);
+    await game.pause(300);
+    return `vzlet 3D: po plnom plyne vzlietne a zakryje ho oblak (fáza ${st?.phase}, páka ${st?.throttle})`;
   },
 
   async Takeoff(game) {

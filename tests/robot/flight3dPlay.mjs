@@ -5,8 +5,9 @@ import { flightMistake } from './chaosFlight.mjs';
 import { inFlight, startFlight } from './flight3dLook.mjs';
 import { atPort, goHome, tapIcon } from './pending.mjs';
 import { FLIGHT_PLAYERS } from './playFlight.mjs';
+import { checkFlash, watchTakeoff } from './takeoff3dLook.mjs';
 
-const NEXT = { Takeoff: ['Flight3d'] };
+const NEXT = { Apron3d: ['Takeoff3d'], Takeoff: ['Takeoff3d', 'Flight3d'], Takeoff3d: ['Flight3d'] };   // od L2 aj vzlet v 3D
 export const brokenFlight = { rewrite: (name, body) => (name === '/data/port/flight.json' ? Buffer.from('{"camera":{"dist":120}}') : body) };
 
 // Najväčšia odchýlka obrazu lietadla a vecí pri ňom od pravidiel (herné px), zmeraná skutočnou kamerou.
@@ -41,8 +42,10 @@ export async function let3dLet(game, ctx) {
   const before = await readSave(game);
   await tapIcon(game);
   await waitScene(game, 'Apron3d');
+  await watchTakeoff(game);
   await drive(game, ctx, { to: 'Flight3d', next: NEXT });
   await inFlight(game);
+  await checkFlash(game, ctx);
   await game.pause(500);
   const start = await gpu(game);
   await flightMistake(game, ctx, 'Flight3d');

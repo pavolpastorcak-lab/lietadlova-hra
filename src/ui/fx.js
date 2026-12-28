@@ -107,6 +107,36 @@ export function go(scene, key, args, opts = {}) {
   scene.cameras.main.fadeOut(cfg.ms, r, g, b);
 }
 
+// ---- odchod zo scény nad 3D letiskom (opona je HTML, kamera Phasera ju nezakryje; scéna má this.overlay) ----
+// Scéna si v create vynuluje leaving, next a gone. closeCurtain scény volá closeCurtain nižšie.
+
+/** Odchod cez go. Pamätá sa, aby ho strata grafiky počas opony nezahodila. where = () => kľúč scény. Platí prvý odchod. */
+export function leave(scene, where, args) {
+  if (scene.leaving) return;
+  scene.leaving = { where, args };
+  go(scene, where(), args);
+}
+
+/** V bail scény: rozbehnutý (leaving) alebo už rozhodnutý (next) odchod dokončí hneď a vráti true. */
+export function resume(scene) {
+  const l = scene.leaving || scene.next;
+  if (l) scene.scene.start(l.where(), l.args);
+  return !!l;
+}
+
+export const curtainColor = () => fxCfg().transition?.color || [0, 0, 0];
+
+export function openCurtain(scene) {
+  const t = fxCfg().transition;
+  if (!t) { scene.overlay.curtain(0, [0, 0, 0]); return; }
+  scene.tweens.addCounter({ from: 1, to: 0, duration: t.ms, onUpdate: (tw) => scene.overlay.curtain(tw.getValue(), t.color) });
+}
+
+/** Cieľ sa štartuje najviac raz (bail ho mohol predbehnúť). */
+export function closeCurtain(scene, ms, color, done, from = 0) {
+  scene.tweens.addCounter({ from, to: 1, duration: ms, onUpdate: (tw) => scene.overlay.curtain(tw.getValue(), color), onComplete: () => { if (!scene.gone) { scene.gone = true; done(); } } });
+}
+
 // Krátke stlačenie (mierka z aktuálnej mierky objektu). Nie na objekt, ktorý už má vlastný pulz.
 export function press(scene, obj, cfg = fxCfg().press) {
   if (!cfg || !obj || !obj.scene || obj.__pressing) return;

@@ -4,7 +4,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { drive, checkFlight, waitScene, until } from './drive.mjs';
-import { atPort, goHome, record, tapIcon, tapTerminal } from './pending.mjs';
+import { atPort, goHome, lostGoingHome, record, tapIcon, tapTerminal } from './pending.mjs';
 import { PLAYERS, hallState } from './play.mjs';
 import { save5 } from './saves.mjs';
 
@@ -285,4 +285,5 @@ export async function halaStrata(game, ctx) {
   await game.drag(st.bags[1].x, st.bags[1].y, st.belt.x, st.belt.y);
   await game.pause(1400);
   check((await inHall(game)).smiles === 1, 'po obnovení sa dá hrať ďalej');
+  await lostGoingHome(game, ctx, 'hala');
 }

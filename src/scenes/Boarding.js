@@ -26,6 +26,7 @@ export default class Boarding extends Phaser.Scene {
 
   create(args) {
     this.live = this.gone = this.handed = false;
+    this.leaving = this.next = null;
     this.view = this.rec = this.world = this.plan = null;
     if (trip.due()) { this.scene.start('Payout', {}); return; }   // najprv vyplatiť odlietaný úsek
     const { from, to, route } = args || {};
@@ -46,7 +47,7 @@ export default class Boarding extends Phaser.Scene {
     this.overlay = overlay;
     const visit = this.visit = {};
     // Opona skôr ako plátno: letisko sa nesmie mihnúť skôr, než stojí záber.
-    overlay.curtain(1, this.curtainColor());
+    overlay.curtain(1, fx.curtainColor());
     overlay.forGlobe(true);
     overlay.icon.hide();
     overlay.show();
@@ -56,7 +57,7 @@ export default class Boarding extends Phaser.Scene {
     const emitter = new Phaser.Events.EventEmitter();
     this.touch = createInput({ input: emitter, events: this.events, time: this.time });
     const layer = hallLayer(data.get('icons'), all.hall.smile);
-    layer.show({ emitter, onHome: () => fx.go(this, port3d.homeScene()) });
+    layer.show({ emitter, onHome: () => fx.leave(this, () => port3d.homeScene()) });
 
     const voices = ['boarding', 'gate'].map((id) => this.stations.find((s) => s.id === id).voice);
     audio.init(data.get('voice'));
@@ -99,6 +100,7 @@ export default class Boarding extends Phaser.Scene {
     if (this.gone) return;
     this.gone = true;
     this.live = false;
+    if (fx.resume(this)) return;
     this.scene.start('Airport', { ...this.trail, carry: this.rec });
   }
 
@@ -128,7 +130,7 @@ export default class Boarding extends Phaser.Scene {
     bindTouch(this);
     this.live = true;
     world.frame(this.time.now);
-    this.openCurtain();
+    fx.openCurtain(this);
     this.say();
   }
 
@@ -186,7 +188,7 @@ export default class Boarding extends Phaser.Scene {
         this.done('gate');
         this.phase = 'done';
         const [scene, args] = departure({ ...this.trail, passengers: this.rec.capacity, smiles: this.smiles });
-        if (scene !== 'Apron3d') { fx.go(this, scene, args); return; }
+        if (scene !== 'Apron3d') { fx.leave(this, () => scene, args); return; }
         // Uvoľňovanie v 3D hrá na tom istom letisku: bez opony, kamera z tohto záberu plynule prejde. Schody, brána
         // a vlajka ostanú stáť (nič nezmizne na očiach), uprace ich až hádanka pri odchode.
         this.handed = true;   // kulisy tejto scéne ostávajú len na kreslenie, neupratuje ich
@@ -258,18 +260,6 @@ export default class Boarding extends Phaser.Scene {
     };
   }
 
-  curtainColor() {
-    return fx.fxCfg().transition?.color || [0, 0, 0];
-  }
-
-  openCurtain() {
-    const t = fx.fxCfg().transition;
-    if (!t) { this.overlay.curtain(0, [0, 0, 0]); return; }
-    this.tweens.addCounter({ from: 1, to: 0, duration: t.ms, onUpdate: (tw) => this.overlay.curtain(tw.getValue(), t.color) });
-  }
-
   // Volá fx.go pri odchode: opona cez 3D (kamera Phasera ho nezakryje).
-  closeCurtain(ms, color, done) {
-    this.tweens.addCounter({ from: 0, to: 1, duration: ms, onUpdate: (tw) => this.overlay.curtain(tw.getValue(), color), onComplete: done });
-  }
+  closeCurtain(ms, color, done) { fx.closeCurtain(this, ms, color, done); }
 }

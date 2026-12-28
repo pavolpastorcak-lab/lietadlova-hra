@@ -34,7 +34,7 @@ export default class Hall extends Phaser.Scene {
 
   create(args) {
     this.live = this.walking = this.gone = this.beltRuns = false;
-    this.view = this.rec = null;
+    this.view = this.rec = this.leaving = this.next = null;
     if (trip.due()) { this.scene.start('Payout', {}); return; }   // najprv vyplatiť odlietaný úsek
     const { from, to, route } = args || {};
     this.trail = { from, to, ...(route && { route }) };
@@ -57,7 +57,7 @@ export default class Hall extends Phaser.Scene {
     this.overlay = overlay;
     const visit = this.visit = {};
     // Opona skôr ako plátno: letisko sa nesmie ani mihnúť.
-    overlay.curtain(1, this.curtainColor());
+    overlay.curtain(1, fx.curtainColor());
     overlay.forGlobe(true);
     overlay.show();
     this.game.canvas.style.visibility = 'hidden';
@@ -66,7 +66,7 @@ export default class Hall extends Phaser.Scene {
     const emitter = new Phaser.Events.EventEmitter();
     this.touch = createInput({ input: emitter, events: this.events, time: this.time });
     const layer = this.layer = hallLayer(data.get('icons'), cfg.hall.smile);
-    layer.show({ emitter, onHome: () => fx.go(this, port3d.homeScene()) });
+    layer.show({ emitter, onHome: () => fx.leave(this, () => port3d.homeScene()) });
 
     const voices = hall.STATIONS.map((id) => stations.find((s) => s.id === id).voice);
     audio.init(data.get('voice'));
@@ -105,6 +105,7 @@ export default class Hall extends Phaser.Scene {
     if (this.gone) return;
     this.gone = true;
     this.live = false;
+    if (fx.resume(this)) return;
     this.scene.start('Airport', { ...this.trail, carry: this.rec });
   }
 
@@ -119,7 +120,7 @@ export default class Hall extends Phaser.Scene {
     this.clock = this.last = 0;
     this.live = true;
     this.draw();
-    this.openCurtain();
+    fx.openCurtain(this);
     this.play();
   }
 
@@ -160,7 +161,11 @@ export default class Hall extends Phaser.Scene {
     pending.write(this.rec);
     if (this.station === 'security') stats.addCheck(Date.now());   // náročnosť rastie s dokončenými kontrolami
     const next = data.get('airport').stations[this.rec.done.length];
-    if (hall.sceneFor(this.rec.done.length) !== 'Hall') { fx.go(this, ...station({ ...this.trail, carry: this.rec }, this.rec.done.length)); return; }
+    if (hall.sceneFor(this.rec.done.length) !== 'Hall') {
+      const [key, args] = station({ ...this.trail, carry: this.rec }, this.rec.done.length);
+      fx.leave(this, () => key, args);
+      return;
+    }
     const from = this.station, ms = this.cfg.hall.timing.walkMs;
     this.station = next.id;
     this.walking = { from, t: 0 };
@@ -234,18 +239,6 @@ export default class Hall extends Phaser.Scene {
     };
   }
 
-  curtainColor() {
-    return fx.fxCfg().transition?.color || [0, 0, 0];
-  }
-
-  openCurtain() {
-    const t = fx.fxCfg().transition;
-    if (!t) { this.overlay.curtain(0, [0, 0, 0]); return; }
-    this.tweens.addCounter({ from: 1, to: 0, duration: t.ms, onUpdate: (tw) => this.overlay.curtain(tw.getValue(), t.color) });
-  }
-
   // Volá fx.go pri odchode: opona cez 3D (kamera Phasera ho nezakryje).
-  closeCurtain(ms, color, done) {
-    this.tweens.addCounter({ from: 0, to: 1, duration: ms, onUpdate: (tw) => this.overlay.curtain(tw.getValue(), color), onComplete: done });
-  }
+  closeCurtain(ms, color, done) { fx.closeCurtain(this, ms, color, done); }
 }

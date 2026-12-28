@@ -1,6 +1,7 @@
 // Zoznam scenárov. weight = približný čas (s), dlhšie sa púšťajú prvé. save null = úplne nová hra.
 // season: ?season= (predvolene none, aby výsledok nezávisel od dátumu), sw: nechať service worker,
 // store: ďalšie kľúče localStorage pred štartom hry, server: nastavenia vlastného servera (server.mjs).
+// manual: true = v celom behu nejde, len cez --only= (alebo ROBOT_SHOTS=1): zábery na pozeranie.
 // short: true = skrátené lety (preskočí sa prvých 90 % trasy, playFlight.mjs). Bez príznaku sa letí celé:
 // londyn, nova-hra, zahranicie-domov, cesta-1, offline, aktualizacia, hala-plna, ikony a 1. úsek cesta-2 musia ostať celé.
 import * as trips from './trips.mjs';
@@ -35,6 +36,8 @@ import { nastupLet, nastupPlny, nastupPoruchy, zaznamV66 } from './boarding.mjs'
 import * as cesta from './apron3d.mjs';
 import * as cestaHra from './apron3dPlay.mjs';
 import { let3dVzhlad } from './flight3dLook.mjs';
+import * as vzlet3d from './takeoff3d.mjs';
+import { vzlet3dVzhlad } from './takeoff3dLook.mjs';
 import * as let3d from './flight3dPlay.mjs';
 
 const home = save5();
@@ -63,7 +66,11 @@ export const SCENARIOS = [
   { name: 'let3d-let', weight: 50, save: home, store: cesta.apronStore(), query: { let3d: '1' }, run: let3d.let3dLet },
   { name: 'let3d-domov', weight: 35, save: home, query: { let3d: '1' }, run: let3d.let3dDomov },
   { name: 'let3d-strata', weight: 30, save: home, query: { let3d: '1' }, run: let3d.let3dStrata },
-  { name: 'let3d-pokazeny', short: true, weight: 15, save: home, query: { let3d: '1' }, server: let3d.brokenFlight, run: let3d.let3dPokazeny },
+  { name: 'let3d-pokazeny', short: true, weight: 20, save: home, query: { let3d: '1' }, server: let3d.brokenFlight, run: async (g, c) => { await let3d.let3dPokazeny(g, c); await vzlet3d.vzlet3dPokazeny(g, c); } },
+  { name: 'vzlet3d', short: true, weight: 40, save: home, query: { let3d: '1' }, run: vzlet3d.vzlet3d },
+  { name: 'vzlet3d-plyn', short: true, weight: 45, save: home, query: { let3d: '1' }, run: vzlet3d.vzlet3dPlyn },
+  { name: 'vzlet3d-strata', short: true, weight: 55, save: home, query: { let3d: '1' }, run: vzlet3d.vzlet3dStrata },
+  { name: 'vzlet3d-vzhlad', manual: true, weight: 40, save: home, query: { let3d: '1' }, run: vzlet3dVzhlad },
   { name: 'let3d-vzhlad', weight: 40, save: home, query: { let3d: '1' }, run: let3dVzhlad },
   { name: 'nastup-let', weight: 45, save: home, store: pendingStore(), run: nastupLet },
   { name: 'nastup-poruchy', weight: 40, save: home, store: pendingStore(), run: nastupPoruchy },

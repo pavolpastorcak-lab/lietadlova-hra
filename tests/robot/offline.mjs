@@ -58,15 +58,15 @@ export async function offline(game, ctx) {
 
   const played = await game.run((R) => R.played);
 
-  // Let v 3D (L1): bez ?let3d=1 sa z neho nenačíta nič, len rozhodovač systems/flight3d.js; s parametrom ide aj bez siete.
-  const parts = () => game.responses.filter((r) => /three\/flight\/|Flight3d\.js|ui\/flight\/|port\/flight\.json/.test(r.url)).length;
+  // Let a vzlet v 3D (L1, L2): bez ?let3d=1 sa z neho nenačíta nič, len rozhodovač systems/flight3d.js; s parametrom ide aj bez siete.
+  const parts = () => game.responses.filter((r) => /three\/flight\/|Flight3d\.js|ui\/flight\/|port\/flight\.json|Takeoff3d\.js|three\/takeoff\/|ui\/throttle\.js|ui\/cloudWipe\.js|port\/takeoff\.json/.test(r.url)).length;
   ctx.check(parts() === 0 && await game.run((R) => !R.game.scene.getScene('Flight3d')), `bez ?let3d=1: ${parts()} súborov 3D letu, scéna neexistuje`);
   await game.goto({ let3d: '1' });
   await waitScene(game, 'Port');
   await startFlight(game, { from: 'lon', to: 'bts' });
   await game.pause(500);
   await inFlight(game);
-  ctx.check(parts() === 14, `offline s ?let3d=1 letí 3D let, ${parts()} súborov z cache`);
+  ctx.check(parts() === 20, `offline s ?let3d=1 letí 3D let, ${parts()} súborov z cache`);
 
   const direct = game.responses.filter((r) => !r.sw && !/^(blob|data):/.test(r.url) && !r.url.includes(PROBE));
   ctx.check(game.responses.length > 100 && !direct.length,

@@ -126,7 +126,7 @@ async function main() {
   // Pravidelné „žijem": strážca podľa neho rozlíši zaseknuté scenáre od zaseknutého procesu.
   setInterval(() => note('alive'), ALIVE_MS).unref();
 
-  const list = SCENARIOS.filter((s) => !opt.only || opt.only.includes(s.name)).sort((a, b) => b.weight - a.weight);
+  const list = SCENARIOS.filter((s) => (opt.only ? opt.only.includes(s.name) : !s.manual || process.env.ROBOT_SHOTS)).sort((a, b) => b.weight - a.weight);
   const jobs = Math.min(opt.jobs, list.length);
   console.log(`Robot: ${list.length} scenárov, naraz ${jobs}, rýchlosť ${opt.speed}×, seed ${opt.seed}${opt.url ? `, ${opt.url}` : ''}`);
   note('run', { seed: opt.seed, jobs, speed: opt.speed, names: list.map((s) => s.name) });

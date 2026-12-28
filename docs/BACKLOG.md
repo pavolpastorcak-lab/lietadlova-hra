@@ -1503,7 +1503,7 @@ Idú po jednej: **T1a → T1b → T2a → T2b → T2c → T0b**. Od T1b platí p
 
 **Nerobiť:** 3D vzlet a pristátie (L2, L3), let s kamerou zozadu ako hru, nové prekážky, body, hlasy a zvuky, zverejnenie a push.
 
-## [ ] L2: Vzlet v 3D (balík 3)
+## [x] L2: Vzlet v 3D (balík 3) (hotovo, v72, len s ?let3d=1)
 **Cieľ:** Syn vzlietne z dráhy skutočného 3D letiska, na ktorom práve stojí. Potiahne novú páku plynu hore, motory zosilnejú, lietadlo sa rozbehne, odlepí a stúpa do oblaku. Z oblaku vyletí rovno do 3D letu (L1). Rozhodnutia Paľa: `docs/PLAN-3D.md`, „Nový balík 3". Vzhľad ako letisko a let, všetko kódom, žiadne obrázky. **Najprv plán architektovi, potom kód.**
 
 **Zapnutie:** len za `?let3d=1`, tou istou podmienkou ako let (`systems/flight3d.js`). Bez parametra je hra úplne rovnaká ako vo v71 a nenačíta sa žiadny nový modul okrem rozhodovača. Zapína sa až v L3.

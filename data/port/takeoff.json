@@ -1,0 +1,20 @@
+{
+  "run": { "x0": -63, "vmax": 52, "tau": 0.3, "creep": 2.5, "creepTo": -54, "xLimit": 10, "brake": 1.2, "dist": 28, "vLift": 48, "rotateSec": 0.35, "noseUp": 0.18, "shake": 0.1, "roll": 0.008 },
+  "climb": { "sec": 1.6, "height": 58, "pitch": 0.3, "cloudAt": 1.25, "gearAt": 0.35, "gearSec": 0.7 },
+  "camera": {
+    "up": 3, "toLiftSec": 0.7,
+    "start": { "yaw": -0.95, "pitch": 0.42, "len": 280, "x": 500, "y": 500, "ahead": 8 },
+    "liftoff": { "yaw": -0.65, "pitch": 0.42, "len": 290, "x": 480, "y": 480, "ahead": 4 },
+    "end": { "yaw": 0, "pitch": 0.17, "len": 300, "x": 420, "y": 420, "ahead": 0 }
+  },
+  "cloud": {
+    "closeSec": 0.35, "openSec": 0.45, "puffs": 14, "maxSec": 8,
+    "clear": "#f2f7ff", "dusk": "#f4cdb0", "rain": "#aeb6c6", "snow": "#d9e0ea", "night": "#5c69a0", "light": "#ffffff"
+  },
+  "handoff": { "yaw": 14, "dist": 0.8, "ms": 700 },
+  "lever": {
+    "x": 1160, "top": 230, "bottom": 620, "hit": 180,
+    "base": "#2b3a55", "baseEdge": "#e8eef8", "slot": "#111a2b", "stalk": "#c9d3e0", "stalkEdge": "#5f6c82",
+    "knob": "#ff7a1a", "knobDark": "#c2500a", "knobLight": "#ffd2a8", "goal": "#3fbf5a", "goalEdge": "#ffffff", "tick": "#8fa0bd", "shine": "#ffffff"
+  }
+}

@@ -3,7 +3,7 @@
 import { drive, waitScene } from './drive.mjs';
 import { cost } from './hall.mjs';
 import { LIMIT } from './places.mjs';
-import { atPort, goHome, pendingStore, tapIcon } from './pending.mjs';
+import { atPort, goHome, lostGoingHome, pendingStore, tapIcon } from './pending.mjs';
 import { bigSave } from './hall.mjs';
 import { save5 } from './saves.mjs';
 import { boardingState } from './play.mjs';
@@ -213,6 +213,8 @@ export async function cesta3dNavrat(game, ctx) {
   await game.run((R) => { R.scene().world.renderer.getContext().getExtension('WEBGL_lose_context').loseContext(); });
   await waitScene(game, 'Apron');
   check((await game.run((R) => R.scene().sys.settings.data)).args.smiles === 2, 'strata grafiky: 2D hádanka s tými istými úsmevmi');
+  await enter(game, { roads: 12 });
+  await lostGoingHome(game, ctx, 'hádanka');
 }
 
 export const brokenApron = { rewrite: (name, body) => (name === '/data/port/apron.json' ? Buffer.from('{"tiers":[]}') : body) };

@@ -6,6 +6,7 @@ import { addHome } from '../ui/home.js';
 import * as fx from '../ui/fx.js';
 import { addPlane } from '../systems/sprites.js';
 import { makeLever } from './takeoff/lever.js';
+import { engineRate, liftsOff, takeoffSpeed } from './takeoff/rules.js';
 import * as daytime from '../ui/daytime.js';
 import { addSnowStrip } from '../ui/snow.js';
 import { createWeatherFx } from '../ui/weatherFx.js';
@@ -13,6 +14,7 @@ import * as weather from '../systems/weather.js';
 import * as pending from '../systems/pending.js';
 import * as trip from '../systems/trip.js';
 import * as flight3d from '../systems/flight3d.js';
+import * as port3d from '../systems/port3d.js';
 
 const RUNWAY_Y = 660;          // horný okraj dráhy
 const START_X = 200, END_X = 300, END_Y = 400;   // END_* = štart lietadla vo Flight
@@ -23,9 +25,17 @@ const MARK_GAP = 220, MARK_SPEED = 1100;         // čiary na dráhe (px/s pri p
 export default class Takeoff extends Phaser.Scene {
   constructor() { super('Takeoff'); }
 
-  create(args) {
-    this.args = trip.depart(args || {});   // cesta so zastávkami sa zapíše skôr, než zmizne odbavenie
-    pending.clear();                       // odlieta sa: rozrobené odbavenie už nie je
+  create(init) {
+    const { only2d, ...args } = init || {};
+    delete init?.only2d;   // platí len pre tento vzlet, nie pre ďalšie úseky cesty
+    this.wx = this.lever = null;
+    if (!only2d && flight3d.takeoffReady()) {   // 3D vzlet; only2d = vypadol, cesta je už zapísaná
+      port3d.get().overlay.curtain(1, fx.curtainColor());   // medzi dvoma scénami sa nesmie mihnúť prázdne plátno
+      this.scene.start('Takeoff3d', args);
+      return;
+    }
+    this.args = only2d ? args : trip.depart(args);   // cesta so zastávkami sa zapíše skôr, než zmizne odbavenie
+    if (!only2d) pending.clear();                    // odlieta sa: rozrobené odbavenie už nie je
     this.cfg = data.get('airport').takeoff;
     this.speed = 0;
     this.throttle = 0;
@@ -80,11 +90,11 @@ export default class Takeoff extends Phaser.Scene {
   }
 
   update(time, delta) {
+    if (!this.wx) return;   // presmerované na 3D vzlet: táto scéna už nič nemá
     const dt = delta / 1000;
     this.wx.update(dt);
-    // Rýchlosť plynulo dobieha polohu páky (0..1), nikdy neklesá rýchlo = žiadny trest.
-    this.speed += (this.throttle - this.speed) * (1 - Math.exp(-dt / this.cfg.accelTauSec));
-    this.engine.setRate(0.7 + this.speed * 0.9);
+    this.speed = takeoffSpeed(this.speed, this.throttle, dt, this.cfg);
+    this.engine.setRate(engineRate(this.speed));
 
     this.marks.forEach((m) => {
       m.x -= this.speed * MARK_SPEED * dt;
@@ -94,7 +104,7 @@ export default class Takeoff extends Phaser.Scene {
     if (this.state !== 'roll') return;
     this.plane.x = START_X + (END_X - START_X) * this.speed;
     this.plane.y = this.groundY + Math.sin(time / 40) * this.speed * 1.2;   // jemné drncanie
-    if (this.throttle >= this.cfg.fullAt && this.speed >= this.cfg.rotateSpeed) this.liftOff();
+    if (liftsOff(this.throttle, this.speed, this.cfg)) this.liftOff();
   }
 
   liftOff() {

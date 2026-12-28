@@ -6,7 +6,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { drive, waitScene } from './drive.mjs';
 import { boardingState } from './play.mjs';
-import { HALL_DONE, KEY, atPort, goHome, record, tapIcon } from './pending.mjs';
+import { HALL_DONE, KEY, atPort, goHome, lostGoingHome, record, tapIcon } from './pending.mjs';
 import { cost, inHall } from './hall.mjs';
 import { LIMIT } from './places.mjs';
 
@@ -207,4 +207,9 @@ export async function nastupPoruchy(game, ctx) {
   await open(game, st.gate);
   await drive(game, ctx, { to: 'Takeoff' });
   check(departed(ctx).smiles === 2, 'vzlet s rovnakými úsmevmi');
+  await game.goto();
+  await atPort(game);
+  await game.run((R) => { R.scene().scene.start('Boarding', { from: R.mods.save.get().location, to: 'lon', passengers: 4, smiles: 2 }); });
+  await inBoarding(game, 'stairs');
+  await lostGoingHome(game, ctx, 'nástup');
 }

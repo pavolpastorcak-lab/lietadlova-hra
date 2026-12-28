@@ -1,12 +1,15 @@
-// Let v 3D (L1): dáta a jediné rozhodnutie, či sa letí v 3D (vzor systems/clear.js). Zatiaľ len za ?let3d=1; pre všetkých sa
-// zapne v L3 spolu so vzletom a pristátím, zmazaním podmienky v `wanted`. Bez 3D, po chybe alebo s pokazenými dátami letí starý let.
+// Let v 3D (L1) a vzlet v 3D (L2): dáta a jediné rozhodnutie, či sa vzlieta a letí v 3D (vzor systems/clear.js). Zatiaľ len
+// za ?let3d=1; pre všetkých sa zapne v L3 zmazaním podmienky v `wanted`. Bez 3D, po chybe alebo s pokazenými dátami ide starý
+// vzlet a let. Pokazený vzlet let nevypne.
 import * as port3d from './port3d.js';
 
 const wanted = () => new URLSearchParams(location.search).get('let3d') === '1';
-let cfg = null, registered = false;
+let cfg = null, registered = false, up = null, upRegistered = false;
 
 export function queueLoad(scene) {
-  if (wanted()) scene.load.text('flight3d', './data/port/flight.json');   // ako text: pokazený súbor nezhodí hru
+  if (!wanted()) return;
+  scene.load.text('flight3d', './data/port/flight.json');   // ako text: pokazený súbor nezhodí hru
+  scene.load.text('takeoff3d', './data/port/takeoff.json');
 }
 
 // Tvar dát: číslo = číslo, pole = toľko čísel, text = farba. Chýbajúca hodnota by inak spravila prázdny obraz bez chyby.
@@ -35,6 +38,18 @@ const SHAPE = {
   },
 };
 
+const SHOT = { yaw: N, pitch: N, len: N, x: N, y: N, ahead: N };
+const TAKEOFF = {
+  run: { x0: N, vmax: N, tau: N, creep: N, creepTo: N, xLimit: N, brake: N, dist: N, vLift: N, rotateSec: N, noseUp: N, shake: N, roll: N },
+  climb: { sec: N, height: N, pitch: N, cloudAt: N, gearAt: N, gearSec: N },
+  camera: { up: N, toLiftSec: N, start: SHOT, liftoff: SHOT, end: SHOT },
+  cloud: { closeSec: N, openSec: N, puffs: N, maxSec: N, clear: C, dusk: C, rain: C, snow: C, night: C, light: C },
+  handoff: { yaw: N, dist: N, ms: N },
+  lever: { x: N, top: N, bottom: N, hit: N, base: C, baseEdge: C, slot: C, stalk: C, stalkEdge: C, knob: C, knobDark: C, knobLight: C, goal: C, goalEdge: C, tick: C, shine: C },
+};
+
+export const checkTakeoff = (data) => check(data, TAKEOFF, 'takeoff');
+
 /** Vyhodí chybu s menom prvej zlej hodnoty. */
 export function check(data, shape = SHAPE, path = 'flight') {
   for (const [k, want] of Object.entries(shape)) {
@@ -53,6 +68,13 @@ export function collect(scene) {
   } catch (error) {
     fail(error);
   }
+  try {
+    const all = JSON.parse(scene.cache.text.get('takeoff3d'));
+    checkTakeoff(all);
+    up = all;
+  } catch (error) {
+    failTakeoff(error);
+  }
 }
 
 export function fail(error) {
@@ -60,7 +82,12 @@ export function fail(error) {
   cfg = null;
 }
 
-/** Po načítaní 3D letiska: scéna (potrebuje Three, preto až za behu). */
+export function failTakeoff(error) {
+  console.error('[vzlet] vypínam 3D vzlet, vzlieta sa v 2D', error);
+  up = null;
+}
+
+/** Po načítaní 3D letiska: scény (potrebujú Three, preto až za behu). */
 export async function load(scene) {
   if (!cfg || !port3d.ready() || registered) return;
   try {
@@ -69,6 +96,15 @@ export async function load(scene) {
     registered = true;
   } catch (error) {
     fail(error);
+    return;
+  }
+  if (!up || upRegistered) return;
+  try {
+    const { default: Takeoff3d } = await import('../scenes/Takeoff3d.js');
+    scene.scene.add('Takeoff3d', Takeoff3d);
+    upRegistered = true;
+  } catch (error) {
+    failTakeoff(error);
   }
 }
 
@@ -76,3 +112,7 @@ export const config = () => cfg;
 export const ready = () => registered && !!cfg && port3d.ready();
 /** Scéna letu po vzlete. */
 export const sceneKey = () => (ready() ? 'Flight3d' : 'Flight');
+
+export const takeoffConfig = () => up;
+/** Vzlietne sa v 3D (do 3D letu), inak starým vzletom. */
+export const takeoffReady = () => upRegistered && !!up && ready();

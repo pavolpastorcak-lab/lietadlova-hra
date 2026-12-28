@@ -1,8 +1,8 @@
 // Let v 3D (L1): hrá sa presne ako starý let (scenes/Flight.js), pravidlá sú tie isté (flight/rules.js), mení sa len obraz.
 // Kreslí vykresľovač letiska na jeho plátne, dotyk a domov má vrstva haly, ukazovatele ui/flight/hud.js.
 // Keď 3D vypadne, starý let pokračuje s tými istými pravidlami z toho istého miesta (carry).
-// Pre L2 a L3 (vzlet a pristátie v 3D): s args.handoff = { shot, ms? } sa začne bez opony z daného záberu, v bode
-// returnX, returnY vodorovne; tam aj končí a `handoff` vráti { shot, view }. Podrobne docs/ARCHITECTURE.md.
+// S args.handoff = { shot, ms?, cover? } sa začne z daného záberu v bode returnX, returnY vodorovne (cover = oblak zo vzletu,
+// pravidlá počkajú, kým sa rozostúpi); tam aj končí a `handoff` vráti { shot, view } pre L3. Podrobne docs/ARCHITECTURE.md.
 import * as data from '../systems/data.js';
 import * as economy from '../systems/economy.js';
 import * as audio from '../systems/audio.js';
@@ -31,15 +31,16 @@ export default class Flight3d extends Phaser.Scene {
     const { handoff, ...args } = init || {};
     delete init?.handoff;   // Phaser drží dáta scény aj po odchode
     this.args = args;
-    this.live = this.gone = false;
-    this.leaving = null;
+    this.live = this.gone = this.opening = false;
+    this.leaving = this.next = null;
+    this.cover = handoff?.cover || null;
     this.view = this.hud = this.rules = this.rain = null;
     this.last = this.late = 0;
-    if (!flight3d.ready()) { this.scene.start('Flight', this.args); return; }
+    if (!flight3d.ready()) { this.cover?.remove(); this.scene.start('Flight', this.args); return; }
     const { world, overlay } = port3d.get();
     Object.assign(this, { world, overlay });
     const visit = this.visit = {};
-    if (!handoff) overlay.curtain(1, this.curtainColor());   // skôr ako plátno: letisko sa nesmie mihnúť
+    if (!handoff || this.cover) overlay.curtain(1, fx.curtainColor());   // skôr ako plátno: letisko sa nesmie mihnúť (pod oblakom je poistka)
     overlay.forGlobe(true);
     overlay.show();
     this.game.canvas.style.visibility = 'hidden';
@@ -49,7 +50,7 @@ export default class Flight3d extends Phaser.Scene {
     const input = createInput({ input: emitter, events: this.events, time: this.time });
     for (const name of ['dragStart', 'drag', 'dragEnd']) input.on(name, (p) => this.rules?.[name](p));
     const layer = this.layer = hallLayer(data.get('icons'), hall.config()?.hall.smile || 54);   // vrstva je spoločná s halou
-    layer.show({ emitter, onHome: () => this.leave(() => port3d.homeScene()) });
+    layer.show({ emitter, onHome: () => fx.leave(this, () => port3d.homeScene()) });
 
     audio.init(data.get('voice'));
     audio.preload(SOUNDS);
@@ -60,6 +61,8 @@ export default class Flight3d extends Phaser.Scene {
       off();
       this.live = false;
       this.visit = null;
+      this.cover?.remove();
+      this.cover = null;
       this.rain?.stop();
       this.hud?.remove();
       layer.hide();
@@ -75,18 +78,12 @@ export default class Flight3d extends Phaser.Scene {
     });
   }
 
-  /** Odchod cez oponu. where = funkcia: pri strate grafiky sa domov mení na mapu. Platí prvý odchod. */
-  leave(where, args) {
-    if (this.leaving) return;
-    this.leaving = { where, args };
-    fx.go(this, where(), args);
-  }
-
   /** Bez 3D: rozbehnutý odchod sa hneď dokončí, inak starý let s rozletenými pravidlami z toho istého miesta alebo od začiatku. */
   bail() {
     if (this.gone) return;
     this.gone = true;
-    if (this.leaving) { this.live = false; this.scene.start(this.leaving.where(), this.leaving.args); return; }
+    this.cover?.remove();
+    if (fx.resume(this)) { this.live = false; return; }
     const carry = this.live && !this.rules.ended ? this.rules : null;
     this.live = false;
     carry?.dragEnd();   // prst treba položiť znova, dotyk starého letu je iný
@@ -115,11 +112,24 @@ export default class Flight3d extends Phaser.Scene {
     this.hud = createFlightHud(this.layer.root, { icons: data.get('icons'), faces: flight.faces, happy: rules.faces.happy, stars: rules.stars, plane });
     this.prepMs = Math.round(performance.now() - start);
     world.perf.low = Infinity;   // ?fps=1 od tejto chvíle meria let
-    this.live = true;
     this.paint(0);
-    if (!handoff) this.openCurtain();
-    const dest = data.destination(to);
-    if (dest) audio.play(dest.voice);
+    const go = () => {
+      if (this.visit !== visit || this.gone) return;
+      this.opening = false;
+      this.live = true;
+      const dest = data.destination(to);
+      if (dest) audio.play(dest.voice);
+    };
+    const cover = this.cover;
+    if (!cover) { if (!handoff) fx.openCurtain(this); go(); return; }
+    // Oblak sa rozostúpi až nad hotovým obrazom; záber sa už otáča, pravidlá čakajú.
+    this.opening = true;
+    this.last = 0;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (this.visit !== visit || this.gone) return;
+      if (cover.state === 'gone') fx.openCurtain(this); else this.overlay.curtain(0, fx.curtainColor());
+      cover.open(startTime(time), go);
+    }));
   }
 
   fit(view) {
@@ -131,6 +141,7 @@ export default class Flight3d extends Phaser.Scene {
 
   // Pravidlá idú každý krok Phaseru tým istým delta ako v 2D, šetrí sa len kreslenie.
   update(t, delta) {
+    if (this.opening) { this.turning(t); return; }
     if (!this.live) return;
     const { rules } = this;
     try {
@@ -150,6 +161,13 @@ export default class Flight3d extends Phaser.Scene {
       flight3d.fail(error);
       this.bail();
     }
+  }
+
+  turning(t) {
+    const ms = this.last ? t - this.last : MIN_FRAME;
+    if (ms < MIN_FRAME) return;
+    this.last = t;
+    try { this.paint(Math.min(0.05, ms / 1000)); } catch (error) { flight3d.fail(error); this.bail(); }
   }
 
   react(e) {
@@ -181,7 +199,7 @@ export default class Flight3d extends Phaser.Scene {
     const { to, passengers, smiles } = this.args;
     this.live = false;   // posledný obraz ostane pod oponou
     this.cruise.stop();
-    this.leave(() => 'Touchdown', { ...this.args, to, passengers, smiles: (smiles || 0) + flightSmiles, flightSmiles, stars });
+    fx.leave(this, () => 'Touchdown', { ...this.args, to, passengers, smiles: (smiles || 0) + flightSmiles, flightSmiles, stars });
   }
 
   /** Odovzdanie pristátiu v 3D (L3): záber a pohľad letu, ktorý ďalej drží krajinu, oblohu aj lietadlo. */
@@ -198,16 +216,6 @@ export default class Flight3d extends Phaser.Scene {
   get elapsed() { return this.rules?.elapsed || 0; }
   set elapsed(v) { this.rules.elapsed = v; }
 
-  curtainColor() { return fx.fxCfg().transition?.color || [0, 0, 0]; }
-
-  openCurtain() {
-    const t = fx.fxCfg().transition;
-    if (!t) { this.overlay.curtain(0, [0, 0, 0]); return; }
-    this.tweens.addCounter({ from: 1, to: 0, duration: t.ms, onUpdate: (tw) => this.overlay.curtain(tw.getValue(), t.color) });
-  }
-
   // Volá fx.go pri odchode: opona cez 3D (kamera Phasera ho nezakryje).
-  closeCurtain(ms, color, done) {
-    this.tweens.addCounter({ from: 0, to: 1, duration: ms, onUpdate: (tw) => this.overlay.curtain(tw.getValue(), color), onComplete: () => { if (!this.gone) { this.gone = true; done(); } } });
-  }
+  closeCurtain(ms, color, done) { fx.closeCurtain(this, ms, color, done); }
 }
