@@ -1612,7 +1612,8 @@ Ostatné zvuky existujú (`sfx_engine`, `sfx_wind`, `sfx_touchdown`, `st_brake`,
 
 **Nerobiť:** zapnutie pre všetkých, zmeny pravidiel letu a vzletu, `Landing` a kvíz v 3D, stojiská 100 až 999, ukladanie štatistiky pristátí, push.
 
-## [ ] L4: Zapnutie celého 3D letu pre všetkých (balík 3, posledný krok, Sonnet)
+## [x] L4: Zapnutie celého 3D letu pre všetkých (balík 3, posledný krok, Sonnet)
+**Hotové (v74, 2026-12-28):** 3D let hrá každý, `?let3d=0` pustí starý. Výsledky a merania v `docs/PROGRESS.md`. Ostáva test na tablete.
 **Cieľ:** Vzlet, let a pristátie v 3D hrá každý, starý 2D let ostáva náhradou. L3 aj barany sú schválené (v73). **Najprv plán architektovi** (hlavne robot), potom kód.
 
 **Prečítaj:** ARCHITECTURE časť 15, `systems/flight3d.js`, `systems/clear.js` (vzor zapnutia z C1), `tests/robot/` podľa zoznamu nižšie.
@@ -1671,6 +1672,18 @@ Ostatné zvuky existujú (`sfx_engine`, `sfx_wind`, `sfx_touchdown`, `st_brake`,
 - Cudzie lietadlo: hotový model s iným náterom z dát, nie ten istý ako synov. Nesmie prekážať ceste na voľné stojisko.
 - Rozpočet je na hranici (22 vykreslení, 62 246 trojuholníkov). V pláne nameraný najhorší záber a čo sa za cudzie lietadlo uberie.
 - 2D náhrada sa nemení (tri čísla).
+
+**Hotovo:** ako L5.
+
+## [ ] L7: Umelý horizont a výškomer pri pristávaní (balík 3, Sonnet, v77)
+**Odkiaľ:** nápad Paľa 28. 12., schválil oba prístroje. Až po L6 (tá istá obrazovka). Stačí plán v jednej vete a snímky architektovi pred commitom.
+
+- **Umelý horizont:** okrúhly prístroj, modrá obloha a hnedá zem, uprostred pevná značka lietadla. Nakláňa sa presne podľa `run.bank` a posúva podľa `run.pitch`, teda reaguje na šípky a pri oblete ukáže stúpanie. Smer náklonu musí sedieť s lietadlom na obrazovke (pri náklone doprava sa horizont v prístroji nakloní doľava).
+- **Výškomer:** okrúhly prístroj s ručičkou podľa `run.y`, nula pri dotyku s dráhou. Bez čísel, len dieliky a farebný pásik tesne nad zemou. Pri oblete ručička stúpa. Ručička nesmie skákať ani prejsť cez doraz.
+- **Kde:** malé, vedľa seba na ľavom kraji nad šípkou, v priblížení, podrovnaní a pri oblete; po dosadnutí zmiznú. Nesmú prekryť šípky, tlačidlo klapiek a kolies, volant ani knipel, dráhu, pás a smajlíky, ani v najužšom okne (1024 × 900 aj 1600 × 720). Len na pozeranie, dotyk nimi prejde.
+- **Ako:** kódom ako SVG v tej istej vrstve ako šípky (`ui/steer.js`), v novom súbore `ui/gauges.js`, lebo `Touchdown3d.js` má 294 riadkov. Poloha, veľkosť, farby a rozsahy v `data/port/landing.json`, vrátane vypínača. Mení sa len `transform`, žiadne nové 3D vykreslenia.
+- **Nemeniť:** pravidlá, náročnosť a ovládanie pristátia, 2D náhradu, save. Žiadny hlas ani zvuk.
+- **Test:** Node test prepočtu (náklon, výška 0 a najvyššia, doraz), v robotovi pár kontrol do existujúceho scenára pristátia (hodnoty sedia s `run`, nič neprekrývajú), snímky náklonu vľavo a vpravo, tesne nad zemou a pri oblete, pre všetky tri lietadlá.
 
 **Hotovo:** ako L5.
 
