@@ -40,6 +40,7 @@ const SHAPE = {
 };
 
 const SHOT = { yaw: N, pitch: N, len: N, x: N, y: N, ahead: N };
+const HAND = { x: N, y: N, width: N, tilt: N, look: N, dist: N, drop: N };   // knipel alebo barany
 const TAKEOFF = {
   run: { x0: N, vmax: N, tau: N, creep: N, creepTo: N, xLimit: N, brake: N, dist: N, vLift: N, rotateSec: N, noseUp: N, shake: N, roll: N },
   climb: { sec: N, height: N, pitch: N, cloudAt: N, gearAt: N, gearSec: N },
@@ -62,7 +63,7 @@ const LANDING = {
   stands: { xs: [N, N, N], z: N, half: N, digit: N, hit: N, edge: N, leaveSec: N, leaveV: N, turnR: N, v: N, turnV: N, slow: N, endSec: N },
   camera: { up: N, follow: N, toRollSec: N, toStandsSec: N, toParkSec: N, approach: { pitch: N, len: N, lenBySpan: N, ...AT }, roll: SHOT, stands: { pitch: N, size: N, ...AT, at: [N, N, N] }, park: { pitch: N, size: N, ...AT, z: N } },
   guide: { x0: N, x1: N, half: N, lift: N, good: C, bad: C, edge: C, dark: C, alpha: N, wind: C },
-  yoke: { ...AT, width: N, tilt: N, dist: N, base: C, dome: C, boot: C, stalk: C, grip: C, top: C, button: C },
+  controls: { colors: { base: C, dome: C, boot: C, bar: C, stalk: C, grip: C, top: C, button: C, light: C, screen: C }, stick: HAND, wheel: HAND, wheelBig: HAND },
   sock: { x: N, z: N, pole: N, length: N, color: C, white: C },
   pads: { face: C, edge: C, digit: C },
   buttons: { size: N, left: AT, right: AT, part: { ...AT, size: N }, base: C, edge: C, arrow: C, active: C, hint: C, metal: C, tire: C, accent: C },

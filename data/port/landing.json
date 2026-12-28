@@ -20,7 +20,12 @@
     "park": { "pitch": 0.66, "size": 0.06, "x": 640, "y": 560, "z": 4 }
   },
   "guide": { "x0": -262, "x1": -20, "half": 2.6, "lift": 1.1, "good": "#2dff72", "bad": "#ff9d1f", "edge": "#ffffff", "dark": "#0f3a4a", "alpha": 0.9, "wind": "#ffffff" },
-  "yoke": { "x": 640, "y": 752, "width": 112, "tilt": 0.5, "dist": 12, "base": "#2b3a55", "dome": "#39485f", "boot": "#4a5a75", "stalk": "#c9d3e0", "grip": "#ff7a1a", "top": "#ff9a4a", "button": "#e2453a" },
+  "controls": {
+    "colors": { "base": "#2b3a55", "dome": "#39485f", "boot": "#4a5a75", "bar": "#7486a4", "stalk": "#c9d3e0", "grip": "#ff7a1a", "top": "#ff9a4a", "button": "#e2453a", "light": "#3fbf5a", "screen": "#8fd8f0" },
+    "stick": { "x": 640, "y": 752, "width": 112, "tilt": 0.5, "look": 0.32, "dist": 12, "drop": 260 },
+    "wheel": { "x": 640, "y": 706, "width": 206, "tilt": 0.7, "look": 0.16, "dist": 12, "drop": 420 },
+    "wheelBig": { "x": 640, "y": 726, "width": 232, "tilt": 0.7, "look": 0.16, "dist": 12, "drop": 420 }
+  },
   "sock": { "x": -90, "z": 72, "pole": 7, "length": 9, "color": "#ff5a3c", "white": "#ffffff" },
   "pads": { "face": "#2f7fd0", "edge": "#ffffff", "digit": "#ffffff" },
   "buttons": {

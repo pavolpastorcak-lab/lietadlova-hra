@@ -1,4 +1,4 @@
-// Diely 3D pristátia (L3): klapky, pás v osi dráhy s čiarami vetra, knipel, rukáv a čísla stojísk. Každý diel = jedno
+// Diely 3D pristátia (L3): klapky, pás v osi dráhy s čiarami vetra, rukáv a čísla stojísk. Každý diel = jedno
 // vykreslenie. Farby a rozmery v data/port/landing.json. Stavia ich stage.js pod oblakom, po pristátí ich zahodí.
 import * as THREE from '../three.js';
 import { Geo } from '../geo.js';
@@ -90,22 +90,6 @@ export function guide(c, runwayZ, ground) {
     mesh.visible = fade > 0.01;
   };
   return mesh;
-}
-
-/** Knipel: kupola, manžeta, páka s rukoväťou. Vlastné farby svietia aj v noci (glow 2). Šírka základne = 1. */
-export function yoke(c) {
-  const g = new Geo(), o = { glow: 2 }, k = 0.4;
-  g.cyl(1.25 * k, 1.05 * k, 0.35 * k, 20, c.base, { y: 0.18 * k, ...o });
-  g.ball(0.78 * k, 2, c.dome, { y: 0.42 * k, s: [1, 0.7, 1], ...o });
-  for (let i = 0; i < 4; i++) g.cyl((0.52 - i * 0.08) * k, (0.46 - i * 0.08) * k, 0.16 * k, 14, i & 1 ? c.base : c.boot, { y: (0.95 + i * 0.15) * k, ...o });
-  g.cyl(0.16 * k, 0.14 * k, 1.5 * k, 10, c.stalk, { y: 2 * k, ...o });
-  g.cyl(0.32 * k, 0.4 * k, 1.15 * k, 12, c.grip, { y: 3.1 * k, ...o });
-  g.ball(0.41 * k, 2, c.top, { y: 3.7 * k, ...o });
-  g.cyl(0.14 * k, 0.14 * k, 0.16 * k, 10, c.button, { y: 3.78 * k, z: 0.32 * k, rx: 0.9, ...o });
-  const m = new THREE.Mesh(g.build(), worldMat);
-  m.receiveShadow = false;
-  m.frustumCulled = false;
-  return m;
 }
 
 /** Veľký rukáv na stĺpe pri prahu, fúka na +x; stage ho otáča po vetre. droop 0 = napnutý … 1 = visí. */

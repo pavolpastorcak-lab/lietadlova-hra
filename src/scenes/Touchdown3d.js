@@ -288,7 +288,7 @@ export default class Touchdown3d extends Phaser.Scene {
       ask: run?.ask || null, flap: run?.flap, gear: run?.gear, level: run?.level, flying: FLYING.includes(run?.phase), speed: this.speed, brake: this.brake, smiles: this.args?.smiles,
       cloud: this.cloud?.state || null, trimmed: this.trimmed, buttons: this.cfg?.buttons, target: stands?.target, nums: stands?.nums,
       lever: lever && { ...lever.at(), bottom: flight3d.takeoffConfig().lever.bottom, top: flight3d.takeoffConfig().lever.top },
-      plane: on ? this.stage.outline(run) : null, pads: on && this.state === 'stand' ? [0, 1, 2].map((i) => this.stage.padPoint(i)) : null,
+      plane: on ? this.stage.outline(run) : null, control: on ? this.stage.control : null, pads: on && this.state === 'stand' ? [0, 1, 2].map((i) => this.stage.padPoint(i)) : null,
     };
   }
 }

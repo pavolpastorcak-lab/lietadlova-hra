@@ -196,6 +196,37 @@ export async function pristatie3dVzhlad(game, ctx) {
     await hold(game, false);
     await goHome(game);
   }
+  // Knipel alebo barany podľa lietadla: vľavo, v strede, vpravo.
+  if (wants('barany')) {
+    const day = { from: 'bts', to: 'rim' }, night = { from: 'dxb', to: 'sto' }, wide = [1600, 720], tall = [1024, 900];
+    for (const [name, o, win] of [
+      ['lastovicka-den', { plane: 'modre', ...day }], ['albatros-den', { plane: 'cervene', ...day }], ['vrabcek-den', { plane: 'zelene', ...day }],
+      ['lastovicka-noc-dazd', { plane: 'modre', ...night }], ['albatros-noc-dazd', { plane: 'cervene', ...night }],
+      ['lastovicka-okno-1024x900', { plane: 'modre', ...day }, tall], ['albatros-okno-1024x900', { plane: 'cervene', ...day }, tall],
+      ['lastovicka-okno-1600x720', { plane: 'modre', ...day }, wide], ['albatros-okno-1600x720', { plane: 'cervene', ...day }, wide],
+    ]) {
+      if (win) await game.viewport(...win);
+      await startLanding(game, o);
+      await game.pause(700);
+      await hold(game, true);
+      const B = (await state(game)).buttons;
+      for (const [part, side, d] of [['1-vlavo', 'left', 7], ['2-stred', null, 1], ['3-vpravo', 'right', -7]]) {
+        if (part !== '2-stred' && o.plane === 'zelene') continue;
+        await put(game, -170, d);
+        if (side) await game.down(B[side].x, B[side].y);
+        await advance(game, 450);
+        const { control } = await state(game);
+        check(Math.abs(control.lean - ({ left: -1, right: 1 }[side] || 0)) < 0.03, `${name}: ${control.kind} natočené ${control.lean.toFixed(2)}`);
+        await measure(`${name} ${part}`);
+        await shot(game, `ovladanie-${name}-${part}`);
+        await game.up();
+        await advance(game, 600);
+      }
+      await hold(game, false);
+      await goHome(game);
+      if (win) await game.viewport(1280, 800);
+    }
+  }
   if (wants('oblet')) {
     for (const [name, o] of [['velke', { plane: 'cervene', from: 'rim', to: 'bts' }], ['male-noc', { plane: 'zelene', from: 'dxb', to: 'sto' }]]) {
       await startLanding(game, o);

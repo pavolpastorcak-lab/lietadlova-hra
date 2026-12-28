@@ -1,6 +1,6 @@
 [
   {
-    "id": "vrabcek", "length": 11, "radius": 1.05, "squash": 1.12, "gear": 0.95, "gearFixed": true,
+    "id": "vrabcek", "control": "stick", "length": 11, "radius": 1.05, "squash": 1.12, "gear": 0.95, "gearFixed": true,
     "nose": 0.24, "tail": 0.5, "noseDrop": 0.12, "noseR": 0.6, "tailR": 0.16,
     "livery": { "body": "#fff7e8", "belly": "#ff7f50", "stripe": "#ff7f50", "tail": "#ff7f50", "wing": "#ffe08a", "tip": "#ff7f50", "engine": "#ff7f50" },
     "beltAngle": 1.75, "tailSwoosh": 0.8,
@@ -14,7 +14,7 @@
     "door": 0.38, "taxi": 7, "fly": 19, "climb": 30, "bank": 0.5
   },
   {
-    "id": "lastovicka", "length": 21, "radius": 1.62, "squash": 1.04, "gear": 1.35,
+    "id": "lastovicka", "control": "wheel", "length": 21, "radius": 1.62, "squash": 1.04, "gear": 1.35,
     "nose": 0.17, "tail": 0.62, "noseDrop": 0.3, "noseR": 0.05, "tailR": 0.2,
     "livery": { "body": "#ffffff", "belly": "#d8e2ee", "stripe": "#18b7a6", "tail": "#18b7a6", "wing": "#dfe6ee", "tip": "#ffc83d", "engine": "#18b7a6" },
     "beltAngle": 1.95, "tailSwoosh": 0.8,
@@ -27,7 +27,7 @@
     "door": 0.145, "taxi": 8, "fly": 24, "climb": 40, "bank": 0.42
   },
   {
-    "id": "albatros", "length": 32, "radius": 2.35, "squash": 1.2, "gear": 1.75,
+    "id": "albatros", "control": "wheelBig", "length": 32, "radius": 2.35, "squash": 1.2, "gear": 1.75,
     "nose": 0.17, "tail": 0.62, "noseDrop": 0.42, "noseR": 0.05, "tailR": 0.18,
     "livery": { "body": "#fdfcff", "belly": "#5b4bc4", "stripe": "#ffb83d", "tail": "#5b4bc4", "wing": "#e2e4f1", "tip": "#ffb83d", "engine": "#5b4bc4" },
     "beltAngle": 1.98, "tailSwoosh": 0.79,

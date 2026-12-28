@@ -53,6 +53,21 @@ export async function pristatie3d(game, ctx) {
   await drive(game, ctx, { to: 'Map' });
   check(after.location === 'rim' && payout.to === 'rim' && after.coins > before.coins, `doletel do Ríma, mince ${before.coins} → ${after.coins}`);
   await checkFlight(game, ctx, { from: 'bts', to: 'rim', before, after, payout });
+
+  // Vrábček má knipel, väčšie lietadlá barany; šípka ich natočí a po pustení sa vrátia.
+  check(first.control.kind === 'stick' && first.control.shown, `Vrábček pristával knipelom (${first.control.kind})`);
+  for (const [plane, kind] of [['modre', 'wheel'], ['cervene', 'wheelBig']]) {
+    await startLanding(game, { to: 'rim', plane });
+    const { left } = (await state(game)).buttons;
+    await game.down(left.x, left.y);
+    await game.pause(500);
+    const held = (await state(game)).control;
+    await game.up();
+    await game.pause(900);
+    const free = (await state(game)).control;
+    check(held.kind === kind && held.shown && held.lean < -0.9 && Math.abs(free.lean) < 0.1, `${plane}: ${held.kind}, natočenie ${held.lean.toFixed(2)} → ${free.lean.toFixed(2)}`);
+    await goHome(game);
+  }
 }
 
 /** Bez dotyku: dva oblety a tretí pokus pristane sám. Potom šípky, skrytie, okno, domov a zlé stojisko. */

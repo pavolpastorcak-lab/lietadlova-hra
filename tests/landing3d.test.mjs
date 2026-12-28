@@ -8,6 +8,7 @@ import * as places from '../src/systems/places.js';
 import { buildScenery } from '../src/three/scenery.js';
 import { heightAt } from '../src/three/terrain.js';
 import { makePlaneParts } from '../src/three/plane.js';
+import { control, controlKind } from '../src/three/landing/controls.js';
 import { camPose, toGame, toWindow } from '../src/three/takeoff/math.js';
 import * as L from '../src/three/landing/math.js';
 import { brakeSpeed, stops } from '../src/scenes/touchdown/rules.js';
@@ -182,4 +183,64 @@ for (const [w, h] of WINDOWS) for (const p of PLANES) {
     for (const q of outline({ ...run, x, d: S.z + p.mid - RZ, yaw: Math.PI }, p)) { const [sx, sy] = toWindow(park, q); assert.ok(sx > 0 && sx < w && sy > 0 && sy < h, `${p.id} na stojisku ${i + 1} celé na obraze ${w}×${h}`); }
   });
 }
+
+// 8) Knipel a barany: každé lietadlo má platný typ, neznámy = knipel, stĺpik stojí. Na obraze nezakryjú lietadlo, šípky ani
+//    prah dráhy viac než knipel a pás v osi je za nimi vidieť aspoň tak ako za knipelom.
+const models = json('port/models'), kinds = models.map(controlKind);
+models.forEach((P) => assert.equal(P.control, controlKind(P), `${P.id}: platný typ riadenia`));
+assert.deepEqual(kinds, ['stick', 'wheel', 'wheelBig']);
+for (const bad of [undefined, null, 5, '', 'volant', 'toString', '__proto__']) assert.equal(controlKind({ control: bad }), 'stick', `neznámy typ ${bad} = knipel`);
+const silhouette = (kind, k) => {   // trojuholníky v herných px
+  const c = cfg.controls[kind], m = control(kind, cfg.controls);
+  m.rotateX(c.look);
+  m.userData.turn(k);
+  m.updateMatrix();
+  const a = m.geometry.attributes.position, v = new THREE.Vector3(), pts = [], map = new Set();
+  for (let i = 0; i < a.count; i++) { v.fromBufferAttribute(a, i).applyMatrix4(m.matrix); pts.push([c.x + v.x * c.width, c.y - v.y * c.width]); }
+  for (let i = 0; i < pts.length; i += 3) {   // obraz po 2 px, aby sa trojuholníky neprechádzali pri každom bode
+    const t = pts.slice(i, i + 3), lo = (n) => Math.floor(Math.min(...t.map((p) => p[n])) / 2), hi = (n) => Math.ceil(Math.max(...t.map((p) => p[n])) / 2);
+    for (let x = lo(0); x <= hi(0); x++) for (let y = lo(1); y <= hi(1); y++) {
+      const s = t.map((p, j) => { const q = t[(j + 1) % 3]; return (q[0] - p[0]) * (y * 2 - p[1]) - (q[1] - p[1]) * (x * 2 - p[0]); });
+      if (s.every((n) => n >= 0) || s.every((n) => n <= 0)) map.add(x * 10000 + y);
+    }
+  }
+  return { pts, map, top: Math.min(...pts.map((p) => p[1])), x0: Math.min(...pts.map((p) => p[0])), x1: Math.max(...pts.map((p) => p[0])) };
+};
+const covers = ({ map }, [x, y]) => map.has(Math.round(x / 2) * 10000 + Math.round(y / 2));
+const hidden = (shape, p, [w, h]) => {   // podiel pásu pod lietadlom, ktorý riadenie zakryje
+  let all = 0, off = 0;
+  for (const x of [-250, -200, -150, -100]) for (const d of [-8, 0, 8]) {
+    const k = (x - cfg.approach.x0) / (cfg.approach.xDecide - cfg.approach.x0), s = { x, y: cfg.approach.y0 + (cfg.approach.yDecide - cfg.approach.y0) * k, d, pitch: 0, bank: 0, yaw: Math.PI / 2, phase: 'approach' };
+    const pose = camera(s, p, w, h, 'approach'), at = (q, z) => toGame(pose, toWindow(pose, [q, 0.3, RZ + z]));
+    for (let q = pose.pos[0] + 8, last = null; q < cfg.guide.x1; q += 0.25) {
+      const y = at(q, 0)[1];
+      if (y < 560 || y > 800 || (last !== null && last - y < 6)) continue;
+      last = y;
+      for (const z of [-0.8, -0.4, 0, 0.4, 0.8]) { all++; if (covers(shape, at(q, z * cfg.guide.half))) off++; }
+    }
+  }
+  return off / all;
+};
+const band = {}, worse = [];
+PLANES.forEach((p, i) => {
+  const kind = kinds[i], turns = [-1, 0, 1].map((k) => silhouette(kind, k)), still = silhouette(kind, 0);
+  assert.ok(turns.every((t) => t.x0 > B.left.x + B.size / 2 + 40 && t.x1 < B.right.x - B.size / 2 - 40), `${kind}: mimo šípok`);
+  if (kind !== 'stick') {
+    assert.ok(cfg.controls[kind].tilt >= 35 * Math.PI / 180 && cfg.controls[kind].tilt <= 45 * Math.PI / 180, `${kind}: natočenie 35 až 45°`);
+    const moved = turns[2].pts.map((q, j) => Math.hypot(q[0] - still.pts[j][0], q[1] - still.pts[j][1]) > 0.5), first = moved.indexOf(true);
+    assert.ok(first > 300 && turns[2].pts[first][1] < 800 && !moved.slice(0, first).some(Boolean) && turns[2].pts[first + 40][1] !== still.pts[first + 40][1], `${kind}: stĺpik stojí, riadidlo sa točí`);
+  }
+  const sticks = [-1, 0, 1].map((k) => silhouette('stick', k));
+  for (const win of WINDOWS) {
+    for (const path of PATHS) for (const s of path) for (const q of s.phase === 'approach' ? outline(s, p) : []) {
+      const pose = camera(s, p, ...win, 'approach'), g = toGame(pose, toWindow(pose, q));
+      for (const t of turns) if (g[0] > t.x0 && g[0] < t.x1) assert.ok(!covers(t, g), `${p.id} ${win.join('×')}: riadenie nezakryje lietadlo (x ${s.x.toFixed(0)}, bod ${g.map(Math.round)})`);
+    }
+    const share = turns.map((t) => hidden(t, p, win)), old = sticks.map((t) => hidden(t, p, win)), sum = (a) => a.reduce((x, y) => x + y) / a.length;
+    band[`${kind} ${win.join('×')}`] = `${Math.round(sum(share) * 100)} % (knipel ${Math.round(sum(old) * 100)})`;
+    if (sum(share) > sum(old)) worse.push(`${kind} ${win.join('×')}`);
+  }
+});
+if (process.argv.includes('--mesta')) console.log('zakrytá časť pásu pod lietadlom:', band);
+assert.deepEqual(worse, [], `pás v osi vidno aspoň ako za knipelom: ${JSON.stringify(band)}`);
 console.log(`landing3d.test.mjs OK (${pick.length} krajín; lietadlo nad vecami ${reserve.plane.toFixed(1)}: ${reserve.at}; kamera ${reserve.camera.toFixed(1)}, výhľad ${reserve.sight.toFixed(1)}; zastaví na x ${Object.entries(ends).map(([k, e]) => `${k} ${e.x.toFixed(0)}`).join(', ')}; stojisko ${Math.min(...parkSec).toFixed(1)}–${Math.max(...parkSec).toFixed(1)} s)`);

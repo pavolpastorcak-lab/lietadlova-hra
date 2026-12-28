@@ -4,6 +4,7 @@ import * as THREE from '../three.js';
 import { camPose, clamp01, smooth, toGame, toWindow } from '../takeoff/math.js';
 import { blend, poseArgs, shotName, shots } from './math.js';
 import * as parts from './parts.js';
+import { control, controlKind } from './controls.js';
 
 const AIR = ['approach', 'flare', 'around'];
 
@@ -11,6 +12,7 @@ const AIR = ['approach', 'flare', 'around'];
 export function createStage(world, cfg, opt) {
   const { hero, rig, day } = world, cam = rig.cam, { runway, taxiway } = world.layout, S = cfg.stands;
   const saved = { t: day.t, hold: day.hold }, plane = hero.planes[opt.index], P = plane.P;
+  const kind = controlKind(P), hand = cfg.controls[kind];   // knipel alebo barany
   const size = { length: P.length, span: P.wing.span, mid: plane.mid }, at = new THREE.Vector3(), hit = {};
   const kinds = world.fleet.kinds, moves = [];   // moves: prebiehajúce pohyby čísel { i, kind, t }
   let made = null, ground = 0, pose = null, clock = 0, shot = null, name = '', from = null, since = 0, lean = 0, turned = 0, shown = 0, pad = 0;
@@ -77,14 +79,14 @@ export function createStage(world, cfg, opt) {
     if (made.yoke.visible) stick(w, h);
   };
 
-  // Knipel visí pred kamerou na pevnom mieste obrazu, pri dosadaní klesne pod okraj.
+  // Knipel alebo barany visia pred kamerou na pevnom mieste obrazu, pri dosadaní klesnú pod okraj.
   const stick = (w, h) => {
-    const Y = cfg.yoke, m = made.yoke, per = (h / 2) / (Y.dist * pose.tan), low = (1 - turned) * 260;
+    const Y = hand, m = made.yoke, per = (h / 2) / (Y.dist * pose.tan), low = (1 - turned) * Y.drop;
     const x = w / 2 + (Y.x - 640) * pose.k, y = h / 2 + (Y.y + low - 400) * pose.k;
     m.position.set((x - (w / 2 - pose.offX)) / per, -(y - (h / 2 - pose.offY)) / per, -Y.dist).applyMatrix4(cam.matrixWorld);
     m.quaternion.copy(cam.quaternion);
-    m.rotateX(0.32);
-    m.rotateZ(-Y.tilt * lean);
+    m.rotateX(Y.look);
+    m.userData.turn(lean);
     m.scale.setScalar(Y.width * pose.k / per);
   };
 
@@ -92,6 +94,8 @@ export function createStage(world, cfg, opt) {
 
   return {
     size, place,
+    /** Typ riadenia a jeho natočenie −1..1 (pre robota). */
+    get control() { return { kind, lean, shown: made.yoke.visible }; },
     get night() { return world.night; },
     /** Lietadlo na priblížení, diely a kamera. Volá sa pod oblakom alebo za oponou. */
     enter(run) {
@@ -101,7 +105,7 @@ export function createStage(world, cfg, opt) {
       hero.state = 'roll';
       hero.calm = true;
       made = {
-        flaps: parts.flaps(P, plane.wing, cfg.parts.flapAngle), guide: parts.guide(cfg.guide, runway.z, ground), yoke: parts.yoke(cfg.yoke),
+        flaps: parts.flaps(P, plane.wing, cfg.parts.flapAngle), guide: parts.guide(cfg.guide, runway.z, ground), yoke: control(kind, cfg.controls),
         sock: parts.sock(cfg.sock, [1, 0.6, 0.12][run.level]), pads: parts.pads(S, cfg.pads, opt.nums),
       };
       plane.g.add(made.flaps);
