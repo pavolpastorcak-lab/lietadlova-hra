@@ -1670,6 +1670,7 @@ Ostatné zvuky existujú (`sfx_engine`, `sfx_wind`, `sfx_touchdown`, `st_brake`,
 - **Rozhodol Paľo:** na jednom z troch stojísk stojí cudzie lietadlo (obsadené, bez čísla), na dvoch voľných sú čísla. Hlas povie jedno z nich. Ťuk na obsadené len jemne zatrasie.
 - Obsadené miesto aj správne číslo sa žrebujú. Správne miesto nesmie byť to isté trikrát po sebe (pamätať len za behu hry, nie v save). Dnešné žrebovanie je rovnomerné (overené, 33 % každé), séria 7 z 8 v strede bola náhoda.
 - Cudzie lietadlo: hotový model s iným náterom z dát, nie ten istý ako synov. Nesmie prekážať ceste na voľné stojisko.
+- Najprv opraviť ručný scenár `pristatie3d-vzhlad` (`landing3dLook.mjs`): po obnovení stránky čaká na letisko, ale hra správne ukáže výplatu, preto sa nezmerajú zábery so snehom.
 - Rozpočet je na hranici (22 vykreslení, 62 246 trojuholníkov). V pláne nameraný najhorší záber a čo sa za cudzie lietadlo uberie.
 - 2D náhrada sa nemení (tri čísla).
 
