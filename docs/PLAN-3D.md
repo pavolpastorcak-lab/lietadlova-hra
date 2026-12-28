@@ -119,6 +119,22 @@ Paľo 2026-12-24: pred rozširovaním letiska prerobiť do 3D uvoľňovanie cest
 - **Balík 6:** nové lietadlá a hangár v 3D (starý balík 4).
 - **Finále:** pamiatky, riadiaca veža, zvláštne lety, skutočný deň a noc, nové destinácie.
 
+### Postup a náročnosť (Paľo 2026-12-28, ešte nie je rozvrhnuté do úloh)
+**Čo syn hrá a zvláda:** úspešne hrá **Township** (leveluje, zbiera, vylepšuje budovy, predáva), vysoké stupne Arrows a od 27. 12. skúša **Minecraft** (survival bez príšer), ktorý sa mu tiež veľmi páči. Hra preto smie mať viac vrstiev postupu, ako sa zvyčajne dáva šesťročnému.
+
+**Zadanie Paľa:** postup ho má motivovať **lietať viac** alebo **zbierať suveníry**; po nejakej zbierke sa zdvihne úroveň alebo sa niečo odomkne. **Nesmie sa stať, že po 2 hodinách má letisko, lietadlá, destinácie a všetko odomknuté.** Na náročnosť sa ho architekt smie pýtať kedykoľvek.
+
+**Dnešný stav (hrubý výpočet architekta 28. 12., nemerané na synovi):** všetko stojí 15 200 mincí. Pri kupovaní vždy najlacnejšej veci to je asi 220 až 320 letov, pri 5 minútach na let (predpoklad) 18 až 27 hodín; všetkých 26 miest navštívi asi po 85 až 120 letoch. Rýchle odomknutie dnes teda nehrozí. Slabina je iná: jediný cieľ sú mince, medzi nákupmi dlho nič nepribudne, prvé nové lietadlo príde neskoro a letisko sa nemení.
+
+**Návrh architekta (na schválenie):**
+- Tri vrstvy cieľov naraz: **krátky** (každý let niečo dá: suvenír, kúsok do zbierky), **stredný** (úroveň pilota alebo hotová zbierka asi raz za hranie, vždy odomkne niečo viditeľné), **dlhý** (nové lietadlo, veľká budova letiska).
+- **Suveníry:** každé mesto má svoje, zbierajú sa do albumu; zbierka krajiny alebo oblasti odomkne vec na letisko alebo náter lietadla.
+- **Úroveň:** rastie za lety, nie za mince, takže sa nedá preskočiť nákupom. Odomyká oblasti sveta, stavby a lietadlá.
+- **Stavanie z Minecraftu:** syn si sám vyberá, čo a kam na letisku postaví. Postavené sa nedá stratiť.
+- Bez časovačov, čakania, energie, denných trestov a náhodných balíčkov. Dlhšie to trvá preto, že je čo robiť, nie preto, že sa čaká.
+- **Čo už syn má, sa nikdy nezamkne** (prechod zo starého save).
+- Čísla v dátach a Node test, ktorý odohrá stovky letov a stráži, po koľkých letoch čo príde.
+
 ### Otvorené otázky pre Paľa
 Pre balík 3 žiadne, všetko je rozhodnuté (24. 12.). Pred balíkom 4: strop kreditov.
 
