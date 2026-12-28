@@ -1503,6 +1503,49 @@ Idú po jednej: **T1a → T1b → T2a → T2b → T2c → T0b**. Od T1b platí p
 
 **Nerobiť:** 3D vzlet a pristátie (L2, L3), let s kamerou zozadu ako hru, nové prekážky, body, hlasy a zvuky, zverejnenie a push.
 
+## [ ] L2: Vzlet v 3D (balík 3)
+**Cieľ:** Syn vzlietne z dráhy skutočného 3D letiska, na ktorom práve stojí. Potiahne novú páku plynu hore, motory zosilnejú, lietadlo sa rozbehne, odlepí a stúpa do oblaku. Z oblaku vyletí rovno do 3D letu (L1). Rozhodnutia Paľa: `docs/PLAN-3D.md`, „Nový balík 3". Vzhľad ako letisko a let, všetko kódom, žiadne obrázky. **Najprv plán architektovi, potom kód.**
+
+**Zapnutie:** len za `?let3d=1`, tou istou podmienkou ako let (`systems/flight3d.js`). Bez parametra je hra úplne rovnaká ako vo v71 a nenačíta sa žiadny nový modul okrem rozhodovača. Zapína sa až v L3.
+
+**Prečítaj:** ARCHITECTURE časti 9, 14, 15; `scenes/Takeoff.js`, `scenes/takeoff/lever.js`, `scenes/Flight3d.js`, `scenes/Apron3d.js` (vzor scény nad svetom letiska), `three/hero.js`, `three/world.js`, `three/path.js`, `data/port/layout.json` (`runway`), `systems/trip.js`.
+
+### Pravidlá vzletu (rovnaké ako dnes)
+- Páka ide ťahom hore, po pustení **ostane, kde je**. Rýchlosť k nej dobieha (`accelTauSec`), odlepenie pri `fullAt` a `rotateSpeed`. Čísla ostávajú v `airport.json` → `takeoff`. Výpočet rýchlosti a podmienka odlepenia sú na jednom mieste pre 2D aj 3D vzlet, čisté, s Node testom zhody so starým.
+- Nič sa nedá pokaziť. 2D dráha je nekonečná, skutočná má asi 180 jednotiek: pri čiastočnom plyne sa lietadlo chveje, motor znie silnejšie a popolezie len po začiatku dráhy, **nikdy nie dozadu a nikdy na koniec dráhy**. Rozbeh príde až pri plnom plyne. Aj Albatros sa odlepí pred koncom dráhy. Ak páku stiahne späť pred odlepením, lietadlo plynulo spomalí a dá sa to skúsiť znova bez zásahu hry.
+- Hlas `st_takeoff` v jazyku krajiny, `sfx_engine` (výška podľa rýchlosti), `sfx_takeoff`, ikona domov, dlaň a druhý prst: všetko ako dnes. Nové hlasy ani zvuky netreba.
+- `trip.depart` a `pending.clear` prebehnú práve raz, aj keď 3D vypadne a preberie to starý vzlet.
+
+### Obraz
+- **Lietadlo** je to z letiska (`world.hero`), stojí na začiatku dráhy (x okolo −63, z 46), letí na +x. Žiadna zmena jeho modelu. Pri rozbehu sa jemne chveje, nos sa dvihne pred odlepením, Lastovička a Albatros zatiahnu podvozok, Vrábček nie. Vrtuľa sa točí, tieň ostáva na zemi.
+- **Kamera:** začne šikmo zozadu a zboku, aby bolo vidno lietadlo aj dráhu pred ním, a pri rozbehu ho sleduje tak, že nakoniec je zboku a letí doprava ako v lete. Nikdy cez budovu ani pod zem. Lietadlo nesmie zakryť páka ani okraj v oknách 1280×800, 1280×752, 1600×720 a 1024×900.
+- **Letisko** žije ďalej (vlajka, autá), z dráhy a vzletu musí byť všetko preč. Čas dňa a počasie sú také, aké malo letisko pred vzletom.
+- **Páka** je nová: kreslená kódom vo vzhľade hry, zreteľne plynová páka lietadla s veľkou rukoväťou, bez textu, zelený cieľ hore. Miesto a dotyková plocha aspoň ako dnes (x 1160, y 230 až 620, 180×180). Kým ju syn nechytí, jemne pulzuje. Sprav ju ako samostatný modul **použiteľný aj opačne (cieľ dole)**, v L3 bude brzdou.
+
+### Prechod do letu
+- Letisko a let sú dva svety. Výmenu skryje **oblak**: lietadlo doň vletí, oblak na chvíľu vyplní celú obrazovku, za ním sa pripraví a zohreje pohľad letu (zastaví obraz asi na 170 ms pri prvom lete, na tablete to bude viac, preto až keď je zakryté všetko a nič sa nehýbe) a potom sa oblak rozostúpi. Farba oblaku podľa oblohy: v noci tmavý, žiadny biely záblesk.
+- Použi `handoff` podľa ARCHITECTURE časti 15 (`{ shot, ms? }`, lietadlo na 300, 400 vodorovne, mierka 23 jednotiek). Zmenu rozhrania letu smieš navrhnúť v pláne. Pohľad celkom zozadu tu nepoužívaj (stavia krajinu na strane kamery, 60 238 trojuholníkov). Hra letu sa rozbehne, až keď je vidno; pravidlá letu nemeň.
+- Prechod z hádanky, z nástupu bez hádanky, z medzipristátia (letisko cudzieho mesta) aj z rozletenej cesty na mape. Kam sa ide na vzlet, rozhoduje jedno miesto. Ak letisko práve nie je postavené pre `from`, postaví sa za oponou.
+- **Po vzlete, domov aj po chybe** je letisko v pôvodnom stave: lietadlo na stojisku, rukáv, podvozok, kamera, tiene, noc.
+- **Porucha grafiky** kedykoľvek: starý vzlet s tým istým letom. Po odlepení a počas odchodovej opony alebo oblaku pokračuje do letu, nie znova na dráhu (rovnaká chyba sa opravovala v L1).
+
+### Technické hranice
+- Strop 22 vykreslení a 62 246 trojuholníkov v každom zábere. `Port` s Albatrosom v zasneženej Bratislave je už dnes tesne nad ním (62 743), počas vzletu preto nekresli, čo nie je vidno. PC aspoň 55 snímok/s, počas rozbehu nič nevzniká na grafike.
+- Čísla a farby v `data/`, súbory do 300 riadkov, `PRECACHE`, `CACHE_VERSION` v72, ARCHITECTURE časť 15 (dnes blízko 300 riadkov, skráť staré), PROGRESS, BACKLOG.
+- Vzlet od potiahnutia páky po let: najviac o 2 s dlhší než dnes.
+
+### Testy
+- Node: zhoda pravidiel, dráha lietadla (nie dozadu, nie za koniec, odlepenie pred koncom pre tri lietadlá), záber v štyroch oknách.
+- Robot (najviac 3 nové scenáre): celý vzlet do letu a výplaty; polovičná páka s dlaňou, čakanie, stiahnutie späť, domov a znova; medzipristátie; porucha pred odlepením, po ňom a v oblaku; letisko pred a po je rovnaké; pamäť po 5 vzletoch; rozpočet. Snímky: tri lietadlá, deň, noc, dážď, sneh, štyri okná, začiatok, rozbeh, odlepenie, oblak, prvý obraz letu.
+- Celý robot najviac 440 s (dnes 394 s), každý beh s limitom 10 minút, na pozadí. `ROBOT_SHOTS=1` len s `--only=`.
+
+### Postup
+1. **Plán** (súbory s riadkami, dráha a kamera v číslach, oblak, stav letiska a jeho obnova, poruchy, riziká) do spoločných poznámok ako `L2-plan.md`. Ukonči ťah a čakaj na schválenie.
+2. **Kód a snímky.** Ukonči ťah a čakaj na schválenie vzhľadu, necommituj.
+3. **Dokončenie:** Node testy, celý robot raz (`--seed=11 --verbose --limit=10`), dokumentácia, jeden commit `L2: vzlet v 3D za ?let3d=1, v72`, bez pushu. Keď padne test, neopakuj ho do zelena, nájdi príčinu.
+
+**Nerobiť:** pristátie, brzdenie, zapnutie pre všetkých, nové minihry, nové hlasy a zvuky, zmeny pravidiel letu, push.
+
 ## Odložené nápady
 - **Suveníry do zbierky** (namiesto albumu pohľadníc): originálny suvenír ako odmena za vzdialenú destináciu. Neskôr, treba kresby alebo Magnific.
 - **Želania cestujúcich:** zatiaľ nie. Ak by každý zo 6 cestujúcich chcel inam, rozhodovanie je pre 6-ročného ťažké; systém treba najprv doladiť (napr. jedno spoločné želanie na let).
