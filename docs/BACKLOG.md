@@ -1613,12 +1613,28 @@ Ostatné zvuky existujú (`sfx_engine`, `sfx_wind`, `sfx_touchdown`, `st_brake`,
 **Nerobiť:** zapnutie pre všetkých, zmeny pravidiel letu a vzletu, `Landing` a kvíz v 3D, stojiská 100 až 999, ukladanie štatistiky pristátí, push.
 
 ## [ ] L4: Zapnutie celého 3D letu pre všetkých (balík 3, posledný krok, Sonnet)
-**Cieľ:** Vzlet, let a pristátie v 3D hrá každý, starý 2D let ostáva náhradou. Začne sa až po schválení L3 architektom.
-- `wanted()` v `systems/flight3d.js`: predvolene áno, `?let3d=0` = starý let (len na testovanie náhrady).
-- Prechod hráča z v66 a z v72 (PC): postup ostane, žiadna prázdna obrazovka. Rozohraná cesta aj nevyplatený let sa dokončia.
-- Robot: bežné lety idú v 3D, aspoň jeden celý let, jedna cesta so zastávkou a offline ostanú aj s `?let3d=0`. Žiadna kontrola sa nevyhodí, celý beh najviac 480 s; ak nevyjde, zlučovať a ozvať sa s číslami.
-- Čas načítania letiska a prvý vzlet na PC pred zmenou a po nej, veľkosť sťahovania navyše.
-- `CACHE_VERSION` v74, ARCHITECTURE časť 15, PROGRESS, BACKLOG. Bez pushu, zverejnenie len na Paľovo „zverejni".
+**Cieľ:** Vzlet, let a pristátie v 3D hrá každý, starý 2D let ostáva náhradou. L3 aj barany sú schválené (v73). **Najprv plán architektovi** (hlavne robot), potom kód.
+
+**Prečítaj:** ARCHITECTURE časť 15, `systems/flight3d.js`, `systems/clear.js` (vzor zapnutia z C1), `tests/robot/` podľa zoznamu nižšie.
+
+**Zmena v hre**
+- Jediná podmienka `wanted()` v `systems/flight3d.js`: predvolene áno, `?let3d=0` = starý let (len na testovanie náhrady). `Takeoff` a `Touchdown` sa presmerujú samy. Opraviť komentáre „zatiaľ len za ?let3d=1".
+- Pokazené dáta nechajú starú časť: `flight.json` vypne celý 3D let, `takeoff.json` vzlet aj pristátie (páka a oblak), `landing.json` len pristátie. Po 2D lete sa pristáva v 2D.
+- Pravidlá, vzhľad ani náročnosť sa nemenia. `SAVE_VERSION` ostáva 6, `CACHE_VERSION` v74.
+
+**Prechod hráča** z v66 (ostrá) a z v73 na v74, na PC: postup ostane, žiadna prázdna obrazovka, rozohraná cesta aj nevyplatený let sa dokončia, offline funguje hneď po aktualizácii.
+
+**Robot** (úprava tvorí väčšinu práce)
+- `drive.mjs`: predvolene povoliť `Takeoff → Takeoff3d`, `Apron3d → Takeoff3d` a `Takeoff → Flight3d`, dnes ich dopĺňajú scenáre cez `next`.
+- `weather.mjs`, `trips.mjs`, `chaosFlight.mjs`, `stopsBreaks.mjs` siahajú priamo na starý vzlet, let alebo pristátie: upraviť na 3D, alebo pustiť s `?let3d=0`. V pláne napísať, ktorý ako.
+- Bežné lety idú v 3D. S `?let3d=0` ostane aspoň jeden celý let, jedna cesta so zastávkou a jeden offline beh.
+- `offline.mjs`: kontrola „nič z 3D letu sa nenačíta" sa presunie na `?let3d=0`.
+- **Nestály scenár `vzlet3d-plyn`** (`takeoff3d.mjs`, čakanie na fázu `climb`): pri 4× rýchlosti a záťaži robot stúpanie zmešká a číta stav už z letu. Čakať presným herným časom (`timed`), ako ostatné kroky, a prejsť podobné krátke čakania v `landing3d.mjs`.
+- Žiadna kontrola sa nevyhodí. Celý beh najviac 480 s (po L3 asi 457 s, 3D scény idú v skutočnom čase). Najdlhší nový je `pristatie3d-strata` (58 s). Keď to nevyjde, zlučovať a ozvať sa architektovi s číslami, nie vypínať.
+
+**Zmerať pred a po** (PC): čas po letisko, čas po prvý vzlet, veľkosť sťahovania navyše, najviac vykreslení a trojuholníkov v celom lete (strop 22 a 62 246). Vrábček v noci so zrážkami je presne na 22, nič nepridávať.
+
+**Dokončenie:** Node testy (`jam` zvlášť, nie súčasne s robotom), celý robot raz s `--limit=10`, ARCHITECTURE časť 15 (do 300 riadkov), PROGRESS, BACKLOG, jeden commit `L4: 3D let pre všetkých, v74`. Bez pushu, `docs/STATE.md` nemeniť, zverejnenie len na Paľovo „zverejni".
 
 ## Odložené nápady
 - **Suveníry do zbierky** (namiesto albumu pohľadníc): originálny suvenír ako odmena za vzdialenú destináciu. Neskôr, treba kresby alebo Magnific.
