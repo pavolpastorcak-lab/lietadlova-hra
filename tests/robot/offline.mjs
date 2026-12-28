@@ -2,6 +2,7 @@
 import { flight, newCheckin, readSave, until, waitScene } from './drive.mjs';
 import { PROBE } from './game.mjs';
 import { exportCheck } from './parent.mjs';
+import { inFlight, startFlight } from './flight3dLook.mjs';
 
 // Zlyhá požiadavka na cestu, ktorá v cache nie je? (ak prejde, sieť nie je vypnutá a test nič nedokazuje)
 const networkDead = (game) => game.run(async (R, path) => {
@@ -55,10 +56,21 @@ export async function offline(game, ctx) {
   newCheckin(ctx);
   await exportCheck(game, ctx);
 
+  const played = await game.run((R) => R.played);
+
+  // Let v 3D (L1): bez ?let3d=1 sa z neho nenačíta nič, len rozhodovač systems/flight3d.js; s parametrom ide aj bez siete.
+  const parts = () => game.responses.filter((r) => /three\/flight\/|Flight3d\.js|ui\/flight\/|port\/flight\.json/.test(r.url)).length;
+  ctx.check(parts() === 0 && await game.run((R) => !R.game.scene.getScene('Flight3d')), `bez ?let3d=1: ${parts()} súborov 3D letu, scéna neexistuje`);
+  await game.goto({ let3d: '1' });
+  await waitScene(game, 'Port');
+  await startFlight(game, { from: 'lon', to: 'bts' });
+  await game.pause(500);
+  await inFlight(game);
+  ctx.check(parts() === 14, `offline s ?let3d=1 letí 3D let, ${parts()} súborov z cache`);
+
   const direct = game.responses.filter((r) => !r.sw && !/^(blob|data):/.test(r.url) && !r.url.includes(PROBE));
   ctx.check(game.responses.length > 100 && !direct.length,
     `${game.responses.length} odpovedí po obnovení, mimo service workera: ${direct.length ? direct.slice(0, 5).map((r) => r.url).join(', ') : 'žiadna'}`);
-  const played = await game.run((R) => R.played);
   ctx.check(played.length > 0, `offline zazneli zvuky: ${played.length}`);
   ctx.check(await networkDead(game), 'sieť ostala vypnutá až do konca');
   ctx.check((await readSave(game)).location === 'lon', 'offline let zapísal polohu');

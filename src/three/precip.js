@@ -7,23 +7,24 @@ const MAX = 1600;
 const BOX = [210, 62, 210];
 
 export class Precip {
-  constructor(scene) {
+  /** own = vlastné hodnoty letu (čas, veľkosť bodov), box = kváder častíc; bez nich ako na letisku. */
+  constructor(scene, own = uniforms, box = BOX) {
     const pos = new Float32Array(MAX * 3).map(() => Math.random());
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     this.u = {
-      uTime: uniforms.time, uScale: uniforms.pointScale, uCenter: { value: new THREE.Vector3() }, uBox: { value: new THREE.Vector3(...BOX) },
+      uTime: own.time, uScale: own.pointScale, uDrift: { value: 0 }, uCenter: { value: new THREE.Vector3() }, uBox: { value: new THREE.Vector3(...box) },
       uFall: { value: 0 }, uSize: { value: 1 }, uMax: { value: 10 }, uSnow: { value: 0 }, uColor: { value: new THREE.Color() }, uAlpha: { value: 1 },
     };
     this.mesh = new THREE.Points(g, new THREE.ShaderMaterial({
       uniforms: this.u, transparent: true, depthWrite: false,
       vertexShader: `
-        uniform float uTime, uScale, uFall, uSize, uMax, uSnow; uniform vec3 uCenter, uBox;
+        uniform float uTime, uScale, uFall, uSize, uMax, uSnow, uDrift; uniform vec3 uCenter, uBox;
         varying float vA;
         void main() {
           vec3 p = position * uBox;
           p.y -= uTime * uFall * (0.8 + 0.4 * fract(position.x * 17.0));
-          p.x += uSnow * sin(uTime * 0.9 + position.z * 40.0) * 2.0;
+          p.x += uSnow * sin(uTime * 0.9 + position.z * 40.0) * 2.0 - uTime * uDrift;
           vec3 lo = uCenter - vec3(uBox.x * 0.5, 0.0, uBox.z * 0.5);
           p = mod(p - lo, uBox) + lo;
           vec4 mv = viewMatrix * vec4(p, 1.0);

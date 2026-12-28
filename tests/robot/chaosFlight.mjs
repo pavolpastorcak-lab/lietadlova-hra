@@ -48,6 +48,24 @@ export async function dragWithPalm(game, x1, y1, x2, y2) {
   await game.palm(200, 500);
 }
 
+/** Dlaň a druhý prst počas riadenia, potom náhodné ťuky. key = 'Flight' alebo 'Flight3d'. */
+export async function flightMistake(game, { check, rng }, key) {
+  await game.down(400, 220);
+  await game.move(430, 220);
+  await game.palm(900, 650);
+  await game.palm(940, 690);
+  await game.pause(900);
+  const y = await game.run((R) => R.scene().plane.y);
+  check(y < 425, `let: s dlaňou na obrazovke letí lietadlo za prvým prstom (y ${y.toFixed(0)}, prst 220, dlaň 690)`);
+  await game.palmUp();
+  await game.palm(70, 70);
+  await game.palmUp();
+  await game.pause(600);
+  check((await game.snap()).scene === key, 'let: dlaň na ikone domov počas riadenia nič neurobila');
+  await game.up();
+  await noise(game, rng, 10);
+}
+
 export const FLIGHT_MISTAKES = {
   async Apron3d(game, { check, rng }, once) {
     if (once.done('Apron3d')) return false;
@@ -86,22 +104,9 @@ export const FLIGHT_MISTAKES = {
     return true;
   },
 
-  async Flight(game, { check, rng }, once) {
+  async Flight(game, ctx, once) {
     if (!once('Flight')) return false;
-    await game.down(400, 220);
-    await game.move(430, 220);
-    await game.palm(900, 650);
-    await game.palm(940, 690);
-    await game.pause(900);
-    const y = await game.run((R) => R.scene().plane.y);
-    check(y < 425, `let: s dlaňou na obrazovke letí lietadlo za prvým prstom (y ${y.toFixed(0)}, prst 220, dlaň 690)`);
-    await game.palmUp();
-    await game.palm(70, 70);
-    await game.palmUp();
-    await game.pause(600);
-    check((await game.snap()).scene === 'Flight', 'let: dlaň na ikone domov počas riadenia nič neurobila');
-    await game.up();
-    await noise(game, rng, 10);
+    await flightMistake(game, ctx, 'Flight');
     return true;
   },
 

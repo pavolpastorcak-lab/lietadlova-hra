@@ -225,6 +225,12 @@ const PRECACHE = [
   './src/scenes/apron3d/help.js', './src/scenes/apron3d/buttons.js', './src/scenes/apron3d/leave.js', './src/scenes/apron3d/camera.js', './src/scenes/apron3d/state.js',
   './src/three/apron/math.js', './src/three/apron/models.js', './src/three/apron/view.js',
   './data/port/apron.json',
+  // Let v 3D (L1)
+  './src/systems/flight3d.js', './src/scenes/Flight3d.js', './src/ui/flight/hud.js',
+  './src/three/flight/math.js', './src/three/flight/land.js', './src/three/flight/models.js', './src/three/flight/ring.js',
+  './src/three/flight/shapes.js', './src/three/flight/actors.js', './src/three/flight/sky.js', './src/three/flight/sea.js',
+  './src/three/flight/effects.js', './src/three/flight/plane.js', './src/three/flight/view.js',
+  './data/port/flight.json',
 ];
 
 // Inštalácia sa pýta servera, nie cache prehliadača (GitHub Pages: max-age=600), inak by si nová verzia

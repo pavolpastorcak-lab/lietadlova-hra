@@ -1,0 +1,37 @@
+{
+  "camera": {
+    "dist": 120, "height": -4, "handoffMs": 1200,
+    "rear": { "yaw": 85, "pitch": 14, "dist": 52, "ahead": 4, "up": 2 },
+    "near": 6, "far": 5000
+  },
+  "plane": { "length": 23, "bankOpen": 0.29, "openSec": 1, "bankVy": 0.0009, "bankMax": 0.3, "gustRoll": 0.16, "gustSec": 0.9, "propSpin": 26, "lift": [0.16, 1.35] },
+  "edge": { "from": 1080, "ramp": 120, "margin": 48 },
+  "actors": {
+    "slots": { "cloud": 7, "bird": 3, "star": 9 },
+    "cloud": { "w": 198, "h": 128, "depth": 62, "outline": 0.42, "top": "#ffffff", "bottom": "#8fa9cc", "line": "#4f6a94", "stormTop": "#8b95aa", "stormBottom": "#464f66", "stormLine": "#2b3247" },
+    "bird": { "w": 118, "h": 74, "depth": 74, "yaw": 0.62, "flap": 9, "outline": 0.3, "body": "#ff5a4a", "belly": "#ffe3cf", "wing": "#e0392f", "tip": "#8e1f2a", "beak": "#ffb52e", "line": "#4a1220" },
+    "star": { "w": 92, "h": 90, "depth": 14, "outline": 0.42, "face": "#ffd021", "side": "#f09a00", "line": "#7a4300", "sway": 0.5, "swaySec": 1.5, "glow": "#fff0a0", "glowSize": 15, "glowAlpha": 0.62 },
+    "duskTint": "#ffd9bd", "nightTint": "#c9d3ff", "tintMix": 0.3
+  },
+  "land": {
+    "ground": -62, "water": -0.8, "back": -500, "ahead": 660, "strips": 100, "blocks": 30, "blockTris": 480, "liteTrees": 0.5,
+    "mix": [0.3, 0.7], "road": { "at": 110, "half": 2.3, "wave": 11 },
+    "coast": 205, "river": { "every": 520, "half": 7 }, "lakes": { "every": 170, "few": 0.22, "many": 0.8 },
+    "peaks": { "every": 150 }, "village": { "every": 240, "chance": 0.97, "houses": [6, 9], "lit": 0.92 }, "city": { "depth": 262 },
+    "trees": { "perBlock": 26, "scale": [1.25, 2.1] }
+  },
+  "sky": {
+    "sunDir": [-0.35, 0.8, 0.62], "fog": [230, 730], "span": [0.05, 0.03, 0.26],
+    "clouds": { "count": 6, "depth": -700, "w": [120, 200], "h": 60, "bottom": 98, "speed": 0.09, "white": 0.42 },
+    "wave": { "size": [34, 13], "share": 0.3, "alpha": 0.32, "fade": [260, 2600] }
+  },
+  "weather": { "box": [230, 110, 150], "center": [0, -56, -18], "drift": { "rain": 26, "snow": 34 } },
+  "effects": {
+    "sparks": { "count": 9, "dist": 11, "ms": 420, "size": 4.4, "color": "#ffdc4a" },
+    "puff": { "count": 14, "dist": 13, "ms": 560, "size": 7, "color": "#ffffff", "stormColor": "#8b95aa" },
+    "trail": { "everyMs": 70, "ms": 600, "size": [2.2, 4.6], "alpha": 0.55, "back": -10.4, "drift": -9, "color": "#ffffff" },
+    "pulse": { "scale": 0.22, "ms": 500 },
+    "max": 72, "shake": { "ms": 250, "px": 13 }, "blink": { "ms": 1200, "each": 100, "alpha": 0.3 },
+    "wind": { "z": 9, "width": 0.34 }
+  }
+}

@@ -1450,7 +1450,7 @@ Idú po jednej: **T1a → T1b → T2a → T2b → T2c → T0b**. Od T1b platí p
 
 **Nerobiť:** 3D vzlet, stavanie letiska, nové hlasy a obrázky, body, hviezdičky ani rebríčky v hádanke, zverejnenie a push.
 
-## [ ] L1: Let v 3D (balík 3)
+## [x] L1: Let v 3D (balík 3) (hotovo, v71, len s ?let3d=1)
 **Cieľ:** Let, v ktorom syn vedie lietadlo prstom, vyhýba sa mrakom a vtákom a zbiera hviezdy, bude v 3D: jeho lietadlo ako skutočný model, pod ním ubiehajúca krajina, okolo mraky, obloha a počasie. Hrá sa **presne rovnako ako dnes**, mení sa len obraz. Rozhodnutia Paľa: `docs/PLAN-3D.md`, „Nový balík 3". Vzhľad ako 3D letisko a `proto3d/`, všetko kódom, žiadne obrázky. **Najprv plán architektovi.** Model podľa Paľovho schválenia.
 
 **Zapnutie:** len za `?let3d=1`. Pre všetkých sa zapne až na konci L3 spolu so vzletom a pristátím, inak by sa lietadlo počas letu menilo z 3D na kresbu. **Bez parametra je hra pre hráča úplne rovnaká ako vo v70.** Rozhodnutie „3D alebo 2D" je na jednom mieste (vzor `systems/clear.js`), aby sa v L3 zaplo jedným krokom.

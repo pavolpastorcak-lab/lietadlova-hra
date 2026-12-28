@@ -10,7 +10,16 @@ export const leverHandle = (game) => game.run((R) => {
   return h ? { x: h.x, y: h.y, value: lever.value } : null;
 });
 
+// Let v 3D má rovnaký stav aj ovládanie, hrá ho ten istý hráč. Kým sa krajina skladá za oponou, čaká.
+const wait3d = async (game) => {
+  if (await game.run((R) => !!R.scene().live)) return FLIGHT_PLAYERS.Flight(game);
+  await game.pause(100);
+  return 'let v 3D: krajina za oponou';
+};
+
 export const FLIGHT_PLAYERS = {
+  Flight3d: wait3d,
+
   async Apron3d(game) {
     const st = await game.run((R) => { const s = R.scene(); return s.sys.settings.key === 'Apron3d' ? s.robotState() : null; });
     if (st?.ready && st.vehicles.length) {

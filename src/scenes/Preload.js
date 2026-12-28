@@ -8,6 +8,7 @@ import * as port3d from '../systems/port3d.js';
 import * as globe from '../systems/globe.js';
 import * as hall from '../systems/hall.js';
 import * as clear from '../systems/clear.js';
+import * as flight3d from '../systems/flight3d.js';
 import { queuePlaneSprites, queueSprites } from '../systems/sprites.js';
 
 // Načíta JSON dáta, overí ich a načíta save (predvolené hodnoty berie z dát).
@@ -25,6 +26,7 @@ export default class Preload extends Phaser.Scene {
     globe.queueLoad(this);
     hall.queueLoad(this);
     clear.queueLoad(this);
+    flight3d.queueLoad(this);
   }
 
   create() {
@@ -32,6 +34,7 @@ export default class Preload extends Phaser.Scene {
     globe.collect(this);
     hall.collect(this);
     clear.collect(this);
+    flight3d.collect(this);
     save.load({
       planes: data.get('planes'),
       flights: data.get('flights'),
@@ -49,6 +52,7 @@ export default class Preload extends Phaser.Scene {
       await globe.load();
       await hall.load(this);
       await clear.load(this);
+      await flight3d.load(this);
       this.scene.start(...startTarget());
     };
     this.span = [0.1, 0.6];

@@ -9,10 +9,11 @@ export const uniforms = {
   pointScale: { value: 800 },
 };
 
-function patch(m) {
+/** own = vlastné hodnoty (3D let má svoju noc, čas aj svetlo); bez nich spoločné hodnoty letiska. */
+export function patch(m, own = uniforms) {
   m.onBeforeCompile = (s) => {
-    s.uniforms.uNight = uniforms.night;
-    s.uniforms.uWarm = uniforms.warm;
+    s.uniforms.uNight = own.night;
+    s.uniforms.uWarm = own.warm;
     s.vertexShader = s.vertexShader
       .replace('#include <common>', '#include <common>\nattribute float glow;\nvarying float vGlow;')
       .replace('#include <color_vertex>', `
@@ -54,7 +55,7 @@ export function paintMaterials(pal) {
 /** Svetelné body (dráha, lampy, svetlá lietadla) = jedno vykreslenie na skupinu. */
 export class Lights {
   /** items: { x, y, z, color, size, day (0..1 svieti aj cez deň), blink (Hz), phase } */
-  constructor(items) {
+  constructor(items, own = uniforms) {
     const n = items.length;
     const pos = new Float32Array(n * 3); const color = new Float32Array(n * 3); const info = new Float32Array(n * 4);
     const c = new THREE.Color();
@@ -69,7 +70,7 @@ export class Lights {
     g.setAttribute('info', new THREE.BufferAttribute(info, 4));
     this.grow = { value: 1 };
     this.mesh = new THREE.Points(g, new THREE.ShaderMaterial({
-      uniforms: { uNight: uniforms.night, uTime: uniforms.time, uScale: uniforms.pointScale, uGrow: this.grow },
+      uniforms: { uNight: own.night, uTime: own.time, uScale: own.pointScale, uGrow: this.grow },
       vertexShader: `
         attribute vec3 tint; attribute vec4 info;
         uniform float uNight; uniform float uTime; uniform float uScale; uniform float uGrow;
@@ -98,10 +99,11 @@ export class Lights {
 }
 
 /** Obloha: prechod troch farieb, slnko alebo mesiac, hviezdy. Kreslí sa až za svetom, aby šetrila výkon. */
-export function makeSky() {
+/** span = výšky, medzi ktorými sa farby miešajú [low → mid, mid → top od, do]. */
+export function makeSky(own = uniforms, span = ['0.2', '0.14', '0.7']) {
   const u = {
     top: { value: new THREE.Color() }, mid: { value: new THREE.Color() }, low: { value: new THREE.Color() },
-    sunCol: { value: new THREE.Color() }, sunDir: { value: new THREE.Vector3(0, 1, 0) }, uNight: uniforms.night,
+    sunCol: { value: new THREE.Color() }, sunDir: { value: new THREE.Vector3(0, 1, 0) }, uNight: own.night,
   };
   const mesh = new THREE.Mesh(new THREE.SphereGeometry(900, 24, 16), new THREE.ShaderMaterial({
     uniforms: u, side: THREE.BackSide, depthWrite: false, fog: false,
@@ -114,8 +116,8 @@ export function makeSky() {
       float hash(vec3 p) { return fract(sin(dot(p, vec3(12.99, 78.23, 37.72))) * 43758.55); }
       void main() {
         vec3 d = normalize(vD);
-        vec3 c = mix(low, mid, smoothstep(0.0, 0.2, d.y));
-        c = mix(c, top, smoothstep(0.14, 0.7, d.y));
+        vec3 c = mix(low, mid, smoothstep(0.0, ${span[0]}, d.y));
+        c = mix(c, top, smoothstep(${span[1]}, ${span[2]}, d.y));
         float s = dot(d, sunDir);
         c += sunCol * (0.28 * pow(max(s, 0.0), 24.0) + smoothstep(0.9975, 0.9982, s)) * (1.0 - 0.35 * uNight);
         if (uNight > 0.3 && d.y > 0.03) {

@@ -18,6 +18,7 @@ const SCENES = {
   Apron3d: { sec: 180, next: ['Takeoff', 'Apron'] },   // uvoľňovanie v 3D, po chybe stará 2D
   Takeoff: { sec: 40, next: ['Flight'] },
   Flight: { sec: 100, next: ['Touchdown'] },
+  Flight3d: { sec: 100, next: ['Touchdown'] },   // let v 3D (L1); prechod doň povolí scenár cez `next`, inak sa letí v 2D
   Touchdown: { sec: 60, next: ['Landing'] },
   Landing: { sec: 60, next: ['Payout'] },
   Payout: { sec: 30, next: ['Hangar'] },

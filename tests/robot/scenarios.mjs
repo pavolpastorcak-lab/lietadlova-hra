@@ -34,6 +34,8 @@ import { cestaVzhlad, lookSave } from './stopsLook.mjs';
 import { nastupLet, nastupPlny, nastupPoruchy, zaznamV66 } from './boarding.mjs';
 import * as cesta from './apron3d.mjs';
 import * as cestaHra from './apron3dPlay.mjs';
+import { let3dVzhlad } from './flight3dLook.mjs';
+import * as let3d from './flight3dPlay.mjs';
 
 const home = save5();
 const inLondon = save5({ location: 'lon', fuel: 1500 });
@@ -58,6 +60,11 @@ export const SCENARIOS = [
   { name: 'cesta3d-navrat', weight: 35, save: home, run: cestaHra.cesta3dNavrat },
   { name: 'cesta3d-pokazena', weight: 15, save: home, store: cesta.apronStore(), server: cestaHra.brokenApron, run: cestaHra.cesta3dPokazena },
   { name: 'cesta3d-vzhlad', weight: 30, save: home, run: (g, c) => cesta.cesta3dVzhlad(g, { ...c, rainSave: inLondon }) },
+  { name: 'let3d-let', weight: 50, save: home, store: cesta.apronStore(), query: { let3d: '1' }, run: let3d.let3dLet },
+  { name: 'let3d-domov', weight: 35, save: home, query: { let3d: '1' }, run: let3d.let3dDomov },
+  { name: 'let3d-strata', weight: 30, save: home, query: { let3d: '1' }, run: let3d.let3dStrata },
+  { name: 'let3d-pokazeny', short: true, weight: 15, save: home, query: { let3d: '1' }, server: let3d.brokenFlight, run: let3d.let3dPokazeny },
+  { name: 'let3d-vzhlad', weight: 40, save: home, query: { let3d: '1' }, run: let3dVzhlad },
   { name: 'nastup-let', weight: 45, save: home, store: pendingStore(), run: nastupLet },
   { name: 'nastup-poruchy', weight: 40, save: home, store: pendingStore(), run: nastupPoruchy },
   { name: 'nastup-pokazeny', weight: 30, save: home, server: brokenBoarding, run: halaPokazena },

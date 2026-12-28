@@ -1,0 +1,197 @@
+// Hranie letu v 3D (L1, len za ?let3d=1): celá cesta s výplatou, dlaň, poloha obrazu, skrytie hry, domov uprostred,
+// desať letov a pamäť, strata grafiky a chyba v kreslení uprostred letu, pokazené dáta. Vzhľad a rozpočet: flight3dLook.mjs.
+import { checkFlight, drive, readSave, waitScene } from './drive.mjs';
+import { flightMistake } from './chaosFlight.mjs';
+import { inFlight, startFlight } from './flight3dLook.mjs';
+import { atPort, goHome, tapIcon } from './pending.mjs';
+import { FLIGHT_PLAYERS } from './playFlight.mjs';
+
+const NEXT = { Takeoff: ['Flight3d'] };
+export const brokenFlight = { rewrite: (name, body) => (name === '/data/port/flight.json' ? Buffer.from('{"camera":{"dist":120}}') : body) };
+
+// Najväčšia odchýlka obrazu lietadla a vecí pri ňom od pravidiel (herné px), zmeraná skutočnou kamerou.
+const offset = (game) => game.run((R) => {
+  const s = R.scene(), v = s.view, c = v.camera, win = v.win, p = v.plane.root.position.clone();
+  const off = (q, x, y) => { q.project(c); return Math.hypot((q.x * win.w) / 2 / win.k - (x - 640), (-q.y * win.h) / 2 / win.k - (y - 400)); };
+  c.updateMatrixWorld();
+  let worst = off(p, s.plane.x, s.plane.y);
+  const count = {};
+  for (const a of v.actors.live) {
+    const n = count[a.kind] = (count[a.kind] ?? -1) + 1;
+    if (a.x > 1080 || a.left || a.pop || a.kind === 'bird') continue;   // vták sa jemne pohupuje
+    v.actors.meshes[a.kind].getMatrixAt(n, v.actors.o.matrix);
+    worst = Math.max(worst, off(p.setFromMatrixPosition(v.actors.o.matrix), a.item.x, a.item.y));
+  }
+  return worst;
+});
+const shake = (game) => game.run((R) => R.scene().view.shake);
+const hud = (game) => game.run(() => {
+  const box = document.querySelector('#hall .flight');
+  return box && { stars: Number(box.querySelector('b').textContent), sad: [...box.children].filter((n) => n.children.length === 2 && n.children[1].style.visibility === 'visible').length };
+});
+const gpu = (game) => game.run((R) => { const i = R.scene().world.renderer.info; return { geometries: i.memory.geometries, textures: i.memory.textures, programs: i.programs.length }; });
+const same = (a, b) => Object.keys(a).every((k) => a[k] === b[k]);
+const text = (a) => Object.entries(a).map(([k, v]) => `${k} ${v}`).join(', ');
+
+/** Celý let: hádanka, vzlet, 3D let so zberom a nárazom, výplata. */
+export async function let3dLet(game, ctx) {
+  const { check } = ctx;
+  await atPort(game);
+  await game.run((R) => R.listen());
+  const before = await readSave(game);
+  await tapIcon(game);
+  await waitScene(game, 'Apron3d');
+  await drive(game, ctx, { to: 'Flight3d', next: NEXT });
+  await inFlight(game);
+  await game.pause(500);
+  const start = await gpu(game);
+  await flightMistake(game, ctx, 'Flight3d');
+  await inFlight(game);
+
+  // Skrytá hra (iná aplikácia) let zastaví, po návrate pokračuje z toho istého miesta.
+  const at = () => game.run((R) => R.scene().elapsed);
+  await game.run((R) => {   // skrytá stránka v prehliadači nedostáva snímky
+    const raf = window.requestAnimationFrame, held = [];
+    window.requestAnimationFrame = (fn) => held.push(fn);
+    R.show = () => { window.requestAnimationFrame = raf; held.forEach((fn) => raf(fn)); R.game.events.emit('visible'); };
+    R.game.events.emit('hidden');
+  });
+  await game.pause(100);
+  const hidden = await at();
+  await game.pause(3000);
+  const back = await at();
+  await game.run((R) => { R.show(); });
+  await game.pause(300);
+  const later = await at();
+  check(back === hidden && later > back && later - back < 1.2, `skrytá hra stojí (${hidden.toFixed(1)} → ${back.toFixed(1)} s), potom letí ďalej (${later.toFixed(1)} s)`);
+
+  // Náraz: smutná tvár a zvuk, hviezdy neubudnú.
+  const stars = (await hud(game)).stars;
+  await game.run((R) => {
+    const s = R.scene(), r = s.rules, item = { kind: 'cloud', x: r.plane.x + 90, y: r.plane.y, dx: 0, hit: { w: 150, h: 90 } };
+    r.invuln = 0;
+    r.items.push(item);
+    s.view.react({ type: 'spawn', item });
+  });
+  await game.pause(120);
+  const hit = await hud(game);
+  check(hit.sad >= 1 && hit.stars >= stars && await shake(game) > 0, `náraz: smutných tvárí ${hit.sad}, hviezdy ${stars} → ${hit.stars}, obraz sa zatrasie`);
+
+  let worst = 0, looks = 0, badHud = 0;
+  await drive(game, ctx, { to: 'Touchdown', hook: async () => {
+    if (looks++ % 12) return false;
+    if (await shake(game)) return false;   // počas otrasu sa obraz hýbe zámerne
+    const s = await game.run((R) => (R.scene().live ? R.scene().stars : null));
+    if (s === null) return false;
+    worst = Math.max(worst, await offset(game));
+    if ((await hud(game)).stars < s) badHud++;
+    ctx.gpu = await gpu(game);
+    return false;
+  } });
+  check(worst > 0 && worst <= 3, `obraz sedí s pravidlami do ${worst.toFixed(2)} px (strop 3)`);
+  check(badHud === 0, 'počítadlo hviezd ukazuje pozbierané hviezdy');
+  check(same(start, ctx.gpu), `počas letu sa nič nevytvorilo: ${text(start)} → ${text(ctx.gpu)}`);
+  const heard = await game.run((R) => R.played);
+  check(['sfx_bump', 'sfx_star'].every((k) => heard.includes(k)), 'zaznel náraz aj hviezdička');
+  check(await game.run((R) => R.game.canvas.style.visibility === '' && document.getElementById('hall').style.display === 'none'), 'po lete je 3D vrstva skrytá');
+  await drive(game, ctx, { to: 'Hangar' });
+  const after = ctx.entries.Hangar.save, payout = ctx.entries.Payout.data;
+  check(!ctx.entries.Flight, 'starý let sa nespustil');
+  await drive(game, ctx, { to: 'Map' });
+  await checkFlight(game, ctx, { from: 'bts', to: 'lon', before, after, payout });
+}
+
+// Hodnoty letiska, na ktoré let nesmie siahnuť.
+const portState = (game) => game.run(async (R) => {
+  const { uniforms: u } = await import(new URL('./src/three/material.js', location.href).href);
+  const w = R.scene().world, r = w.renderer;
+  return { night: w.night.toFixed(3), uNight: u.night.value.toFixed(3), warm: u.warm.value.getHexString(), points: Math.round(u.pointScale.value), ratio: r.getPixelRatio(), clear: r.getClearAlpha(), parts: w.scene.children.length, fog: w.scene.fog?.color.getHexString(), locked: !!w.locked };
+});
+
+export async function let3dDomov(game, ctx) {
+  const { check } = ctx;
+  await atPort(game);
+  await game.run((R) => R.load());
+  const save = await readSave(game), before = await portState(game);
+  await startFlight(game, { to: 'dxb', plane: 'zelene' });
+  await game.run((R) => { const s = R.scene(); s.elapsed = s.flight.durationSec * 0.8; });   // tma nad púšťou
+  for (let i = 0; i < 20; i++) await FLIGHT_PLAYERS.Flight(game);
+  check(await game.run((R) => R.scene().view.u.night.value > 0.5), 'v lete je noc');
+  await goHome(game);
+  await game.pause(1500);
+  const after = await portState(game), now = await readSave(game);
+  check(same(before, after), `letisko je po nočnom lete rovnaké (${text(after)})`);
+  check(now.coins === save.coins && now.location === save.location && now.fuel === save.fuel, 'domov uprostred letu: nič sa neúčtuje');
+  check(await game.run((R) => R.mods.audio.activeLoops() === 0), 'po odchode z letu nehrajú slučky');
+
+  const memory = [];
+  for (let i = 0; i < 14; i++) {
+    await startFlight(game, { to: ['zur', 'ath', 'dxb', 'sto'][i % 4], plane: ['zelene', 'modre', 'cervene'][i % 3] });
+    await game.pause(300);
+    memory.push(await gpu(game));
+    await goHome(game);
+  }
+  // Prvé štyri lety raz postavia tri typy lietadiel a zrážky (Štokholm), potom už nesmie pribudnúť nič.
+  check(same(memory[3], memory[13]), `po 10 letoch pamäť grafiky nerastie: ${text(memory[3])} → ${text(memory[13])}`);
+}
+
+const progress = (game) => game.run((R) => {
+  const s = R.scene();
+  return { scene: s.sys.settings.key, stars: s.stars, elapsed: s.elapsed, happy: s.rules.faces.smiling(), items: s.items.map((o) => `${o.kind} ${o.y.toFixed(1)}`), x: s.plane.x, y: s.plane.y };
+});
+
+// Uprostred letu s hviezdou a smutnou tvárou nastane porucha: starý let pokračuje z toho istého miesta a doletí.
+// home = kam vedie domov: po strate grafiky plochá mapa, po chybe v lete ostáva 3D letisko.
+async function breakdown(game, ctx, what, home, fault) {
+  const { check } = ctx;
+  await startFlight(game, { to: 'zur' });
+  await game.run((R) => {
+    const s = R.scene(), r = s.rules;
+    s.elapsed = r.flight.durationSec * 0.6;
+    r.invuln = 0;
+    for (const [kind, w, h, dx] of [['star', 60, 60, 80], ['cloud', 150, 90, 100]]) { const item = { kind, x: r.plane.x + dx, y: r.plane.y, dx: 0, hit: { w, h } }; r.items.push(item); s.view.react({ type: 'spawn', item }); }
+  });
+  await game.pause(700);
+  const a = await progress(game);
+  await game.run((R) => { R.rules = R.scene().rules; });
+  await fault();
+  await waitScene(game, 'Flight');
+  const b = await progress(game);
+  check(a.stars >= 1 && b.stars >= a.stars && a.happy === 3 && b.happy >= 3, `${what}: hviezdy ${a.stars} → ${b.stars}, usmiatych ${a.happy} → ${b.happy} zo 4`);
+  check(b.elapsed >= a.elapsed && b.elapsed - a.elapsed < 2 && Math.hypot(b.x - a.x, b.y - a.y) < 60, `${what}: let pokračuje na ${b.elapsed.toFixed(1)} s (bolo ${a.elapsed.toFixed(1)}), lietadlo na mieste`);
+  check(await game.run((R) => R.game.canvas.style.visibility === '' && document.getElementById('hall').style.display === 'none'), `${what}: 3D vrstva je skrytá, starý let vidno`);
+  check(await game.run((R) => R.scene().rules === R.rules), `${what}: starý let má tie isté pravidlá`);
+  await drive(game, ctx, { to: 'Touchdown' });
+  const end = ctx.entries.Touchdown.data, smiling = await game.run((R) => R.rules.faces.smiling());   // robot po poruche ďalej naráža
+  check(end.stars >= b.stars && end.flightSmiles === smiling && !('carry' in end), `${what}: dolet v 2D, hviezdy ${end.stars}, úsmevy z letu ${end.flightSmiles} (tváre ${smiling})`);
+  await game.up();
+  await game.pause(300);
+  await game.tap(70, 70);
+  await waitScene(game, home, 15000);
+  await game.pause(1500);
+  check(await game.run((R) => R.mods.audio.activeLoops() === 0), `${what}: po návrate domov nehrajú slučky`);
+}
+
+const takeLogged = (game, tag) => { const l = game.problems.filter((p) => p.includes(tag)); l.forEach((p) => game.problems.splice(game.problems.indexOf(p), 1)); return l.length; };
+
+export async function let3dStrata(game, ctx) {
+  await atPort(game);
+  await game.run((R) => R.load());
+  await breakdown(game, ctx, 'strata grafiky', 'Map', () => game.run((R) => { R.scene().world.renderer.getContext().getExtension('WEBGL_lose_context').loseContext(); }));
+  await game.goto({ let3d: '1' });
+  await atPort(game);
+  await game.run((R) => R.load());
+  await breakdown(game, ctx, 'chyba v kreslení', 'Port', () => game.run((R) => { R.scene().view.draw = () => { throw new Error('skúšobná chyba'); }; }));
+  const n = takeLogged(game, '[let]');
+  ctx.check(n === 1, `chyba je v konzole raz (${n}×)`);
+}
+
+export async function let3dPokazeny(game, ctx) {
+  await atPort(game);
+  await game.run((R) => { R.scene().scene.start('Takeoff', { from: 'bts', to: 'zur', passengers: 4, smiles: 2 }); });
+  await waitScene(game, 'Takeoff');
+  await drive(game, ctx, { to: 'Touchdown' });
+  ctx.check(!!ctx.entries.Flight && !ctx.entries.Flight3d, 'pokazené dáta: letí starý let');
+  const n = takeLogged(game, '[let]');
+  ctx.check(n === 1, `chyba dát je v konzole raz (${n}×)`);
+}

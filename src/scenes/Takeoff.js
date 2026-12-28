@@ -12,6 +12,7 @@ import { createWeatherFx } from '../ui/weatherFx.js';
 import * as weather from '../systems/weather.js';
 import * as pending from '../systems/pending.js';
 import * as trip from '../systems/trip.js';
+import * as flight3d from '../systems/flight3d.js';
 
 const RUNWAY_Y = 660;          // horný okraj dráhy
 const START_X = 200, END_X = 300, END_Y = 400;   // END_* = štart lietadla vo Flight
@@ -113,6 +114,6 @@ export default class Takeoff extends Phaser.Scene {
       tw({ targets: this.sideImg, alpha: 0, duration: 500, delay: 300 });
       tw({ targets: this.airImg, alpha: 1, duration: 500, delay: 300 });
     }
-    this.time.delayedCall(climbMs + 100, () => fx.go(this, 'Flight', this.args, { fade: false }));
+    this.time.delayedCall(climbMs + 100, () => fx.go(this, flight3d.sceneKey(), this.args, { fade: flight3d.ready() }));   // do 3D letu cez oponu
   }
 }
