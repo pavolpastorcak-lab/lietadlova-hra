@@ -3,7 +3,7 @@
 Aktualizované 2026-12-28. Architekt (Opus/Fable) riadi, Sonnet implementuje (CLAUDE.md, sekcia Režim orchestrátora).
 
 ## Po /clear začni tu (2026-12-28)
-Beží **balík 3** (T3 → C1 → L1 → L2 → L3), T3 a C1 sú hotové (v70). Rozhodnutia Paľa: PLAN-3D, „Nový balík 3" a „Postup a náročnosť". Podrobnosti a dohľad: bod 3 nižšie a odrážky za ním.
+Beží **balík 3** (T3 → C1 → L1 → L2 → L3), T3 a C1 sú hotové (v70). **v70 je od 28. 12. na testovacej adrese** (9cb4d75, 7 súborov overených, robot seed 31 73/73 za 393 s); na tablete ju Paľo ešte neskúšal, skúšať nemusí až do konca balíka. Ostrá verzia je stále v66. Rozhodnutia Paľa: PLAN-3D, „Nový balík 3" a „Postup a náročnosť". Podrobnosti a dohľad: bod 3 nižšie a odrážky za ním.
 
 1. **L1 let v 3D beží** v session `local_54c7baed-5e82-427b-a9f0-0a02df4b7e7a` (Opus, brief v BACKLOG). Najprv pošle **plán** (`L1-plan.md`, cesta je v jej správe), ten schvaľuje architekt. Potom ukončí ťah so **snímkami** a čaká na schválenie vzhľadu. Odpovedať cez `SendMessage` na jej id. Stav: `get_session` a `list_events`, nové session nespúšťať.
 2. **Kontrola L1 po dokončení:** diff, zhoda pravidiel so starým letom, snímky, súbory do 300 riadkov, PRECACHE, v71, Node testy súbežne, jeden celý robot (do 430 s) s iným seedom než session. Bez `?let3d=1` sa hra nesmie zmeniť.
