@@ -43,8 +43,7 @@ export function createHelp(s, lamp) {
       if (idle >= cfg.idleSec) offer();
       else if (quiet >= cfg.repeatSec && repeats < cfg.repeats && !offered) { quiet = 0; repeats++; audio.play(voice.start); }
       if (!target) return;
-      const b = target.boxes[0];
-      s.view.circle({ x: b.x, y: b.h + 0.6, z: b.z }, s.clock);
+      s.view.circle(target.boxes[0], s.clock);
     },
     touched() { quiet = 0; },
     correct() { idle = quiet = errors = repeats = 0; target = null; s.view.circle(null); show(false); },

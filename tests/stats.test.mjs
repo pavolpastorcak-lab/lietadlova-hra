@@ -150,7 +150,26 @@ const file = JSON.parse(backup.create(new Date(at(2026, 4, 3))).text);
 assert.equal(JSON.parse(file.extra[stats.KEY]).checks, 2);
 assert.equal(stats.summary(at(2026, 4, 3)).total.flights, 8);
 
-// 10) Navštívené miesta zo save: trasy, poloha a domov, neznáme id sa neráta.
+// 10) Vyriešené uvoľňovania (C1): nevynulujú sa s novým dňom ani keď staré dni z prehľadu vypadnú; starý prehľad
+// bez počítadla = 0 a ostatné ostane.
+reset(at(2026, 4, 3));
+store.set(stats.KEY, JSON.stringify({ ...old, checks: 3, roads: 12 }));
+assert.equal(stats.roads(at(2026, 4, 4)), 12, 'na druhý deň');
+assert.equal(stats.roads(at(2027, 1, 1)), 12, 'o rok');
+stats.addRoad(at(2027, 1, 1));
+assert.equal(raw().roads, 13);
+assert.equal(JSON.parse(backup.create(new Date(at(2027, 1, 1))).text).extra[stats.KEY], store.get(stats.KEY), 'záloha nesie počítadlo');
+assert.equal(raw().checks, 3);
+assert.deepEqual(raw().total, old.total);
+reset(at(2026, 4, 3));
+store.set(stats.KEY, JSON.stringify(old));   // prehľad zo staršej verzie
+assert.equal(stats.roads(at(2026, 4, 3)), 0);
+stats.addRoad(at(2026, 4, 3));
+assert.equal(raw().roads, 1);
+assert.deepEqual(raw().total, old.total);
+assert.deepEqual(raw().days, old.days);
+
+// 11) Navštívené miesta zo save: trasy, poloha a domov, neznáme id sa neráta.
 const destinations = json('destinations');
 assert.deepEqual(stats.visited(save5(), destinations), { count: 1, total: destinations.length });
 assert.deepEqual(stats.visited(save5({ location: 'par', bestStars: { 'bts-lon': 3, 'lon-par': 2, 'xx-ber': 1 } }), destinations),

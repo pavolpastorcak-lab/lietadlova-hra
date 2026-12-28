@@ -7,6 +7,7 @@ import { GROUND, cellAt } from './math.js';
 import { partGeo, linkGeo } from './models.js';
 
 const SURFACE = 0.14;        // nad betónom aj nad čiarami rolovacej dráhy
+const ARC = 16;              // dielikov v polkruhu krúžku lampy
 const white = new THREE.Color('#ffffff');
 let ringMat = null;          // vytvorí sa raz (rovnaký program pri každom vstupe)
 
@@ -22,6 +23,7 @@ export class ApronView {
     this.vehicles.frustumCulled = false;
     ringMat ||= new THREE.MeshBasicMaterial({ vertexColors: true, depthTest: false, depthWrite: false, fog: false, transparent: true });
     this.ring = this.add(ringGeo(cfg), ringMat);
+    this.ring.frustumCulled = false;
     this.ring.renderOrder = 10;
     this.ring.visible = false;
   }
@@ -106,12 +108,14 @@ export class ApronView {
     C.needsUpdate = true;
   }
 
-  /** Krúžok lampy nad vozidlom (at = { x, y, z }) alebo null. */
-  circle(at, t = 0) {
-    this.ring.visible = !!at;
-    if (!at) return;
-    this.ring.position.set(at.x, at.y, at.z);
-    this.ring.scale.setScalar(1 + 0.12 * Math.sin(t * 6));
+  /** Krúžok lampy okolo celého vozidla (box = { x, z, ry, l, w, h }, pri vláčiku ťahač) alebo null. */
+  circle(box, t = 0) {
+    this.ring.visible = !!box;
+    if (!box) return;
+    this.ring.position.set(box.x, GROUND + box.h / 2, box.z);
+    this.ring.rotation.y = box.ry;
+    const r = box.w / 2 + this.cfg.help.ringGap + 0.12 * Math.sin(t * 6);
+    stadium(this.ring.geometry, r, Math.max(0, (box.l - box.w) / 2));
   }
 
   /** Čo v zábere netreba: mraky, autá letiska a stromy navyše. Volá sa pred každou snímkou. */
@@ -201,9 +205,34 @@ function groundGeo(cfg, n, cut) {
   return g.build();
 }
 
+// Krúžok v tvare oválu dráhy: biely pás a v ňom oranžový. Vrcholy prepisuje stadium() podľa vozidla.
+const BANDS = [[-0.08, 0.42, 0], [0.04, 0.3, 0.02]];   // [od, do, o koľko vyššie]
 function ringGeo(cfg) {
-  const g = new Geo(), r = cfg.help.ring;
-  g.add(new THREE.RingGeometry(r - 0.1, r + 0.62, 32), '#ffffff', { rx: -Math.PI / 2 });
-  g.add(new THREE.RingGeometry(r + 0.06, r + 0.46, 32), cfg.colors.ring, { rx: -Math.PI / 2, y: 0.02 });
-  return g.build();
+  const each = (ARC + 1) * 2 * 6, colors = new Float32Array(BANDS.length * each * 3);
+  ['#ffffff', cfg.colors.ring].forEach((hex, k) => {
+    const c = new THREE.Color(hex);
+    for (let i = k * each; i < (k + 1) * each; i++) colors.set([c.r, c.g, c.b], i * 3);
+  });
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(BANDS.length * each * 3), 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  return geo;
+}
+
+// r = polomer koncov, half = polovica rovnej časti (os z = dĺžka vozidla).
+function stadium(geo, r, half) {
+  const P = geo.attributes.position;
+  let o = 0;
+  for (const [from, to, y] of BANDS) {
+    const edge = (off) => Array.from({ length: (ARC + 1) * 2 }, (_, i) => {
+      const end = i > ARC ? 1 : 0, a = ((i - end) / ARC) * Math.PI;
+      return [Math.cos(a) * (r + off), y, Math.sin(a) * (r + off) + (end ? -half : half)];
+    });
+    const a = edge(from), b = edge(to);
+    a.forEach((p, i) => {
+      const j = (i + 1) % a.length;
+      for (const q of [p, b[j], b[i], p, a[j], b[j]]) { P.array.set(q, o); o += 3; }
+    });
+  }
+  P.needsUpdate = true;
 }

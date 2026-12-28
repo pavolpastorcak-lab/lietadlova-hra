@@ -1,5 +1,6 @@
 // Modely vozidiel uvoľňovania (C1): hračkárske autá ako na letisku. Každý dielik stojí v počiatku, predok je +z.
-// Smer poznať z každej strany: vpredu čelné sklo a biele svetlá, vzadu rovná stena a červené; navrchu veľká šípka.
+// Smer poznať z každej strany: vpredu čelné sklo a biele svetlá, vzadu rovná stena a červené; navrchu veľká šípka
+// (na farebnej streche biela, na bielej tmavá).
 import * as THREE from '../three.js';
 import { Geo } from '../geo.js';
 
@@ -37,6 +38,9 @@ function lights(g, w, y, front, back, pal) {
   }
 }
 
+// Šípka na bielej streche (dodávka, autobus, nákladné auto): celá tmavá.
+const dark = (col) => ({ arrow: col.arrowEdge, arrowEdge: col.arrowEdge });
+
 const under = (g, w, l, col) => g.rect(-w / 2 - 0.12, -l / 2 - 0.12, w / 2 + 0.12, l / 2 + 0.12, 0.045, col.shade);
 const bumper = (g, w, y, z, pal) => g.box(w, 0.2, 0.14, pal.trim, { y, z });
 
@@ -62,7 +66,7 @@ const SHAPES = {
     bumper(g, w - 0.5, 0.45, l / 2 + 0.02, pal);
     wheels(g, w / 2 - 0.14, [-l * 0.3, l * 0.31], 0.47, pal);
     lights(g, w / 2 - 0.46, 0.86, l / 2 + 0.02, -l / 2 - 0.02, pal);
-    arrow(g, w - 0.56, l * 0.55, 2.48, -0.3, col);
+    arrow(g, w - 0.56, l * 0.55, 2.48, -0.3, dark(col));
   },
   bus(g, { l, w }, body, pal, col) {
     under(g, w, l, col);
@@ -74,7 +78,7 @@ const SHAPES = {
     bumper(g, w - 0.4, 0.45, l / 2 + 0.03, pal);
     wheels(g, w / 2 - 0.14, [-l / 2 + 1.1, l / 2 - 1.1], 0.5, pal);
     lights(g, w / 2 - 0.46, 0.82, l / 2 + 0.05, -l / 2 - 0.02, pal);
-    arrow(g, w - 0.6, Math.min(3.6, l * 0.6), 2.66, l * 0.08, col);
+    arrow(g, w - 0.6, Math.min(3.6, l * 0.6), 2.66, l * 0.08, dark(col));
   },
   truck(g, { l, w }, body, pal, col) {
     under(g, w, l, col);
@@ -88,22 +92,21 @@ const SHAPES = {
     bumper(g, w - 0.4, 0.5, l / 2 + 0.03, pal);
     wheels(g, w / 2 - 0.14, cargo > 4 ? [-l / 2 + 0.8, -l / 2 + 1.9, l / 2 - 1] : [-l / 2 + 0.9, l / 2 - 1], 0.5, pal);
     lights(g, w / 2 - 0.46, 0.85, l / 2 + 0.05, -l / 2 - 0.02, pal);
-    arrow(g, w - 0.6, Math.min(3.2, cargo * 0.75), 2.54, -l / 2 + cargo / 2, col);
+    arrow(g, w - 0.6, Math.min(3.2, cargo * 0.75), 2.54, -l / 2 + cargo / 2, dark(col));
   },
   // Letiskový traktor: nízka kapota vpredu, sedadlo so strieškou a oranžovým majákom vzadu.
   tractor(g, { l, w }, body, pal, col) {
     under(g, w, l, col);
-    g.slab(w, 0.62, l, 0.22, body, { y: 0.4 });
-    g.slab(w - 0.3, 0.55, l * 0.4, 0.22, body, { y: 0.98, z: l * 0.27 });
+    g.slab(w, 0.62, l, 0.22, body, { y: 0.4, glow: 2 });
+    g.slab(w - 0.3, 0.55, l * 0.4, 0.22, body, { y: 0.98, z: l * 0.27, glow: 2 });
     g.box(w - 0.7, 0.5, 0.45, pal.dark, { y: 1.24, z: -l * 0.34 });             // sedadlo
     for (const s of [-1, 1]) for (const z of [-l * 0.44, l * 0.02]) g.box(0.12, 1.05, 0.12, pal.dark, { x: s * (w / 2 - 0.2), y: 1.5, z });
     g.slab(w - 0.05, 0.16, l * 0.56, 0.07, body, { y: 1.98, z: -l * 0.21 });
-    g.cyl(0.18, 0.13, 0.22, 8, '#ff9d1e', { y: 2.25, z: -l * 0.44, glow: 2 });
+    g.cyl(0.18, 0.13, 0.22, 8, '#ff9d1e', { x: w / 2 - 0.3, y: 2.25, z: -l * 0.44, glow: 2 });
     bumper(g, w - 0.3, 0.5, l / 2 + 0.03, pal);
     wheels(g, w / 2 - 0.1, [-l * 0.3, l * 0.32], 0.45, pal);
     lights(g, w / 2 - 0.42, 0.78, l / 2 + 0.03, -l / 2 - 0.02, pal);
     arrow(g, w - 0.55, l * 0.55, 2.17, -l * 0.17, col);
-    arrow(g, 0.85, l * 0.3, 1.55, l * 0.28, col);
   },
 };
 
@@ -111,8 +114,8 @@ const SHAPES = {
 function cart(g, { l, w }, body, pal, col, cases) {
   under(g, w, l, col);
   g.box(w, 0.22, l, pal.dark, { y: 0.72 });
-  for (const s of [-1, 1]) g.box(0.14, 0.34, l, body, { x: s * (w / 2 - 0.07), y: 0.98 });
-  g.box(w - 0.1, 0.34, 0.14, body, { y: 0.98, z: -l / 2 + 0.07 });
+  for (const s of [-1, 1]) g.box(0.14, 0.34, l, body, { x: s * (w / 2 - 0.07), y: 0.98, glow: 2 });   // večer svietia
+  g.box(w - 0.1, 0.34, 0.14, body, { y: 0.98, z: -l / 2 + 0.07, glow: 2 });
   const luggage = [[-0.5, -0.82, 1.0, 0.78, 0.95], [0.55, -0.72, 0.85, 0.55, 1.1], [-0.05, 0.12, 1.55, 0.5, 0.68]];
   luggage.forEach(([x, z, bw, bh, bl], i) => {
     const c = cases[i % cases.length];

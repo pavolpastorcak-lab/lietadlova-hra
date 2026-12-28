@@ -8,7 +8,7 @@ import { bigSave } from './hall.mjs';
 import { save5 } from './saves.mjs';
 import { boardingState } from './play.mjs';
 import { FLIGHT_PLAYERS } from './playFlight.mjs';
-import { QUERY, apronState, enter, inApron, shot, solved } from './apron3d.mjs';
+import { apronState, enter, inApron, shot, solved } from './apron3d.mjs';
 
 const roads = (game) => game.run(() => JSON.parse(localStorage.getItem('lietadla.stats')).roads);
 const layout = (st) => st.vehicles.map((v) => `${v.i}:${v.kind}:${v.dir}`).join();
@@ -116,7 +116,7 @@ export async function cesta3dHra(game, ctx) {
   const rounds = [];
   for (let k = 0; k < 2; k++) {
     await game.run((R, s) => Object.entries(s).forEach(([key, v]) => localStorage.setItem(key, JSON.stringify(v))), pendingStore({ seed: 1234 }));
-    await game.goto(QUERY, save5());
+    await game.goto({}, save5());
     await fromBoarding(game);
     await inApron(game);
     await goHome(game);
@@ -134,7 +134,7 @@ export async function cesta3dHra(game, ctx) {
   // Najhorší prípad: zasnežená Bratislava, Albatros, 22 vozidiel a kulisy nástupu.
   const store = { ...pendingStore({ plane: 'cervene', capacity: 14, seed: 77 }), ...solved(35) };
   await game.run((R, s) => Object.entries(s).forEach(([k, v]) => localStorage.setItem(k, JSON.stringify(v))), store);
-  await game.goto({ ...QUERY, season: 'xmas', kvalita: '1' }, bigSave);
+  await game.goto({ season: 'xmas', kvalita: '1' }, bigSave);
   await fromBoarding(game);
   check(await warm(game), 'najťažší stupeň bol nájdený už počas nástupu');
   st = await inApron(game);

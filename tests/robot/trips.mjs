@@ -123,7 +123,7 @@ export async function chyby(game, ctx) {
   ctx.check(hangar.coins - end.coins === cost && end.coins >= 0, `v hangári ubudlo ${hangar.coins - end.coins} mincí, nákupy stáli ${cost}`);
   ctx.check(ctx.wrongFlag === true && payout.quizFirstTry === false, 'po zlej vlajke nie je bonus za prvý pokus');
   const want = ['Map', 'Airport:checkin', 'Airport:bags', 'Airport:security', 'Airport:boarding', 'Airport:gate',
-    'Apron', 'Takeoff', 'Flight', 'brake', 'stand', 'Landing', 'Payout', 'Hangar'];
+    'Apron3d', 'Takeoff', 'Flight', 'brake', 'stand', 'Landing', 'Payout', 'Hangar'];
   const missing = want.filter((k) => !hook.done.has(k));
   ctx.check(!missing.length, missing.length ? `chyby sa nevyskúšali v: ${missing.join(', ')}` : 'chyby sa vyskúšali v každej scéne slučky');
 }

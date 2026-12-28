@@ -9,7 +9,6 @@ import { cost } from './hall.mjs';
 import { LIMIT } from './places.mjs';
 
 const OUT = join(dirname(fileURLToPath(import.meta.url)), 'out');
-export const QUERY = { cesta3d: '1' };
 export const DONE = ['checkin', 'bags', 'security', 'boarding', 'gate'];
 export const apronStore = (extra) => pendingStore({ done: DONE, seed: 1234, ...extra });
 export const solved = (roads) => ({ 'lietadla.stats': { version: 1, since: '2026-12-01', days: {}, total: { flights: 0, sec: 0 }, checks: 0, roads } });
@@ -33,7 +32,7 @@ export async function inApron(game) {
 export async function enter(game, { roads = 0, query = {}, save, from = 'bts', to = 'lon', seed = 1234 } = {}) {
   const store = { ...apronStore({ from, to, seed }), ...solved(roads) };
   await game.run((R, s) => Object.entries(s).forEach(([k, v]) => localStorage.setItem(k, JSON.stringify(v))), store);
-  await game.goto({ ...QUERY, ...query }, save);
+  await game.goto(query || {}, save);
   await atPort(game);
   await tapIcon(game);
   await waitScene(game, 'Apron3d');
@@ -153,6 +152,13 @@ export async function cesta3dVzhlad(game, ctx) {
   await game.pause(900);
   check((await apronState(game)).circled !== null, 'lampa zakrúžkovala vozidlo');
   await shot(game, 'lampa');
+  // Krúžok okolo dlhého autobusu a okolo ťahača vláčika (predvádzacia plocha).
+  await game.run((R, level) => { const s = R.scene(); s.help.correct(); s.build(level, 0); }, SHOW);
+  for (const [name, kind] of [['autobus', 'bus'], ['vlacik', 'train']]) {
+    await game.run((R, k) => { const s = R.scene(); s.view.circle(s.standing().find((c) => c.piece.kind === k).boxes[0], 0); }, kind);
+    await game.pause(100);
+    await shot(game, `lampa-${name}`);
+  }
 
   for (const [name, roads] of [['stredny', 12], ['najtazsi', 35]]) {
     await enter(game, { roads });

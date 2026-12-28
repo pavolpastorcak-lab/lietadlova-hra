@@ -1,6 +1,7 @@
 // Nástup vonku (D5): schody a brána prstom, omyly, domov a návrat, strata grafiky, starý záznam, iné mesto, pamäť.
 // Lety začínajú rozrobeným odbavením po kontrole (store, pendingStore z pending.mjs). Snímky (ROBOT_SHOTS=1) idú do out/nastup-*.png.
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { inApron } from './apron3d.mjs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { drive, waitScene } from './drive.mjs';
@@ -116,10 +117,12 @@ export async function nastupLet(game, ctx) {
 // Rozrobené odbavenie z ostrej verzie v66 (bez semienka) po každej z piatich staníc pokračuje po aktualizácii.
 // Prepínač ?hala už neexistuje: ?hala=0 nič nevypne. Od konca, aby sa z prvého záznamu dohralo až po vzlet.
 const STATION_IDS = ['checkin', 'bags', 'security', 'boarding', 'gate'];
-const RESUMES = [['Hall', 'bags'], ['Hall', 'security'], ['Boarding', 'stairs'], ['Boarding', 'gate'], ['Apron']];
+const RESUMES = [['Hall', 'bags'], ['Hall', 'security'], ['Boarding', 'stairs'], ['Boarding', 'gate'], ['Apron3d']];
 export async function zaznamV66(game, ctx) {
   const { check } = ctx;
   await atPort(game);
+  const stats = { version: 1, since: '2026-10-01', days: {}, total: { flights: 7, sec: 700 } };
+  await game.run((R, s) => localStorage.setItem('lietadla.stats', JSON.stringify(s)), stats);
   for (let done = 5; done >= 1; done--) {
     const old = { version: 1, from: 'bts', to: 'lon', plane: 'zelene', capacity: 4, done: STATION_IDS.slice(0, done), smiles: [0, 4, 7, 7, 7][done - 1] };
     await game.run((R, o) => localStorage.setItem(o.k, JSON.stringify(o.old)), { k: KEY, old });
@@ -130,11 +133,17 @@ export async function zaznamV66(game, ctx) {
     await waitScene(game, scene);
     if (scene === 'Hall') await inHall(game, at);
     if (scene === 'Boarding') await inBoarding(game, at);
+    if (scene === 'Apron3d') {
+      const st = await inApron(game);
+      check(st.tier === 0 && st.solved === 0, `starý prehľad bez počítadla: najľahšia hádanka (stupeň ${st.tier})`);
+    }
     const rec = await record(game);
-    check(rec.done.join() === old.done.join() && rec.smiles === old.smiles && (scene === 'Apron' || rec.seed !== undefined),
+    check(rec.done.join() === old.done.join() && rec.smiles === old.smiles && (scene === 'Apron3d' || rec.seed !== undefined),
       `záznam z v66 po ${STATION_IDS[done - 1]}: pokračuje ${scene}${at ? ` (${at})` : ''}, úsmevy ${rec.smiles}`);
   }
   await drive(game, ctx, { to: 'Takeoff' });
+  const now = await game.run(() => JSON.parse(localStorage.getItem('lietadla.stats')));
+  check(now.roads === 1 && now.total.flights === 7, `po vyriešení pribudlo počítadlo (${now.roads}), lety ostali (${now.total.flights})`);
   const args = departed(ctx);
   check(args.passengers === 4 && args.smiles === 7 && !!ctx.entries.Boarding, `od batožiny sa dohralo novým odbavením až po vzlet (úsmevy ${args.smiles})`);
 }
@@ -163,7 +172,7 @@ export async function nastupPlny(game, ctx) {
 }
 
 // S čím sa odchádza z nástupu (hádanka pred vzletom pridá ďalší úsmev, preto sa pozerá na jej vstup).
-const departed = (ctx) => ctx.entries.Apron?.data.args || ctx.entries.Takeoff.data;
+const departed = (ctx) => ctx.entries.Apron3d?.data || ctx.entries.Apron?.data.args || ctx.entries.Takeoff.data;
 const lose = (game) => game.run((R) => { R.ext = R.scene().world.renderer.getContext().getExtension('WEBGL_lose_context'); R.ext.loseContext(); });
 
 // Záznam z v66 (bez semienka), iné mesto než postavené a strata grafiky na bráne.

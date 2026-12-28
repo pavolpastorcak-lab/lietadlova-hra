@@ -17,7 +17,7 @@
   "buttons": { "home": [70, 70, 130], "lamp": [1190, 85, 130], "turn": 136 },
   "touch": { "tapMove": 14, "tapMs": 550, "near": 48, "radPerPx": 0.0055, "glide": 0.16, "maxSpin": 4, "turnStep": 45 },
   "drive": { "speed": 15, "accel": 30, "beyond": 0.7, "beyondSouth": 0.5, "shrinkSec": 0.3, "bumpMax": 0.9, "bumpSec": 0.5, "blinkSec": 0.9, "margin": 0.05 },
-  "help": { "idleSec": 25, "errors": 3, "repeatSec": 13, "repeats": 2, "turnVoiceMs": 900, "turnFirst": 3, "ring": 2.3 },
+  "help": { "idleSec": 25, "errors": 3, "repeatSec": 13, "repeats": 2, "turnVoiceMs": 900, "turnFirst": 3, "ringGap": 0.95 },
   "voice": { "start": "st_apron", "turn": "st_apron_turn", "help": "st_xray_help" },
   "doneMs": 1100,
   "colors": {

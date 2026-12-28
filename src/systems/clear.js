@@ -8,9 +8,6 @@ import * as jam from '../scenes/apron/jam.js';
 let cfg = null, registered = false;
 let job = null;   // { key, search, done, level, warm }
 
-// Kým sa neschváli vzhľad, len s ?cesta3d=1.
-const enabled = () => new URLSearchParams(location.search).get('cesta3d') === '1';
-
 export function queueLoad(scene) {
   scene.load.text('apron3d', './data/port/apron.json');   // ako text: pokazený súbor nezhodí hru
 }
@@ -32,7 +29,7 @@ export function fail(error) {
 
 /** Po načítaní 3D letiska: scéna (potrebuje Three, preto až za behu). */
 export async function load(scene) {
-  if (!enabled() || !cfg || !port3d.ready() || registered) return;
+  if (!cfg || !port3d.ready() || registered) return;
   try {
     const { default: Apron3d } = await import('../scenes/Apron3d.js');
     scene.scene.add('Apron3d', Apron3d);

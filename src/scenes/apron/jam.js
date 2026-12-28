@@ -233,11 +233,11 @@ export function check(cfg) {
   });
   ['trainLen', 'longLen'].forEach((k) => need(Array.isArray(cfg[k]) && cfg[k][0] >= 2 && cfg[k][0] <= cfg[k][1], k));
   nums(cfg, '', ['workMs', 'doneMs']);
-  nums(cfg.camera, 'camera', ['fov', 'pitch', 'yaw', 'minDist', 'pad', 'low', 'high', 'shiftMax']);
+  nums(cfg.camera, 'camera', ['fov', 'pitch', 'yaw', 'minDist', 'pad', 'low', 'high', 'shiftMax', 'blendSec']);
   need(cfg.buttons?.home?.length === 3 && cfg.buttons?.lamp?.length === 3 && cfg.buttons.turn > 0, 'buttons');
-  nums(cfg.touch, 'touch', ['tapMove', 'tapMs', 'near', 'radPerPx', 'glide', 'turnStep']);
+  nums(cfg.touch, 'touch', ['tapMove', 'tapMs', 'near', 'radPerPx', 'glide', 'maxSpin', 'turnStep']);
   nums(cfg.drive, 'drive', ['speed', 'accel', 'beyond', 'beyondSouth', 'shrinkSec', 'bumpMax', 'bumpSec', 'blinkSec', 'margin']);
-  nums(cfg.help, 'help', ['idleSec', 'errors', 'repeatSec', 'repeats', 'turnVoiceMs', 'turnFirst', 'ring']);
+  nums(cfg.help, 'help', ['idleSec', 'errors', 'repeatSec', 'repeats', 'turnVoiceMs', 'turnFirst', 'ringGap']);
   need(['start', 'turn', 'help'].every((k) => cfg.voice?.[k]), 'voice');
   need(cfg.colors?.body?.length >= 4 && cfg.colors?.case?.length >= 3, 'colors');
 }

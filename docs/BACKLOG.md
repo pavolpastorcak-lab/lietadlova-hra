@@ -1401,7 +1401,7 @@ Idú po jednej: **T1a → T1b → T2a → T2b → T2c → T0b**. Od T1b platí p
 
 **Nerobiť:** nové scenáre pre 3D let, zmeny v hre kvôli testom, zverejnenie a push.
 
-## [ ] C1: Uvoľňovanie cesty v 3D (balík 3)
+## [x] C1: Uvoľňovanie cesty v 3D (balík 3)
 **Cieľ:** Po nástupe ostane hra na 3D letisku. Lietadlu stoja v ceste autá, autobusy, nákladné autá a vláčiky s kuframi. Syn otáča pohľad prstom, ťukne na vozidlo, ktoré má voľnú cestu, a to odíde. Keď je voľno, letí sa. Rozhodnutia Paľa: `docs/PLAN-3D.md`, „Nový balík 3"; predloha: `docs/design-notes.md`, „Uvoľňovanie cesty". Model Sonnet. **Najprv plán architektovi** (mení prehľad hrania a viac súborov).
 
 **Poradie práce:** nová hádanka vznikne za `?cesta3d=1`, session pošle architektovi snímky a **až po jeho súhlase** je posledný krok zapnutie pre všetkých na jednom mieste (vzor `systems/hall.js`). Parameter potom zmizne.

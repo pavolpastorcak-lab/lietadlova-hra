@@ -1,54 +1,8 @@
 // „Dieťa robí chyby": zlé ťuky, pustenie páky, dlaň počas ťahania a náhodné ťukanie (opakovateľné cez seed). Každá sa urobí raz pred krokom hráča, overí sa, že ju hra zniesla, a hráč dohrá.
 import { PLAYERS, airportState, mapPin } from './play.mjs';
-import { leverHandle } from './playFlight.mjs';
 import { readSave, until } from './drive.mjs';
 import { freeSpot } from './globeHands.mjs';
-
-const near = (a, b, tol = 4) => Math.abs(a - b) <= tol;
-
-// Scéna ešte nie je pripravená na chybu: kým sa chyba `key` neurobila, hráč čaká (vráti true).
-// Inak by hráč mohol stanicu dohrať medzi dvoma čítaniami stavu a chyba by sa nevyskúšala.
-async function hold(game, once, key) {
-  if (once.done(key)) return false;
-  await game.pause(100);
-  return true;
-}
-
-// Náhodné ťuky a ťahy v aktuálnej scéne. Ľavý horný roh (domov) sa vynecháva, ten má vlastný scenár.
-export async function noise(game, rng, n, { drags = true } = {}) {
-  const { scene } = await game.snap();
-  const point = () => {
-    let x, y;
-    do { x = 10 + rng() * 1260; y = 10 + rng() * 780; } while (x < 170 && y < 170);
-    return [x, y];
-  };
-  for (let i = 0; i < n; i++) {
-    const s = await game.snap();
-    if (s.scene !== scene || s.going) return;
-    const [x, y] = point();
-    if (!drags || rng() < 0.65) await game.tap(x, y);
-    else {
-      const [x2, y2] = point();
-      if (Math.hypot(x2 - x, y2 - y) < 60) continue;   // krátky ťah by bol ťuk (aj na domove)
-      await game.drag(x, y, x2, y2, 4);
-    }
-    await game.pause(60);
-  }
-}
-
-// Potiahne a počas toho položí dlaň (druhý dotyk) na domov, pohne ňou a zdvihne ju. Hra ju má ignorovať.
-// Vráti sa s prvým prstom ešte na obrazovke v bode (x2, y2).
-async function dragWithPalm(game, x1, y1, x2, y2) {
-  await game.down(x1, y1);
-  await game.move((x1 + x2) / 2, (y1 + y2) / 2);
-  await game.palm(70, 70);
-  await game.palm(120, 300);
-  await game.palm(70, 70);
-  await game.palmUp();          // keby hra dlaň brala ako ťuk, skočila by na mapu
-  await game.palm(640, 100);
-  await game.move(x2, y2);
-  await game.palm(200, 500);
-}
+import { FLIGHT_MISTAKES, dragWithPalm, hold, near, noise } from './chaosFlight.mjs';
 
 const MISTAKES = {
   async Globe(game, { check, rng }, once) {
@@ -147,82 +101,7 @@ const MISTAKES = {
     return true;
   },
 
-  async Apron(game, { check, rng }, once) {
-    if (!once('Apron')) return false;
-    const blocked = await game.run((R) => {
-      const s = R.scene();
-      const p = s.board.pieces.find((q) => !R.mods.board.canMove(s.board, q));
-      return p ? { x: s.cx(p.x), y: s.cy(p.y), left: s.board.pieces.length } : null;
-    });
-    if (blocked) {
-      await game.tap(blocked.x, blocked.y);
-      await game.pause(600);
-      const left = await game.run((R) => R.scene().board.pieces.length);
-      check(left === blocked.left, 'hádanka: zablokované vozidlo sa nepohlo');
-    } else check(false, 'hádanka: čakal som aspoň jedno zablokované vozidlo');
-    await noise(game, rng, 6);
-    return true;
-  },
-
-  async Takeoff(game, { check, rng }, once) {
-    if (!once('Takeoff')) return false;
-    const h = await leverHandle(game);
-    await dragWithPalm(game, h.x, h.y, h.x, h.y - 195);
-    await game.up(); await game.palmUp();
-    const half = (await leverHandle(game)).value;
-    await game.pause(2500);
-    const s = await game.snap();
-    const later = s.scene === 'Takeoff' ? (await leverHandle(game)).value : null;
-    check(s.scene === 'Takeoff' && near(half, 0.5, 0.06) && later === half,
-      `vzlet: pustená páka ostala na ${half.toFixed(2)} a lietadlo nevzlietlo`);
-    await noise(game, rng, 6, { drags: false });
-    return true;
-  },
-
-  async Flight(game, { check, rng }, once) {
-    if (!once('Flight')) return false;
-    await game.down(400, 220);
-    await game.move(430, 220);
-    await game.palm(900, 650);
-    await game.palm(940, 690);
-    await game.pause(900);
-    const y = await game.run((R) => R.scene().plane.y);
-    check(y < 425, `let: s dlaňou na obrazovke letí lietadlo za prvým prstom (y ${y.toFixed(0)}, prst 220, dlaň 690)`);
-    await game.palmUp();
-    await game.palm(70, 70);
-    await game.palmUp();
-    await game.pause(600);
-    check((await game.snap()).scene === 'Flight', 'let: dlaň na ikone domov počas riadenia nič neurobila');
-    await game.up();
-    await noise(game, rng, 10);
-    return true;
-  },
-
-  async Touchdown(game, { check, rng }, once) {
-    const state = await game.run((R) => R.scene().state);
-    if (state === 'brake' && once('brake')) {
-      await game.pause(600);
-      const h = await leverHandle(game);
-      await dragWithPalm(game, h.x, h.y, h.x, h.y + 195);
-      await game.up(); await game.palmUp();
-      await game.pause(2500);
-      const after = await game.run((R) => ({ state: R.scene().state, value: R.scene().lever.value }));
-      check(after.state === 'brake' && near(after.value, 0.5, 0.06), `pristátie: pustená páka ostala na ${after.value.toFixed(2)}, hra čaká`);
-      await noise(game, rng, 5, { drags: false });
-      return true;
-    }
-    if (state === 'stand' && once('stand')) {
-      await game.pause(600);
-      const wrong = await game.run((R) => { const st = R.scene().stands; return st.pads.filter((p, i) => i !== st.target).map((p) => ({ x: p.x, y: p.y })); });
-      for (const p of wrong) await game.tap(p.x, p.y);
-      await game.pause(500);
-      check(await game.run((R) => R.scene().state === 'stand'), 'pristátie: zlé stojisko nič nepokazilo');
-      await noise(game, rng, 5);
-      return true;
-    }
-    if (state === 'brake') return false;
-    return hold(game, once, 'stand');
-  },
+  ...FLIGHT_MISTAKES,   // Apron3d, Takeoff, Flight, Touchdown (chaosFlight.mjs)
 
   async Landing(game, ctx, once) {
     const { check, rng } = ctx;

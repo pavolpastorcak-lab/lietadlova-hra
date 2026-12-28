@@ -30,6 +30,7 @@ export default class Apron3d extends Phaser.Scene {
 
   create(init) {
     const { handoff, ...args } = init || {};
+    delete init?.handoff;   // kulisy nástupu nepatria do dát scény (Phaser ich drží aj po odchode)
     this.args = args;
     this.before = handoff?.view || null;   // kulisy nástupu (schody, brána), patria už tejto scéne
     this.live = this.gone = this.rotated = false;

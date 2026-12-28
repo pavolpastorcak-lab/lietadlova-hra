@@ -120,13 +120,13 @@ export async function rozrobene(game, ctx) {
   await leaveAndReturn(game, ctx, 4, 'gate', { stairs });
 
   await finish(game, 'gate');
-  await waitScene(game, 'Apron');
+  await waitScene(game, 'Apron3d');
   rec = await record(game);
   check(rec && rec.done.length === 5 && rec.smiles === 7, `po bráne: všetko hotové, úsmevy ${rec && rec.smiles} (4 kufre + 3 kontroly)`);
   await goHome(game);
   check(!!(await icon(game)), 'odchod z hádanky: ikona je nad terminálom');
   await tapTerminal(game);
-  await waitScene(game, 'Apron');
+  await waitScene(game, 'Apron3d');
   check(true, 'ťuk na terminál vedie rovno do hádanky');
 
   await drive(game, ctx, { to: 'Takeoff' });
