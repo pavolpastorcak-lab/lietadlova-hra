@@ -1547,6 +1547,79 @@ Idú po jednej: **T1a → T1b → T2a → T2b → T2c → T0b**. Od T1b platí p
 
 **Nerobiť:** pristátie, brzdenie, zapnutie pre všetkých, nové minihry, nové hlasy a zvuky, zmeny pravidiel letu, push.
 
+## [ ] L3: Pristátie s navádzaním v 3D (balík 3)
+**Cieľ:** Syn pristane na 3D letisku mesta, do ktorého letí. Z oblaku uvidí pred sebou dráhu, dvoma veľkými šípkami drží lietadlo v jej strede, vysunie klapky a kolesá, lietadlo samo dosadne, potom ho pákou zabrzdí a zaparkuje na stojisku s číslom. Keď je pri dráhe priďaleko od stredu, lietadlo obletí krátky okruh a skúsi to znova. Rozhodnutia Paľa: `docs/PLAN-3D.md`, „Nový balík 3" a „Postup a náročnosť". Všetko kódom, žiadne obrázky. **Najprv plán architektovi, potom kód.** Model podľa Paľovho schválenia.
+
+**Zapnutie:** v tejto úlohe len za `?let3d=1`, rozhoduje `systems/flight3d.js`. Bez parametra je hra rovnaká ako vo v72. Pre všetkých sa zapne až v L4.
+
+**Prečítaj:** ARCHITECTURE časti 9, 11, 13, 15; `scenes/Touchdown.js`, `scenes/touchdown/stands.js`, `scenes/Landing.js`, `scenes/Takeoff3d.js`, `scenes/Flight3d.js`, `three/takeoff/` (vzor scény, dráhy a kamery), `ui/throttle.js`, `ui/cloudWipe.js`, `three/hero.js`, `three/plane.js`, `data/port/layout.json`, `systems/trip.js`.
+
+### Priebeh
+1. **Príchod.** Koniec letu (300, 400, zboku) skryje oblak z L2. Pod ním sa postaví letisko cieľa (`port3d.setPlace(to)`), lietadlo je na priblížení. Po rozostúpení vidno zozadu a zhora lietadlo, pred ním celú dráhu a letisko.
+2. **Navádzanie, asi 12 až 15 s.** Lietadlo klesá samo. Dve veľké šípky vľavo a vpravo dole, medzi nimi **3D knipel**, ktorý sa nakloní na stranu ťuknutej šípky. Ťuk = krátky posun, podržanie = plynulý posun. Lietadlo sa pritom nakloní, po pustení sa samo vyrovná. Vietor ho pomaly odsúva, vidno ho na rukáve a na čiarach vetra. Kde je stred, ukazuje dráha a jemný svetelný pás v jej osi: zelený = dobre, oranžový = bokom. Bez textu a bez čísel.
+3. **Klapky a kolesá.** V určenej výške sa rozsvieti veľké tlačidlo s obrázkom klapky, potom kolesa. Po ťuknutí sa časť na lietadle viditeľne vysunie. Kto neťukne, tomu ich hra po 3 s vysunie sama. **Vrábček** má pevné kolesá, dostane len klapky. Klapky žiadny model nemá, treba ich dorobiť pre všetky tri.
+4. **Rozhodnutie** tesne pred prahom dráhy: do tolerancie dosadne automaticky, plynulo sa dorovná na os. Mimo nej sa pokus opakuje.
+5. **Oblet.** Lietadlo pridá plyn, vystúpi, spraví krátky okruh (oblak smie skrátiť cestu) a do 8 s je znova na priblížení. Hlas povzbudí. Klapky a kolesá ostanú vysunuté.
+6. **Brzdenie** pákou nadol (`createThrottle`, `goal: 'bottom'`), pravidlá a čísla ako dnes (`brakeTauSec`, `stopSpeed`), spoločný čistý modul pre 2D aj 3D s testom zhody. Dráha je konečná: lietadlo vždy zastaví na nej, nikdy nie za koncom. Kto nebrzdí, tomu lietadlo dobieha pomaly a čaká.
+7. **Stojisko 1 až 9** ako dnes: tri čísla namaľované na ploche, hlas povie číslo, syn naň ťukne priamo v 3D. Zlý ťuk len zatrasie číslom, pri nečinnosti správne pulzuje. Lietadlo k nemu dorolluje po zemi, nie cez budovy.
+8. Opona → `Landing` (vlajka, kvíz) s rovnakými argumentmi ako dnes.
+
+### Pravidlá navádzania (nový čistý modul, čísla v `data/port/landing.json`)
+| | 1. pokus | 2. pokus | 3. pokus |
+|---|---|---|---|
+| vietor | podľa mesta (tri stupne, mestá s vetrom ako v lete) | polovica | žiadny |
+| začiatok od osi | 12 až 16 jednotiek, strana náhodne | 8 až 10 | 5 |
+| tolerancia od osi (dráha má polovicu 7) | 4 | 5 | vždy vyjde, hra jemne ťahá na os |
+
+- Čísla sú návrh, over ich simuláciou. **Dieťa, ktoré reaguje o 0,6 s neskôr a občas ťukne zle, má na prvý pokus uspieť asi v 70 až 85 % pristátí**, na druhý skoro vždy. Kto sa nedotkne ničoho, pristane na tretí pokus.
+- Nič získané sa neodoberá: hviezdy, úsmevy, tváre ani palivo. Žiadna nehoda, náraz, červená obrazovka ani smutný zvuk.
+- **Odmena navyše:** úsmevy v existujúcom poli `smiles`: prvý pokus +2, do 1,5 jednotky od osi ešte +2 (konfety, cestujúci sa tešia). `SAVE_VERSION` ostáva 6, `cleanDue` musí záznam prijať (strop `maxSmiles` 100).
+
+### Nadväznosť
+- **Denný čas:** čo syn vidí na konci letu (deň, súmrak, noc podľa trasy), to je aj nad letiskom pri pristátí, na stojisku a hneď po návrate naň z výplaty. Navrhni, ako nastaviť hodiny letiska; potom idú ďalej ako dnes. Počasie je podľa cieľa.
+- **Poloha v save** sa mení až v `Landing` cez `trip.land`, ako dnes. Domov počas pristátia sa správa ako dnes (let sa nezapočíta) a letisko sa vráti do mesta odletu.
+- Funguje priamy let, medzipristátie, let do Bratislavy, všetkých 26 miest vrátane hôr, mora a mrakodrapov: na priblížení ani na oblete lietadlo a kamera nenarazia do terénu, stromov, veže ani stožiara (Node test cez všetky typy okolia).
+- **Porucha grafiky:** pred dosadnutím starý `Touchdown` od začiatku, po dosadnutí a počas odchodu rovno `Landing` (`fx.leave`, `fx.resume`). Bez straty hviezd a odmeny, bez dvojitého zápisu.
+- Skrytie hry, otočenie tabletu, dlaň a druhý prst: ako v L2. Po odchode je letisko v pôvodnom stave.
+
+### Hlasy a zvuky (dodá architekt pred krokom 2, strop balíka 500, minuté 10)
+| kľúč | text |
+|---|---|
+| `st_land_steer` | Drž lietadlo v strede dráhy. |
+| `st_land_flaps` | Vysuň klapky. |
+| `st_land_gear` | Vysuň kolesá. |
+| `st_land_again` | Nevadí, skúsime to ešte raz. |
+| `st_land_great` | Krásne pristátie! |
+| `sfx_gear` | vysunutie kolies a klapiek, asi 1 s |
+
+Ostatné zvuky existujú (`sfx_engine`, `sfx_wind`, `sfx_touchdown`, `st_brake`, `st_stand`, `num_1` až `num_9`). Chýbajúca nahrávka = ticho, hra ide ďalej.
+
+### Technické hranice
+- Najviac 22 vykreslení a 62 246 trojuholníkov v každom zábere, PC aspoň 55 snímok/s, počas priblíženia nič nevzniká na grafike. L2 je na 22, knipel, pás v osi a čísla stojísk preto spájaj alebo kresli namiesto niečoho, čo nevidno.
+- Knipel je 3D model v rohu obrazu, nie samostatné plátno. Šípky aspoň 170 px, vzdialené od okraja, použiteľné oboma palcami naraz, v oknách 1280×800, 1280×752, 1600×720 a 1024×900 nezakryjú lietadlo ani dráhu.
+- Čísla a farby v `data/`, súbory do 300 riadkov, `PRECACHE`, `CACHE_VERSION` v73, ARCHITECTURE (skráť staré), AUDIO, PROGRESS, BACKLOG.
+
+### Testy
+- **Node:** zhoda brzdenia so starým; simulácia aspoň 2000 pristátí (šikovné, pomalé, náhodné a žiadne dieťa) s percentami vyššie; tretí pokus vždy vyjde; zastavenie pred koncom dráhy pre tri lietadlá; terén a kamera; záber v štyroch oknách; pokazené dáta nechajú staré pristátie.
+- **Robot (najviac 4 nové scenáre):** pristátie na prvý pokus s výplatou a odmenou; dva nepodarené a tretí s pomocou, bez zásahu do hviezd; domov, dlaň, skrytie hry; poruchy v každej fáze; medzipristátie; letisko pred a po; pamäť po 5 pristátiach; rozpočet. Vzhľad len s `ROBOT_SHOTS=1`.
+- **Snímky:** tri lietadlá; deň, súmrak, noc; dážď, sneh, vietor; štyri okná; priblíženie ďaleko, v strede a tesne pred dráhou; knipel vľavo, v strede, vpravo; klapky a kolesá pred a po; oblet; dosadnutie; brzdenie; stojiská; mesto s mrakodrapmi, hory, more.
+- Celý robot najviac 470 s, každý beh s limitom 10 minút.
+
+### Postup
+1. **Plán** do spoločných poznámok ako `L3-plan.md`: súbory s riadkami, dráha a kamera v číslach, pravidlá a výsledky simulácie, rozpočet, stojiská a rolovanie, denný čas, poruchy, riziká. Ukonči ťah.
+2. **Kód a snímky.** Ukonči ťah, čakaj na schválenie vzhľadu.
+3. **Dokončenie:** Node testy, celý robot raz, dokumentácia, jeden commit `L3: pristátie s navádzaním za ?let3d=1, v73`, bez pushu.
+
+**Nerobiť:** zapnutie pre všetkých, zmeny pravidiel letu a vzletu, `Landing` a kvíz v 3D, stojiská 100 až 999, ukladanie štatistiky pristátí, push.
+
+## [ ] L4: Zapnutie celého 3D letu pre všetkých (balík 3, posledný krok, Sonnet)
+**Cieľ:** Vzlet, let a pristátie v 3D hrá každý, starý 2D let ostáva náhradou. Začne sa až po schválení L3 architektom.
+- `wanted()` v `systems/flight3d.js`: predvolene áno, `?let3d=0` = starý let (len na testovanie náhrady).
+- Prechod hráča z v66 a z v72 (PC): postup ostane, žiadna prázdna obrazovka. Rozohraná cesta aj nevyplatený let sa dokončia.
+- Robot: bežné lety idú v 3D, aspoň jeden celý let, jedna cesta so zastávkou a offline ostanú aj s `?let3d=0`. Žiadna kontrola sa nevyhodí, celý beh najviac 480 s; ak nevyjde, zlučovať a ozvať sa s číslami.
+- Čas načítania letiska a prvý vzlet na PC pred zmenou a po nej, veľkosť sťahovania navyše.
+- `CACHE_VERSION` v74, ARCHITECTURE časť 15, PROGRESS, BACKLOG. Bez pushu, zverejnenie len na Paľovo „zverejni".
+
 ## Odložené nápady
 - **Suveníry do zbierky** (namiesto albumu pohľadníc): originálny suvenír ako odmena za vzdialenú destináciu. Neskôr, treba kresby alebo Magnific.
 - **Želania cestujúcich:** zatiaľ nie. Ak by každý zo 6 cestujúcich chcel inam, rozhodovanie je pre 6-ročného ťažké; systém treba najprv doladiť (napr. jedno spoločné želanie na let).
