@@ -104,7 +104,7 @@ Paľo 2026-12-24: pred rozširovaním letiska prerobiť do 3D uvoľňovanie cest
 
 - **Zapnúť naraz:** vzlet, let a pristátie na seba plynulo nadväzujú. Vznikajú za prepínačom ako D3 až D5, inak by sa lietadlo počas letu menilo z 3D na kresbu.
 - **Bez 3D:** starý 2D let ostáva ako náhrada, takže jeho obrázky ostanú v hre.
-- **Pristátie nejde pokaziť:** mimo stredu hra lietadlo sama dorovná, presnosť dá len odmenu navyše.
+- **Pristátie sa smie nepodariť (zmena 2026-12-28, predtým „nejde pokaziť"):** keď je lietadlo pri dráhe priďaleko od stredu, nedosadne, samo pridá plyn, obletí krátky okruh a syn to skúsi znova. Žiadna nehoda, nič sa nestráca. Pri ďalšom pokuse je vietor slabší, po druhom nepodarenom hra pomôže tak, že sa pristáť podarí. Presnosť a prvý pokus dajú odmenu navyše. Čísla navrhne brief L3.
 - **Overené v kóde:** Vrábček má pevný podvozok (dostane len klapky), Lastovička a Albatros ho zaťahujú. Klapky žiadny model nemá, treba ich dorobiť. Zostup a dosadnutie okolo letiska už vie `three/hero.js`.
 
 ### Nový balík 4: nové minihry (návrh stropu 300 kreditov)
@@ -126,7 +126,14 @@ Paľo 2026-12-24: pred rozširovaním letiska prerobiť do 3D uvoľňovanie cest
 
 **Dnešný stav (hrubý výpočet architekta 28. 12., nemerané na synovi):** všetko stojí 15 200 mincí. Pri kupovaní vždy najlacnejšej veci to je asi 220 až 320 letov, pri 5 minútach na let (predpoklad) 18 až 27 hodín; všetkých 26 miest navštívi asi po 85 až 120 letoch. Rýchle odomknutie dnes teda nehrozí. Slabina je iná: jediný cieľ sú mince, medzi nákupmi dlho nič nepribudne, prvé nové lietadlo príde neskoro a letisko sa nemení.
 
-**Návrh architekta (na schválenie):**
+**Rozhodol Paľo 2026-12-28:**
+- **Hranie:** 20 až 45 minút za deň, teda asi 5 až 8 letov. Úroveň alebo hotová zbierka asi raz za hranie.
+- **Výdrž:** všetko odomknuté asi po **40 hodinách** (pri 5 minútach na let asi 480 letov).
+- **Hlavný ťah:** suveníry a letisko. Suveníry plnia album, hotová zbierka odomkne stavbu alebo ozdobu, ktorú si syn sám umiestni.
+- **Poradie:** až po minihrách (balík 4), teda spolu s rozširovaním letiska v balíku 5.
+- **Smie sa niečo pokaziť a treba to zopakovať** („myslím, že by to bolo ok, nútilo by ho to viac skillovať svoje zručnosti"). Platí pre nové minihry a pristátie (L3). Opakuje sa len krátky kúsok (pokus), nie celý let; nič získané sa neodoberá, nič nevybuchne, prehra nie je definitívna. Po druhom nepodarenom pokuse hra pridá pomoc, aby sa syn nezasekol. Lepší výkon dá lepšiu odmenu.
+
+**Návrh architekta (podrobnosti sa schvália pred balíkom 5):**
 - Tri vrstvy cieľov naraz: **krátky** (každý let niečo dá: suvenír, kúsok do zbierky), **stredný** (úroveň pilota alebo hotová zbierka asi raz za hranie, vždy odomkne niečo viditeľné), **dlhý** (nové lietadlo, veľká budova letiska).
 - **Suveníry:** každé mesto má svoje, zbierajú sa do albumu; zbierka krajiny alebo oblasti odomkne vec na letisko alebo náter lietadla.
 - **Úroveň:** rastie za lety, nie za mince, takže sa nedá preskočiť nákupom. Odomyká oblasti sveta, stavby a lietadlá.
