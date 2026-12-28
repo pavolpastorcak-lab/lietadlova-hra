@@ -102,7 +102,7 @@ Navyše jeden **zvuk** (nie hlas): `assets/audio/sfx/bump.mp3`, krátke jemné �
 
 Ďalšie dva **zvuky** (nie hlas) pre vzlet, tiež do `assets/audio/sfx/`: `engine.mp3` (motor lietadla, plynulá **slučka** ~2 s bez ticha na konci, hra mení jeho výšku podľa rýchlosti) a `takeoff.mp3` (nábeh a odlepenie, ~2 s).
 
-Pre pristátie jeden **zvuk** do `assets/audio/sfx/`: `touchdown.mp3` (dosadnutie kolies na dráhu, ~1 s, hlasitosť 0,5). Motor sa pri pristátí používa ten istý `engine.mp3`. Pre 3D pristátie (L3) navyše `gear.mp3` (`sfx_gear`, vysunutie kolies a klapiek, 1 s, hlasitosť 0,6).
+Pre pristátie jeden **zvuk** do `assets/audio/sfx/`: `touchdown.mp3` (dosadnutie kolies na dráhu, ~1 s, hlasitosť 0,4). Motor sa pri pristátí používa ten istý `engine.mp3`. Pre 3D pristátie (L3) navyše `gear.mp3` (`sfx_gear`, vysunutie kolies a klapiek, 1 s, hlasitosť 0,6).
 
 Zvuky v hre (4c), všetky v `assets/audio/sfx/`, hlasitosť je v `data/voice.json` (pole `volume`):
 
@@ -261,4 +261,4 @@ Všetky kľúče z `data/voice.json` majú súbor. Hlasové zástupky sú TTS, k
 - **Dávka 15 (2026-12-23, balík 2):** röntgen D4, 11 hlasov: `st_xray_go`, `st_xray_ok`, `st_xray_help`, `find_macko`, `find_kniha`, `find_auticko`, `find_lopta`, `find_topanka`, `find_sluchadla`, `find_okuliare`, `find_fotoaparat` (Katarína, `eleven_v4`, 54 kreditov). Nikto ich zatiaľ nepočul.
 - **Dávka 16 (2026-12-24, balík 3):** `st_apron_turn.mp3` „Potiahni prstom a pozri sa z druhej strany." (Katarína, `eleven_v4`, 10 kreditov) pre C1. Nikto ho zatiaľ nepočul.
 - **Dávka 17 (2026-12-28, balík 3):** `st_land_steer`, `st_land_flaps`, `st_land_gear`, `st_land_again`, `st_land_great` (Katarína, `eleven_v4`, 24 kreditov) a `sfx/gear.mp3` (1 s, 5 kreditov) pre L3. Dĺžka a hlasitosť zmerané, sedia so `st_apron_turn`. Nikto ich zatiaľ nepočul.
-- **Dávka 18 (2026-12-28, balík 3):** `sfx/touchdown.mp3` nahradený novým (1 s, 5 kreditov). Starý bol takmer nepočuteľný (špička 0,05, RMS 0,006), nový má špičku 0,96 a RMS 0,34, preto `volume` 0,5: `st_land_great` zaznie už 0,3 s po dosadnutí. Uchom zatiaľ nepočutý.
+- **Dávka 18 (2026-12-28, balík 3):** `sfx/touchdown.mp3` nahradený novým (1 s, dva pokusy, 10 kreditov). Starý bol takmer nepočuteľný (špička 0,05). Prvý pokus bol skoro celý pod 500 Hz, z malého reproduktora tabletu by ho nebolo počuť; druhý je zapískanie gumy s energiou nad 1 kHz, dlhé 0,4 s. `volume` 0,4 ho dáva na úroveň hlasu `st_land_great`, ktorý zaznie 0,3 s po dosadnutí. Uchom zatiaľ nepočutý. **Poučenie:** hlasitosť zvukov merať aj nad 500 Hz.
