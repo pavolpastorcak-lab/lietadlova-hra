@@ -1450,6 +1450,59 @@ Idú po jednej: **T1a → T1b → T2a → T2b → T2c → T0b**. Od T1b platí p
 
 **Nerobiť:** 3D vzlet, stavanie letiska, nové hlasy a obrázky, body, hviezdičky ani rebríčky v hádanke, zverejnenie a push.
 
+## [ ] L1: Let v 3D (balík 3)
+**Cieľ:** Let, v ktorom syn vedie lietadlo prstom, vyhýba sa mrakom a vtákom a zbiera hviezdy, bude v 3D: jeho lietadlo ako skutočný model, pod ním ubiehajúca krajina, okolo mraky, obloha a počasie. Hrá sa **presne rovnako ako dnes**, mení sa len obraz. Rozhodnutia Paľa: `docs/PLAN-3D.md`, „Nový balík 3". Vzhľad ako 3D letisko a `proto3d/`, všetko kódom, žiadne obrázky. **Najprv plán architektovi.** Model podľa Paľovho schválenia.
+
+**Zapnutie:** len za `?let3d=1`. Pre všetkých sa zapne až na konci L3 spolu so vzletom a pristátím, inak by sa lietadlo počas letu menilo z 3D na kresbu. **Bez parametra je hra pre hráča úplne rovnaká ako vo v70.** Rozhodnutie „3D alebo 2D" je na jednom mieste (vzor `systems/clear.js`), aby sa v L3 zaplo jedným krokom.
+
+**Spoločné pravidlá (najdôležitejšie):**
+- Pravidlá letu sa z `scenes/Flight.js` vytiahnu do čistého modulu bez Phaseru a Three (pohyb za prstom, vietor, vznik a posun prekážok, náraz, hviezdy, zriedenie po nárazoch, búrka, návrat na začiatok pristátia, čas). Používa ho **starý 2D let aj nový 3D let**, takže sa nemôžu rozísť. Počíta sa v dnešných herných px (1280×800), čísla ostávajú v `airport.json` → `flight`, `flights.json` a `sprites.json`.
+- Starý let sa nesmie zmeniť: Node test porovná nový modul s dnešným správaním (zaznamenaj ho **pred** úpravou: rovnaké semienko, rovnaký prst, rovnaké kroky → rovnaké polohy, nárazy, hviezdy a koniec) na každom stupni trasy, s búrkou aj vetrom. Verejné polia, ktoré číta robot (`plane`, `items`, `elapsed`, `returning`, `cfg`, `targetY`), ostanú.
+- Výsledok letu (`stars`, `smiles`, `flightSmiles`, `args`) ide do ďalšej scény v rovnakom tvare.
+
+**Obraz a pravidlá sa musia zhodovať:**
+- Herná rovina leží v 3D v jednej vzdialenosti od kamery a výpočet px → svet je čistá funkcia. Lietadlo je tam, kde ho vedie prst (dnešný posun `fingerOffsetX`), prekážka narazí vtedy, keď sa na obraze dotkne, a nie skôr. Dotyková plocha je skôr menšia než obraz (zhovievavé), ako dnes.
+- Všetky tri lietadlá sú na obraze približne rovnako dlhé ako dnešná kresba (230 px), lebo majú rovnakú dotykovú plochu. Podvozok Lastovičky a Albatrosa je zatiahnutý, Vrábček má pevný, vrtuľa sa točí. Lietadlo sa nakláňa nosom ako dnes a mierne aj okolo osi, svetlá na krídlach v noci svietia.
+- **Široké okná:** dnes prekážky vznikajú na x 1400, čo v okne 1600×720 leží vnútri obrazu. V 3D musí každá prekážka a hviezda prísť plynule spoza okraja obrazovky aj v oknách 1280×800, 1600×720 a 1024×900 a tak isto za ňu zmiznúť, bez zmeny obtiažnosti (rovnaký čas a výška pri lietadle). Ako, navrhni v pláne.
+- Kamera je zboku s jemnou perspektívou, aby bolo vidno hĺbku. Jej poloha je opísaná číslami (uhol okolo lietadla, výška, vzdialenosť, cieľ) a kód ju vie plynule presunúť **aj za lietadlo**. V L1 sa to v hre nepoužije, len sa to doloží jednou snímkou zozadu a Node testom. Krajina a obloha preto nesmú byť kulisa len pre pohľad zboku.
+
+**Prekážka sa musí líšiť od pozadia na prvý pohľad:**
+- Mrak, do ktorého sa naráža: plný, jasne biely, s výrazným tmavším spodkom a obrysom, vždy v popredí. Búrkový mrak: väčší a tmavosivý. Vták: mávajúce krídla, sýta farba, vidno ho aj proti krajine a v noci.
+- Mraky v pozadí: bledé, menšie, bez obrysu, ďaleko, a **nikdy nie v páse, kde lieta lietadlo**, ak by sa dali pomýliť.
+- Hviezda na zbieranie: zlatá, točí sa, žiari, vidno ju cez deň, večer, v noci aj v snehu.
+- Overenie: na snímke zmenšenej na 320 px človek do sekundy ukáže všetky prekážky.
+
+**Krajina pod lietadlom:** polia, lesy, kopce, rieka, cesty, domčeky, more. Plynulo ubieha rýchlosťou trasy, bez viditeľného opakovania a bez vyskočenia nových kusov (hmla alebo okraj). Ráz sa počas letu plynulo zmení z miesta odletu na miesto cieľa podľa typov v `data/port/places.json` (hory, sever, more…), farby z `data/port/palette.json`. Obloha a svetlo podľa času trasy (`day`, `dusk`, `night`) s dnešným prechodom, večer a v noci svietia okná domčekov. Počasie odletu ustúpi a počasie cieľa nabehne ako dnes (dážď, sneh, zimná krajina pri snehu). Poryv vetra ukážu čiary ako dnes a lietadlo sa v ňom viditeľne zakolíše, bez vplyvu na pravidlá.
+
+**Ukazovatele:** domov, počítadlo hviezd, trasa s lietadielkom a tváre cestujúcich sú na rovnakých miestach a v rovnakom štýle ako dnes, vzor vrstva haly (`ui/hall/layer.js`, `ui/hudParts.js`). Zvuky a hlas cieľa ako dnes (motor podľa pohybu, náraz, hviezda, dážď, vietor). Náraz: zatrasenie, bliknutie lietadla, obláčik; pri hviezde iskry. Žiadna škoda.
+
+**Napojenie:**
+- Kreslí spoločný vykresľovač letiska (jeden WebGL kontext, vzor hala a glóbus), vlastná scéna a svetlá. Po lete je letisko presne ako predtým, aj jeho deň a noc (`uniforms.night` a ďalšie spoločné hodnoty sa nesmú zmeniť). Lietadlo je ten istý model ako na letisku (`three/plane.js`), nestavia sa druhýkrát zbytočne.
+- Kým nie sú L2 a L3: zo starého vzletu sa do 3D letu a z neho do starého pristátia ide cez oponu. Začiatok a koniec letu (poloha `returnX`, `returnY`, vodorovne) sú pripravené tak, aby L2 a L3 nadviazali bez opony; opíš to v pláne.
+- Domov počas letu, `trip`, výplata, prestávka, cesta so zastávkou: správanie ako dnes.
+- **Strata grafiky alebo chyba počas letu:** pokračuje starý 2D let **z toho istého miesta** (uplynutý čas, hviezdy, tváre), nič nazbierané sa nestratí. Pokazené dáta alebo žiadne 3D = starý let od začiatku.
+- Skrytie hry (iná aplikácia, zhasnutá obrazovka) nesmie spôsobiť skok, zmeškané prekážky ani náraz po návrate.
+
+**Výkon:** najviac 22 vykreslení a 62 246 trojuholníkov aj v najhoršej kombinácii (Albatros, sneh, noc), cieľ asi 40 000. Inštancie, spojená geometria, pevný počet kusov, ktoré sa presúvajú. Počas letu sa nič nevytvára ani nekompiluje (prvý vták, prvá búrka, prvé iskry nezaseknú obraz), po 10 letoch nerastie pamäť grafiky. Na PC aspoň 55 snímok/s, úsporný režim letiska (`lite`) platí aj tu. Príprava letu za oponou do 1 s na PC.
+
+**Poradie práce:**
+1. Plán architektovi (miesto súborov, rozpočet trojuholníkov, široké okná, krajina, rozpory). Počkať na schválenie.
+2. Spoločné pravidlá a Node test zhody, starý let ide ďalej. Celý robot raz.
+3. 3D let za `?let3d=1`, snímky architektovi. Ukončiť ťah a počkať na schválenie vzhľadu.
+4. Úpravy podľa architekta, testy, dokumentácia, jeden commit (dočasné WIP commity medzi krokmi sú v poriadku).
+
+**Akceptačné kritériá:**
+- **Snímky** (`ROBOT_SHOTS=1`, len s `--only=`, súbory `let3d-*.png`): všetky tri lietadlá; deň, súmrak, noc; dážď s búrkou, sneh, poryv vetra; mrak, vták a hviezda naraz; aspoň štyri rázy krajiny (Bratislava, hory, more, púšť alebo sever); začiatok, stred a koniec letu; náraz a zber hviezdy; tri okná; jeden pohľad zozadu. Session si ich pozrie a nečitateľné opraví sama.
+- **Node testy:** zhoda pravidiel so starým letom; px → svet → px na 0,5 px pri troch oknách; prekážka je pri vzniku aj zániku mimo obrazovky; mraky pozadia nezasahujú do pásu lietadla; kamera zozadu má lietadlo v zábere; krajina nemá medzery počas celého najdlhšieho letu.
+- **Robot:** nové scenáre `let3d-*`, zlučuj: celý let so zberom hviezd, náraz a smutná tvár, domov, dlaň a druhý prst, prechody oboma smermi, strata grafiky uprostred so zachovaním hviezd, pokazené dáta, 10 letov a pamäť, rozpočet vykreslení, noc letiska po lete. Hranie 3D letu pridaj do `tests/robot/playFlight.mjs`. Obraz lietadla sa zhoduje s pravidlami do 3 px. Celý robot do **430 s** (dnes 379 s).
+- `CACHE_VERSION` v71 (jedno zvýšenie), nové súbory v `PRECACHE`, súbory pod 300 riadkov, čísla a farby v `data/`, PROGRESS, ARCHITECTURE (súbor je na hranici, skracuj), BACKLOG [x], bez pushu.
+
+**Dlhé behy:** na pozadí, výstup do súboru, `--limit=10`, naraz jeden celý robot. Samostatné testy púšťaj súbežne, nič nepreťaž. Po limite ukončiť a ohlásiť, nečakať.
+
+**Nesmie sa zmeniť:** obtiažnosť, dĺžka a rýchlosť letu, ceny, výplata, save (`SAVE_VERSION` 6), vzlet, pristátie, letisko, hádanka, `proto3d/`.
+
+**Nerobiť:** 3D vzlet a pristátie (L2, L3), let s kamerou zozadu ako hru, nové prekážky, body, hlasy a zvuky, zverejnenie a push.
+
 ## Odložené nápady
 - **Suveníry do zbierky** (namiesto albumu pohľadníc): originálny suvenír ako odmena za vzdialenú destináciu. Neskôr, treba kresby alebo Magnific.
 - **Želania cestujúcich:** zatiaľ nie. Ak by každý zo 6 cestujúcich chcel inam, rozhodovanie je pre 6-ročného ťažké; systém treba najprv doladiť (napr. jedno spoločné želanie na let).
