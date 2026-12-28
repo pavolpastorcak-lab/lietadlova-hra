@@ -12,16 +12,16 @@ const SCENES = {
   Globe: { sec: 40, next: ['Airport', 'Hall', 'Boarding', 'Port', 'Map'] },   // výber cieľa (Map len po výpadku 3D)
   Map: { sec: 40, next: ['Airport', 'Hall', 'Boarding', 'Port'] },
   Hall: { sec: 120, next: ['Boarding', 'Airport', 'Port', 'Map'] },   // 3D hala
-  Boarding: { sec: 60, next: ['Apron', 'Apron3d', 'Takeoff', 'Airport', 'Port', 'Map'] },   // nástup vonku v 3D
-  Airport: { sec: 120, next: ['Apron', 'Apron3d', 'Takeoff'] },
-  Apron: { sec: 60, next: ['Takeoff'] },
-  Apron3d: { sec: 180, next: ['Takeoff', 'Apron'] },   // uvoľňovanie v 3D, po chybe stará 2D
-  Takeoff: { sec: 40, next: ['Flight'] },
-  Takeoff3d: { sec: 40, next: ['Flight', 'Takeoff'] },   // vzlet v 3D (L2); prechod doň povolí scenár cez `next`
+  Boarding: { sec: 60, next: ['Apron', 'Apron3d', 'Takeoff', 'Takeoff3d', 'Airport', 'Port', 'Map'] },   // nástup vonku v 3D
+  Airport: { sec: 120, next: ['Apron', 'Apron3d', 'Takeoff', 'Takeoff3d'] },
+  Apron: { sec: 60, next: ['Takeoff', 'Takeoff3d'] },
+  Apron3d: { sec: 180, next: ['Takeoff', 'Takeoff3d', 'Apron'] },   // uvoľňovanie v 3D, po chybe stará 2D
+  Takeoff: { sec: 40, next: ['Flight', 'Takeoff3d', 'Flight3d'] },   // pri 3D vzlete len preblikne (presmeruje sa)
+  Takeoff3d: { sec: 40, next: ['Flight', 'Takeoff', 'Flight3d'] },   // vzlet v 3D
   Flight: { sec: 100, next: ['Touchdown'] },
-  Flight3d: { sec: 100, next: ['Touchdown', 'Touchdown3d'] },   // let v 3D (L1); prechod doň povolí scenár cez `next`, inak sa letí v 2D
+  Flight3d: { sec: 100, next: ['Touchdown', 'Touchdown3d'] },   // let v 3D
   Touchdown: { sec: 60, next: ['Landing'] },
-  Touchdown3d: { sec: 110, next: ['Landing', 'Touchdown'] },   // pristátie v 3D (L3), len po 3D lete; tri pokusy bez dotyku asi 60 s
+  Touchdown3d: { sec: 110, next: ['Landing', 'Touchdown'] },   // pristátie v 3D, len po 3D lete; tri pokusy bez dotyku asi 60 s
   Landing: { sec: 60, next: ['Payout'] },
   Payout: { sec: 30, next: ['Hangar'] },
   Hangar: { sec: 30, next: ['Port'] },
@@ -55,8 +55,12 @@ const loadMods = (game) => game.run(async (R) => { await R.load(); });
 export const PICKERS = ['Globe', 'Map'];
 // Odbavenie: s 3D nová hala, inak staré letisko. Testy píšu 'Airport' v oboch prípadoch.
 export const CHECKIN = ['Hall', 'Airport'];
-// Pristátie: po 3D lete v 3D, inak staré. 'Touchdown' = oboje, 'Touchdown2d' = len staré.
-const ALIAS = { Map: PICKERS, Airport: CHECKIN, Touchdown: ['Touchdown', 'Touchdown3d'], Touchdown2d: ['Touchdown'] };
+// Vzlet, let a pristátie: predvolene v 3D, s ?let3d=0 alebo po chybe staré. 'Takeoff', 'Flight', 'Touchdown' = oboje, s '2d' len staré.
+const ALIAS = {
+  Map: PICKERS, Airport: CHECKIN,
+  Takeoff: ['Takeoff', 'Takeoff3d'], Takeoff2d: ['Takeoff'], Flight: ['Flight', 'Flight3d'], Flight2d: ['Flight'],
+  Touchdown: ['Touchdown', 'Touchdown3d'], Touchdown2d: ['Touchdown'],
+};
 const is = (now, want) => (ALIAS[want] ? ALIAS[want].includes(now) : now === want);
 const has3d = (game) => game.run(async () => (await import(new URL('./src/systems/port3d.js', location.href).href)).ready());
 
@@ -110,6 +114,7 @@ export async function drive(game, ctx, { to, hook, next = {} }) {
       const data = await game.run((R) => { const sc = R.scene(); return sc ? JSON.parse(JSON.stringify(sc.sys.settings.data || {})) : {}; });
       ctx.entries[scene] = { data, save: await readSave(game) };
       if (scene === 'Hall') ctx.entries.Airport = ctx.entries.Hall;
+      if (scene === 'Takeoff3d') ctx.entries.Takeoff = ctx.entries.Takeoff3d;   // argumenty odletu; entries.Flight sa neprepisuje
       if (scene === 'Touchdown3d') ctx.entries.Touchdown = ctx.entries.Touchdown3d;
       if (scene === 'Airport') ctx.entries.oldAirport = true;
       continue;
@@ -139,6 +144,27 @@ export const spent = (game, a, b) => game.run((R, x) => R.mods.data.get('planes'
 // Poistka proti tichému pádu na staré letisko: odbavenie prešlo halou aj nástupom vonku.
 // Do haly sa mohlo prísť ešte pred jazdou (waitScene), preto sa pozerá na nástup a na to, že staré letisko neprišlo.
 export const newCheckin = (ctx) => ctx.check(!!ctx.entries.Boarding && !ctx.entries.oldAirport, 'let prešiel novým odbavením (nástup vonku, bez starého letiska)');
+
+// Ktorými scénami sa naozaj letelo: bez tejto kontroly by tichý návrat na starý let prešiel cez aliasy.
+export function flew(ctx, way) {
+  const e = ctx.entries, seen = ['Takeoff3d', 'Flight3d', 'Touchdown3d', 'Flight'].filter((k) => e[k]).join(', ') || 'žiadne';
+  const ok = way === '3d' ? !!(e.Takeoff3d && e.Flight3d && e.Touchdown3d) && !e.Flight : !!e.Flight && !(e.Takeoff3d || e.Flight3d || e.Touchdown3d);
+  ctx.check(ok, `${way === '3d' ? 'letelo sa v 3D' : 'letelo sa v 2D (?let3d=0)'}: scény ${seen}`);
+}
+
+// Smajlíky po pristátí: do pristátia ide letisko + let, vo výplate je navyše len odmena z 3D pristátia (2D nedáva nič).
+export async function landed(game, ctx, payout, base) {
+  const flight = payout.flightSmiles || 0, at = ctx.entries.Touchdown.data.smiles, out = ctx.entries.Landing.data.smiles;
+  const in3d = ctx.entries.Touchdown === ctx.entries.Touchdown3d;
+  const reward = !in3d ? [0] : await game.run(async () => {
+    const r = (await (await fetch('./data/port/landing.json')).json()).reward;
+    return [0, r.first, r.first + r.perfect];
+  });
+  return {
+    ok: at === base + flight && payout.smiles === out && reward.includes(out - at),
+    text: `pri pristátí ${at} = z letiska ${base} + z letu ${flight}, odmena za dosadnutie ${out - at} (${in3d ? '3D' : '2D'}, povolené ${reward.join('/')}), vo výplate ${payout.smiles}`,
+  };
+}
 
 // Jeden celý let z mapy späť na mapu + kontroly. ctx.to = cieľ, na ktorý sa ťuká.
 export async function flight(game, ctx, { hook } = {}) {
@@ -193,6 +219,16 @@ export async function timed(game, body) {
   const held = await game.run(() => { window.__clock?.hold(true); return !!window.__clock; });
   const wait = held ? (ms) => game.run((R, x) => window.__clock.advance(x), ms) : (ms) => game.pause(ms);
   try { return await body(wait); } finally { if (held) await game.run(() => window.__clock.hold(false)); }
+}
+
+/** Vnútri `timed`: posúva herný čas po 100 ms, kým fn v stránke nevráti niečo pravdivé. Krátku fázu tak záťaž neprepasie. */
+export async function stepUntil(game, wait, fn, arg, what, ms = 20000) {
+  for (let t = 0; t <= ms; t += 100) {
+    const value = await game.run(fn, arg);
+    if (value) return value;
+    await wait(100);
+  }
+  throw new RobotFail((await game.snap()).scene, `nedočkal som sa: ${what}`);
 }
 
 /** `n` ťukov na bod, medzi nimi `gap` ms herného času. Vráti ich rozpätie a `read()` prečítané pri stojacich hodinách. */

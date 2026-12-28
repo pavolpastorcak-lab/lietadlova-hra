@@ -1,5 +1,5 @@
 // Vzlet v 3D z dráhy letiska, na ktorom syn stojí: páka plynu, rozbeh, odlepenie a stúpanie do oblaku, za ktorým sa
-// svet vymení za 3D let. Pravidlá sú tie isté ako v 2D (scenes/takeoff/rules.js). Zatiaľ len za ?let3d=1; pri poruche
+// svet vymení za 3D let. Pravidlá sú tie isté ako v 2D (scenes/takeoff/rules.js). Pri poruche
 // grafiky starý vzlet, po rozhodnutí o vzlete rovno let. Podrobne docs/ARCHITECTURE.md, časť 15.
 import { createInput } from '../systems/input.js';
 import * as data from '../systems/data.js';

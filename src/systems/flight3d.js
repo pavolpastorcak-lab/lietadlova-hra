@@ -1,9 +1,9 @@
-// Let (L1), vzlet (L2) a pristátie (L3) v 3D: dáta a jediné rozhodnutie, čo z toho ide v 3D (vzor systems/clear.js). Zatiaľ len
-// za ?let3d=1; pre všetkých sa zapne v L4 zmazaním podmienky v `wanted`. Bez 3D, po chybe alebo s pokazenými dátami ide starý
+// Let (L1), vzlet (L2) a pristátie (L3) v 3D: dáta a jediné rozhodnutie, čo z toho ide v 3D (vzor systems/clear.js). V 3D sa letí
+// predvolene; `?let3d=0` pustí starý let (na skúšanie náhrady). Bez 3D, po chybe alebo s pokazenými dátami ide starý
 // vzlet, let a pristátie. Pokazený vzlet ani pristátie let nevypnú; pristátie potrebuje oblak a páku z dát vzletu.
 import * as port3d from './port3d.js';
 
-const wanted = () => new URLSearchParams(location.search).get('let3d') === '1';
+const wanted = () => new URLSearchParams(location.search).get('let3d') !== '0';
 let cfg = null, registered = false, up = null, upRegistered = false, down = null, downRegistered = false;
 
 export function queueLoad(scene) {

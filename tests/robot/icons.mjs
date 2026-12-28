@@ -118,7 +118,7 @@ export async function ikony(game, ctx) {
       }
       if (st.id === 'security') await once('ikony-kontrola', true);   // cestujúci už majú letenky aj smajlíkov
     }
-    if (scene === 'Flight') await once('ikony-let', ++steps > 60);
+    if (scene === 'Flight' || scene === 'Flight3d') await once('ikony-let', ++steps > 60);
     return false;
   } });
   await game.pause(1500);

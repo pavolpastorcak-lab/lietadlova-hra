@@ -1,6 +1,6 @@
-// Hranie vzletu v 3D (L2, len za ?let3d=1): cesta so zastávkou s oboma vzletmi, páka (polovica, dlaň, stiahnutie,
+// Hranie vzletu v 3D (L2): cesta so zastávkou s oboma vzletmi, páka (polovica, dlaň, stiahnutie,
 // po rozhodnutí), skrytie hry, zmena okna, domov, pamäť, poruchy v každej fáze a pokazené dáta. Vzhľad: takeoff3dLook.mjs.
-import { checkFlight, drive, readSave, timed, until, waitScene } from './drive.mjs';
+import { checkFlight, drive, readSave, stepUntil, timed, until, waitScene } from './drive.mjs';
 import { atPort, goHome, lostGoingHome, pendingStore, record } from './pending.mjs';
 import { button, press, refuel } from './stops.mjs';
 import { inFlight } from './flight3dLook.mjs';
@@ -104,10 +104,12 @@ export async function vzlet3dPlyn(game, ctx) {
     R.game.events.emit('hidden');
   });
   const show = () => game.run((R) => { R.show(); });
-  await pull(game);
-  await game.pause(700);
   let c;
-  await timed(game, async (wait) => {   // presný herný čas: koľko lietadlo prejde hneď po návrate
+  await inTakeoff(game);
+  // Od ťahu po oblak stoja hodiny a posúva ich len `wait`: stúpanie trvá 1,25 s hry a zaťažený počítač ho inak prepasie.
+  await timed(game, async (wait) => {
+    await pull(game);
+    await wait(700);
     await hide();
     await wait(100);
     a = await state(game);
@@ -116,12 +118,10 @@ export async function vzlet3dPlyn(game, ctx) {
     await show();
     await wait(100);
     c = await state(game);
-  });
-  check(a.phase === 'roll' && b.x === a.x && c.x >= b.x && c.x - b.x < 8, `skrytá hra počas rozbehu stojí (x ${a.x.toFixed(1)} → ${b.x.toFixed(1)} → ${c.x.toFixed(1)})`);
+    check(a.phase === 'roll' && b.x === a.x && c.x >= b.x && c.x - b.x < 8, `skrytá hra počas rozbehu stojí (x ${a.x.toFixed(1)} → ${b.x.toFixed(1)} → ${c.x.toFixed(1)})`);
 
-  // Po rozhodnutí o vzlete páka už nebrzdí; skrytá hra zastaví stúpanie aj oblak (presný herný čas).
-  await until(game, (R) => R.scene().robotState().phase === 'climb', null, 'stúpanie');
-  await timed(game, async (wait) => {
+    // Po rozhodnutí o vzlete páka už nebrzdí; skrytá hra zastaví stúpanie aj oblak.
+    await stepUntil(game, wait, (R) => R.scene().robotState().phase === 'climb', null, 'stúpanie');
     await hide();
     await wait(100);
     a = await state(game);
@@ -249,7 +249,7 @@ async function fault(game, ctx, what, when, want, how = 'lose') {
   }, { when, how });
   if (when === 'roll') await pull(game, 0.8);
   else if (when !== 'start') await pull(game);
-  await waitScene(game, want);
+  await waitScene(game, `${want}2d`);
   await game.pause(900);
   const l = await left(game), s = await disk(game);
   const n = await loops(game);   // po páde do starého vzletu hrá práve jeho motor, v lete najviac hukot letu

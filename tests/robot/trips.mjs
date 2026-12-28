@@ -1,5 +1,5 @@
 // Scenáre s letom: Londýn, nová hra, zahraničie, veľká mapa, chyby dieťaťa, domov, Vianoce.
-import { drive, flight, newCheckin, readSave, until, waitScene, spent, CHECKIN } from './drive.mjs';
+import { drive, flew, flight, newCheckin, readSave, until, waitScene, spent, CHECKIN } from './drive.mjs';
 import { PLAYERS, airportState, tapGlobe } from './play.mjs';
 import { leverHandle } from './playFlight.mjs';
 import { createChaos } from './chaos.mjs';
@@ -9,6 +9,7 @@ export async function londyn(game, ctx) {
   ctx.to = 'lon';
   await flight(game, ctx);
   newCheckin(ctx);
+  flew(ctx, '3d');
 }
 
 // Úplne nová hra bez save: prvý let dieťaťa na mesto, ktoré je hneď otvorené.
@@ -20,6 +21,7 @@ export async function novaHra(game, ctx) {
   ctx.to = await game.run((R) => R.scene().zones.find((z) => z.state === 'open' && z.d.id !== R.mods.save.get().location && (!z.route || z.route.length === 2)).d.id);
   await flight(game, ctx);
   newCheckin(ctx);
+  flew(ctx, '3d');
 }
 
 // Odlet zo zahraničia: po slovenskom pokyne musí naozaj zaznieť aj veta v jazyku mesta.
@@ -54,6 +56,7 @@ export async function zahranicieDomov(game, ctx) {
   ctx.to = 'bts';
   const { payout } = await fromAbroad(game, ctx, 'fr');
   ctx.check(ctx.flags === 1 && !payout.quizFirstTry, `pristátie v Bratislave bez kvízu (vlajok: ${ctx.flags})`);
+  flew(ctx, '3d');
 }
 
 export const mapSave = save5({

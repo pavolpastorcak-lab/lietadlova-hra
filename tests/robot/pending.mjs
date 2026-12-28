@@ -1,6 +1,6 @@
 // Rozrobené odbavenie (D1c). `rozrobene`: jeden let s odchodom po každej stanici aj uprostred nej, pokračovanie
 // ťukom na ikonu a terminál, zatvorenie hry, výplata ako bez prerušenia. `rozrobene-bez3d`: pokračovanie cez mapu.
-import { drive, flight, readSave, until, waitScene } from './drive.mjs';
+import { drive, flight, landed, readSave, until, waitScene } from './drive.mjs';
 import { PLAYERS, airportState, mapPin, planePoint } from './play.mjs';
 import { save5 } from './saves.mjs';
 
@@ -138,8 +138,9 @@ export async function rozrobene(game, ctx) {
     { smiles: p.smiles, stars: p.stars, quiz: !!p.quizFirstTry });
   // Do vzletu odchádza to isté ako bez prerušenia; úsmevy z letu sa pripočítajú až potom a menia sa s behom.
   const off = ctx.entries.Takeoff.data;
-  check(off.passengers === 4 && off.smiles === 8 && p.passengers === 4 && p.smiles === off.smiles + (p.flightSmiles || 0) && end.coins - start.coins === pay,
-    `výplata ako bez prerušenia: ${off.passengers} cestujúci, ${off.smiles} úsmevov z letiska (4 + 3 + 1 za hádanku) + ${p.flightSmiles || 0} z letu, mince +${end.coins - start.coins}`);
+  const smiles = await landed(game, ctx, p, off.smiles);
+  check(off.passengers === 4 && off.smiles === 8 && p.passengers === 4 && smiles.ok && end.coins - start.coins === pay,
+    `výplata ako bez prerušenia: ${off.passengers} cestujúci, ${off.smiles} úsmevov z letiska (4 + 3 + 1 za hádanku), mince +${end.coins - start.coins}; ${smiles.text}`);
   await drive(game, ctx, { to: 'Port' });
   await game.pause(600);
   check(await icon(game) === null && await record(game) === null, 'po lete na letisku ikona nie je');

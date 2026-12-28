@@ -1,5 +1,5 @@
 // Offline: service worker nainštaluje cache, sieť sa vypne aj pre neho, stránka sa obnoví a preletí celý let.
-import { flight, newCheckin, readSave, until, waitScene } from './drive.mjs';
+import { flew, flight, newCheckin, readSave, until, waitScene } from './drive.mjs';
 import { PROBE } from './game.mjs';
 import { exportCheck } from './parent.mjs';
 import { inFlight, startFlight } from './flight3dLook.mjs';
@@ -43,7 +43,7 @@ export async function offline(game, ctx) {
 
   game.responses.length = 0;
   const from = Date.now();
-  await game.goto();
+  await game.goto({ let3d: '0' });
   await waitScene(game, 'Port');
   ctx.check(true, `bez siete sa otvorilo 3D letisko za ${((Date.now() - from) / 1000).toFixed(1)} s`);
   const { count, median } = await served(game);
@@ -54,13 +54,14 @@ export async function offline(game, ctx) {
   await game.run((R) => R.listen());
   await flight(game, ctx);
   newCheckin(ctx);
+  flew(ctx, '2d');
   await exportCheck(game, ctx);
 
   const played = await game.run((R) => R.played);
 
-  // Let, vzlet a pristátie v 3D (L1 až L3): bez ?let3d=1 sa z neho nenačíta nič, len rozhodovač systems/flight3d.js; s parametrom ide aj bez siete.
+  // S ?let3d=0 sa z 3D letu, vzletu a pristátia nenačíta nič, len rozhodovač systems/flight3d.js; 3D (predvolene, aj ?let3d=1) ide celé bez siete.
   const parts = () => game.responses.filter((r) => /three\/flight\/|Flight3d\.js|ui\/flight\/|port\/flight\.json|Takeoff3d\.js|three\/takeoff\/|ui\/throttle\.js|ui\/cloudWipe\.js|port\/takeoff\.json|Touchdown3d\.js|three\/landing\/|ui\/steer\.js|touchdown\/standGame\.js|port\/landing\.json/.test(r.url)).length;
-  ctx.check(parts() === 0 && await game.run((R) => !R.game.scene.getScene('Flight3d')), `bez ?let3d=1: ${parts()} súborov 3D letu, scéna neexistuje`);
+  ctx.check(parts() === 0 && await game.run((R) => !R.game.scene.getScene('Flight3d')), `s ?let3d=0: ${parts()} súborov 3D letu, scéna neexistuje`);
   await game.goto({ let3d: '1' });
   await waitScene(game, 'Port');
   await startFlight(game, { from: 'lon', to: 'bts' });

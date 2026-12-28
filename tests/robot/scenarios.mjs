@@ -49,6 +49,9 @@ const inParis = save5({ location: 'par', fuel: 1500 });
 // Scenáre starého 2D odbavenia (náhrada pri chybe): dáta haly sa nenačítajú, hra to nahlási do konzoly.
 const old2d = { block: ['*data/hall/hall.json*'], expect: '[hala]' };
 
+// Vzlet, let a pristátie idú v 3D. Scenáre starého 2D letu (náhrada pri chybe) si ho pýtajú parametrom.
+const flight2d = { query: { let3d: '0' } };
+
 export const SCENARIOS = [
   { name: 'hala-let', short: true, weight: 40, save: home, run: hala.halaLet },
   { name: 'hala-plna', weight: 45, save: hala.bigSave, season: 'xmas', run: async (g, c) => { await hala.halaPlna(g, c); await nastupPlny(g, c); await hala.doVyplaty(g, c); } },
@@ -65,21 +68,21 @@ export const SCENARIOS = [
   { name: 'cesta3d-navrat', weight: 35, save: home, run: cestaHra.cesta3dNavrat },
   { name: 'cesta3d-pokazena', weight: 15, save: home, store: cesta.apronStore(), server: cestaHra.brokenApron, run: cestaHra.cesta3dPokazena },
   { name: 'cesta3d-vzhlad', weight: 30, save: home, run: (g, c) => cesta.cesta3dVzhlad(g, { ...c, rainSave: inLondon }) },
-  { name: 'let3d-let', weight: 50, save: home, store: cesta.apronStore(), query: { let3d: '1' }, run: let3d.let3dLet },
-  { name: 'let3d-domov', weight: 35, save: home, query: { let3d: '1' }, run: let3d.let3dDomov },
-  { name: 'let3d-strata', weight: 30, save: home, query: { let3d: '1' }, run: let3d.let3dStrata },
-  { name: 'let3d-pokazeny', short: true, weight: 20, save: home, query: { let3d: '1' }, server: let3d.brokenFlight, run: async (g, c) => { await let3d.let3dPokazeny(g, c); await vzlet3d.vzlet3dPokazeny(g, c); } },
-  { name: 'vzlet3d', short: true, weight: 40, save: home, query: { let3d: '1' }, run: vzlet3d.vzlet3d },
-  { name: 'vzlet3d-plyn', short: true, weight: 45, save: home, query: { let3d: '1' }, run: vzlet3d.vzlet3dPlyn },
-  { name: 'vzlet3d-strata', short: true, weight: 55, save: home, query: { let3d: '1' }, run: vzlet3d.vzlet3dStrata },
-  { name: 'vzlet3d-vzhlad', manual: true, weight: 40, save: home, query: { let3d: '1' }, run: vzlet3dVzhlad },
-  { name: 'pristatie3d', short: true, weight: 35, save: home, query: { let3d: '1' }, run: pristatie.pristatie3d },
-  { name: 'pristatie3d-oblet', weight: 45, save: home, query: { let3d: '1' }, run: pristatie.pristatie3dOblet },
-  { name: 'pristatie3d-strata', weight: 70, short: true, save: home, query: { let3d: '1' }, run: pristatie.pristatie3dStrata },
-  { name: 'pristatie3d-pamat', weight: 30, save: home, query: { let3d: '1' }, run: pristatie.pristatie3dPamat },
-  { name: 'pristatie3d-vzhlad', manual: true, weight: 60, save: home, query: { let3d: '1' }, run: pristatie3dVzhlad },
-  { name: 'let3d-vzhlad', weight: 40, save: home, query: { let3d: '1' }, run: let3dVzhlad },
-  { name: 'nastup-let', weight: 45, save: home, store: pendingStore(), run: nastupLet },
+  { name: 'let3d-let', weight: 50, save: home, store: cesta.apronStore(), run: let3d.let3dLet },
+  { name: 'let3d-domov', weight: 35, save: home, run: let3d.let3dDomov },
+  { name: 'let3d-strata', weight: 30, save: home, run: let3d.let3dStrata },
+  { name: 'let3d-pokazeny', short: true, weight: 20, save: home, server: let3d.brokenFlight, run: async (g, c) => { await let3d.let3dPokazeny(g, c); await vzlet3d.vzlet3dPokazeny(g, c); } },
+  { name: 'vzlet3d', short: true, weight: 40, save: home, run: vzlet3d.vzlet3d },
+  { name: 'vzlet3d-plyn', short: true, weight: 45, save: home, run: vzlet3d.vzlet3dPlyn },
+  { name: 'vzlet3d-strata', short: true, weight: 55, save: home, run: vzlet3d.vzlet3dStrata },
+  { name: 'vzlet3d-vzhlad', manual: true, weight: 40, save: home, run: vzlet3dVzhlad },
+  { name: 'pristatie3d', short: true, weight: 35, save: home, run: pristatie.pristatie3d },
+  { name: 'pristatie3d-oblet', weight: 45, save: home, run: pristatie.pristatie3dOblet },
+  { name: 'pristatie3d-strata', weight: 70, short: true, save: home, run: pristatie.pristatie3dStrata },
+  { name: 'pristatie3d-pamat', weight: 30, save: home, run: pristatie.pristatie3dPamat },
+  { name: 'pristatie3d-vzhlad', manual: true, weight: 60, save: home, run: pristatie3dVzhlad },
+  { name: 'let3d-vzhlad', weight: 40, save: home, run: let3dVzhlad },
+  { name: 'nastup-let', ...flight2d, weight: 45, save: home, store: pendingStore(), run: nastupLet },
   { name: 'nastup-poruchy', weight: 40, save: home, store: pendingStore(), run: nastupPoruchy },
   { name: 'nastup-pokazeny', weight: 30, save: home, server: brokenBoarding, run: halaPokazena },
   { name: 'rontgen-vzhlad', weight: 40, save: home, run: rontgen.rontgenVzhlad },
@@ -93,12 +96,12 @@ export const SCENARIOS = [
   { name: 'zahranicie-tam', short: true, weight: 35, save: inLondon, run: trips.zahranicieTam },
   { name: 'zahranicie-domov', weight: 35, save: inParis, run: trips.zahranicieDomov },
   { name: 'mapa', short: true, weight: 45, save: trips.mapSave, block: ['*vendor/three/*'], run: trips.mapa },   // plochá mapa (náhrada bez 3D)
-  { name: 'chyby', short: true, ...old2d, weight: 60, save: trips.childSave, run: trips.chyby },
-  { name: 'domov', ...old2d, weight: 25, save: home, run: trips.domov },
-  { name: 'vianoce-ano', short: true, ...old2d, weight: 30, save: home, season: 'xmas', run: trips.vianoceAno },
-  { name: 'vianoce-nie', short: true, ...old2d, weight: 30, save: home, run: trips.vianoceNie },
-  { name: 'pocasie', weight: 55, save: home, run: pocasie },
-  { name: 'pocasie-sneh', weight: 55, save: home, season: 'xmas', run: pocasieSneh },
+  { name: 'chyby', ...flight2d, short: true, ...old2d, weight: 60, save: trips.childSave, run: trips.chyby },
+  { name: 'domov', ...flight2d, ...old2d, weight: 25, save: home, run: trips.domov },
+  { name: 'vianoce-ano', ...flight2d, short: true, ...old2d, weight: 30, save: home, season: 'xmas', run: trips.vianoceAno },
+  { name: 'vianoce-nie', ...flight2d, short: true, ...old2d, weight: 30, save: home, run: trips.vianoceNie },
+  { name: 'pocasie', ...flight2d, weight: 55, save: home, run: pocasie },
+  { name: 'pocasie-sneh', ...flight2d, weight: 55, save: home, season: 'xmas', run: pocasieSneh },
   { name: 'palivo', weight: 10, save: shop.tankSave(0), run: shop.palivo },
   { name: 'hangar', weight: 25, save: shop.hangarSave, query: shop.hangarStart, run: shop.hangar },
   { name: 'stare-save', weight: 12, save: OLD_SAVES[0].stary, run: shop.stareSave },
@@ -108,7 +111,7 @@ export const SCENARIOS = [
   { name: 'hlasitost', weight: 15, save: home, run: hlasitost },
   { name: 'prestavka', short: true, weight: 35, save: home, store: { ...restStore, ...pendingStore() }, run: prestavka },
   { name: 'prestavka-rodic', weight: 20, save: parentSave, store: parentStore, run: prestavkaRodic },
-  { name: 'offline', weight: 50, save: home, sw: true, run: offline },
+  { name: 'offline', ...flight2d, weight: 50, save: home, sw: true, run: offline },
   { name: 'aktualizacia', weight: 75, save: home, sw: true, server: updateServer, run: aktualizacia },
   { name: 'vlajky', weight: 20, save: home, block: ['*vendor/three/*'], run: vlajky },   // špendlíky plochej mapy
   { name: 'ikony', ...old2d, weight: 40, save: ikonySave, server: ikonyServer, run: ikony },   // snímka z letu až po 60 krokoch: let celý
@@ -119,7 +122,7 @@ export const SCENARIOS = [
   { name: 'globus-trasa', weight: 45, save: globeSave, run: globusTrasa },
   { name: 'globus-trasa-navrat', weight: 35, save: home, store: restStore, run: globusTrasaNavrat },
   { name: 'globus-trasa-vzhlad', weight: 40, save: farSave(), run: globusTrasaVzhlad },
-  { name: 'cesta-1', weight: 60, save: stops.oneSave, run: stops.cesta1 },
+  { name: 'cesta-1', ...flight2d, weight: 60, save: stops.oneSave, run: stops.cesta1 },
   { name: 'cesta-2', weight: 75, save: stops.twoSave, run: stops.cesta2 },   // 1. úsek celý, 2. a 3. krátky (v cesta2)
   { name: 'cesta-zavretie', short: true, weight: 50, save: stops.oneSave, run: breaks.cestaZavretie },
   { name: 'cesta-zavretie-zem', short: true, weight: 50, save: breaks.groundSave, run: breaks.cestaZavretieZem },

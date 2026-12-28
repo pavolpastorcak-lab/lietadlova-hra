@@ -132,7 +132,11 @@ export const FLIGHT_MISTAKES = {
       await noise(game, rng, 5);
       return true;
     }
-    if (state === 'brake') return false;
+    if (state === 'brake') {   // s pákou dole sa na zastavenie čaká tu: hráč číta stav neskôr a ťukol by na stojisko skôr než chyba
+      if (await game.run((R) => R.scene().lever.value > 0)) return false;
+      await game.pause(100);
+      return true;
+    }
     return hold(game, once, 'stand');
   },
 };

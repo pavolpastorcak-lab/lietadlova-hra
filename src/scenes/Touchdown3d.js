@@ -1,6 +1,6 @@
 // Pristátie v 3D na letisku mesta, do ktorého sa letí: navádzanie šípkami na os dráhy, klapky, kolesá, dosadnutie alebo
 // oblet, brzdenie pákou a stojisko s číslom. Brzdenie a stojiská majú pravidlá starého pristátia (touchdown/rules.js), navádzanie
-// three/landing/guide.js. Zatiaľ len za ?let3d=1; pri poruche grafiky pred dosadnutím staré pristátie, po ňom rovno Landing.
+// three/landing/guide.js. Pri poruche grafiky pred dosadnutím staré pristátie, po ňom rovno Landing.
 // S args.handoff = { cover } preberá zatvorený oblak z 3D letu. Podrobne docs/ARCHITECTURE.md, časť 15.
 import { createInput } from '../systems/input.js';
 import * as data from '../systems/data.js';

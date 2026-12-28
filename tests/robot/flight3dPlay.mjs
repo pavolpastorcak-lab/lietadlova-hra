@@ -1,4 +1,4 @@
-// Hranie letu v 3D (L1, len za ?let3d=1): celá cesta s výplatou, dlaň, poloha obrazu, skrytie hry, domov uprostred,
+// Hranie letu v 3D (L1): celá cesta s výplatou, dlaň, poloha obrazu, skrytie hry, domov uprostred,
 // desať letov a pamäť, strata grafiky a chyba v kreslení uprostred letu, pokazené dáta. Vzhľad a rozpočet: flight3dLook.mjs.
 import { checkFlight, drive, readSave, waitScene } from './drive.mjs';
 import { flightMistake } from './chaosFlight.mjs';
@@ -159,7 +159,7 @@ async function breakdown(game, ctx, what, home, fault) {
   const a = await progress(game);
   await game.run((R) => { R.rules = R.scene().rules; });
   await fault();
-  await waitScene(game, 'Flight');
+  await waitScene(game, 'Flight2d');
   const b = await progress(game);
   check(a.stars >= 1 && b.stars >= a.stars && a.happy === 3 && b.happy >= 3, `${what}: hviezdy ${a.stars} → ${b.stars}, usmiatych ${a.happy} → ${b.happy} zo 4`);
   check(b.elapsed >= a.elapsed && b.elapsed - a.elapsed < 2 && Math.hypot(b.x - a.x, b.y - a.y) < 60, `${what}: let pokračuje na ${b.elapsed.toFixed(1)} s (bolo ${a.elapsed.toFixed(1)}), lietadlo na mieste`);

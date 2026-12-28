@@ -1,6 +1,6 @@
-// Hranie pristátia v 3D (L3, len za ?let3d=1): celý úsek z letu po výplatu, oblety a tretí pokus, šípky, skrytie hry, okno,
+// Hranie pristátia v 3D (L3): celý úsek z letu po výplatu, oblety a tretí pokus, šípky, skrytie hry, okno,
 // domov, pamäť, poruchy v každej fáze a pokazené dáta. Vzhľad a rozpočet: landing3dLook.mjs.
-import { checkFlight, drive, readSave, until, waitScene } from './drive.mjs';
+import { checkFlight, drive, readSave, stepUntil, timed, until, waitScene } from './drive.mjs';
 import { atPort, goHome, lostGoingHome } from './pending.mjs';
 import { startFlight } from './flight3dLook.mjs';
 import { inLanding, startLanding, state } from './landing3dLook.mjs';
@@ -10,7 +10,8 @@ const takeLogged = (game, tag) => { const l = game.problems.filter((p) => p.incl
 const loops = (game) => game.run((R) => R.mods.audio.activeLoops());
 const key = (game) => game.run((R) => R.scene()?.sys.settings.key);
 const gpu = (game) => game.run((R) => { const i = R.scene().world.renderer.info; return { geometries: i.memory.geometries, textures: i.memory.textures, programs: i.programs.length }; });
-const phase = (game, name, ms) => until(game, (R, x) => { const s = R.scene(); return s.sys.settings.key === 'Touchdown3d' && s.robotState().phase === x && !s.cloud; }, name, `fáza ${name}`, ms);
+const inPhase = (R, x) => { const s = R.scene(); return s.sys.settings.key === 'Touchdown3d' && s.robotState().phase === x && !s.cloud; };
+const phase = (game, name, ms) => until(game, inPhase, name, `fáza ${name}`, ms);
 const set = (game, more) => game.run((R, o) => { Object.assign(R.scene().run, o); }, more);
 
 // Letisko po pristátí ako pred ním.
@@ -79,7 +80,7 @@ export async function pristatie3dOblet(game, ctx) {
   await startLanding(game, { to: 'zur' });
   const built = await gpu(game);
   for (const attempt of [0, 1]) {
-    await phase(game, 'around', 30000);
+    await timed(game, (wait) => stepUntil(game, wait, inPhase, 'around', 'fáza around', 30000));   // oblet trvá chvíľu: čaká sa v herných hodinách
     const s = await state(game);
     check(s.attempt === attempt, `${attempt + 1}. pokus bez dotyku: oblet`);
     await until(game, (R, n) => { const q = R.scene().robotState(); return q.attempt === n && !q.cloud; }, attempt + 1, 'nový pokus', 20000);
@@ -125,11 +126,13 @@ export async function pristatie3dOblet(game, ctx) {
   await game.pause(500);
   check((await state(game)).s === 1, 'pravá šípka tlačí vpravo');
   await game.up();
-  await until(game, (R) => R.scene().robotState().ask === 'flaps', null, 'tlačidlo klapiek');
-  await game.down(part.x, part.y);
-  await game.up();
-  await game.pause(1200);
-  s = await state(game);
+  await timed(game, async (wait) => {   // tlačidlo svieti len 3 s hry, potom sa klapky vysunú samy
+    await stepUntil(game, wait, (R) => R.scene().robotState().ask === 'flaps', null, 'tlačidlo klapiek');
+    await game.down(part.x, part.y);
+    await game.up();
+    await wait(1200);
+    s = await state(game);
+  });
   check(s.flap === 1 && s.gear === 0, `ťuk vysunie klapky (${s.flap}), kolesá ešte nie (${s.gear})`);
 
   // Skrytá hra stojí, zmena okna prepočíta záber.
@@ -147,14 +150,15 @@ export async function pristatie3dOblet(game, ctx) {
   await game.pause(150);
   const c = await state(game);
   check(b.x === a.x && c.x - b.x < 6, `skrytá hra stojí (x ${a.x.toFixed(1)} → ${b.x.toFixed(1)} → ${c.x.toFixed(1)})`);
-  await game.viewport(1024, 900);
-  await game.pause(300);
-  s = await state(game);
-  const win = await game.run(() => { const r = [...document.querySelectorAll('#steer > div')].map((n) => n.getBoundingClientRect()).filter((q) => q.width); return { w: innerWidth, h: innerHeight, inside: r.every((q) => q.left >= 0 && q.right <= innerWidth && q.top >= 0 && q.bottom <= innerHeight) }; });
-  check(win.inside, `okno ${win.w}×${win.h}: šípky aj tlačidlo celé na obraze`);
-  await game.viewport(1280, 800);
-  await until(game, (R) => R.scene().robotState().ask === 'gear', null, 'tlačidlo kolies');
-  await until(game, (R) => R.scene().robotState().gear === 1, null, 'kolesá sa vysunú aj bez ťuku');
+  await timed(game, async (wait) => {   // zmena okna trvá skutočný čas: bez stojacich hodín by sa kolesá vysunuli skôr, než ich robot uvidí pýtať
+    await game.viewport(1024, 900);
+    await wait(300);
+    const win = await game.run(() => { const r = [...document.querySelectorAll('#steer > div')].map((n) => n.getBoundingClientRect()).filter((q) => q.width); return { w: innerWidth, h: innerHeight, inside: r.every((q) => q.left >= 0 && q.right <= innerWidth && q.top >= 0 && q.bottom <= innerHeight) }; });
+    check(win.inside, `okno ${win.w}×${win.h}: šípky aj tlačidlo celé na obraze`);
+    await game.viewport(1280, 800);
+    await stepUntil(game, wait, (R) => R.scene().robotState().ask === 'gear', null, 'tlačidlo kolies');
+    await stepUntil(game, wait, (R) => R.scene().robotState().gear === 1, null, 'kolesá sa vysunú aj bez ťuku');
+  });
   check((await game.run((R) => R.played)).includes('st_land_gear'), 'výzva na kolesá zaznela a bez ťuku sa vysunuli samy');
   const save = await readSave(game);
   await goHome(game);

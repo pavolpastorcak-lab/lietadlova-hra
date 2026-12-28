@@ -1,6 +1,6 @@
 // Cesta so zastávkami (G3): spoločné ruky a kontroly + celé cesty z glóbusu. cesta-1: jedna zastávka, cesta-2: dve
 // a dokončenie cez glóbus. Zavretie hry, mince, zrušenie, prestávka a hra bez 3D sú v stopsBreaks.mjs, vzhľad v stopsLook.mjs.
-import { drive, readSave, until, waitScene, newCheckin } from './drive.mjs';
+import { drive, flew, landed, readSave, until, waitScene, newCheckin } from './drive.mjs';
 import { chosen, confirmFlight } from './globeHands.mjs';
 import { select } from './globeRoute.mjs';
 import { atPort, icon, record } from './pending.mjs';
@@ -64,7 +64,8 @@ export async function fly(game, ctx, { from, to, last = false, first = false }) 
   const len = await km(game, from, to);
   check(p.from === from && p.to === to && p.passengers === before.trip.passengers && after.coins - before.coins === want && after.due === null,
     `${from}–${to}: výplata +${after.coins - before.coins} (cestujúci ${p.passengers}, úsmevy ${p.smiles}, hviezdičky ${p.stars})`);
-  check(p.smiles === (first ? before.trip.smiles : 0) + (p.flightSmiles || 0), `${from}–${to}: úsmevy z letiska sa rátajú ${first ? 'v prvom úseku' : 'len v prvom úseku, tu nie'} (${p.smiles})`);
+  const smiles = await landed(game, ctx, p, first ? before.trip.smiles : 0);
+  check(smiles.ok, `${from}–${to}: úsmevy z letiska sa rátajú ${first ? 'v prvom úseku' : 'len v prvom úseku, tu nie'}: ${smiles.text}`);
   check(after.location === to && after.fuel === Math.max(0, before.fuel - len) && await flights(game) === count + 1, `${from}–${to}: lietadlo je v ${after.location}, palivo ${before.fuel} − ${len} → ${after.fuel}, prehľad +1 let`);
   check(last ? after.trip === null : after.trip.at === before.trip.at + 1 && after.trip.smiles === 0, last ? 'v cieli cesta skončila' : `cesta čaká na úsek ${after.trip.at + 1}`);
   return after;
@@ -118,6 +119,7 @@ export async function cesta1(game, ctx) {
   ctx.check((await voices(game)).pop() === 'st_trip_go', 'po natankovaní hlas st_trip_go');
   await press(game, 'go');
   await fly(game, ctx, { from: 'ath', to: 'cai', last: true });
+  flew(ctx, '2d');
   await drive(game, ctx, { to: 'Port' });
   await atPort(game);
   ctx.check((await button(game)).state === null, 'po ceste je letisko ako predtým, bez tlačidla');
@@ -142,4 +144,5 @@ export async function cesta2(game, ctx) {
   ctx.check((await chosen(game)).id === 'sll', 'cieľ je vybratý');
   await confirmFlight(game);
   await fly(game, ctx, { from: 'dxb', to: 'sll', last: true });
+  flew(ctx, '3d');
 }
