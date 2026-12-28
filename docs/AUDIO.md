@@ -36,11 +36,11 @@ Každý riadok = jeden mp3 súbor. **Názov súboru musí byť presne ako v tabu
 | `st_takeoff.mp3` | Potiahni páku hore. |
 | `st_brake.mp3` | Potiahni páku dole. |
 | `st_stand.mp3` | Nájdi stojisko číslo. |
-| `st_land_steer.mp3` | Drž lietadlo v strede dráhy. (3D pristátie L3) |
-| `st_land_flaps.mp3` | Vysuň klapky. (3D pristátie L3) |
-| `st_land_gear.mp3` | Vysuň kolesá. (3D pristátie L3) |
-| `st_land_again.mp3` | Nevadí, skúsime to ešte raz. (3D pristátie L3) |
-| `st_land_great.mp3` | Krásne pristátie! (3D pristátie L3) |
+| `st_land_steer.mp3` | Drž lietadlo v strede dráhy. (3D pristátie L3: keď sa oblak rozostúpi na 1. pokus) |
+| `st_land_flaps.mp3` | Vysuň klapky. (3D pristátie L3: keď sa rozsvieti tlačidlo klapiek) |
+| `st_land_gear.mp3` | Vysuň kolesá. (3D pristátie L3: keď sa rozsvieti tlačidlo kolies, Vrábček ich má pevné) |
+| `st_land_again.mp3` | Nevadí, skúsime to ešte raz. (3D pristátie L3: na začiatku obletu) |
+| `st_land_great.mp3` | Krásne pristátie! (3D pristátie L3: po dosadnutí na 1. pokus, potom `st_brake`) |
 | `num_1.mp3` až `num_9.mp3` | Jeden. Dva. Tri. Štyri. Päť. Šesť. Sedem. Osem. Deväť. (každé číslo zvlášť) |
 | `dest_lon.mp3` | Letíme do Londýna. |
 | `land_lon.mp3` | V Londýne prší. |

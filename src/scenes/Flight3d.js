@@ -2,7 +2,8 @@
 // Kreslí vykresľovač letiska na jeho plátne, dotyk a domov má vrstva haly, ukazovatele ui/flight/hud.js.
 // Keď 3D vypadne, starý let pokračuje s tými istými pravidlami z toho istého miesta (carry).
 // S args.handoff = { shot, ms?, cover? } sa začne z daného záberu v bode returnX, returnY vodorovne (cover = oblak zo vzletu,
-// pravidlá počkajú, kým sa rozostúpi); tam aj končí a `handoff` vráti { shot, view } pre L3. Podrobne docs/ARCHITECTURE.md.
+// pravidlá počkajú, kým sa rozostúpi). Na konci zatvorí oblak a odovzdá ho pristátiu v 3D (L3), bez neho ide staré pristátie.
+// Podrobne docs/ARCHITECTURE.md.
 import * as data from '../systems/data.js';
 import * as economy from '../systems/economy.js';
 import * as audio from '../systems/audio.js';
@@ -13,9 +14,12 @@ import * as places from '../systems/places.js';
 import * as weather from '../systems/weather.js';
 import * as fx from '../ui/fx.js';
 import { startTime } from '../ui/daytime.js';
+import { createCloud } from '../ui/cloudWipe.js';
+import { cloudColor } from '../three/takeoff/math.js';
 import { createInput } from '../systems/input.js';
 import { hallLayer } from '../ui/hall/layer.js';
 import { createFlightHud } from '../ui/flight/hud.js';
+import { frame } from '../ui/hudParts.js';
 import { rulesFor } from './Flight.js';
 import { createCruise } from './flight/cruise.js';
 import { flightWeather } from './flight/weather.js';
@@ -31,9 +35,9 @@ export default class Flight3d extends Phaser.Scene {
     const { handoff, ...args } = init || {};
     delete init?.handoff;   // Phaser drží dáta scény aj po odchode
     this.args = args;
-    this.live = this.gone = this.opening = false;
+    this.live = this.gone = this.opening = this.closing = false;
     this.leaving = this.next = null;
-    this.cover = handoff?.cover || null;
+    this.cover = handoff?.cover || null;   // oblak pri príchode, potom aj pri odchode
     this.view = this.hud = this.rules = this.rain = null;
     this.last = this.late = 0;
     if (!flight3d.ready()) { this.cover?.remove(); this.scene.start('Flight', this.args); return; }
@@ -141,7 +145,7 @@ export default class Flight3d extends Phaser.Scene {
 
   // Pravidlá idú každý krok Phaseru tým istým delta ako v 2D, šetrí sa len kreslenie.
   update(t, delta) {
-    if (this.opening) { this.turning(t); return; }
+    if (this.opening || this.closing) { this.turning(t); return; }
     if (!this.live) return;
     const { rules } = this;
     try {
@@ -197,13 +201,23 @@ export default class Flight3d extends Phaser.Scene {
 
   finish({ stars, flightSmiles }) {
     const { to, passengers, smiles } = this.args;
-    this.live = false;   // posledný obraz ostane pod oponou
+    this.live = false;   // posledný obraz ostane pod oponou alebo oblakom
     this.cruise.stop();
-    fx.leave(this, () => 'Touchdown', { ...this.args, to, passengers, smiles: (smiles || 0) + flightSmiles, flightSmiles, stars });
+    const args = { ...this.args, to, passengers, smiles: (smiles || 0) + flightSmiles, flightSmiles, stars };
+    if (!flight3d.landingReady()) { fx.leave(this, () => 'Touchdown', args); return; }
+    // Pristátie v 3D: oblak vo farbe oblohy cieľa vyrastie z lietadla a pod ním sa vymenia svety.
+    this.next = { where: () => 'Touchdown', args };   // let je dohraný, aj keby 3D vypadlo
+    this.closing = true;
+    const C = flight3d.takeoffConfig().cloud, night = { dusk: 0.6, night: 1 }[this.rules.flight.time] || 0, f = frame(), p = this.rules.plane;
+    this.cover = createCloud(C, cloudColor(C, weather.at(to), night), night);
+    this.cover.close([f.x + (p.x + 90) * f.k, f.y + p.y * f.k], () => {
+      if (this.gone || this.leaving) return;
+      this.gone = true;
+      const cover = this.cover;
+      this.cover = null;
+      this.scene.start('Touchdown3d', { ...args, handoff: { cover } });
+    });
   }
-
-  /** Odovzdanie pristátiu v 3D (L3): záber a pohľad letu, ktorý ďalej drží krajinu, oblohu aj lietadlo. */
-  get handoff() { return { shot: { ...this.view.shot }, view: this.view }; }
 
   // Stav pre robota, rovnaké mená ako v 2D lete.
   get items() { return this.rules?.items || []; }

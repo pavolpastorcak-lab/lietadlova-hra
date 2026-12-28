@@ -77,6 +77,22 @@ export const FLIGHT_PLAYERS = {
     return 'let: koniec trasy';
   },
 
+  // Drží šípku k osi, ťukne klapky a kolesá, potiahne brzdu a trafí číslo.
+  async Touchdown3d(game) {
+    const s = await game.run((R) => { const q = R.scene(); return q.sys.settings.key === 'Touchdown3d' ? q.robotState() : null; });
+    if (s?.live && !s.cloud && s.phase === 'approach') {
+      const B = s.buttons, side = Math.abs(s.d) > 0.9 ? (s.d > 0 ? 'left' : 'right') : null;
+      if (s.ask) { await game.down(B.part.x, B.part.y); await game.up(); }
+      if (side) { await game.down(B[side].x, B[side].y); await game.pause(120); await game.up(); }
+      await game.pause(30);
+      return `pristátie 3D: navádzanie na os (od osi ${s.d.toFixed(1)}, pokus ${s.attempt + 1})`;
+    }
+    if (s?.live && s.state === 'brake' && s.brake > 0) await game.drag(s.lever.x, s.lever.y, s.lever.x, s.lever.bottom + 40);
+    if (s?.live && s.pads) { await game.pause(900); await game.tap(...s.pads[s.target]); }
+    await game.pause(200);
+    return `pristátie 3D: stav "${s?.state}", fáza ${s?.phase} sa posunie ďalej`;
+  },
+
   async Touchdown(game) {
     const state = await game.run((R) => R.scene().state);
     if (state === 'brake') {

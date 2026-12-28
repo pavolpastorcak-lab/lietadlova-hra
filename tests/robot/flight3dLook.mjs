@@ -160,7 +160,7 @@ export async function takeOver(game, { check }) {
     return from;
   });
   await inFlight(game);
-  const look = () => game.run((R) => { const s = R.scene(); return { shot: s.handoff.shot, same: s.handoff.view === s.view, x: s.plane.x, y: s.plane.y, items: s.items.length, args: 'handoff' in s.args, dark: R.seen.dark, turn: !!s.view.turn }; });
+  const look = () => game.run((R) => { const s = R.scene(); return { shot: { ...s.view.shot }, x: s.plane.x, y: s.plane.y, items: s.items.length, args: 'handoff' in s.args, dark: R.seen.dark, turn: !!s.view.turn }; });
   const first = await look();
   await game.pause(350);
   const mid = await look();
@@ -169,5 +169,5 @@ export async function takeOver(game, { check }) {
   await game.run((R) => R.undo());
   check(first.dark === 0 && last.dark === 0 && !first.args, 'prevzatie záberu: bez opony');
   check(first.shot.yaw > taken.yaw * 0.9 && mid.shot.yaw < first.shot.yaw && mid.shot.yaw > 0 && last.shot.yaw === 0 && !last.turn, `záber sa otočí nabok: ${[first, mid, last].map((s) => Math.round((s.shot.yaw * 180) / Math.PI)).join('° → ')}°`);
-  check(first.x === 300 && first.y === 400 && mid.items === 0 && last.same, `začína na 300, 400, počas otáčania nie je v obraze žiadna prekážka (${mid.items})`);
+  check(first.x === 300 && first.y === 400 && mid.items === 0, `začína na 300, 400, počas otáčania nie je v obraze žiadna prekážka (${mid.items})`);
 }

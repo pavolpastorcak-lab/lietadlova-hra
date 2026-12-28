@@ -42,7 +42,7 @@ export class Hero {
     g.add(bodyMesh, gear, lights.mesh); g.visible = false; g.rotation.order = 'YXZ';
     this.w.scene.add(g, shadow);
     const home = { x: this.w.layout.stand.x, z: this.w.layout.stand.noseZ + k.noseZ };
-    return { P, g, gear, props, shadow, home, door: k.door, lamps: k.lights, mid: (k.noseZ + k.tailZ) / 2, trip: null };
+    return { P, g, gear, props, shadow, home, door: k.door, lamps: k.lights, wing: k.wing, mid: (k.noseZ + k.tailZ) / 2, trip: null };
   }
 
   get cur() { return this.planes[this.i]; }

@@ -6,12 +6,15 @@ import * as fx from '../ui/fx.js';
 import { addPlane } from '../systems/sprites.js';
 import { makeLever } from './takeoff/lever.js';
 import { makeStands } from './touchdown/stands.js';
+import { brakeSpeed, engineRate, stops } from './touchdown/rules.js';
 import { addScenery } from './touchdown/scenery.js';
 import { addVeil } from '../ui/haze.js';
 import * as daytime from '../ui/daytime.js';
 import { addSnowStrip } from '../ui/snow.js';
 import { createWeatherFx } from '../ui/weatherFx.js';
 import * as weather from '../systems/weather.js';
+import * as flight3d from '../systems/flight3d.js';
+import * as port3d from '../systems/port3d.js';
 
 const RUNWAY_Y = 540;                         // horný okraj dráhy
 const STAND_Y = 735;                          // stred stojísk pod dráhou
@@ -26,7 +29,14 @@ export default class Touchdown extends Phaser.Scene {
   constructor() { super('Touchdown'); }
 
   create(args) {
-    this.args = args || {};
+    const { only2d, ...rest } = args || {};
+    delete args?.only2d;   // platí len pre toto pristátie (Phaser drží dáta scény aj po odchode)
+    if (!only2d && flight3d.landingReady()) {   // only2d = 3D pristátie sem spadlo, druhýkrát sa neskúša
+      port3d.get().overlay.curtain(1, fx.curtainColor());   // medzi dvoma scénami sa nesmie mihnúť prázdne plátno
+      this.scene.start('Touchdown3d', rest);
+      return;
+    }
+    this.args = rest;
     this.cfg = data.get('airport').landing;
     this.speed = 1;
     this.brake = 1;               // poloha páky 1 (hore) → 0 (dole)
@@ -108,8 +118,8 @@ export default class Touchdown extends Phaser.Scene {
     if (this.state === 'descend' || this.state === 'brake') {
       // Rýchlosť dobieha polohu páky (nikdy skokom, žiadny trest).
       const target = this.state === 'descend' ? 1 : this.brake;
-      this.speed += (target - this.speed) * (1 - Math.exp(-dt / this.cfg.brakeTauSec));
-      this.engine.setRate(0.7 + this.speed * 0.9);
+      this.speed = brakeSpeed(this.speed, target, dt, this.cfg);
+      this.engine.setRate(engineRate(this.speed));
       this.scenery.scroll(this.speed * MARK_SPEED * dt);
       [...this.marks, ...this.scenery.lights].forEach((m) => {
         m.x -= this.speed * MARK_SPEED * dt;
@@ -119,7 +129,7 @@ export default class Touchdown extends Phaser.Scene {
     if (this.state !== 'brake') return;
     this.plane.x = ROLL_X + 100 * this.speed;
     this.plane.y = this.groundY + Math.sin(time / 40) * this.speed * 1.2;
-    if (this.brake <= 0.02 && this.speed <= this.cfg.stopSpeed) this.stopped();
+    if (stops(this.brake, this.speed, this.cfg)) this.stopped();
   }
 
   stopped() {

@@ -38,6 +38,8 @@ import * as cestaHra from './apron3dPlay.mjs';
 import { let3dVzhlad } from './flight3dLook.mjs';
 import * as vzlet3d from './takeoff3d.mjs';
 import { vzlet3dVzhlad } from './takeoff3dLook.mjs';
+import * as pristatie from './landing3d.mjs';
+import { pristatie3dVzhlad } from './landing3dLook.mjs';
 import * as let3d from './flight3dPlay.mjs';
 
 const home = save5();
@@ -71,6 +73,11 @@ export const SCENARIOS = [
   { name: 'vzlet3d-plyn', short: true, weight: 45, save: home, query: { let3d: '1' }, run: vzlet3d.vzlet3dPlyn },
   { name: 'vzlet3d-strata', short: true, weight: 55, save: home, query: { let3d: '1' }, run: vzlet3d.vzlet3dStrata },
   { name: 'vzlet3d-vzhlad', manual: true, weight: 40, save: home, query: { let3d: '1' }, run: vzlet3dVzhlad },
+  { name: 'pristatie3d', short: true, weight: 35, save: home, query: { let3d: '1' }, run: pristatie.pristatie3d },
+  { name: 'pristatie3d-oblet', weight: 45, save: home, query: { let3d: '1' }, run: pristatie.pristatie3dOblet },
+  { name: 'pristatie3d-strata', weight: 70, short: true, save: home, query: { let3d: '1' }, run: pristatie.pristatie3dStrata },
+  { name: 'pristatie3d-pamat', weight: 30, save: home, query: { let3d: '1' }, run: pristatie.pristatie3dPamat },
+  { name: 'pristatie3d-vzhlad', manual: true, weight: 60, save: home, query: { let3d: '1' }, run: pristatie3dVzhlad },
   { name: 'let3d-vzhlad', weight: 40, save: home, query: { let3d: '1' }, run: let3dVzhlad },
   { name: 'nastup-let', weight: 45, save: home, store: pendingStore(), run: nastupLet },
   { name: 'nastup-poruchy', weight: 40, save: home, store: pendingStore(), run: nastupPoruchy },

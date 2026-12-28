@@ -1,16 +1,11 @@
 import * as audio from '../../systems/audio.js';
+import { pickStands } from './rules.js';
 
 // Stojiská pod dráhou: každé má veľké číslo. Hlas povie cieľové číslo, syn ťukne na správne.
 // Zlý ťuk = len jemné zatrasenie stojiska (žiadny trest). Pri nečinnosti cieľ pulzuje a hlas zopakuje.
 // Vráti { pads, target, enable(onCorrect), disable() }.
 export function makeStands(scene, input, cfg, standY, xs) {
-  const [lo, hi] = cfg.numberRange;
-  const nums = [];
-  while (nums.length < cfg.standCount) {
-    const n = Phaser.Math.Between(lo, hi);
-    if (!nums.includes(n)) nums.push(n);
-  }
-  const target = Phaser.Math.Between(0, nums.length - 1);
+  const { nums, target } = pickStands(cfg);
 
   const pads = nums.map((n, i) => {
     const x = xs[i];

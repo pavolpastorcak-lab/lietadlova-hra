@@ -210,7 +210,7 @@ function gearGeo(P, pal, noseZ, mainX) {
 /** Povrch trupu modelu bez stavby siete: (t, uhol, odsadenie) → bod v súradniciach lietadla (nástup, scenes/Boarding). */
 export const bodySurface = (P) => surface(P, bodyShape(P));
 
-/** Postaví lietadlo. Vráti { geo, gear, props, lights, door, noseZ, params } */
+/** Postaví lietadlo. Vráti { geo, gear, props, lights, door, noseZ, wing (rez krídla sec pre klapky), params } */
 export function makePlaneParts(P, pal) {
   const g = new Geo();
   const shape = bodyShape(P); const surf = surface(P, shape);
@@ -243,5 +243,5 @@ export function makePlaneParts(P, pal) {
     { x: 0, y: T.finTop.y + 0.2, z: T.finTop.z, color: pal.lightRed, size: 3, day: 0.7, blink: 0.9 },
     { x: 0, y: noseGear ? P.gear * 0.9 : 1, z: noseGear + 0.4, color: pal.lightWhite, size: 4, day: 0.1 },
   ];
-  return { geo: g.build(), gear, props, lights, door: surf(P.door, 1.42), noseZ: shape(0).z, tailZ: shape(1).z, params: P };
+  return { geo: g.build(), gear, props, lights, door: surf(P.door, 1.42), noseZ: shape(0).z, tailZ: shape(1).z, wing: W, params: P };
 }

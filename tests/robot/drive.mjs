@@ -19,8 +19,9 @@ const SCENES = {
   Takeoff: { sec: 40, next: ['Flight'] },
   Takeoff3d: { sec: 40, next: ['Flight', 'Takeoff'] },   // vzlet v 3D (L2); prechod doň povolí scenár cez `next`
   Flight: { sec: 100, next: ['Touchdown'] },
-  Flight3d: { sec: 100, next: ['Touchdown'] },   // let v 3D (L1); prechod doň povolí scenár cez `next`, inak sa letí v 2D
+  Flight3d: { sec: 100, next: ['Touchdown', 'Touchdown3d'] },   // let v 3D (L1); prechod doň povolí scenár cez `next`, inak sa letí v 2D
   Touchdown: { sec: 60, next: ['Landing'] },
+  Touchdown3d: { sec: 110, next: ['Landing', 'Touchdown'] },   // pristátie v 3D (L3), len po 3D lete; tri pokusy bez dotyku asi 60 s
   Landing: { sec: 60, next: ['Payout'] },
   Payout: { sec: 30, next: ['Hangar'] },
   Hangar: { sec: 30, next: ['Port'] },
@@ -54,7 +55,8 @@ const loadMods = (game) => game.run(async (R) => { await R.load(); });
 export const PICKERS = ['Globe', 'Map'];
 // Odbavenie: s 3D nová hala, inak staré letisko. Testy píšu 'Airport' v oboch prípadoch.
 export const CHECKIN = ['Hall', 'Airport'];
-const ALIAS = { Map: PICKERS, Airport: CHECKIN };
+// Pristátie: po 3D lete v 3D, inak staré. 'Touchdown' = oboje, 'Touchdown2d' = len staré.
+const ALIAS = { Map: PICKERS, Airport: CHECKIN, Touchdown: ['Touchdown', 'Touchdown3d'], Touchdown2d: ['Touchdown'] };
 const is = (now, want) => (ALIAS[want] ? ALIAS[want].includes(now) : now === want);
 const has3d = (game) => game.run(async () => (await import(new URL('./src/systems/port3d.js', location.href).href)).ready());
 
@@ -108,6 +110,7 @@ export async function drive(game, ctx, { to, hook, next = {} }) {
       const data = await game.run((R) => { const sc = R.scene(); return sc ? JSON.parse(JSON.stringify(sc.sys.settings.data || {})) : {}; });
       ctx.entries[scene] = { data, save: await readSave(game) };
       if (scene === 'Hall') ctx.entries.Airport = ctx.entries.Hall;
+      if (scene === 'Touchdown3d') ctx.entries.Touchdown = ctx.entries.Touchdown3d;
       if (scene === 'Airport') ctx.entries.oldAirport = true;
       continue;
     }

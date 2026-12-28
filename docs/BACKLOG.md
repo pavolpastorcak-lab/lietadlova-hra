@@ -1547,7 +1547,7 @@ Idú po jednej: **T1a → T1b → T2a → T2b → T2c → T0b**. Od T1b platí p
 
 **Nerobiť:** pristátie, brzdenie, zapnutie pre všetkých, nové minihry, nové hlasy a zvuky, zmeny pravidiel letu, push.
 
-## [ ] L3: Pristátie s navádzaním v 3D (balík 3)
+## [x] L3: Pristátie s navádzaním v 3D (balík 3) (hotovo, v73, len s ?let3d=1)
 **Cieľ:** Syn pristane na 3D letisku mesta, do ktorého letí. Z oblaku uvidí pred sebou dráhu, dvoma veľkými šípkami drží lietadlo v jej strede, vysunie klapky a kolesá, lietadlo samo dosadne, potom ho pákou zabrzdí a zaparkuje na stojisku s číslom. Keď je pri dráhe priďaleko od stredu, lietadlo obletí krátky okruh a skúsi to znova. Rozhodnutia Paľa: `docs/PLAN-3D.md`, „Nový balík 3" a „Postup a náročnosť". Všetko kódom, žiadne obrázky. **Najprv plán architektovi, potom kód.** Model podľa Paľovho schválenia.
 
 **Zapnutie:** v tejto úlohe len za `?let3d=1`, rozhoduje `systems/flight3d.js`. Bez parametra je hra rovnaká ako vo v72. Pre všetkých sa zapne až v L4.

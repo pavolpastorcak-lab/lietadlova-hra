@@ -1,0 +1,32 @@
+{
+  "approach": { "x0": -255, "y0": 50, "xDecide": -92, "yDecide": 11, "v": 13.1, "flareDist": 36, "pitch": -0.05, "flarePitch": 0.1 },
+  "steer": { "v": 5.5, "tau": 0.35, "tapSec": 0.35, "max": 22, "bank": 0.3, "yaw": 0.12, "hintSec": 3 },
+  "wind": { "levels": [0.5, 0.7, 0.9], "wave": 0.35, "waveSpeed": 1.4, "streaks": [0.3, 0.6, 1] },
+  "tries": [
+    { "from": 12, "to": 16, "wind": 1, "tol": 4, "hold": 0, "pull": 0 },
+    { "from": 8, "to": 10, "wind": 0.5, "tol": 5, "hold": 0.8, "pull": 0 },
+    { "from": 5, "to": 5, "wind": 0, "tol": 5, "hold": 0, "pull": 0.9 }
+  ],
+  "parts": { "flapsAt": 3.5, "gearAt": 6.8, "autoSec": 3, "moveSec": 0.9, "flapAngle": 0.62 },
+  "around": { "climb": 17, "climbTau": 0.55, "v": 24, "vTau": 1.2, "turnAt": 1.1, "turn": 0.32, "bank": 0.32, "pitch": 0.24, "cloudAt": 2.5 },
+  "reward": { "first": 2, "perfect": 2, "perfectAt": 1.5 },
+  "brake": { "v": 13.1, "xLimit": 40, "k": 0.55, "shake": 0.07 },
+  "stands": { "xs": [-4, 20, 44], "z": 3, "half": 7.5, "digit": 12, "hit": 11, "edge": 0.84, "leaveSec": 0.8, "leaveV": 9, "turnR": 9, "v": 21, "turnV": 12, "slow": 8, "endSec": 0.9 },
+  "camera": {
+    "up": 3, "follow": 0.55, "toRollSec": 1.5, "toStandsSec": 1.4, "toParkSec": 0.8,
+    "approach": { "pitch": 0.36, "len": 150, "lenBySpan": 6, "x": 640, "y": 500 },
+    "roll": { "yaw": -0.95, "pitch": 0.42, "len": 280, "x": 500, "y": 500, "ahead": 8 },
+    "stands": { "pitch": 0.62, "size": 0.128, "x": 640, "y": 400, "at": [2, 0, 22] },
+    "park": { "pitch": 0.66, "size": 0.06, "x": 640, "y": 560, "z": 4 }
+  },
+  "guide": { "x0": -262, "x1": -20, "half": 2.6, "lift": 1.1, "good": "#2dff72", "bad": "#ff9d1f", "edge": "#ffffff", "dark": "#0f3a4a", "alpha": 0.9, "wind": "#ffffff" },
+  "yoke": { "x": 640, "y": 752, "width": 112, "tilt": 0.5, "dist": 12, "base": "#2b3a55", "dome": "#39485f", "boot": "#4a5a75", "stalk": "#c9d3e0", "grip": "#ff7a1a", "top": "#ff9a4a", "button": "#e2453a" },
+  "sock": { "x": -90, "z": 72, "pole": 7, "length": 9, "color": "#ff5a3c", "white": "#ffffff" },
+  "pads": { "face": "#2f7fd0", "edge": "#ffffff", "digit": "#ffffff" },
+  "buttons": {
+    "size": 190, "left": { "x": 150, "y": 660 }, "right": { "x": 1130, "y": 660 }, "part": { "x": 1130, "y": 410, "size": 160 },
+    "base": "#2b3a55", "edge": "#e8eef8", "arrow": "#ffffff", "active": "#ff7a1a", "hint": "#3fbf5a", "metal": "#c9d3e0", "tire": "#111a2b", "accent": "#ffb83d"
+  },
+  "smiles": { "sec": 2.2, "rise": 11, "gap": 62 },
+  "budget": { "calls": 22, "hide": ["bus", "van"] }
+}
