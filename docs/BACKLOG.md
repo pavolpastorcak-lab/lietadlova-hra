@@ -1527,7 +1527,8 @@ Idú po jednej: **T1a → T1b → T2a → T2b → T2c → T0b**. Od T1b platí p
 - Použi `handoff` podľa ARCHITECTURE časti 15 (`{ shot, ms? }`, lietadlo na 300, 400 vodorovne, mierka 23 jednotiek). Zmenu rozhrania letu smieš navrhnúť v pláne. Pohľad celkom zozadu tu nepoužívaj (stavia krajinu na strane kamery, 60 238 trojuholníkov). Hra letu sa rozbehne, až keď je vidno; pravidlá letu nemeň.
 - Prechod z hádanky, z nástupu bez hádanky, z medzipristátia (letisko cudzieho mesta) aj z rozletenej cesty na mape. Kam sa ide na vzlet, rozhoduje jedno miesto. Ak letisko práve nie je postavené pre `from`, postaví sa za oponou.
 - **Po vzlete, domov aj po chybe** je letisko v pôvodnom stave: lietadlo na stojisku, rukáv, podvozok, kamera, tiene, noc.
-- **Porucha grafiky** kedykoľvek: starý vzlet s tým istým letom. Po odlepení a počas odchodovej opony alebo oblaku pokračuje do letu, nie znova na dráhu (rovnaká chyba sa opravovala v L1).
+- **Porucha grafiky** kedykoľvek: starý vzlet s tým istým letom. Po odlepení a počas odchodovej opony alebo oblaku pokračuje do letu, nie znova na dráhu (rovnaká chyba sa opravovala v L1, `Flight3d.leave` a `bail`).
+- **Rovnaká chyba v starších scénach:** `Hall`, `Boarding` a `Apron3d` pri strate grafiky počas odchodovej opony zahodia rozbehnutý odchod (domov skončí v starom odbavení, po vyriešenej 3D hádanke príde ešte 2D hádanka). Zistené čítaním kódu. Sprav z riešenia L1 jeden spoločný pomocník a použi ho vo všetkých štyroch scénach aj vo vzlete, over v existujúcich scenároch strát.
 
 ### Technické hranice
 - Strop 22 vykreslení a 62 246 trojuholníkov v každom zábere. `Port` s Albatrosom v zasneženej Bratislave je už dnes tesne nad ním (62 743), počas vzletu preto nekresli, čo nie je vidno. PC aspoň 55 snímok/s, počas rozbehu nič nevzniká na grafike.
