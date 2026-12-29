@@ -1838,6 +1838,13 @@ Ostatné zvuky existujú (`sfx_engine`, `sfx_wind`, `sfx_touchdown`, `st_brake`,
 
 **Malá oprava testu do toho istého commitu:** `tests/robot/flight3dLook.mjs`, `scene()` so `share` 0,985: pod záťažou let doletí skôr, než `startFlight` spustí ďalší, hra prejde do pristátia a test padne na „3D let nenabehol". Pravidlá letu nech pri fotení nedoletia (napríklad zastaviť `elapsed`), alebo nech `startFlight` počká, kým prebiehajúci odchod skončí. Hru nemeniť.
 
+**Plán schválený architektom 29. 12. (session M4, základ v85):**
+- `wind` podľa dĺžky úseku v `data/flights.json` → `byKm` (interval / trvanie / sila / počet): do 850 km bez; do 1150 km 16 s / 2,5 s / 80 / 2; do 1450 km 14 s / 3 s / 95 / 2; do 2000 km 12 s / 3 s / 105 / 3; nad 2000 km 11 s / 3 s / 120 / 4. Pri dolete 1300 km má poryvy 62 % úsekov. Dnešný vietor `dub`, `mad`, `lis` ostáva, používa ho aj pristátie.
+- Pravidlá letu, záznam `flight-v70.json` ani 2D let sa nemenia; test záznamu si v `boot()` zmaže `wind` zo stupňov. Nové trasy stráži nový `tests/turbulence.test.mjs`.
+- 3D: varovanie ako dnes, počas poryvu náklon, nos hore a jemné pohupovanie, potom pokoj; krídla sa kývajú, neohýbajú (odtrhli by sa svetlá a vrtule); kamera najviac 0,6 % šírky; útržky mrakov cez existujúce efekty bez nového vykreslenia; `fly_turb` raz za let, len v 3D.
+- Robot: `let3dLet` (`bts`→`lon`) dostane poryvy, kontrola „obraz sedí do 3 px" vzorky počas poryvu preskočí. Strop celého robota 600 s.
+- Popri tom overiť v `tests/robot/rest.mjs`, prečo `prestavka-rodic` raz padol na „po ukončení v noci je na letisku večer" (pravdepodobne čas pod záťažou); opraviť len test, ak sa to potvrdí.
+
 ## [ ] M5: Pohľad zozadu (balík 4, Sonnet)
 **Odkiaľ:** Paľo 29. 12.: v strede letu kamera zájde za lietadlo a syn zbiera hviezdy bez prekážok. Najťažšia úloha balíka, plán najprv architektovi.
 
