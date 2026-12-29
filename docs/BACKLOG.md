@@ -1794,6 +1794,48 @@ Ostatné zvuky existujú (`sfx_engine`, `sfx_wind`, `sfx_touchdown`, `st_brake`,
 
 **Hotovo:** `PRECACHE` a `CACHE_VERSION` +1, súbory do 300 riadkov, PROGRESS, ARCHITECTURE, AUDIO, jeden commit. Bez pushu, `docs/STATE.md` nemeniť.
 
+## [ ] M2: Váženie kufrov (balík 4, Sonnet)
+**Odkiaľ:** Paľo 29. 12.: na odbavení váha, ťažký kufor treba odľahčiť, kým nie je v rovnováhe. Plán najprv architektovi.
+
+**Dôležité rozhodnutie:** váženie **nie je nová stanica**. Je to začiatok stanice `bags` v 3D hale. Zoznam staníc, `lietadla.pending`, save a stará 2D náhrada sa nemenia, takže rozrobené odbavenie z v79 až dneška platí ďalej. Prerušené váženie začne odznova so stanicou `bags`.
+
+**Čo syn uvidí** (v dvoch z troch letov podľa `seed`, v jednom lete jeden kufor)
+1. Jeden z kufrov cestujúcich je nafúknutý. Kamera prejde k veľkej dvojramennej váhe: vľavo otvorený ťažký kufor so štyrmi až piatimi vecami, vpravo závažie. Kufor je dole. Hlas `weigh_heavy`.
+2. Ťuk na vec v kufri: preletí do košíka pri majiteľovi, rameno sa plynulo pohne. Ťuk na vec v košíku ju vráti. Väčšie veci sú viditeľne ťažšie (váhy 1, 2, 3).
+3. Rovnováha: rameno sa ustáli vodorovne, rozsvieti sa zelená, kufor sa zavrie, hlas `weigh_ok`, majiteľ sa usmeje a kamera prejde na známe dávanie kufrov na pás.
+4. Vybral priveľa: kufor stúpne nad závažie, hlas `weigh_light` (najviac raz za úlohu), nič sa nestráca. Žiadny čas ani trest. Pri nečinnosti pulzuje vec, ktorá vedie k rovnováhe.
+
+**Pravidlá** (čistý modul bez Phaseru a Three, Node test na tisícoch semienok): riešenie vždy existuje jedným až tromi ťukmi, začiatok nikdy nie je v rovnováhe, aspoň jedna vec v kufri vždy ostane, z každého stavu sa dá dostať k rovnováhe. Úsmevy a mince bez zmeny (kufor sa počíta až na páse ako dnes).
+
+**Ako:** vlastný súbor hry v `scenes/hall/`, kreslenie v `three/hall/`, dáta `data/hall/weigh.json`. Veci z `data/hall/items.json` a `three/hall/xrayItem.js`, farba kufra podľa majiteľa. Dotyková plocha veci aspoň 110 herných bodov, plochy sa neprekrývajú, všetko sa zmestí v 1280 × 800, 1024 × 900 a 1600 × 720. Rozpočet haly 20 vykreslení a 56 tis. trojuholníkov. Strata grafiky a pokazené dáta: pokračuje sa ako dnes v `bags` bez váženia (pokazené `weigh.json` nesmie vypnúť halu).
+
+**Hlasy** `weigh_heavy`, `weigh_ok`, `weigh_light` dodá architekt po výbere Paľom; dovtedy len záznam vo `voice.json`, chýbajúci súbor = ticho.
+
+**Robot:** `robotState()` s plochami vecí a stavom váhy, hala vie váženie odohrať, jeden scenár skúsi priveľa vybrať a vrátiť, odchod domov počas váženia. **Snímky:** ťažký, rovnováha, priveľa vybraté, 14 cestujúcich, Vianoce, obe krajné okná.
+
+**Hotovo:** `PRECACHE` a `CACHE_VERSION` +1, súbory do 300 riadkov, PROGRESS, ARCHITECTURE, jeden commit, celý robot raz (`--limit=12`, na pozadí, do 540 s). Bez pushu, `docs/STATE.md` nemeniť.
+
+## [ ] M3: Čas a rýchlosť letu (balík 4, Sonnet)
+**Odkiaľ:** Paľo 29. 12.: po pristátí skutočný čas letu a rýchlosť podľa typu lietadla. Malá úloha.
+
+- Na 3D výplate hore v strede karta: vlajka odkiaľ, malé lietadlo, vlajka kam; hodiny s ručičkami a „2 h 10 min"; tachometer s ručičkou a „830 km/h". Ručičky sa raz roztočia na svoje miesto. Karta nezakrýva kôpky, čísla, domček ani počítadlo v žiadnom okne a nespomaľuje hru: mince sa dajú zbierať hneď.
+- `data/planes.json` dostane skutočnú cestovnú rýchlosť `kmh` podľa typu (Vrábček malé vrtuľové okolo 300, Lastovička okolo 830, Albatros okolo 900; vybrať podľa skutočného vzoru a zdôvodniť). Čas = vzdialenosť `routes.km` / rýchlosť + 20 minút na vzlet a pristátie, zaokrúhlený na 5 minút, čistá funkcia s Node testom. Na ceste so zastávkami vždy len práve odletený úsek.
+- Dĺžka hry letu, palivo, ceny a save bez zmeny. V 2D náhrade karta nie je. Hlas `pay_time` raz, keď sa karta ukáže (dodá architekt, dovtedy ticho).
+- Snímky: krátky let Vrábčekom, najdlhší Albatrosom, obe krajné okná, noc.
+
+**Hotovo:** `PRECACHE` a `CACHE_VERSION` +1, súbory do 300 riadkov, PROGRESS, ARCHITECTURE, jeden commit, celý robot raz (`--limit=12`, na pozadí, do 540 s). Bez pushu, `docs/STATE.md` nemeniť.
+
+## [ ] M4: Turbulencie (balík 4, Sonnet)
+**Odkiaľ:** Paľo 29. 12.: dnešný poryv vetra na viac trasách a v 3D ho viditeľne cítiť. Plán najprv architektovi.
+
+- Poryvy (`flight.wind`, `scenes/flight/gusts.js`) dostanú asi tri z piatich trás namiesto dnešných, najkratšie a prvé trasy nie. Len dáta vo `flights.json`; sila a počet podľa dĺžky, nikdy viac ako dnešné maximum. Pravidlá letu a záznam `tests/data/flight-v70.json` sa **nemenia ani neprepisujú**; ak test porovnáva trasu, ktorej sa menia dáta, vyrieš to pevnými dátami v teste a napíš to architektovi v pláne.
+- V 3D: pri varovaní krátko bliknú čiary vetra ako dnes, počas poryvu sa lietadlo chveje (náklon, nos hore a dole), krídla sa jemne prehnú alebo zakývajú, kamera sa trochu trasie, okolo letia útržky mrakov. Po poryve sa plynulo upokojí. Čísla v `data/port/flight.json`. Žiadne záblesky, obraz nesmie robiť nevoľno: posun kamery najviac 1 % šírky.
+- Chvenie je len obraz: poloha pre zrážky, hviezdy a prst sa nemení. Za turbulencie sa nič nestráca.
+- Hlas `fly_turb` pri prvom poryve letu (raz za let, dodá architekt, dovtedy ticho), `sfx_wind` ako dnes. 2D náhrada dostane len nové trasy.
+- Robot: počas poryvu sa obraz lietadla naozaj hýbe a po ňom je pokoj, rozpočet vykreslení letu bez zmeny. Snímky: varovanie, vrchol poryvu, po poryve, búrka, noc.
+
+**Hotovo:** `PRECACHE` a `CACHE_VERSION` +1, súbory do 300 riadkov, PROGRESS, ARCHITECTURE, jeden commit, celý robot raz (`--limit=12`, na pozadí, do 540 s). Bez pushu, `docs/STATE.md` nemeniť.
+
 ## Odložené nápady
 - **Suveníry do zbierky** (namiesto albumu pohľadníc): originálny suvenír ako odmena za vzdialenú destináciu. Neskôr, treba kresby alebo Magnific.
 - **Želania cestujúcich:** zatiaľ nie. Ak by každý zo 6 cestujúcich chcel inam, rozhodovanie je pre 6-ročného ťažké; systém treba najprv doladiť (napr. jedno spoločné želanie na let).
