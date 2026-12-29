@@ -1716,6 +1716,34 @@ Ostatné zvuky existujú (`sfx_engine`, `sfx_wind`, `sfx_touchdown`, `st_brake`,
 
 **Hotovo:** `PRECACHE` a `CACHE_VERSION` v80, súbory do 300 riadkov, PROGRESS, ARCHITECTURE (krátka časť 16), jeden commit. Bez pushu, `docs/STATE.md` nemeniť.
 
+## [ ] H2: Hádanie vlajky a výplata v 3D (balík 4, Sonnet)
+**Odkiaľ:** Paľo 29. 12.: dokončiť obrazovky, ktoré ešte nie sú v 3D. Po 3D pristátí dnes nasleduje plochá `Landing` (vlajka, kvíz) a plochá `Payout` (kôpky mincí). **Najprv plán architektovi**, potom snímky pred commitom.
+
+**Čo syn uvidí**
+- **Vlajka:** stále to isté letisko, na ktorom práve zastavil, s jeho lietadlom, počasím a svetlom z konca letu (`skyTo`). Pred lietadlom stoja štyri stožiare so živými 3D vlajkami. Ťuk na správnu: ostatné sa spustia dole, správna sa zväčší a príde dopredu, konfety, názov krajiny (`countryLabel`) čitateľne pod ňou. Zlá sa zatrasie, zosivie a ostane stáť.
+- **Bratislava** nemá kvíz: jedna veľká vlajka a názov, ako dnes.
+- **Stožiar mesta** s vlajkou krajiny je dnes na letisku vidno stále a prezradil by odpoveď. Počas kvízu ho skryť, po správnej odpovedi a po odchode je späť.
+- **Výplata:** na ploche pri lietadle dve kôpky veľkých 3D mincí (základ a prepitné) s číslom nad nimi. Ťuk na kôpku: mince letia do počítadla vpravo hore a číslo rastie. Nulová kôpka nie je.
+
+**Pravidlá bez zmeny (skopírovať správanie, nie len vzhľad)**
+- `Landing`: `trip.land(args)` hneď pri vstupe, `landVoice`, potom vlajky a `quiz_flag`, nápoveda po `idleMs`, `tapAfterMs`, bonus len za prvý pokus (`quizFirstTry`), po oslave sa čaká na ťuk. Zloženie možností robí `buildOptions`.
+- `Payout`: mince sa zapíšu hneď pri vstupe práve raz (`trip.settle`), ťuk ich len zobrazí; štatistika a počítadlo prestávky; potom `Hangar` alebo na zastávke letisko. Prázdna výplata len preblikne ďalej. Domov, zavretie hry a druhý vstup nesmú nič pridať ani stratiť.
+- Spoločnú logiku vyčleniť do modulov bez Phaseru (napr. `scenes/landing/rules.js`, `scenes/payout/rules.js`), aby ju mala 2D aj 3D verzia len raz.
+
+**Ako**
+- Scény `Landing3d` a `Payout3d`, starí volajúci píšu ďalej `'Landing'` a `'Payout'`, tie sa pri funkčnom 3D presmerujú (vzor `Takeoff` a nový `Hangar`). Staré ostávajú ako náhrada bez 3D, po chybe a strate grafiky; `Landing3d` pri strate grafiky pokračuje starým kvízom bez opätovného `trip.land`.
+- Kreslí sa svet letiska (`World.beforeRender`, ovládanie zamknuté, `hero.calm`), vzor `Boarding` a `three/landing/stage.js`. Aby bol rozpočet v poriadku, skryť mraky, autá a polovicu stromov ako pri nástupe. Strop: 22 vykreslení a 62 246 trojuholníkov aj v snehu s Albatrosom. Po odchode je letisko presne ako predtým.
+- Vlajky kreslí `ui/flagPaint.js` z `flags.json`, vlnenie ako `three/flag.js`. Mince ako inštancie. V noci musia byť vlajky aj mince jasné a farby vlajok pravé.
+- Plochy na ťuk aspoň 96 herných px, vlajky v 1024 × 900 aj 1600 × 720 celé, nič neprekrýva domček ani počítadlo.
+- Čísla a farby v `data/port/arrival.json`, kontrola dát ako pri ostatných.
+- **Nemeniť:** sumy, `economy.json`, save, hlasy a zvuky, 3D pristátie okrem odovzdania scény.
+
+**Robot a testy:** `drive.mjs` a `play.mjs` poznajú obe verzie (alias ako `Takeoff`), `robotState()` s polohami vlajok (ktorá je správna) a kôpok. Kontroly pridať do existujúcich scenárov (`priamy-zem`, `let3d-*`, `cesta-*`, počasie), žiadny nový celý scenár; `weather.mjs` a `light3d.mjs` čítajú dnešnú `Landing`, upraviť bez zmäkčenia. Node testy: záber a prekrytia vo všetkých oknách, spoločné pravidlá. Celý robot raz (`--limit=12`, na pozadí, cieľ do 540 s).
+
+**Snímky:** kvíz cez deň, v noci, v daždi a v snehu, správna odpoveď s dlhým názvom krajiny, Bratislava, výplata so všetkými tromi lietadlami, obe krajné okná.
+
+**Hotovo:** `PRECACHE` a `CACHE_VERSION` +1, súbory do 300 riadkov, PROGRESS, ARCHITECTURE, jeden commit. Bez pushu, `docs/STATE.md` nemeniť.
+
 ## Odložené nápady
 - **Suveníry do zbierky** (namiesto albumu pohľadníc): originálny suvenír ako odmena za vzdialenú destináciu. Neskôr, treba kresby alebo Magnific.
 - **Želania cestujúcich:** zatiaľ nie. Ak by každý zo 6 cestujúcich chcel inam, rozhodovanie je pre 6-ročného ťažké; systém treba najprv doladiť (napr. jedno spoločné želanie na let).
