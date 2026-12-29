@@ -14,15 +14,25 @@ import { drawBackdrop } from './landing/backdrop.js';
 import { startQuiz, quizCfg, FLAG_DEPTH } from './landing/quiz.js';
 import { bigFlag, hasFlag } from '../ui/flags.js';
 import { showCountryName, belowY } from './landing/countryName.js';
+import * as arrival from '../systems/arrival.js';
+import * as port3d from '../systems/port3d.js';
 
 // Pristátie: počasie v cieli, vlajka a hlas `land_<id>` (chýba = ticho).
-// Ťuk na vlajku → výplata.
+// Ťuk na vlajku → výplata. Pri funkčnom 3D tu prebehne len zápis pristátia a vlajky ukáže Landing3d na letisku.
 export default class Landing extends Phaser.Scene {
   constructor() { super('Landing'); }
 
   create(args) {
+    const carry = args?.carry || {};
+    if (args) delete args.carry;
+    this.wx = null;
     const dest = data.destination(args && args.to);
-    if (args) trip.land(args);   // lietadlo pristálo: poloha, palivo a dlh za let jedným zápisom (vyplatí ho Payout)
+    if (args && !carry.only2d) trip.land(args);   // lietadlo pristálo: poloha, palivo a dlh za let jedným zápisom (vyplatí ho Payout)
+    if (!carry.only2d && arrival.ready() && dest && hasFlag(dest.flag)) {
+      port3d.get().overlay.curtain(1, fx.curtainColor());
+      this.scene.start('Landing3d', { ...args });
+      return;
+    }
     const wx = weather.at(dest && dest.id);   // rovnaké počasie a čas dňa ako pristátie
     // Svetlo z 3D letu, inak čas trasy (R2d): len pozadie a závoj.
     const time = args?.skyTo !== undefined ? lookOf(args.skyTo) : daytime.timeOf(args?.from, args?.to);
@@ -36,7 +46,7 @@ export default class Landing extends Phaser.Scene {
     this.wx = createWeatherFx(this, { rain: wx === 'rain' ? 1 : 0, snow: wx === 'snow' ? 1 : 0, veil: false,
       dropDepth: bd.precipDepth, flakeDepth: bd.precipDepth, volume: bd.rainVolume });
     if (dest && dest.id !== 'bts' && quizCfg() && hasFlag(dest.flag)) {   // chýba kresba vlajky → bez kvízu (ako Bratislava)
-      startQuiz(this, input, dest, (quizFirstTry) => fx.go(this, 'Payout', { ...args, quizFirstTry }));
+      startQuiz(this, input, dest, (quizFirstTry) => fx.go(this, 'Payout', { ...args, quizFirstTry }), carry.missed);
       return;
     }
 
@@ -51,7 +61,7 @@ export default class Landing extends Phaser.Scene {
   }
 
   update(time, delta) {
-    this.wx.update(delta / 1000);
+    this.wx?.update(delta / 1000);   // po presmerovaní do 3D tu počasie nie je
   }
 
   // Slnečný deň a podvečer: obrázok s namaľovaným slnkom (ako doteraz).

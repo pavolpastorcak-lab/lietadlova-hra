@@ -1,11 +1,8 @@
 // Názov krajiny pod vlajkou: "Finland / Suomi" (rovnaké názvy sa ukážu raz). Štýl v data/airport.json → landing.countryText.
 import * as data from '../../systems/data.js';
+import { countryLabel } from './rules.js';
 
-export function countryLabel(dest) {
-  const n = dest && dest.countryName;
-  if (!n) return '';
-  return n.intl === n.local ? n.intl : `${n.intl} / ${n.local}`;
-}
+export { countryLabel };
 
 // Vykreslí text so stredom v x a vrchom v y, jemne ho zobrazí (fade). Vráti text alebo null.
 export function showCountryName(scene, dest, x, y) {

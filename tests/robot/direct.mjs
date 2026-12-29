@@ -65,7 +65,7 @@ async function directBreaks(game, ctx) {
   await waitScene(game, 'Hangar');
   check(same(await state(game), paid), 'druhý vstup do výplaty nič nepridal');
   await restart(game, 'Landing', args);
-  await until(game, (R) => R.snap().scene === 'Landing' && !R.snap().going, null, 'pristátie ešte raz');
+  await until(game, (R) => /^Landing/.test(R.snap().scene) && !R.snap().going, null, 'pristátie ešte raz');
   await drive(game, ctx, { to: 'Hangar', next: { Landing: ['Hangar'] } });   // prázdna výplata len preblikne
   check(same(await state(game), paid), 'pristátie a výplata toho istého letu ešte raz nič nezmenili');
 
@@ -81,5 +81,66 @@ async function directBreaks(game, ctx) {
   check(same(await state(game), reopened), 'zavretie pri výplate: mince ani let sa nezdvojili');
 }
 
-export const priamyZem = directBreaks;
+// H2: strata grafiky na 3D vlajkách a výplate pokračuje plochou obrazovkou a nič nepridá ani neuberie.
+const lose = (game) => game.run((R) => { R.scene().world.renderer.getContext().getExtension('WEBGL_lose_context').loseContext(); });
+const flat = (game, key) => until(game, (R, k) => R.snap().scene === k && !R.snap().going, key, `plochá ${key} po strate grafiky`);
+const up3d = (game, key, prop) => until(game, (R, [k, p]) => {
+  const s = R.scene();
+  return s?.sys.settings.key === k && !!s.robotState()[p];
+}, [key, prop], `${key}: ${prop}`);
+const bonus = (game, due) => game.run((R, d) => R.mods.economy.payout(d.passengers, d.smiles, d.stars,
+  R.mods.routes.flight(d.from, d.to).payMult, true).total, due);
+
+async function graphicsLoss(game, ctx) {
+  const { check } = ctx;
+  const again = async (args) => {
+    await close(game);
+    await waitScene(game, 'Map');
+    await game.run((R, from) => { R.mods.save.get().location = from; R.mods.save.save(); }, args.from);   // let z cudzieho mesta by nič neplatil
+    return fly(game, ctx, args);
+  };
+
+  // Počas kvízu: plochý kvíz toho istého pristátia, mince ešte nie.
+  let landed = await again(FIRST);
+  await up3d(game, 'Landing3d', 'shown');
+  await lose(game);
+  await flat(game, 'Landing');
+  await game.pause(600);
+  check(same(await state(game), landed), 'strata grafiky počas kvízu nič nezmenila');
+  await drive(game, ctx, { to: 'Hangar' });
+  check((await state(game)).save.due === null && await flights(game) === landed.flights + 1, 'po strate počas kvízu výplata prišla raz');
+
+  // Po správnej odpovedi: rovno výplata aj s bonusom za prvý pokus.
+  landed = await again(FIRST);
+  await up3d(game, 'Landing3d', 'shown');
+  const right = (await game.run((R) => R.scene().robotState())).flags.find((f) => f.right);
+  await game.tap(right.x, right.y);
+  await up3d(game, 'Landing3d', 'done');
+  await lose(game);
+  await flat(game, 'Payout');
+  await game.pause(600);
+  const pay = await bonus(game, landed.save.due), now = await state(game);
+  check(now.save.due === null && now.save.coins === landed.save.coins + pay && now.flights === landed.flights + 1 && now.rest === landed.rest + 1,
+    `strata grafiky po správnej odpovedi: výplata s bonusom raz (+${now.save.coins - landed.save.coins}, čakal som ${pay})`);
+
+  // Počas letu mincí: plochá výplata ukáže zvyšok, save sa nezmení.
+  await drive(game, ctx, { to: 'Hangar' });
+  landed = await again(BACK);
+  await drive(game, ctx, { to: 'Payout' });
+  await up3d(game, 'Payout3d', 'ready');
+  const paid = await state(game), piles = (await game.run((R) => R.scene().robotState())).piles;
+  await game.tap(piles[0].x, piles[0].y);
+  await game.pause(150);
+  await lose(game);
+  await flat(game, 'Payout');
+  await game.pause(600);
+  check(same(await state(game), paid), 'strata grafiky počas letu mincí nič nepridala ani neubrala');
+  await drive(game, ctx, { to: 'Hangar' });
+  check(same(await state(game), paid), 'po dozbieraní v plochej výplate ostal save rovnaký');
+}
+
+export async function priamyZem(game, ctx) {
+  await directBreaks(game, ctx);
+  await graphicsLoss(game, ctx);
+}
 export const priamyBez3d = directBreaks;

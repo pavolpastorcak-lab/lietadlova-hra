@@ -122,12 +122,42 @@ const MISTAKES = {
     return true;
   },
 
+  async Landing3d(game, ctx3d, once) {
+    const { check, rng } = ctx3d;
+    const s = await game.run((R) => R.scene().robotState());
+    if (!s.ready || !s.shown || s.flags.length < 2) return hold(game, once, 'Landing');
+    if (!once('Landing')) return false;
+    const wrong = s.flags.find((f) => !f.right);
+    await game.tap(wrong.x, wrong.y);
+    await game.tap(wrong.x, wrong.y);
+    await game.pause(900);
+    const after = await game.run((R) => R.scene().robotState());
+    check((await game.snap()).scene === 'Landing3d' && !after.done && !after.firstTry && after.flags.filter((f) => f.off).length === 1,
+      'kvíz 3D: zlá vlajka len zosivie a nepustí ďalej');
+    ctx3d.wrongFlag = true;
+    await noise(game, rng, 4, { drags: false });
+    return true;
+  },
+
   async Payout(game, { rng }, once) {
-    if (!once('Payout')) return false;
+    if (once.done('Payout')) return false;
     const pile = await game.run((R) => {
       const c = R.scene().children.list.find((o) => o.type === 'Container' && o.list.some((x) => x.type === 'Text'));
       return c ? { x: c.x, y: c.y } : null;
     });
+    if (!pile) return hold(game, once, 'Payout');   // pri 3D stará scéna len preblikne
+    once('Payout');
+    await game.tap(pile.x, pile.y); await game.tap(pile.x, pile.y);
+    await noise(game, rng, 6);
+    return true;
+  },
+
+  async Payout3d(game, { rng }, once) {
+    const s = await game.run((R) => R.scene().robotState());
+    if (once.done('Payout')) return false;
+    if (!s.ready) return hold(game, once, 'Payout');
+    once('Payout');
+    const pile = s.piles[0];
     if (pile) { await game.tap(pile.x, pile.y); await game.tap(pile.x, pile.y); }
     await noise(game, rng, 6);
     return true;

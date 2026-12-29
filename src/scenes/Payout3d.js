@@ -1,0 +1,155 @@
+// Výplata na 3D letisku (H2): dve kôpky mincí pri lietadle, ťuk = mince letia do počítadla. Mince už zapísal Payout,
+// ktorý sem presmeroval (rules.enter); táto scéna len ukazuje. Bez 3D, po chybe a strate grafiky pokračuje plochá
+// výplata s tým, čo ešte nebolo zozbierané.
+import * as data from '../systems/data.js';
+import * as save from '../systems/save.js';
+import * as audio from '../systems/audio.js';
+import * as economy from '../systems/economy.js';
+import * as arrival from '../systems/arrival.js';
+import { lookOf } from '../systems/skyClock.js';
+import * as daytime from '../ui/daytime.js';
+import * as fx from '../ui/fx.js';
+import { createCoins, frame } from '../ui/hudParts.js';
+import { hudText } from '../ui/arrivalText.js';
+import * as rules from './payout/rules.js';
+import { borrow, drawn, frameStep, planeIndex, resized, reveal } from './arrival/borrow.js';
+import { inBox } from '../three/boarding/math.js';
+import * as math from '../three/arrival/math.js';
+import { createStage } from '../three/arrival/stage.js';
+import { createCoins3d } from '../three/arrival/coins.js';
+
+export default class Payout3d extends Phaser.Scene {
+  constructor() { super('Payout3d'); }
+
+  create(init) {
+    const result = init.carry?.result;
+    delete init.carry;
+    this.args = init;
+    if (!result) { this.scene.start('Payout', init); return; }
+    this.cfg = arrival.config();
+    this.before = result.before;
+    this.pay = result.pay;
+    this.list = rules.piles(result.pay);
+    this.sum = rules.tally(result.before, this.list);
+    this.taken = new Set();
+    this.coins = this.counter = this.trimmed = null;
+    this.numbers = new Map();
+    audio.preload(['sfx_coins']);
+    borrow(this, {
+      city: save.get().location, open: (visit) => this.open(visit), fail: arrival.fail,
+      cleanup: () => {
+        this.coins?.dispose();
+        this.counter?.node.remove();
+        this.numbers.forEach((n) => n.remove());
+        this.coins = this.counter = null;
+      },
+    });
+    this.touch.on('tap', (pt) => this.tap(pt));
+  }
+
+  async open(visit) {
+    const { world, args, cfg } = this;
+    const index = planeIndex(economy.activePlane().id);
+    this.stage = createStage(world, cfg, {
+      index, sky: args.skyTo, time: args.from && args.to ? daytime.timeOf(args.from, args.to) : undefined,
+    });
+    this.stage.enter();
+    this.P = world.hero.planes[index].P;
+    this.coins = createCoins3d(world.scene, cfg);
+    this.spots = new Map();
+    const stand = data.get('port/layout').stand, t = cfg.text;
+    for (const p of this.list) {
+      const spots = math.pileCoins(this.P, stand, cfg, p.id === 'base' ? -1 : 1, rules.coinsIn(p.amount));
+      this.spots.set(p.id, spots);
+      this.coins.add(p.id, spots);
+      this.numbers.set(p.id, hudText(this.layer.root, String(p.amount), { size: t.number, color: t.color, stroke: t.stroke, strokeW: t.strokeW }));
+    }
+    this.counter = createCoins(this.layer.root, data.get('icons'));
+    this.counter.set(this.sum.shown);
+    this.aim();
+    this.stage.run((dt) => this.animate(dt));
+    await world.renderer.compileAsync(world.scene, world.rig.cam);
+    if (this.visit !== visit) return;
+    this.animate(0);
+    this.trimmed = this.stage.trim();
+    reveal(this);
+    if (!this.list.length) this.finish();
+  }
+
+  // Záber, plochy na ťuk, čísla a počítadlo pre túto veľkosť okna.
+  aim() {
+    const w = innerWidth, h = innerHeight, f = frame(), c = data.get('icons').counter;
+    this.size = `${w}x${h}`;
+    this.shot = math.coinShot(this.P, data.get('port/layout').stand, this.cfg, this.world.rig.cam.fov, w, h);
+    this.stage.look(this.shot);
+    this.zones = new Map();
+    for (const [id, spots] of this.spots) {
+      this.zones.set(id, math.pileZone(this.shot, spots, this.cfg, w, h));
+      const at = math.project(this.shot, math.numberPoint(spots, this.cfg), w, h);
+      this.numbers.get(id)?.place((at.x - f.x) / f.k, (at.y - f.y) / f.k - this.cfg.text.number / 2);
+    }
+    this.counter.place();
+    // Kam mince letia: ikona mince v počítadle, o kus bližšie ku kamere než kôpky.
+    this.target = math.atScreen(this.shot, c.x + c.coinX, c.y + c.h / 2, this.shot.dist * this.cfg.coins.depth, w, h);
+  }
+
+  animate(dt) {
+    if (resized(this)) this.aim();
+    this.clock = (this.clock || 0) + dt;
+    const up = [0, 1, 0];
+    this.coins.update(dt, this.clock, this.target, up);
+  }
+
+  tap(pt) {
+    if (!this.live) return;
+    const p = this.list.find((q) => !this.taken.has(q.id) && inBox(this.zones.get(q.id), pt.x, pt.y));
+    if (p) this.take(p);
+  }
+
+  // Mince letia po jednej, zvyšok sumy sa pripočíta číslom; súčet = p.amount presne.
+  take(p) {
+    const C = fx.fxCfg().coinFly, total = Math.max(1, Math.min(C.max, p.amount));
+    this.taken.add(p.id);
+    audio.play('sfx_coins');
+    this.numbers.get(p.id)?.remove();
+    this.numbers.delete(p.id);
+    let landed = 0;
+    this.coins.take(p.id, total, C, () => {
+      this.counter.set(this.sum.add(rules.part(p.amount, landed, total)));
+      this.counter.icon.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.3)' }, { transform: 'scale(1)' }], 160);
+      if (++landed < total || !this.sum.landed()) return;
+      this.counter.set(this.sum.shown);   // záruka presného čísla
+      this.finish();
+    });
+  }
+
+  finish() { this.time.delayedCall(rules.NEXT_MS, () => fx.leave(this, rules.nextScene, undefined)); }
+
+  /** Plochá výplata so zvyškom: už zapísané mince sa nezapisujú znova. */
+  bail() {
+    if (this.gone) return;
+    this.gone = true;
+    this.live = false;
+    if (fx.resume(this)) return;
+    const gone = (id) => (this.taken.has(id) ? this.pay[id] : 0);
+    const pay = { ...this.pay, base: this.pay.base - gone('base'), tip: this.pay.tip - gone('tip') };
+    const result = { before: this.before + gone('base') + gone('tip'), pay };
+    this.scene.start('Payout', { ...this.args, carry: { only2d: true, result } });
+  }
+
+  update(t) { frameStep(this, t); }
+
+  /** Pre robota: kôpky s plochami v herných px, číslo v počítadle a koľko sa kreslí. */
+  robotState() {
+    if (!this.live) return { ready: false };
+    return {
+      ready: true, piles: this.list.map((p) => ({ id: p.id, amount: p.amount, taken: this.taken.has(p.id), ...this.zones.get(p.id) })),
+      counter: Number(this.counter.num.textContent), before: this.before,
+      day: { pos: this.world.day.pos, look: lookOf(this.world.day.pos) },
+      drawn: drawn(this.world), trimmed: this.trimmed, plane: this.P.id,
+    };
+  }
+
+  // Volá fx.go pri odchode: opona cez 3D (kamera Phasera ho nezakryje).
+  closeCurtain(ms, color, done) { fx.closeCurtain(this, ms, color, done); }
+}

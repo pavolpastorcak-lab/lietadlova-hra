@@ -103,8 +103,9 @@ export async function let3dLet(game, ctx) {
   check(['sfx_bump', 'sfx_star'].every((k) => heard.includes(k)), 'zaznel náraz aj hviezdička');
   await drive(game, ctx, { to: 'Landing', hook: async () => { await seen.hook(); return false; } });
   light.checkEnd(ctx, seen, { arrive: 2.2, look: 'night', rain: true });   // Londýn je trasa na súmrak: o krok ďalej
+  await light.checkQuiz(game, ctx);
   await light.checkSaved(game, ctx);
-  check(!!ctx.entries.Touchdown3d && await game.run((R) => R.game.canvas.style.visibility === '' && document.getElementById('hall').style.display === 'none'), 'po lete je pristátie v 3D a po ňom je 3D vrstva skrytá');
+  check(!!ctx.entries.Touchdown3d && await game.run((R) => R.scene().sys.settings.key === 'Landing3d' && !['steer', 'gauges', 'cloudWipe', 'throttle'].some((id) => document.getElementById(id))), 'po lete je pristátie v 3D a po ňom sú prvky letu preč (ďalej vlajky na letisku)');
   await drive(game, ctx, { to: 'Hangar' });
   const after = ctx.entries.Hangar.save, payout = ctx.entries.Payout.data;
   check(!ctx.entries.Flight, 'starý let sa nespustil');

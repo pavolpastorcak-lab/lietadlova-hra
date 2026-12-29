@@ -60,6 +60,12 @@ export function checkEnd({ check, entries }, seen, { arrive, look, rain }) {
   if (rain) check(seen.heard && down?.wx === 'rain' && down.sounding, 'v cieli prší: dážď je počuť v lete aj pri pristátí');
 }
 
+/** Vlajky po pristátí stoja na 3D letisku v tom istom svetle, v akom sa pristálo. */
+export async function checkQuiz(game, { check, entries }) {
+  const q = await game.run((R) => R.scene().robotState()), sky = entries.Landing?.data.skyTo;
+  check(q.ready && near(q.day.pos, sky), `vlajky na 3D letisku svietia ako koniec letu (${n(q.day?.pos)} = ${n(sky)})`);
+}
+
 /** Po pristátí nesmie byť denná doba v žiadnom zápise. */
 export async function checkSaved(game, { check }) {
   const found = await game.run(() => Object.keys(localStorage).filter((k) => /sky(From|To)/.test(localStorage.getItem(k))));
@@ -83,4 +89,5 @@ export async function rainNight(game, ctx) {
   const seen = watch(game);
   await drive(game, ctx, { to: 'Landing', hook: async () => { await seen.hook(); return false; } });
   checkEnd(ctx, seen, { arrive: 2, look: 'night', rain: true });
+  await checkQuiz(game, ctx);
 }

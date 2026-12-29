@@ -68,7 +68,7 @@ export async function cestaZavretieZem(game, ctx) {
   for (const scene of ['Globe', 'Map', 'Port', 'Airport', 'Hall', 'Boarding']) {
     await owe();
     await restart(game, scene, ['Airport', 'Hall', 'Boarding'].includes(scene) ? { from: 'ath', to: 'ist' } : {});
-    await until(game, (R) => R.mods.save.get().due === null && R.snap().scene === 'Payout', null, `výplata namiesto scény ${scene}`);
+    await until(game, (R) => R.mods.save.get().due === null && /^Payout/.test(R.snap().scene), null, `výplata namiesto scény ${scene}`);
   }
   check(!(await record(game)), 'kým je úsek nevyplatený, výber cieľa, letisko ani odbavenie sa neotvoria, najprv je výplata');
   await owe();

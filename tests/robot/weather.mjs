@@ -27,7 +27,12 @@ const SNOW_ROUTES = [
 ];
 
 const read = (game) => game.run((R) => {
-  const s = R.scene(), w = s.wx || (s.weather && s.weather.look);
+  const s = R.scene();
+  if (s.sys.settings.key === 'Landing3d') {   // 3D letisko: čo sa naozaj kreslí a znie
+    const q = s.robotState();
+    return q.ready ? { rain: +(q.precip === 'rain'), snow: +(q.precip === 'snow'), sounding: q.raining, flakes: false } : null;
+  }
+  const w = s.wx || (s.weather && s.weather.look);
   return w ? { rain: w.rain, snow: w.snow, sounding: w.sounding, flakes: !!s.snow } : null;
 });
 
@@ -73,12 +78,18 @@ async function route(game, ctx, [name, from, to, a, b]) {
   };
   await drive(game, ctx, { to: 'Landing', hook });
   const flag = await game.run((R) => R.mods.data.destination(R.scene().sys.settings.data.to).flag);
-  await until(game, (R, k) => R.scene().children.list.some((o) => o.texture && o.texture.key === k && o.visible), flag, `vlajka ${flag}`);
+  await until(game, (R, k) => {
+    const s = R.scene();
+    if (s.sys.settings.key === 'Landing3d') { const q = s.robotState(); return q.ready && q.shown && q.flags.some((f) => f.key === k); }
+    return s.children.list.some((o) => o.texture && o.texture.key === k && o.visible);
+  }, flag, `vlajka ${flag}`);
   await game.pause(500);
   const landing = await read(game);
   const info = await game.run((R) => {
     const s = R.scene();
     return {
+      look: s.sys.settings.key === 'Landing3d' ? s.robotState().day.look : null,
+      sky: s.sys.settings.data.skyTo ?? null,
       sunPicture: s.children.list.some((o) => o.texture && o.texture.key === 'bg_pristatie_den'),
       time: R.mods.routes.flight(s.sys.settings.data.from, s.sys.settings.data.to).time,
       loops: R.mods.audio.activeLoops(),
@@ -87,6 +98,8 @@ async function route(game, ctx, [name, from, to, a, b]) {
   await shot(game, `${name}-5-landing`);
   const voice = b === 'snow' ? `land_${to}_snow` : `land_${to}`;
   await until(game, (R, k) => R.played.includes(k), voice, `hlas ${voice}`);
+  const times = await game.run((R, k) => R.played.filter((p) => p === k).length, voice);
+  ctx.check(times === 1, `${name}: hlas po pristátí zaznel práve raz (${times}×)`);
 
   const start = [seen.takeoff, seen.takeoffEnd, seen.flight].map(kind);
   const end = [seen.flightEnd, seen.touchdown, seen.stand, landing].map(kind);
@@ -98,7 +111,9 @@ async function route(game, ctx, [name, from, to, a, b]) {
   const flakes = [[seen.takeoff, a], [seen.touchdown, b]].every(([w, k]) => w && w.flakes === (k === 'snow'))
     && !!seen.flight && seen.flight.flakes === (a === 'snow' || b === 'snow');
   ctx.check(flakes, `${name}: vločky len pri snehu`);
-  ctx.check(info.sunPicture === (b === 'sun' && info.time !== 'night'), `${name}: Landing ${info.sunPicture ? 'obrázok so slnkom' : 'kreslené bez slnka'} (${b}, ${info.time})`);
+  // 3D letisko: noc práve pri nočnom lete; dážď a sneh overuje kontrola vyššie (čo sa naozaj kreslí).
+  if (info.look) ctx.check((info.look === 'night') === (info.time === 'night'), `${name}: 3D letisko má svetlo letu (${info.look}, let ${info.time}, sky ${info.sky})`);
+  else ctx.check(info.sunPicture === (b === 'sun' && info.time !== 'night'), `${name}: Landing ${info.sunPicture ? 'obrázok so slnkom' : 'kreslené bez slnka'} (${b}, ${info.time})`);
   ctx.check(info.loops === (b === 'rain' ? 1 : 0), `${name}: na Landing beží ${info.loops} slučiek`);
 }
 

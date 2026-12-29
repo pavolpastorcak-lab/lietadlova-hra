@@ -114,6 +114,15 @@ export const boardingState = (game) => game.run((R) => {
   return s && s.sys.settings.key === 'Boarding' && s.live ? s.robotState() : { ready: false, phase: null };
 });
 
+// Špička vykreslení po ťuku na 3D vlajkách a výplate (konfety, stožiar mesta, letiace mince): strop letiska.
+const arrivalBudget = async (game, ctx, what) => {
+  for (let i = 0; i < 3; i++) {
+    await game.pause(100);
+    const d = await game.run((R) => { const s = R.scene(); return /^(Landing|Payout)3d$/.test(s?.sys.settings.key) && s.live ? s.robotState().drawn : null; });
+    if (d && (d.calls > 22 || d.triangles > 62246)) { ctx?.check(false, `${what} 3D: ${d.calls} vykreslení, ${d.triangles} trojuholníkov (strop 22 a 62 246)`); return; }
+  }
+};
+
 export const PLAYERS = {
   async Boarding(game) {
     const st = await boardingState(game);
@@ -215,6 +224,25 @@ export const PLAYERS = {
     if (flag) await game.tap(flag.x, flag.y);
     await game.pause(1200);
     return flag ? 'pristátie: ťuk na správnu vlajku pustí ďalej na výplatu' : 'pristátie: ukáže sa vlajka';
+  },
+
+  async Landing3d(game, ctx) {
+    const s = await game.run((R) => R.scene().robotState());
+    if (!s.ready || !s.shown) { await game.pause(150); return 'pristátie 3D: čakám na vlajky'; }
+    const at = s.done ? s.winner : s.flags.find((f) => f.right);   // po správnej odpovedi stačí ťuk hocikam
+    await game.tap(at.x, at.y);
+    await arrivalBudget(game, ctx, 'vlajky');
+    await game.pause(600);
+    return 'pristátie 3D: ťuk na správnu vlajku pustí ďalej na výplatu';
+  },
+
+  async Payout3d(game, ctx) {
+    const s = await game.run((R) => R.scene().robotState());
+    if (!s.ready) { await game.pause(150); return 'výplata 3D: čakám na kôpky'; }
+    for (const p of s.piles.filter((q) => !q.taken)) await game.tap(p.x, p.y);
+    await arrivalBudget(game, ctx, 'výplata');
+    await game.pause(500);
+    return 'výplata 3D: obe kôpky mincí a potom hangár';
   },
 
   async Payout(game) {

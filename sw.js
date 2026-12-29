@@ -1,7 +1,7 @@
 // Service worker: offline-first. Všetky cesty relatívne k umiestneniu sw.js (podpriečinok na GitHub Pages).
 // CACHE_VERSION zvýš pri KAŽDEJ zmene cachovaného súboru. Nový asset doplň do PRECACHE.
 
-const CACHE_VERSION = 'v80';
+const CACHE_VERSION = 'v81';
 const CACHE_NAME = `lietadla-${CACHE_VERSION}`;
 
 const PRECACHE = [
@@ -172,8 +172,7 @@ const PRECACHE = [
   './src/scenes/Takeoff.js',
   './src/scenes/Flight.js',
   './src/scenes/Touchdown.js',
-  './src/scenes/Landing.js',
-  './src/scenes/Payout.js',
+  './src/scenes/Landing.js', './src/scenes/Payout.js',
   './src/scenes/Hangar.js',
   './src/scenes/Rest.js',
   './src/scenes/hangar/upgradePanel.js',
@@ -219,16 +218,17 @@ const PRECACHE = [
   './src/three/hall/xrayMath.js', './src/three/hall/xrayRoom.js', './src/three/hall/xrayItem.js', './src/three/hall/xrayView.js',
   './data/hall/xray.json', './data/hall/items.json',
   './src/scenes/Boarding.js', './src/scenes/boarding/touch.js',
-  './src/three/boarding/math.js', './src/three/boarding/stage.js', './src/three/boarding/view.js',
-  './data/port/boarding.json',
+  './src/three/boarding/math.js', './src/three/boarding/stage.js', './src/three/boarding/view.js', './data/port/boarding.json',
   // 3D hangár (H1)
   './src/scenes/Hangar3d.js', './src/scenes/hangar/actions.js', './src/systems/hangar3d.js', './src/ui/hangar/layer.js', './src/ui/hangar/panels.js',
   './src/three/hangar/math.js', './src/three/hangar/view.js', './src/three/hangar/room.js', './data/port/hangar.json',
+  // Vlajky a výplata v 3D (H2)
+  './src/scenes/Landing3d.js', './src/scenes/Payout3d.js', './src/scenes/arrival/borrow.js', './src/scenes/landing/rules.js', './src/scenes/payout/rules.js', './src/systems/arrival.js',
+  './src/ui/arrivalText.js', './data/port/arrival.json', './src/three/arrival/math.js', './src/three/arrival/stage.js', './src/three/arrival/flags.js', './src/three/arrival/coins.js',
   // Uvoľňovanie cesty v 3D (C1)
   './src/systems/clear.js', './src/scenes/apron/jam.js', './src/scenes/Apron3d.js', './src/scenes/apron3d/touch.js',
   './src/scenes/apron3d/help.js', './src/scenes/apron3d/buttons.js', './src/scenes/apron3d/leave.js', './src/scenes/apron3d/camera.js', './src/scenes/apron3d/state.js',
-  './src/three/apron/math.js', './src/three/apron/models.js', './src/three/apron/view.js',
-  './data/port/apron.json',
+  './src/three/apron/math.js', './src/three/apron/models.js', './src/three/apron/view.js', './data/port/apron.json',
   // Let v 3D (L1)
   './src/systems/flight3d.js', './src/scenes/Flight3d.js', './src/ui/flight/hud.js',
   './src/three/flight/math.js', './src/three/flight/land.js', './src/three/flight/models.js', './src/three/flight/ring.js',

@@ -1716,7 +1716,7 @@ Ostatné zvuky existujú (`sfx_engine`, `sfx_wind`, `sfx_touchdown`, `st_brake`,
 
 **Hotovo:** `PRECACHE` a `CACHE_VERSION` v80, súbory do 300 riadkov, PROGRESS, ARCHITECTURE (krátka časť 16), jeden commit. Bez pushu, `docs/STATE.md` nemeniť.
 
-## [ ] H2: Hádanie vlajky a výplata v 3D (balík 4, Sonnet)
+## [x] H2: Hádanie vlajky a výplata v 3D (balík 4, Sonnet)
 **Odkiaľ:** Paľo 29. 12.: dokončiť obrazovky, ktoré ešte nie sú v 3D. Po 3D pristátí dnes nasleduje plochá `Landing` (vlajka, kvíz) a plochá `Payout` (kôpky mincí). **Najprv plán architektovi**, potom snímky pred commitom.
 
 **Čo syn uvidí**

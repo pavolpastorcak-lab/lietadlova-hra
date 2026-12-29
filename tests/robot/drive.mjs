@@ -20,10 +20,12 @@ const SCENES = {
   Takeoff3d: { sec: 40, next: ['Flight', 'Takeoff', 'Flight3d'] },   // vzlet v 3D
   Flight: { sec: 100, next: ['Touchdown'] },
   Flight3d: { sec: 100, next: ['Touchdown', 'Touchdown3d'] },   // let v 3D
-  Touchdown: { sec: 60, next: ['Landing'] },
+  Touchdown: { sec: 60, next: ['Landing'] },   // kam smie Landing a Payout, smie aj ich 3D (THREE_D)
   Touchdown3d: { sec: 110, next: ['Landing', 'Touchdown'] },   // pristátie v 3D, len po 3D lete; tri pokusy bez dotyku asi 60 s
-  Landing: { sec: 60, next: ['Payout'] },
-  Payout: { sec: 30, next: ['Hangar'] },
+  Landing: { sec: 60, next: ['Payout', 'Landing3d'] },   // pri 3D len preblikne (presmeruje sa)
+  Landing3d: { sec: 60, next: ['Payout', 'Landing'] },   // vlajky na 3D letisku, po chybe plochý kvíz
+  Payout: { sec: 30, next: ['Hangar', 'Payout3d'] },
+  Payout3d: { sec: 30, next: ['Hangar', 'Payout'] },
   Hangar: { sec: 30, next: ['Port', 'Hangar3d'] },   // pri 3D len preblikne (presmeruje sa)
   Hangar3d: { sec: 30, next: ['Port', 'Hangar'] },   // 3D hangár, po chybe stará 2D
   Rest: { sec: 60, next: ['Port'] },   // prestávka (rest.mjs), prechod do nej povolí scenár cez `next`
@@ -61,18 +63,20 @@ const ALIAS = {
   Map: PICKERS, Airport: CHECKIN, Hangar: ['Hangar', 'Hangar3d'], Hangar2d: ['Hangar'],
   Takeoff: ['Takeoff', 'Takeoff3d'], Takeoff2d: ['Takeoff'], Flight: ['Flight', 'Flight3d'], Flight2d: ['Flight'],
   Touchdown: ['Touchdown', 'Touchdown3d'], Touchdown2d: ['Touchdown'],
+  Landing: ['Landing', 'Landing3d'], Payout: ['Payout', 'Payout3d'],
 };
 const is = (now, want) => (ALIAS[want] ? ALIAS[want].includes(now) : now === want);
 const has3d = (game) => game.run(async () => (await import(new URL('./src/systems/port3d.js', location.href).href)).ready());
 
-// Hangár stojí: s 3D sa čaká na novú scénu, kým sa postaví (stará len preblikne), bez 3D stačí stará.
-const hangarInPage = async (R) => {
+// Obrazovky so starou a 3D verziou: s 3D sa čaká na novú scénu, kým sa postaví (stará len preblikne), bez 3D stačí stará.
+const THREE_D = { Hangar: './src/systems/hangar3d.js', Landing: './src/systems/arrival.js', Payout: './src/systems/arrival.js' };
+const standsInPage = async (R, [base, path]) => {
   const sc = R.scene(), key = sc && sc.sys.settings.key;
-  if (key === 'Hangar3d') return sc.robotState().ready && '3d';
-  if (key !== 'Hangar') return false;
-  return (await import(new URL('./src/systems/hangar3d.js', location.href).href)).ready() ? false : '2d';
+  if (key === `${base}3d`) return sc.robotState().ready && '3d';
+  if (key !== base) return false;
+  return (await import(new URL(path, location.href).href)).ready() ? false : '2d';
 };
-export const hangarUp = (game) => until(game, hangarInPage, null, 'hangár');   // '3d' alebo '2d'
+export const hangarUp = (game) => until(game, standsInPage, ['Hangar', THREE_D.Hangar], 'hangár');   // '3d' alebo '2d'
 
 // Počká na scénu (po načítaní alebo obnovení stránky). Keď sa čaká na výber cieľa a hra stojí na 3D letisku,
 // ťukne na lietadlo tak ako dieťa.
@@ -81,7 +85,7 @@ export async function waitScene(game, scene, ms = LOAD_MS) {
   while (Date.now() - start < ms) {
     const s = await game.snap();
     if (is(s.scene, scene) && !s.going && (s.scene !== 'Globe' || await game.run((R) => !!R.scene().live))
-      && (scene !== 'Hangar' || await game.run(hangarInPage))) {   // glóbus a 3D hangár sa prvýkrát stavajú za oponou
+      && (!THREE_D[scene] || await game.run(standsInPage, [scene, THREE_D[scene]]))) {   // glóbus a 3D obrazovky sa stavajú za oponou
       if (scene === 'Map' && s.scene === 'Map' && !game.flat && await has3d(game)) throw new RobotFail(s.scene, '3D funguje, ale namiesto glóbusu je plochá mapa');
       await loadMods(game);
       return s;
@@ -116,8 +120,8 @@ export async function drive(game, ctx, { to, hook, next = {} }) {
 
     if (s.scene && s.scene !== scene) {
       const allowed = [...SCENES[scene].next, ...(next[scene] || []), ...(game.flat && scene === 'Hangar' ? ['Map'] : [])];   // bez 3D sa z hangára ide na mapu
-      if (scene === 'Hangar3d') allowed.push(...(next.Hangar || []));
-      if (allowed.includes('Hangar')) allowed.push('Hangar3d');   // kam smie starý hangár, smie aj 3D
+      Object.keys(THREE_D).forEach((k) => { if (scene === `${k}3d`) allowed.push(...(next[k] || [])); });
+      Object.keys(THREE_D).forEach((k) => { if (allowed.includes(k)) allowed.push(`${k}3d`); });   // kam smie stará obrazovka, smie aj 3D
       if (!allowed.includes(s.scene)) throw new RobotFail(scene, `neočakávaný prechod ${scene} → ${s.scene}`);
       ctx.log(`  ${scene.padEnd(10)} ${((s.now - since) / 1000).toFixed(1)} s herného času`);
       await game.up();
@@ -127,7 +131,7 @@ export async function drive(game, ctx, { to, hook, next = {} }) {
       const data = await game.run((R) => { const sc = R.scene(); return sc ? JSON.parse(JSON.stringify(sc.sys.settings.data || {})) : {}; });
       ctx.entries[scene] = { data, save: await readSave(game) };
       if (scene === 'Hall') ctx.entries.Airport = ctx.entries.Hall;
-      if (scene === 'Hangar3d') ctx.entries.Hangar = ctx.entries.Hangar3d;
+      Object.keys(THREE_D).forEach((k) => { if (scene === `${k}3d`) ctx.entries[k] = ctx.entries[scene]; });
       if (scene === 'Takeoff3d') ctx.entries.Takeoff = ctx.entries.Takeoff3d;   // argumenty odletu; entries.Flight sa neprepisuje
       if (scene === 'Touchdown3d') ctx.entries.Touchdown = ctx.entries.Touchdown3d;
       if (scene === 'Airport') ctx.entries.oldAirport = true;

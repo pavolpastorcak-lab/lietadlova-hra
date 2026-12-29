@@ -34,9 +34,13 @@ async function fromAbroad(game, ctx, lang) {
       waited = true;
       await until(game, (R, k) => R.played.includes(k), `st_checkin_${lang}`, `zvuk st_checkin_${lang}`);
     }
-    if (scene === 'Landing' && ctx.flags === undefined) {
+    if (/^Landing/.test(scene) && ctx.flags === undefined) {
       await game.pause(600);
-      ctx.flags = await game.run((R) => R.scene().children.list.filter((o) => o.texture && o.texture.key.startsWith('flag_')).length);
+      ctx.flags = await game.run((R) => {
+        const s = R.scene();
+        if (s.sys.settings.key === 'Landing3d') return s.robotState().ready ? s.robotState().flags.length : undefined;
+        return s.children.list.filter((o) => o.texture && o.texture.key.startsWith('flag_')).length || undefined;
+      });
     }
     return false;
   };
