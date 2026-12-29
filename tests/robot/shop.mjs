@@ -1,6 +1,6 @@
 // Scenáre bez letu: palivo na mape, hangár, staré save a všetky hádanky.
 // Očakávané čísla sú napísané natvrdo, aby hra nekontrolovala samu seba.
-import { drive, readSave, until, waitScene } from './drive.mjs';
+import { drive, hangarUp, readSave, until, waitScene } from './drive.mjs';
 import { PLAYERS, mapPin, coinText } from './play.mjs';
 import { OLD_SAVES, save5 } from './saves.mjs';
 
@@ -54,8 +54,13 @@ export async function palivo(game, ctx) {
 export const hangarStart = { scene: 'Apron', level: 'p1', next: 'Hangar' };
 export const hangarSave = save5({ planes: { zelene: { capacity: 0, range: 0, engine: 0 } }, fuel: 900 });
 
-// Polohy panelov a lietadiel v hangári (z hry).
-export const hangarSpots = (game) => game.run((R) => {
+const state = (game) => game.run((R) => R.scene().robotState());
+
+// Polohy panelov a lietadiel v hangári (z hry); v 3D aj tlačidlo kúpy, odchod a domov.
+export const hangarSpots = async (game) => (await hangarUp(game) === '3d'
+  ? state(game).then((s) => ({ ...s.panels, ...s.cards, buy: s.buy, gate: s.gate, home: s.home }))
+  : spots2d(game));
+const spots2d = (game) => game.run((R) => {
   const panels = R.mods.data.get('sprites').hangarPanels;
   const picker = R.scene().children.list.filter((o) => o.type === 'Container' && o.y === 120);
   const planes = R.mods.data.get('planes');
@@ -65,7 +70,10 @@ export const hangarSpots = (game) => game.run((R) => {
 });
 
 // Ceny, ktoré hangár práve ukazuje: panely upgradov a nevlastnené lietadlá.
-const hangarPrices = (game) => game.run((R) => {
+const hangarPrices = async (game) => (await hangarUp(game) === '3d'
+  ? state(game).then((s) => Object.fromEntries(Object.entries({ ...s.panels, ...s.cards }).map(([k, v]) => [k, v?.price ?? null])))
+  : prices2d(game));
+const prices2d = (game) => game.run((R) => {
   const panels = R.mods.data.get('sprites').hangarPanels, list = R.scene().children.list;
   const price = (o) => { const t = o && o.list.filter((c) => c.type === 'Text' && /^\d+$/.test(c.text)).pop(); return t ? Number(t.text) : null; };
   const out = {};
@@ -82,14 +90,36 @@ export async function hangar(game, ctx) {
   };
   const owned = (s) => ({ coins: s.coins, fuel: s.fuel, plane: s.activePlane, owned: s.owned, zelene: s.planes.zelene });
   const tap = async (p, wait = 600) => { await game.tap(p.x, p.y); await game.pause(wait); };
+  const tapSpot = async (key, wait = 900) => { const p = (await hangarSpots(game))[key]; if (p) await tap(p, wait); };   // čo nie je vidno, to sa neťuká
+  const inHangar = async () => ['Hangar', 'Hangar3d'].includes((await game.snap()).scene);
 
   let at = await toHangar();
   let before = await readSave(game);
-  for (const key of ['capacity', 'range', 'engine', 'modre', 'cervene', 'zelene']) await tap(at[key]);
-  ctx.check(same(await readSave(game), before) && (await game.snap()).scene === 'Hangar', 'bez mincí sa nič nekúpi a ostáva sa v hangári');
+  const in3d = await hangarUp(game) === '3d';
+  for (const key of ['capacity', 'range', 'engine', 'modre', 'buy', 'cervene', 'buy', 'zelene']) await tapSpot(key, 600);
+  ctx.check(same(await readSave(game), before) && await inHangar(), 'bez mincí sa nič nekúpi a ostáva sa v hangári');
   await drive(game, ctx, { to: 'Map' });
 
   await game.goto(hangarStart, { ...hangarSave, coins: 4000 });
+  if (in3d) {
+    await toHangar();
+    before = await readSave(game);
+    // Ťah prstom po ploche otočí lietadlo (6,5 tisíciny radiánu na bod) a nič nekúpi.
+    const yaw = (await state(game)).yaw;
+    await game.down(500, 420);
+    for (let x = 525; x <= 700; x += 25) { await game.move(x, 420); await game.pause(60); }
+    const turned = (await state(game)).yaw - yaw;
+    await game.up();
+    const dragged = await state(game);
+    ctx.check(turned > 0.8 && turned < 1.6 && !dragged.look && !dragged.busy && same(await readSave(game), before), `ťah prstom o 200 bodov otočil lietadlo o ${turned.toFixed(2)} rad a nič nezmenil`);
+    await tapSpot('modre');
+    const seen = await state(game);
+    await tapSpot('home');
+    await waitScene(game, 'Port');
+    ctx.check(seen.look === 'modre' && seen.shown === 'modre' && seen.buy?.price === 1500 && !seen.panels.capacity && same(await readSave(game), before),
+      `prezretie nekúpeného lietadla a odchod nič nezmenia: ukazuje ${seen.shown}, cena ${seen.buy?.price}`);
+    await game.goto(hangarStart);
+  }
   const buy = async (key, want, what) => {
     at = await toHangar();
     await game.tap(at[key].x, at[key].y);
@@ -104,9 +134,11 @@ export async function hangar(game, ctx) {
   await buy('range', { coins: 3700, fuel: 1100, plane: 'zelene', owned: ['zelene'], zelene: green(1, 1, 0) }, 'dolet za 100 aj s plnou nádržou');
   await buy('engine', { coins: 3400, fuel: 1100, plane: 'zelene', owned: ['zelene'], zelene: green(1, 1, 1) }, 'motor za 300');
 
-  at = await toHangar();
-  await game.tap(at.modre.x, at.modre.y);
-  await game.tap(at.modre.x, at.modre.y);
+  await toHangar();
+  if (in3d) await tapSpot('modre');   // v 3D karta lietadlo len ukáže, kúpi ho až tlačidlo s cenou
+  at = (await hangarSpots(game))[in3d ? 'buy' : 'modre'];
+  await game.tap(at.x, at.y);
+  await game.tap(at.x, at.y);
   await game.pause(2000);
   let s = owned(await readSave(game));
   ctx.check(same(s, { coins: 1900, fuel: 1500, plane: 'modre', owned: ['zelene', 'modre'], zelene: green(1, 1, 1) }),
@@ -115,7 +147,8 @@ export async function hangar(game, ctx) {
   s = owned(await readSave(game));
   ctx.check(s.plane === 'zelene' && s.fuel === 1100 && s.coins === 1900, `prepnutie na zelené zadarmo: aktívne ${s.plane}, palivo orezané na ${s.fuel}`);
   before = await readSave(game);
-  await tap((await hangarSpots(game)).cervene, 1200);
+  await tapSpot('cervene', 1200);
+  await tapSpot('buy');
   ctx.check(same(await readSave(game), before), 'na červené lietadlo (3500) nie sú mince: nič sa nezmení');
 
   await game.goto(hangarStart);   // obnovenie stránky: kúpené musí ostať
@@ -126,6 +159,42 @@ export async function hangar(game, ctx) {
   ctx.check(same(prices, { capacity: 500, range: 200, engine: 600, zelene: null, modre: null, cervene: 3500 }) && await coinText(game) === 1900,
     `hangár po obnovení ukazuje ďalšie ceny ${JSON.stringify(prices)}`);
   await drive(game, ctx, { to: 'Map' });
+  if (in3d) await entries(game, ctx);
+}
+
+// Desať vstupov bez obnovenia stránky: pamäť nerastie, scéna ostáva v rozpočte a save sa nemení.
+async function entries(game, ctx) {
+  const before = await readSave(game), seen = [], nodes = [], widths = [], back = [];
+  const seat = () => game.run(() => parseFloat(document.querySelector('#hangar .seats .icon')?.style.width));
+  for (let i = 0; i < 10; i++) {
+    await game.run((R) => { R.scene().scene.start('Hangar'); });
+    await waitScene(game, 'Hangar');
+    const id = ['zelene', 'modre', 'cervene'][i % 3];
+    widths.push(await seat());   // hneď po vstupe: sedadlá aktívneho lietadla
+    const card = (await state(game)).cards[id];
+    await game.tap(card.x, card.y);
+    await game.pause(900);
+    seen.push((await state(game)).drawn);
+    nodes.push(await game.run(() => document.querySelectorAll('#hangar canvas').length));
+    if (id === 'cervene') {   // nekúpené: panely zmizli a po ťuku na vlastné sa kreslia znova
+      const own = (await state(game)).cards.zelene;
+      await game.tap(own.x, own.y);
+      await game.pause(900);
+      back.push(await seat() === widths[i]);
+    }
+    const home = (await state(game)).home;
+    await game.tap(home.x, home.y);
+    await waitScene(game, 'Port');
+    if (id !== 'cervene') await game.run((R) => { R.mods.economy.setActivePlane('zelene'); });
+  }
+  const top = (k) => Math.max(...seen.map((d) => d[k])), a = seen[2], b = seen[9];
+  ctx.check(!!ctx.entries.Hangar3d && top('calls') <= 20 && top('triangles') <= 56000,
+    `3D hangár: najviac ${top('calls')} vykreslení a ${top('triangles')} trojuholníkov`);
+  ctx.check(b.geometries <= a.geometries && b.textures <= a.textures, `pamäť po 10 vstupoch: geometrie ${a.geometries} → ${b.geometries}, textúry ${a.textures} → ${b.textures}`);
+  ctx.check(nodes[9] <= nodes[3] && nodes[9] < 60, `plátna vrstvy hangára sa nehromadia: ${nodes[3]} → ${nodes[9]}`);   // rovnaké lietadlo v 4. a 10. vstupe
+  ctx.check(widths[1] >= 40 && widths.slice(1).every((w) => w === widths[1]) && back.length === 3 && back.every(Boolean),
+    `sedadlá v paneli sú rovnako veľké pri každom vstupe (${[...new Set(widths.slice(1))]} px) aj po návrate z prezerania`);
+  ctx.check(same((await readSave(game)).coins, before.coins), 'prezeranie nestojí mince');
 }
 
 export async function stareSave(game, ctx) {

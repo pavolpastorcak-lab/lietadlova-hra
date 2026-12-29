@@ -1,7 +1,7 @@
 // Service worker: offline-first. Všetky cesty relatívne k umiestneniu sw.js (podpriečinok na GitHub Pages).
 // CACHE_VERSION zvýš pri KAŽDEJ zmene cachovaného súboru. Nový asset doplň do PRECACHE.
 
-const CACHE_VERSION = 'v79';
+const CACHE_VERSION = 'v80';
 const CACHE_NAME = `lietadla-${CACHE_VERSION}`;
 
 const PRECACHE = [
@@ -221,6 +221,9 @@ const PRECACHE = [
   './src/scenes/Boarding.js', './src/scenes/boarding/touch.js',
   './src/three/boarding/math.js', './src/three/boarding/stage.js', './src/three/boarding/view.js',
   './data/port/boarding.json',
+  // 3D hangár (H1)
+  './src/scenes/Hangar3d.js', './src/scenes/hangar/actions.js', './src/systems/hangar3d.js', './src/ui/hangar/layer.js', './src/ui/hangar/panels.js',
+  './src/three/hangar/math.js', './src/three/hangar/view.js', './src/three/hangar/room.js', './data/port/hangar.json',
   // Uvoľňovanie cesty v 3D (C1)
   './src/systems/clear.js', './src/scenes/apron/jam.js', './src/scenes/Apron3d.js', './src/scenes/apron3d/touch.js',
   './src/scenes/apron3d/help.js', './src/scenes/apron3d/buttons.js', './src/scenes/apron3d/leave.js', './src/scenes/apron3d/camera.js', './src/scenes/apron3d/state.js',

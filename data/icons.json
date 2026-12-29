@@ -33,6 +33,12 @@
       ["line", "$shine", 5, "M20 40A32 32 0 0 1 40 20"]
     ] },
 
+    "hangarGo": { "size": [100, 100], "layers": [
+      ["line", "$white", 14, "M20 50H68"],
+      ["shape", "$white", "$white", 6, "M56 24L86 50L56 76Z"],
+      ["line", "$shine", 5, "M22 40H46"]
+    ] },
+
     "xrayLamp": { "size": [100, 100], "layers": [
       ["circle", "$bg", 50, 50, 48], ["ring", "$edge", 50, 50, 46.5, 4],
       ["line", "$gold", 5, "M50 10V17M21 22L27 28M79 22L73 28M12 49H21M88 49H79"],

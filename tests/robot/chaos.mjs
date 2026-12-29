@@ -133,12 +133,28 @@ const MISTAKES = {
     return true;
   },
 
-  async Hangar(game, { check, rng }, once) {
-    if (!once('Hangar')) return false;
+  async Hangar3d(game, { check, rng }, once) {
+    const at = await game.run((R) => R.scene().robotState());
+    if (!at.ready || at.busy || !once('Hangar')) return false;
     await game.pause(400);
     const before = await readSave(game);
+    const dear = Object.values(at.cards).pop();
+    await game.tap(dear.x, dear.y);   // ukážka najdrahšieho lietadla
+    await game.pause(900);
+    const buy = await game.run((R) => R.scene().robotState().buy);
+    if (buy) await game.tap(buy.x, buy.y);
+    await game.pause(400);
+    check(JSON.stringify(await readSave(game)) === JSON.stringify(before), 'hangár: bez dosť mincí sa lietadlo nekúpilo');
+    await noise(game, rng, 14);
+    return true;
+  },
+
+  async Hangar(game, { check, rng }, once) {
     const dear = await game.run((R) => R.scene().children.list.filter((o) => o.type === 'Container' && o.y === 120)
       .sort((a, b) => a.x - b.x).map((o) => ({ x: o.x, y: o.y })).pop());
+    if (!dear || !once('Hangar')) return false;   // pri 3D stará scéna len preblikne a karty nemá
+    await game.pause(400);
+    const before = await readSave(game);
     await game.tap(dear.x, dear.y);   // najdrahšie lietadlo, na ktoré nie sú mince
     await game.pause(400);
     check(JSON.stringify(await readSave(game)) === JSON.stringify(before), 'hangár: bez dosť mincí sa lietadlo nekúpilo');

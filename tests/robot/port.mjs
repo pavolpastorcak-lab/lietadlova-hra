@@ -173,10 +173,12 @@ export async function letisko(game, ctx) {
   check(JSON.stringify(before) === JSON.stringify(after), `10× na glóbus a späť: ${JSON.stringify(before)} → ${JSON.stringify(after)}`);
   check(idle === 0, `na glóbuse sa letisko nekreslí (snímok navyše: ${idle})`);
   check(await game.run(() => document.querySelectorAll('#port').length === 1 && document.querySelectorAll('#globe').length === 1
-    && [...document.querySelectorAll('canvas')].filter((c) => !c.closest('.icon, #globe')).length === 2
-    && [...document.querySelectorAll('.icon canvas')].filter((c) => !c.closest('#globe, .trip')).length === 2
+    && [...document.querySelectorAll('canvas')].filter((c) => !c.closest('.icon, #globe, #hangar')).length === 2
+    && [...document.querySelectorAll('.icon canvas')].filter((c) => !c.closest('#globe, #hangar, .trip')).length === 2
     && document.querySelectorAll('#port .trip canvas').length === 2   // tlačidlo cesty: nádrž a lietadlo, vlajka len počas cesty
-    && document.querySelectorAll('#globe .mark').length === 26), 'na stránke sú stále len dve 3D/2D plátna, jedna vrstva glóbusu a 26 značiek');
+    && document.querySelectorAll('#globe .mark').length === 26
+    && document.querySelectorAll('#hangar').length === 1 && getComputedStyle(document.querySelector('#hangar')).display === 'none'),
+    'na stránke sú stále len dve 3D/2D plátna, jedna vrstva glóbusu a 26 značiek a jedna skrytá vrstva hangára');
 
   // 120 Hz: kreslí sa každá druhá snímka, čas animácií ide ako hodiny. Skrytá stránka čas neposunie skokom.
   const hz = await world(game, (w) => {
@@ -259,4 +261,12 @@ export async function bez3d(game, ctx) {
   await waitScene(game, 'Map', 15000);
   await game.pause(1000);
   ctx.check(await scene(game) === 'Map', 'domov vedie na mapu');
+
+  // Bez 3D hrá starý hangár a zelenou bránou sa z neho ide na mapu.
+  await game.run((R) => { R.scene().scene.start('Hangar'); });
+  await waitScene(game, 'Hangar');
+  await game.pause(600);
+  const old = await hangarSpots(game);
+  ctx.check(await scene(game) === 'Hangar' && !!old.zelene && !!old.cervene && await game.run(() => !document.getElementById('hangar')), 'bez 3D sa otvorí starý hangár s kartami lietadiel');
+  await drive(game, ctx, { to: 'Map' });
 }

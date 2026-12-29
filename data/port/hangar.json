@@ -1,0 +1,51 @@
+{
+  "camera": { "pitch": 0.14, "fov": 30, "sizeKeep": 0.45, "lookY": 6, "near": 4, "far": 600 },
+  "turn": { "start": -0.75, "auto": 0.25, "idleSec": 2.5, "tau": 0.6, "ease": 1.5, "perPx": 0.0065, "maxVel": 5 },
+  "switch": { "ms": 450, "pop": 0.82, "jump": 0.06 },
+  "timing": { "selectMs": 250, "buyMs": 900, "leaveMs": 1600 },
+  "light": { "sun": "#fff0da", "sunI": 1.5, "sky": "#ffffff", "ground": "#a99d8a", "hemiI": 1.55, "dir": [0.35, 1, 0.6] },
+  "plane": { "shininess": 45, "gloss": "#5a6472" },
+  "shadow": { "color": "#1c2b4a", "opacity": 0.22 },
+
+  "room": {
+    "refDist": 51, "half": 44, "back": -34, "front": 190, "height": 21.5,
+    "door": { "w": 42, "h": 15 },
+    "colors": {
+      "floor": "#c3c9d1", "joint": "#aeb5bf", "spot": "#ffd23f", "wall": "#fff0d6", "wallSide": "#f2dfbd", "plinth": "#2fa7a0",
+      "frame": "#ff8a3d", "frameDark": "#343c49", "ceiling": "#5f7f95", "beam": "#d9dde2", "lamp": "#fff2a8", "glass": "#8ad8f2", "trim": "#ffffff"
+    },
+    "spot": { "r": 19, "width": 0.7 },
+    "joints": { "every": 14, "width": 0.25 },
+    "windows": { "z": [-18, 6, 30], "y": 11, "w": 12, "h": 7 },
+    "beams": { "every": 18, "lampX": [-20, 0, 20] }
+  },
+  "outside": {
+    "z": -52, "sky": ["#bfe8fb", "#4fb9e6"], "grass": "#74c652", "hill": "#5dbb5f", "runway": "#737d8c", "line": "#ffffff", "cloud": "#ffffff",
+    "clouds": [[-13, 12.5, 0.75], [3, 13.5, 0.55], [14, 11, 0.65]],
+    "hills": [[-18, 8], [-3, 5.5], [15, 9]]
+  },
+  "props": {
+    "colors": { "wood": "#c08a5a", "woodDark": "#a9744f", "metal": "#aab4c2", "dark": "#343c49", "red": "#f25c54", "blue": "#3d8bfd", "yellow": "#ffd23f", "orange": "#ff8a3d", "white": "#ffffff" },
+    "list": [
+      { "type": "ladder", "x": -29, "z": -29, "ry": 0.25 },
+      { "type": "cabinet", "x": -35, "z": -23, "ry": 0.6 },
+      { "type": "barrel", "x": -24.5, "z": -30, "ry": 0 },
+      { "type": "crates", "x": 27, "z": -28, "ry": -0.3 },
+      { "type": "barrel", "x": 34, "z": -20, "ry": 0 },
+      { "type": "cone", "x": -24, "z": -13, "ry": 0 },
+      { "type": "cone", "x": 24, "z": -13, "ry": 0 },
+      { "type": "wrench", "x": 29, "z": -33.5, "ry": 0 }
+    ]
+  },
+
+  "layout": {
+    "stage": { "top": 156, "bottom": 645, "side": 14 },
+    "home": { "x": 70, "y": 70, "icon": 104, "hit": 110 },
+    "cards": { "x": 640, "y": 80, "w": 170, "h": 132, "gap": 24 },
+    "panels": { "y": 716, "h": 128, "capacity": { "x": 214, "w": 400 }, "range": { "x": 568, "w": 280 }, "engine": { "x": 862, "w": 280 } },
+    "gate": { "x": 1150, "y": 716, "w": 180, "h": 128, "icon": 100 },
+    "buy": { "x": 640, "y": 716, "w": 400, "h": 120 }
+  },
+  "thumb": { "w": 152, "h": 92, "yaw": 0.35, "lift": 25, "dist": 180 },
+  "seats": { "art": 0.74 }
+}

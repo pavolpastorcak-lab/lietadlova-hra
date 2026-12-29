@@ -1689,7 +1689,7 @@ Ostatné zvuky existujú (`sfx_engine`, `sfx_wind`, `sfx_touchdown`, `st_brake`,
 
 **Hotovo:** ako L5.
 
-## [ ] H1: 3D hangár (balík 4, Sonnet)
+## [x] H1: 3D hangár (balík 4, Sonnet)
 **Odkiaľ:** Paľo 29. 12.: dokončiť zvyšné obrazovky, ktoré ešte nie sú v 3D. Dnes je `Hangar` plochý obrázok so spritom lietadla. **Najprv plán architektovi** (viac ako 3 súbory), potom snímky pred commitom.
 
 **Čo syn uvidí**

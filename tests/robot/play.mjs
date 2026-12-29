@@ -24,7 +24,8 @@ export const mapPin = (game, id) => game.run((R, id) => {
 // Číslo na počítadle mincí na výbere cieľa (na glóbuse je to HTML, na mape text Phasera).
 export const coinText = (game) => game.run((R) => {
   const s = R.scene();
-  if (s.sys.settings.key === 'Globe') return Number(document.querySelector('#globe .coins b').textContent);
+  const html = { Globe: '#globe', Hangar3d: '#hangar' }[s.sys.settings.key];
+  if (html) return Number(document.querySelector(`${html} .coins b`).textContent);
   const t = s.children.list.find((o) => o.type === 'Text' && o.depth === 101);
   return t ? Number(t.text) : null;
 });
@@ -223,6 +224,15 @@ export const PLAYERS = {
     for (const p of piles) await game.tap(p.x, p.y);
     await game.pause(800);
     return 'výplata: obe kôpky mincí a potom hangár';
+  },
+
+  async Hangar3d(game) {
+    const s = await game.run((R) => R.scene().robotState());
+    if (!s.ready || s.busy) { await game.pause(100); return 'hangár: čakám, kým sa postaví'; }
+    await game.pause(400);
+    await game.tap(s.gate.x, s.gate.y);
+    await game.pause(800);
+    return 'hangár: odchod zeleným tlačidlom';
   },
 
   async Hangar(game) {

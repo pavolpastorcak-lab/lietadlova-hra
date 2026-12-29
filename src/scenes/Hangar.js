@@ -3,18 +3,27 @@ import * as data from '../systems/data.js';
 import * as save from '../systems/save.js';
 import * as economy from '../systems/economy.js';
 import { addHome } from '../ui/home.js';
-import { homeScene } from '../systems/port3d.js';
+import * as hangar3d from '../systems/hangar3d.js';
+import { get as port, homeScene } from '../systems/port3d.js';
 import * as fx from '../ui/fx.js';
 import { addPlane, addSprite, role } from '../systems/sprites.js';
 import { addCoinCounter } from '../ui/coins.js';
 import { addUpgradePanel } from './hangar/upgradePanel.js';
 import { addPlanePicker } from './hangar/planePicker.js';
 
-// Hangár: lietadlo so sedadlami, upgrade kapacity za mince a brána na odchod.
+// Hangár: lietadlo so sedadlami, upgrade kapacity za mince a brána na odchod. S 3D sa sám presmeruje na
+// Hangar3d; tento 2D ostáva ako náhrada (only2d = 3D hangár vypadol).
 export default class Hangar extends Phaser.Scene {
   constructor() { super('Hangar'); }
 
-  create() {
+  create(init) {
+    const only2d = init?.only2d;
+    delete init?.only2d;   // platí len pre túto návštevu
+    if (!only2d && hangar3d.ready()) {
+      port().overlay.curtain(1, fx.curtainColor());   // medzi dvoma scénami sa nesmie mihnúť prázdne plátno
+      this.scene.start('Hangar3d');
+      return;
+    }
     this.cameras.main.setBackgroundColor('#8d6e63');
     const bg = addSprite(this, role('bgHangar'), 640, 400, { w: 1280 });
     if (bg) bg.setDepth(-10);

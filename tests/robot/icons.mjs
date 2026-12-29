@@ -160,7 +160,13 @@ export async function ikony(game, ctx) {
   });
   ctx.check([...globeHud, button].every((c) => c === rgb), `zmena farby v dátach: počítadlo, nádrž a tlačidlo na glóbuse (${[...globeHud, button].join(' | ')})`);
   await shot('ikony-farba');
+  // Karty a panely 3D hangára sú HTML, rámy v Phaseri ukáže plochá mapa (nádrž a mince).
   await game.run((R) => { R.scene().scene.start('Hangar'); });
+  await waitScene(game, 'Hangar');
+  const hangarHud = await game.run(() => ['#hangar .card', '#hangar .panel', '#hangar .coins']
+    .map((sel) => getComputedStyle(document.querySelector(sel)).backgroundColor));
+  ctx.check(hangarHud.every((c) => c === rgb), `zmena farby v dátach: karty, panely a mince v 3D hangári (${hangarHud.join(' | ')})`);
+  await game.run((R) => { R.scene().scene.start('Map'); });
   const colors = await until(game, (R) => Object.keys(R.game.textures.list).some((k) => k.startsWith('ic_card_')), null, 'rámy v Phaseri')
     && await cardColors(game);
   ctx.check(colors.length > 0 && colors.every((c) => c === NEW_BG), `zmena farby v dátach: rámy v Phaseri (${colors.join(', ')})`);
