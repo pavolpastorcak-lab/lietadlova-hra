@@ -1744,6 +1744,27 @@ Ostatné zvuky existujú (`sfx_engine`, `sfx_wind`, `sfx_touchdown`, `st_brake`,
 
 **Hotovo:** `PRECACHE` a `CACHE_VERSION` +1, súbory do 300 riadkov, PROGRESS, ARCHITECTURE, jeden commit. Bez pushu, `docs/STATE.md` nemeniť.
 
+## [ ] H3: Prestávka v 3D (balík 4, Sonnet)
+**Odkiaľ:** Paľo 29. 12.: dokončiť obrazovky, ktoré ešte nie sú v 3D. Dnes je `Rest` kreslená scéna so spritom lietadla. Malá úloha: plán v pár vetách architektovi, potom snímky pred commitom.
+
+**Čo syn uvidí**
+- Nočné 3D letisko mesta, kde práve stojí, s hviezdami a mesiacom. V strede spí jeho lietadlo: svetlá zhasnuté, pomaly „dýcha". Kamera pevná a nízko, celé lietadlo aj kus oblohy sú vidno pri všetkých troch lietadlách. Žiadny text, čísla ani odpočítavanie, žiadne počítadlo mincí ani tlačidlá.
+- Po uplynutí času plynulo svitne (`dawnMs`): hviezdy a mesiac zmiznú, vyjde slnko, lietadlo sa zobudí, rozsvieti a občas poskočí. Ťuk naň vráti na letisko, ktoré je v tom istom rannom svetle, bez skoku.
+
+**Pravidlá bez zmeny:** `systems/rest.js` a všetky časy; hlas `st_rest` pri začiatku a po ťuku na lietadlo najviac raz za `voiceRepeatMs`; v noci ťuk ďalej nepustí; rodič prestávku skončí podržaním 3 s na mieste počítadla mincí; čas prestávky sa neráta do hrania (`stats.pause`); vstup len cez `rest.check`; pred prestávkou sa glóbus ani denné letisko nesmie mihnúť; po obnovení stránky prestávka pokračuje.
+
+**Ako**
+- Scéna `Rest3d` kreslí svet letiska (`World.beforeRender`, ovládanie zamknuté, `hero.calm`), `Rest` sa pri funkčnom 3D presmeruje a ostáva ako náhrada bez 3D, po chybe a strate grafiky. Spoločné pravidlá len raz.
+- Hodiny letiska (`world.day`) sa počas prestávky podržia v noci a po nej pustia ďalej od svitania. Zmena musí byť presne vrátená aj pri odchode rodičom uprostred noci (vtedy ostane letisko večerné) a pri strate grafiky.
+- **Batéria:** prestávka trvá až 20 minút, preto v noci kresliť najviac 15 snímok za sekundu a skryť autá, mraky a dážď či sneh nechať jemný a bez zvuku. Pri svitaní plná plynulosť. Meranie kvality (`perf`) nesmie letisko kvôli tomu zhoršiť.
+- Čísla a farby v `data/port/rest.json`, časy ostávajú v `parent.json`. Rozpočet letiska: 22 vykreslení a 62 246 trojuholníkov.
+
+**Robot a testy:** alias `Rest` ako pri ostatných, `robotState()` (noc alebo svitanie, plocha lietadla), scenáre `prestavka` a `prestavka-rodic` hrajú 3D verziu s rovnakými očakávaniami, náhrada sa skontroluje v existujúcom scenári bez 3D. Node `rest.test.mjs` musí prejsť bez zmeny. Celý robot raz (`--limit=12`, na pozadí, cieľ do 540 s).
+
+**Snímky:** noc so všetkými tromi lietadlami, noc v snehu, polovica svitania, ráno, letisko hneď po návrate, obe krajné okná.
+
+**Hotovo:** `PRECACHE` a `CACHE_VERSION` +1, súbory do 300 riadkov, PROGRESS, ARCHITECTURE, jeden commit. Bez pushu, `docs/STATE.md` nemeniť.
+
 ## Odložené nápady
 - **Suveníry do zbierky** (namiesto albumu pohľadníc): originálny suvenír ako odmena za vzdialenú destináciu. Neskôr, treba kresby alebo Magnific.
 - **Želania cestujúcich:** zatiaľ nie. Ak by každý zo 6 cestujúcich chcel inam, rozhodovanie je pre 6-ročného ťažké; systém treba najprv doladiť (napr. jedno spoločné želanie na let).
