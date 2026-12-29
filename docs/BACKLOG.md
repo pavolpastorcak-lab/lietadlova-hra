@@ -1765,6 +1765,35 @@ Ostatné zvuky existujú (`sfx_engine`, `sfx_wind`, `sfx_touchdown`, `st_brake`,
 
 **Hotovo:** `PRECACHE` a `CACHE_VERSION` +1, súbory do 300 riadkov, PROGRESS, ARCHITECTURE, jeden commit. Bez pushu, `docs/STATE.md` nemeniť.
 
+## [ ] M1: Stojisko do 99 (balík 4, Sonnet)
+**Odkiaľ:** Paľo 29. 12.: stojisko s číslami do 99, celé čísla povedané naraz. Dnes po brzdení hlas povie číslo 1 až 9 a syn ťukne na podložku. Plán najprv architektovi (mení dáta, zvuky aj robota).
+
+**Čo syn uvidí**
+1. Lietadlo zastane, kamera ukáže tri stojiská: na jednom stojí cudzie lietadlo, ostatné dve sú tmavé, bez čísla. Hlas: „Nájdi stojisko číslo. Štyridsaťsedem." (`st_stand` + `num_47`).
+2. Hore v strede sú dve veľké prázdne okienka, dole štyri veľké rozhádzané číslice: dve správne a dve navyše.
+3. Ťuk na číslicu, ktorá patrí do prvého prázdneho okienka zľava: priletí doň a ostane. Iná sa len zatrasie a ostane na mieste. Nič sa nestráca, žiadny čas ani trest.
+4. Po poslednej číslici sa na správnom stojisku objaví poskladané číslo, rozsvieti sa, hlas číslo zopakuje a lietadlo tam samo prejde ako dnes. Na podložku sa už neťuká.
+- Ťuk na okienka číslo zopakuje. Pri nečinnosti (`idleHintSec`) hlas zopakuje číslo a správna číslica pulzuje.
+- Asi každé štvrté číslo je jednociferné (1 až 9): jedno okienko, tri číslice (jedna správna).
+
+**Pravidlá výberu** (čistá funkcia v `scenes/touchdown/rules.js`, čísla v `data/port/landing.json`)
+- 1 až 99, posledné tri čísla sa neopakujú (pamätá sa len za behu hry). Pri 44 sú v ponuke dve štvorky. Číslice navyše sa nerovnajú žiadnej správnej ani sebe. Nula nikdy nie je prvá. Číslice nesmú ležať zľava doprava v správnom poradí hneď vedľa seba.
+- Správne miesto a obsadené stojisko sa vyberajú ako dnes (`pickBusyStands`, to isté trikrát po sebe nepadne).
+- 2D náhrada (`Touchdown.js`, `stands.js`, `pickStands`) ostáva s číslami 1 až 9 bez zmeny.
+
+**Hlasy:** 90 hotových nahrávok `assets-raw/num/num_10.wav` až `num_99.wav` skopíruj do `assets/audio/voice/sk/`, do `data/voice.json` pridaj text slovom (napr. „Štyridsaťsedem."), do `docs/AUDIO.md` dávku 21 (hlas Katarína, 238 kreditov, celé čísla vybral Paľo). Nič negeneruj. Over, že ich service worker uloží na offline hranie, že sa pri pristátí vopred načíta len to jedno číslo, ktoré treba, a že medzi vetou a číslom nie je dlhá medzera ani prekrytie.
+
+**Ako**
+- `Touchdown3d.js` má 288 riadkov: hra patrí do `scenes/touchdown/standGame.js`, okienka a číslice do vlastného súboru v `ui/`, scéna len volá. Číslice v dizajne ostatného HUD, dotyková plocha aspoň 120 herných bodov, nič neprekrýva správne stojisko a nepreteká v oknách 1280 × 800, 1024 × 900 a 1600 × 720.
+- `three/landing/parts.js` `pads()` vie dnes jednu číslicu: doplň dve, čitateľné z kamery. Počet vykreslení letiska nesmie narásť.
+- Dvojťuk a rýchle ťukanie nesmú vložiť číslicu dvakrát ani spustiť odjazd dvakrát. Strata grafiky počas skladania sa správa ako dnes počas stojísk. Save, odmeny a ďalšia scéna bez zmeny.
+
+**Robot a testy:** `robotState()` vráti číslo, okienka a polohy číslic; `drive`, `chaos` a `landing3d` skladajú číslo namiesto ťuku na podložku, jeden existujúci scenár skúsi aj zlú číslicu a ťuk na okienka. Node test: tisíce výberov so všetkými pravidlami vyššie a že v `voice.json` aj na disku je `num_1` až `num_99`. Celý robot raz (`--limit=12`, na pozadí, do 540 s).
+
+**Snímky:** začiatok, po prvej číslici, rozsvietené stojisko (47 a 11), jednociferné, noc, sneh, obe krajné okná.
+
+**Hotovo:** `PRECACHE` a `CACHE_VERSION` +1, súbory do 300 riadkov, PROGRESS, ARCHITECTURE, AUDIO, jeden commit. Bez pushu, `docs/STATE.md` nemeniť.
+
 ## Odložené nápady
 - **Suveníry do zbierky** (namiesto albumu pohľadníc): originálny suvenír ako odmena za vzdialenú destináciu. Neskôr, treba kresby alebo Magnific.
 - **Želania cestujúcich:** zatiaľ nie. Ak by každý zo 6 cestujúcich chcel inam, rozhodovanie je pre 6-ročného ťažké; systém treba najprv doladiť (napr. jedno spoločné želanie na let).
