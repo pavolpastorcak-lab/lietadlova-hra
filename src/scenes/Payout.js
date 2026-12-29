@@ -21,10 +21,10 @@ export default class Payout extends Phaser.Scene {
   create(args) {
     const carry = args?.carry || {};
     if (args) delete args.carry;
-    const { before, pay } = carry.result || rules.enter(args);   // jediný zápis (po poruche 3D už prebehol)
+    const { before, pay, leg } = carry.result || rules.enter(args);   // jediný zápis (po poruche 3D už prebehol)
     if (!carry.only2d && arrival.ready() && rules.piles(pay).length) {
       port3d.get().overlay.curtain(1, fx.curtainColor());
-      this.scene.start('Payout3d', { ...args, carry: { result: { before, pay } } });
+      this.scene.start('Payout3d', { ...args, carry: { result: { before, pay, leg } } });
       return;
     }
     this.cameras.main.setBackgroundColor('#fff3d6');

@@ -11,7 +11,7 @@ const KEYS = ['destinations', 'planes', 'airport', 'flights', 'economy', 'voice'
 // Povinné polia pre položky (pole = zoznam položiek, objekt = priamo).
 const REQUIRED = {
   destinations: ['id', 'country', 'flag', 'maps', 'weather', 'voice', 'geo'],
-  planes: ['id', 'sprites', 'capacity', 'range', 'engine', 'cost', 'scale'],
+  planes: ['id', 'sprites', 'capacity', 'range', 'engine', 'cost', 'scale', 'kmh'],
   tiers: ['durationSec', 'speed', 'payMult'],
   stations: ['id', 'x', 'voice'],
   economy: ['startCoins', 'basePerPassenger', 'tipPerStar', 'tipPerSmile'],
@@ -219,7 +219,7 @@ export function collect(scene) {
   checkSecurity(store.airport && store.airport.security, errors);
   if (!store.sprites || typeof store.sprites.fx !== 'object') errors.push('sprites.fx: chýba blok');
   (store.planes || []).forEach((p) => {
-    if (typeof p.cost !== 'number' || typeof p.scale !== 'number' || p.scale <= 0) errors.push(`planes.${p.id}: cost a scale musia byť čísla`);
+    if (typeof p.cost !== 'number' || typeof p.scale !== 'number' || p.scale <= 0 || !(p.kmh > 0)) errors.push(`planes.${p.id}: cost, scale a kmh musia byť čísla`);
   });
   const ck = store.airport && store.airport.checkin;
   if (!ck || typeof ck.maxTaps !== 'number' || ck.maxTaps < 1) errors.push('airport.checkin.maxTaps: chýba číslo');

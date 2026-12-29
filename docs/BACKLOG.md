@@ -1815,7 +1815,7 @@ Ostatné zvuky existujú (`sfx_engine`, `sfx_wind`, `sfx_touchdown`, `st_brake`,
 
 **Hotovo:** `PRECACHE` a `CACHE_VERSION` +1, súbory do 300 riadkov, PROGRESS, ARCHITECTURE, jeden commit, celý robot raz (`--limit=12`, na pozadí, do 540 s). Bez pushu, `docs/STATE.md` nemeniť.
 
-## [ ] M3: Čas a rýchlosť letu (balík 4, Sonnet)
+## [x] M3: Čas a rýchlosť letu (balík 4, Sonnet)
 **Odkiaľ:** Paľo 29. 12.: po pristátí skutočný čas letu a rýchlosť podľa typu lietadla. Malá úloha.
 
 - Na 3D výplate hore v strede karta: vlajka odkiaľ, malé lietadlo, vlajka kam; hodiny s ručičkami a „2 h 10 min"; tachometer s ručičkou a „830 km/h". Ručičky sa raz roztočia na svoje miesto. Karta nezakrýva kôpky, čísla, domček ani počítadlo v žiadnom okne a nespomaľuje hru: mince sa dajú zbierať hneď.

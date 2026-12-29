@@ -20,6 +20,8 @@ const tapPlane = async (game) => {
 
 // Stav nočnej 3D prestávky, hodiny letiska a dosiahnutý stupeň kvality.
 const nightState = (game) => game.run((R) => R.scene().robotState());
+// Snímky aj čas jedným volaním: medzi dvoma volaniami by pri záťaži ubehol čas navyše.
+const nightClock = (game) => game.run((R) => ({ ...R.scene().robotState(), at: R.snap().now }));
 const port = (game) => game.run(async () => {
   const { world } = (await import(new URL('./src/systems/port3d.js', location.href).href)).get();
   return { phase: world.day.phase, hold: world.day.hold, step: world.perf.step };
@@ -72,12 +74,12 @@ export async function prestavka(game, ctx) {
   await until(game, (R) => R.played.includes('st_rest'), null, 'hlas st_rest');
   await game.pause(1500);
   shot('prestavka-noc.png', await game.screenshot());
-  const night = await nightState(game), from = (await game.snap()).now;
+  const night = await nightClock(game);
   ctx.check(night.day.phase === 1 && night.day.hold && night.moon && !night.sun && !night.lamps && !night.cars && !night.home,
     `noc: hodiny stoja, mesiac, lietadlo zhasnuté, bez áut a domčeka`);
   ctx.check(night.drawn.calls <= 22 && night.drawn.triangles <= 62246, `noc: ${night.drawn.calls} vykreslení, ${night.drawn.triangles} trojuholníkov`);
   await game.pause(3000);
-  const later = await nightState(game), sec = ((await game.snap()).now - from) / 1000, frames = later.frames - night.frames;
+  const later = await nightClock(game), sec = (later.at - night.at) / 1000, frames = later.frames - night.frames;
   ctx.check(frames > 0 && frames <= 15 * sec + 1, `v noci najviac 15 snímok za sekundu (${(frames / sec).toFixed(1)})`);
 
   await tapPlane(game);

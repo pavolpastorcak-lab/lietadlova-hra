@@ -141,6 +141,7 @@
   "num_98": {"file":"voice/sk/num_98.wav","text":"Deväťdesiatosem."},
   "num_99": {"file":"voice/sk/num_99.wav","text":"Deväťdesiatdeväť."},
   "weigh_heavy": {"file":"voice/sk/weigh_heavy.mp3","text":"Tento kufor je priťažký. Vyber z neho niečo von."},
+  "pay_time": {"file":"voice/sk/pay_time.mp3","text":"Pozri, ako dlho a ako rýchlo si letel."},
   "weigh_ok": {"file":"voice/sk/weigh_ok.mp3","text":"Výborne! Kufor váži presne toľko, koľko má."},
   "weigh_light": {"file":"voice/sk/weigh_light.mp3","text":"Teraz je príliš ľahký. Niečo mu vráť."},
   "sfx_touchdown": {"file":"sfx/touchdown.wav","text":"(zvuk) zaškrípanie pneumatík pri dosadnutí, ~0,5 s","volume":0.5},

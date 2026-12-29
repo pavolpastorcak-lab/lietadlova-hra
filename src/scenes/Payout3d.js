@@ -11,6 +11,7 @@ import * as daytime from '../ui/daytime.js';
 import * as fx from '../ui/fx.js';
 import { createCoins, frame } from '../ui/hudParts.js';
 import { hudText } from '../ui/arrivalText.js';
+import { createCard } from '../ui/payoutCard.js';
 import * as rules from './payout/rules.js';
 import { borrow, drawn, frameStep, planeIndex, resized, reveal } from './arrival/borrow.js';
 import { inBox } from '../three/boarding/math.js';
@@ -30,17 +31,19 @@ export default class Payout3d extends Phaser.Scene {
     this.cfg = arrival.config();
     this.before = result.before;
     this.pay = result.pay;
+    this.leg = result.leg;
     this.list = rules.piles(result.pay);
     this.sum = rules.tally(result.before, this.list);
     this.taken = new Set();
-    this.coins = this.counter = this.trimmed = null;
+    this.coins = this.counter = this.card = this.trimmed = null;
     this.numbers = new Map();
-    audio.preload(['sfx_coins']);
+    audio.preload(['sfx_coins', 'pay_time']);
     borrow(this, {
       city: save.get().location, open: (visit) => this.open(visit), fail: arrival.fail,
       cleanup: () => {
         this.coins?.dispose();
         this.counter?.node.remove();
+        this.card?.remove();
         this.numbers.forEach((n) => n.remove());
         this.coins = this.counter = null;
       },
@@ -56,7 +59,9 @@ export default class Payout3d extends Phaser.Scene {
     });
     this.stage.enter();
     this.P = world.hero.planes[index].P;
-    this.coins = createCoins3d(world.scene, cfg);
+    this.card = createCard(this.layer.root, cfg.card, this.leg, economy.activePlane().id);   // M3: čas a rýchlosť letu
+    // Pod kartou mince letia plochšie, aby sa za ňu neschovávali.
+    this.coins = createCoins3d(world.scene, this.card ? { ...cfg, coins: { ...cfg.coins, arc: cfg.card.coinArc } } : cfg);
     this.spots = new Map();
     const stand = data.get('port/layout').stand, t = cfg.text;
     for (const p of this.list) {
@@ -74,6 +79,7 @@ export default class Payout3d extends Phaser.Scene {
     this.animate(0);
     this.trimmed = this.stage.trim();
     reveal(this);
+    if (this.card) { this.card.spin(); audio.play('pay_time'); }
     if (!this.list.length) this.finish();
   }
 
@@ -90,6 +96,7 @@ export default class Payout3d extends Phaser.Scene {
       this.numbers.get(id)?.place((at.x - f.x) / f.k, (at.y - f.y) / f.k - this.cfg.text.number / 2);
     }
     this.counter.place();
+    this.card?.place();
     // Kam mince letia: ikona mince v počítadle, o kus bližšie ku kamere než kôpky.
     this.target = math.atScreen(this.shot, c.x + c.coinX, c.y + c.h / 2, this.shot.dist * this.cfg.coins.depth, w, h);
   }
@@ -148,6 +155,7 @@ export default class Payout3d extends Phaser.Scene {
       counter: Number(this.counter.num.textContent), before: this.before,
       day: { pos: this.world.day.pos, look: lookOf(this.world.day.pos) },
       drawn: drawn(this.world), trimmed: this.trimmed, plane: this.P.id,
+      card: this.card && { ...this.card.info, box: this.card.box() },
     };
   }
 

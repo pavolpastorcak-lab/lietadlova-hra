@@ -39,6 +39,10 @@ const overlap = (a, b) => Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0
 const c = icons.counter;
 const corners = { domček: { x0: 0, y0: 0, x1: 125, y1: 125 }, počítadlo: { x0: c.x, y0: c.y, x1: c.x + c.w, y1: c.y + c.h } };
 
+// Karta letu (M3) vo výplate: herné px, rovnako vo všetkých oknách.
+const K = cfg.card, card = { x0: K.x - K.w / 2, x1: K.x + K.w / 2, y0: K.y, y1: K.y + K.h };
+for (const [what, r] of Object.entries(corners)) assert.equal(overlap(card, r), 0, `karta letu cez ${what}`);
+
 const report = [];
 for (const P of models) {
   for (const [w, h] of WINDOWS) {
@@ -92,6 +96,7 @@ for (const P of models) {
     }));
 
     const coin = math.coinShot(P, stand, cfg, FOV, w, h);
+    for (const p of math.planePoints(P, stand)) assert.ok(at(coin, p, w, h).y >= card.y1, `${P.id} ${w}×${h}: karta letu cez lietadlo`);
     for (const count of [2, 5, 8]) {
       const piles = [-1, 1].map((side) => math.pileCoins(P, stand, cfg, side, count));
       const zones = piles.map((spots) => math.pileZone(coin, spots, cfg, w, h));
@@ -101,6 +106,8 @@ for (const P of models) {
         const num = at(coin, math.numberPoint(piles[i], cfg), w, h), half = cfg.text.number / 2;
         const box = { x0: num.x - 60, x1: num.x + 60, y0: num.y - half, y1: num.y + half };
         onScreen(num, w, h, 'číslo kôpky');
+        assert.equal(overlap(box, card), 0, `${P.id} ${w}×${h} ${count} mincí: číslo pod kartou letu (${Math.round(box.y0)})`);
+        assert.equal(overlap(rect(z), card), 0, `${P.id} ${w}×${h} ${count} mincí: kôpka pod kartou letu`);
         for (const [what, r] of Object.entries(corners)) {
           assert.equal(overlap(box, r), 0, `${P.id} ${w}×${h} ${count} mincí: číslo cez ${what}`);
           assert.equal(overlap(rect(z), r), 0, `${P.id} ${w}×${h} ${count} mincí: kôpka cez ${what}`);
@@ -165,6 +172,31 @@ sum.add(3);
 assert.equal(sum.landed(), false);
 assert.equal(sum.landed(), true);
 assert.equal(sum.shown, 117);
+
+// --- Karta letu (M3): čas, ručičky a úsek z dlhu (aj po zatvorení hry, keď scéna nedostane argumenty) ---
+const leg = await import('../src/scenes/payout/leg.js');
+leg.check(K);
+assert.throws(() => leg.check({ ...K, maxKmh: 0 }), /card\.maxKmh/);
+assert.throws(() => leg.check(undefined), /card\.x/);
+assert.deepEqual(json('planes').map((p) => p.kmh), [300, 830, 900]);
+const time = (km, kmh) => leg.label(leg.minutes(km, kmh, K));
+assert.deepEqual([time(350, 300), time(350, 900), time(6250, 300), time(6250, 900)], ['1 h 30 min', '45 min', '21 h 10 min', '7 h 15 min']);
+assert.equal(leg.label(120), '2 h');
+assert.deepEqual(leg.hands(130), { hour: 65, minute: 60 });
+assert.deepEqual(leg.hands(1270), { hour: 275, minute: 60 }, '21 h 10 min ukazuje ako 9:10');
+assert.equal(leg.needle(0, K), K.sweep.from);
+assert.equal(leg.needle(5000, K), K.sweep.to);
+assert.equal(leg.info(null, 500, 300, K), null);
+assert.equal(leg.info({ from: 'bts', to: 'bts' }, 0, 300, K), null, 'bez vzdialenosti karta nie je');
+
+const data = await import('../src/systems/data.js');
+data.collect({ cache: { json: { get: (key) => json(key) } } });
+save.load(Object.fromEntries(['planes', 'flights', 'economy', 'destinations'].map((k) => [k, data.get(k)])));
+const trip = await import('../src/systems/trip.js');
+save.get().location = 'bts';
+assert.ok(trip.land({ from: 'bts', to: 'lon', passengers: 4, smiles: 2 }));
+assert.deepEqual(rules.enter({}).leg, { from: 'bts', to: 'lon' }, 'úsek z dlhu, nie z argumentov');
+assert.equal(rules.enter({}).leg, null, 'druhý vstup bez letu nemá kartu');
 
 console.log(report.join('\n'));
 console.log('OK: 3D vlajky a výplata.');

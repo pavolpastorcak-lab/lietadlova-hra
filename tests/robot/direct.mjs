@@ -1,7 +1,7 @@
 // Priamy let (Z2): domov ani zavretie hry na pristátí nestratí výplatu a nič sa nezdvojí.
 // priamy-zem s 3D, priamy-bez3d s plochou mapou. Bežný dohraný priamy let (aj s bonusom za kvíz) hrajú londyn a mapa.
 import { drive, until, waitScene } from './drive.mjs';
-import { disk, flights, same } from './stops.mjs';
+import { cardOk, disk, flights, same } from './stops.mjs';
 import { close, restart } from './stopsBreaks.mjs';
 import { save5 } from './saves.mjs';
 
@@ -74,6 +74,7 @@ async function directBreaks(game, ctx) {
   const second = await fly(game, ctx, BACK);
   await close(game);
   await waitScene(game, 'Payout');
+  if (!game.flat) await cardOk(game, ctx, BACK.from, BACK.to, 'po zatvorení hry');   // scéna bez argumentov, úsek z dlhu
   const reopened = await paidOnce(game, ctx, second, 'zavretie pri pristátí');
   await close(game);
   await waitScene(game, 'Map');
@@ -127,7 +128,7 @@ async function graphicsLoss(game, ctx) {
   await drive(game, ctx, { to: 'Hangar' });
   landed = await again(BACK);
   await drive(game, ctx, { to: 'Payout' });
-  await up3d(game, 'Payout3d', 'ready');
+  await cardOk(game, ctx, BACK.from, BACK.to, 'priamy let');
   const paid = await state(game), piles = (await game.run((R) => R.scene().robotState())).piles;
   await game.tap(piles[0].x, piles[0].y);
   await game.pause(150);
@@ -135,6 +136,7 @@ async function graphicsLoss(game, ctx) {
   await flat(game, 'Payout');
   await game.pause(600);
   check(same(await state(game), paid), 'strata grafiky počas letu mincí nič nepridala ani neubrala');
+  check(await game.run(() => !document.querySelector('.flightCard')), 'v plochej výplate karta letu nie je');
   await drive(game, ctx, { to: 'Hangar' });
   check(same(await state(game), paid), 'po dozbieraní v plochej výplate ostal save rovnaký');
 }

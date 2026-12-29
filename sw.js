@@ -1,7 +1,7 @@
 // Service worker: offline-first. Všetky cesty relatívne k umiestneniu sw.js (podpriečinok na GitHub Pages).
 // CACHE_VERSION zvýš pri KAŽDEJ zmene cachovaného súboru. Nový asset doplň do PRECACHE.
 
-const CACHE_VERSION = 'v84';
+const CACHE_VERSION = 'v85';
 const CACHE_NAME = `lietadla-${CACHE_VERSION}`;
 
 const PRECACHE = [
@@ -224,7 +224,7 @@ const PRECACHE = [
   './src/scenes/Hangar3d.js', './src/scenes/hangar/actions.js', './src/systems/hangar3d.js', './src/ui/hangar/layer.js', './src/ui/hangar/panels.js',
   './src/three/hangar/math.js', './src/three/hangar/view.js', './src/three/hangar/room.js', './data/port/hangar.json',
   // Vlajky a výplata v 3D (H2)
-  './src/scenes/Landing3d.js', './src/scenes/Payout3d.js', './src/scenes/arrival/borrow.js', './src/scenes/landing/rules.js', './src/scenes/payout/rules.js', './src/systems/arrival.js',
+  './src/scenes/Landing3d.js', './src/scenes/Payout3d.js', './src/scenes/arrival/borrow.js', './src/scenes/landing/rules.js', './src/scenes/payout/rules.js', './src/scenes/payout/leg.js', './src/ui/payoutCard.js', './src/systems/arrival.js',
   './src/ui/arrivalText.js', './data/port/arrival.json', './src/three/arrival/math.js', './src/three/arrival/stage.js', './src/three/arrival/flags.js', './src/three/arrival/coins.js',
   './src/three/rest/math.js', './src/three/rest/stage.js', './data/port/rest.json',
   // Uvoľňovanie cesty v 3D (C1)

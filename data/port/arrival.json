@@ -17,6 +17,11 @@
     "radius": 0.92, "spread": 6, "column": 2.05, "row": 2.0, "stagger": 0.3, "hitW": 260, "hitH": 240,
     "pulse": 0.06, "numberRoom": 3.0, "arc": 3, "depth": 0.6, "endScale": 0.4
   },
+  "card": {
+    "x": 640, "y": 12, "w": 720, "h": 124, "extraMin": 20, "roundMin": 5, "maxKmh": 1000, "spinMs": 1200,
+    "flag": 96, "dial": 76, "font": 30, "coinArc": 0.3, "sweep": { "from": -130, "to": 130 },
+    "colors": { "face": "#ffffff", "rim": "#4A5261", "hand": "#2c3e50", "needle": "#E8604C", "text": "#2c3e50", "plane": "#1F6FB8", "line": "#E4D6B8", "zones": ["#4CAF50", "#FFC928", "#E8604C"] }
+  },
   "text": { "number": 64, "color": "#2c3e50", "stroke": "#ffffff", "strokeW": 10, "numberGap": 1.3 },
   "budget": { "calls": 22, "reserve": 2, "triangles": 61500, "hide": ["clouds", "cars", "radar", "trees"] }
 }

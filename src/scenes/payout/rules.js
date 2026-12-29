@@ -17,21 +17,21 @@ function direct({ from, to, passengers = 0, smiles = 0, stars = 0, quizFirstTry 
   const pay = economy.payout(passengers, smiles, stars, f && f.payMult, quizFirstTry);
   if (f) save.setBestStars(`${f.from}-${f.to}`, stars);
   save.addCoins(pay.total);
-  return { pay, flown: !!f };
+  return { pay, flown: !!f, leg: f ? { from: f.from, to: f.to } : null };
 }
 
 // Let (priamy aj úsek cesty): dlh sa vyplatí práve raz, druhý vstup do scény nedá nič.
 function settle(due, { to, quizFirstTry = false }) {
   const paid = trip.settle(quizFirstTry && !!due && to === due.to);
-  return { pay: paid ? paid.pay : { base: 0, tip: 0, total: 0 }, flown: !!paid };
+  return { pay: paid ? paid.pay : { base: 0, tip: 0, total: 0 }, flown: !!paid, leg: paid ? { from: paid.from, to: paid.to } : null };
 }
 
-/** Vstup do výplaty: vyplatí a vráti { before (počítadlo pred tým), pay }. Volá sa práve raz. */
+/** Vstup do výplaty: vyplatí a vráti { before (počítadlo pred tým), pay, leg (odletený úsek alebo null) }. Volá sa práve raz. */
 export function enter(args) {
   const before = save.get().coins, due = trip.due(), a = args || {};
-  const { pay, flown } = due || trip.isFlight(a) ? settle(due, a) : direct(a);
+  const { pay, flown, leg } = due || trip.isFlight(a) ? settle(due, a) : direct(a);
   if (flown) { stats.addFlight(Date.now()); rest.flight(Date.now()); }   // prehľad pre rodiča a počítadlo prestávky
-  return { before, pay };
+  return { before, pay, leg };
 }
 
 /** Kôpky na obrazovke: cestujúci (základ) a prepitné. Nulová kôpka nie je. */

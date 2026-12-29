@@ -52,12 +52,29 @@ export async function refuel(game, { check }) {
   return b;
 }
 
+/** M3: karta letu vo 3D výplate ukazuje práve odletený úsek, čas a rýchlosť typu a neprekrýva kôpky. */
+export async function cardOk(game, { check }, from, to, how) {
+  await until(game, (R) => R.scene()?.sys.settings.key === 'Payout3d' && !!R.scene().robotState().ready, null, 'výplata v 3D');
+  const want = await game.run((R, a) => {
+    const kmh = R.mods.economy.activePlane().kmh, km = R.mods.routes.km(a.from, a.to);
+    return { kmh, km, min: Math.round(((km / kmh) * 60 + 20) / 5) * 5, shown: !!document.querySelector('.flightCard') };
+  }, { from, to });
+  const { card: c, piles } = await game.run((R) => R.scene().robotState());
+  const covers = (z) => Math.abs(z.x - c.box.x) < (z.w + c.box.w) / 2 && Math.abs(z.y - c.box.y) < (z.h + c.box.h) / 2;
+  check(!!c && want.shown && c.from === from && c.to === to && c.km === want.km && c.kmh === want.kmh && c.min === want.min && !piles.some(covers),
+    `${how}: karta letu ${c ? `${c.from}–${c.to}, ${c.km} km, ${c.text}, ${c.kmh} km/h` : 'chýba'}, kôpky voľné`);
+}
+
 /** Odlieta úsek od vzletu po výplatu a overí mince, palivo, polohu, počet letov aj postup cesty. */
 export async function fly(game, ctx, { from, to, last = false, first = false }) {
   const { check } = ctx;
   await waitScene(game, 'Takeoff');
   const before = await disk(game), count = await flights(game), home = game.flat ? 'Map' : 'Port';
   check(before.trip && before.trip.route[before.trip.at] === from && !before.due, `${from}–${to}: pri vzlete je cesta zapísaná (${before.trip && before.trip.route.join('–')}, úsek ${before.trip && before.trip.at + 1})`);
+  if (!game.flat) {
+    await drive(game, ctx, { to: 'Payout', next: NEXT });
+    await cardOk(game, ctx, from, to, `${from}–${to}`);
+  }
   await drive(game, ctx, { to: last ? 'Hangar' : home, next: NEXT });
   const p = ctx.entries.Payout.data, after = await disk(game);
   const want = await game.run((R, a) => R.mods.economy.payout(a.passengers, a.smiles, a.stars, R.mods.routes.flight(a.from, a.to).payMult, !!a.quizFirstTry).total, p);
