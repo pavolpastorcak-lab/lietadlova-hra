@@ -20,18 +20,19 @@ const served = (game) => game.run(() => {
 export async function offline(game, ctx) {
   ctx.to = 'lon';
   await waitScene(game, 'Map');
-  const voices = await game.run(async (R) => { await R.load(); return Object.keys(R.mods.data.get('voice')).length; });
+  const voices = await game.run(async (R) => { await R.load(); return Object.values(R.mods.data.get('voice')).map((v) => v.file); });
   // Inštalácia cache aj s hlasmi beží v skutočnom čase.
   await until(game, async () => {
     const reg = await navigator.serviceWorker.getRegistration();
     return !!(reg && reg.active && reg.active.state === 'activated' && navigator.serviceWorker.controller);
   }, null, 'service worker sa nenainštaloval', 90000);
-  const cached = await game.run(async () => {
+  const cached = await game.run(async (R, files) => {
     const names = (await caches.keys()).filter((k) => k.startsWith('lietadla-'));
     const keys = await (await caches.open(names[0])).keys();
-    return { names, total: keys.length, mp3: keys.filter((r) => r.url.endsWith('.mp3')).length };
-  });
-  ctx.check(cached.names.length === 1 && cached.mp3 === voices, `cache ${cached.names.join(', ')}: ${cached.total} súborov, z toho ${cached.mp3} hlasov z ${voices}`);
+    const have = new Set(keys.map((r) => r.url));
+    return { names, total: keys.length, missing: files.filter((f) => !have.has(new URL(`./assets/audio/${f}`, location.href).href)) };
+  }, voices);
+  ctx.check(cached.names.length === 1 && voices.length > 100 && !cached.missing.length, `cache ${cached.names.join(', ')}: ${cached.total} súborov, zvuky z voice.json ${voices.length - cached.missing.length} z ${voices.length} (chýba: ${cached.missing.join(', ') || 'nič'})`);
 
   if (ctx.server) {
     ctx.server.close();
