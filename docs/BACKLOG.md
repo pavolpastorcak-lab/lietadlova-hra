@@ -1836,6 +1836,8 @@ Ostatné zvuky existujú (`sfx_engine`, `sfx_wind`, `sfx_touchdown`, `st_brake`,
 
 **Hotovo:** `PRECACHE` a `CACHE_VERSION` +1, súbory do 300 riadkov, PROGRESS, ARCHITECTURE, jeden commit, celý robot raz (`--limit=12`, na pozadí, do 540 s). Bez pushu, `docs/STATE.md` nemeniť.
 
+**Malá oprava testu do toho istého commitu:** `tests/robot/flight3dLook.mjs`, `scene()` so `share` 0,985: pod záťažou let doletí skôr, než `startFlight` spustí ďalší, hra prejde do pristátia a test padne na „3D let nenabehol". Pravidlá letu nech pri fotení nedoletia (napríklad zastaviť `elapsed`), alebo nech `startFlight` počká, kým prebiehajúci odchod skončí. Hru nemeniť.
+
 ## [ ] M5: Pohľad zozadu (balík 4, Sonnet)
 **Odkiaľ:** Paľo 29. 12.: v strede letu kamera zájde za lietadlo a syn zbiera hviezdy bez prekážok. Najťažšia úloha balíka, plán najprv architektovi.
 
