@@ -1676,7 +1676,7 @@ Ostatné zvuky existujú (`sfx_engine`, `sfx_wind`, `sfx_touchdown`, `st_brake`,
 
 **Hotovo:** ako L5.
 
-## [ ] L7: Umelý horizont a výškomer pri pristávaní (balík 3, Sonnet, v78)
+## [x] L7: Umelý horizont a výškomer pri pristávaní (balík 3, Sonnet, v78)
 **Odkiaľ:** nápad Paľa 28. 12., schválil oba prístroje. Až po L6 (tá istá obrazovka). Stačí plán v jednej vete a snímky architektovi pred commitom.
 
 - **Umelý horizont:** okrúhly prístroj, modrá obloha a hnedá zem, uprostred pevná značka lietadla. Nakláňa sa presne podľa `run.bank` a posúva podľa `run.pitch`, teda reaguje na šípky a pri oblete ukáže stúpanie. Smer náklonu musí sedieť s lietadlom na obrazovke (pri náklone doprava sa horizont v prístroji nakloní doľava).

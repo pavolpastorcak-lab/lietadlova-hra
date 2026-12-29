@@ -4,7 +4,7 @@ import { checkFlight, drive, readSave, stepUntil, timed, until, waitScene } from
 import { atPort, goHome, lostGoingHome } from './pending.mjs';
 import { startFlight } from './flight3dLook.mjs';
 import { inLanding, startLanding, state } from './landing3dLook.mjs';
-import { lit, watch } from './landing3dParts.mjs';
+import { gauges, gaugesBroken, gaugesClear, lit, watch } from './landing3dParts.mjs';
 
 export const brokenLanding = { rewrite: (name, body) => (name === '/data/port/landing.json' ? Buffer.from('{"approach":{"x0":-255}}') : body) };
 const takeLogged = (game, tag) => { const l = game.problems.filter((p) => p.includes(tag)); l.forEach((p) => game.problems.splice(game.problems.indexOf(p), 1)); return l.length; };
@@ -25,7 +25,7 @@ async function restored(game, ctx, what) {
       hero: h.state === 'stand' && !h.calm && h.engine == null && Math.hypot(h.pos.x - k.home.x, h.pos.z - k.home.z) < 0.01 && h.pitch === 0 && h.bank === 0 && h.gearK === 1,
       camera: w.beforeRender == null && !cam.view?.enabled && !w.locked,
       parts: w.extraTrees.visible === !w.lite && w.radar.visible && w.pools.visible && w.lights.mesh.visible && kinds.every((m) => m.visible) && !w.day.hold,
-      layers: !document.getElementById('steer') && !document.getElementById('throttle') && !document.getElementById('cloudWipe') && document.getElementById('hall').style.display === 'none',
+      layers: !document.getElementById('steer') && !document.getElementById('gauges') && !document.getElementById('throttle') && !document.getElementById('cloudWipe') && document.getElementById('hall').style.display === 'none',
     };
   });
   ctx.check(s.hero && s.camera && s.parts && s.layers, `${what}: letisko ako pred pristátím (lietadlo ${s.hero}, kamera ${s.camera}, diely a hodiny ${s.parts}, vrstvy preč ${s.layers})`);
@@ -63,16 +63,23 @@ export async function pristatie3d(game, ctx) {
 
   // Vrábček má knipel, väčšie lietadlá barany; šípka ich natočí a po pustení sa vrátia.
   check(first.control.kind === 'stick' && first.control.shown, `Vrábček pristával knipelom (${first.control.kind})`);
-  for (const [plane, kind] of [['modre', 'wheel'], ['cervene', 'wheelBig']]) {
+  for (const [plane, kind] of [['zelene', 'stick'], ['modre', 'wheel'], ['cervene', 'wheelBig']]) {
     await startLanding(game, { to: 'rim', plane });
-    const { left } = (await state(game)).buttons;
+    const { buttons } = await state(game), { left } = buttons;
     await game.down(left.x, left.y);
     await game.pause(500);
-    const held = (await state(game)).control;
+    const held = (await state(game)).control, a = await gauges(game);
+    await game.up();
+    await game.down(buttons.right.x, buttons.right.y);
+    await game.pause(900);
+    const b = await gauges(game);
     await game.up();
     await game.pause(900);
     const free = (await state(game)).control;
     check(held.kind === kind && held.shown && held.lean < -0.9 && Math.abs(free.lean) < 0.1, `${plane}: ${held.kind}, natočenie ${held.lean.toFixed(2)} → ${free.lean.toFixed(2)}`);
+    // Náklon lietadla doľava = horizont v prístroji doprava (+), a naopak.
+    check(a.values && b.values && a.tilt < -3 && a.roll > 3 && b.tilt > 3 && b.roll < -3, `${plane}: horizont ide proti krídlam (krídla ${a.tilt.toFixed(0)}° a ${b.tilt.toFixed(0)}°, horizont ${a.roll.toFixed(0)}° a ${b.roll.toFixed(0)}°)`);
+    await gaugesClear(game, ctx, plane);
     await goHome(game);
   }
 }
@@ -91,6 +98,10 @@ export async function pristatie3dOblet(game, ctx) {
       await stepUntil(game, wait, (R) => R.scene().robotState().ask === 'flaps', null, 'tlačidlo klapiek');
       await set(game, { t: 11.5 });
       await stepUntil(game, wait, inPhase, 'around', 'fáza around', 30000);
+      const a = await gauges(game);
+      await wait(1500);
+      const b = await gauges(game);
+      check(a.values && b.values && b.angle > a.angle && !b.over.length, `${attempt + 1}. oblet: ručička stúpa (${a.angle.toFixed(0)}° → ${b.angle.toFixed(0)}°), prístroje nič neprekrývajú (${b.over.join(' ')})`);
     });
     const s = await state(game);
     check(s.attempt === attempt && s.flap === 0 && !s.out.flaps, `${attempt + 1}. pokus bez dotyku: oblet, klapky sa samy nevysunuli (${s.flap})`);
@@ -101,6 +112,7 @@ export async function pristatie3dOblet(game, ctx) {
   await lit(game, ctx, 'po oblete', '2. pokus flaps');
   await phase(game, 'roll', 30000);
   let s = await state(game);
+  check(!(await gauges(game)).shown, 'po dosadnutí prístroje zmiznú');
   check(s.attempt === 2 && s.smiles === 2 && Math.abs(s.d) < 7 && s.flap === 1, `tretí pokus vysunie a pristane sám, bez odmeny navyše (úsmevy ${s.smiles}, od osi ${s.d.toFixed(1)})`);
   check(JSON.stringify(await gpu(game)) === JSON.stringify(built), 'počas troch pokusov na grafike nič nevzniklo');
   const heard = await game.run((R) => R.played);
@@ -237,7 +249,7 @@ async function fault(game, ctx, what, when, want, how = 'lose') {
   }
   await waitScene(game, want === 'Touchdown' ? 'Touchdown2d' : want, 25000);
   await game.pause(500);
-  const s = await game.run((R) => ({ key: R.scene().sys.settings.key, args: R.scene().args || R.scene().sys.settings.data, layers: !document.getElementById('steer') && !document.getElementById('cloudWipe') && !document.getElementById('throttle') && document.getElementById('hall').style.display === 'none' && R.game.canvas.style.visibility === '' }));
+  const s = await game.run((R) => ({ key: R.scene().sys.settings.key, args: R.scene().args || R.scene().sys.settings.data, layers: !document.getElementById('steer') && !document.getElementById('gauges') && !document.getElementById('cloudWipe') && !document.getElementById('throttle') && document.getElementById('hall').style.display === 'none' && R.game.canvas.style.visibility === '' }));
   check(s.key === want && s.layers && s.args.to === 'rim' && !('only2d' in s.args), `${what}: ${s.key}, vrstvy preč (${s.layers}), let do ${s.args.to}`);
   if (want === 'Landing') check(s.args.smiles > 2, `${what}: odmena ostala (úsmevy 2 → ${s.args.smiles})`);
   ctx.entries = {};
@@ -262,6 +274,8 @@ export async function pristatie3dStrata(game, ctx) {
   await startLanding(game);
   await lostGoingHome(game, ctx, 'pristátie');
   ctx.check(await loops(game) === 0, 'po ňom nič nehrá');
+
+  await gaugesBroken(game, ctx);
 
   // Pokazené dáta pristátia: 3D let a staré pristátie.
   if (!ctx.server) { ctx.log('  preskočené: pri --url sa dáta na serveri nedajú meniť'); return; }

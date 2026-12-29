@@ -33,6 +33,12 @@
     "size": 190, "left": { "x": 150, "y": 660 }, "right": { "x": 1130, "y": 660 }, "part": { "x": 1130, "y": 410, "size": 160 },
     "base": "#2b3a55", "edge": "#e8eef8", "arrow": "#ffffff", "active": "#ff7a1a", "hint": "#3fbf5a", "metal": "#c9d3e0", "tire": "#111a2b", "accent": "#ffb83d", "hand": "#ffd2a1"
   },
+  "gauges": {
+    "on": true,
+    "size": 118, "att": { "x": 90, "y": 478 }, "alt": { "x": 218, "y": 478 },
+    "bankMax": 0.6, "pitchMax": 0.28, "pitchUnits": 100, "heightMax": 60, "strip": 9, "sweep": [-135, 135],
+    "colors": { "rim": "#2b3a55", "edge": "#e8eef8", "sky": "#5bb8f0", "ground": "#a56b3a", "line": "#ffffff", "mark": "#ffb83d", "dial": "#1b2740", "tick": "#e8eef8", "strip": "#3fbf5a", "needle": "#ff7a1a" }
+  },
   "smiles": { "sec": 2.2, "rise": 11, "gap": 62 },
   "budget": { "calls": 22, "hide": ["bus", "van"] }
 }

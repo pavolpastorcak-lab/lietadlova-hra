@@ -17,6 +17,7 @@ import { frame } from '../ui/hudParts.js';
 import { createThrottle } from '../ui/throttle.js';
 import { createCloud } from '../ui/cloudWipe.js';
 import { createSteer } from '../ui/steer.js';
+import { createGauges, FLYING } from '../ui/gauges.js';
 import { createStage } from '../three/landing/stage.js';
 import { createRun } from '../three/landing/math.js';
 import { createStick, windLevel, withBonus } from '../three/landing/guide.js';
@@ -27,8 +28,6 @@ import { createStandGame, recentStands } from './touchdown/standGame.js';
 import { createVoices, preloadSounds } from './touchdown/voices.js';
 import { stepSmiles } from './touchdown/smiles.js';
 
-const FLYING = ['approach', 'flare', 'around'];
-
 export default class Touchdown3d extends Phaser.Scene {
   constructor() { super('Touchdown3d'); }
 
@@ -37,7 +36,7 @@ export default class Touchdown3d extends Phaser.Scene {
     delete init?.handoff;   // Phaser drží dáta scény aj po odchode
     this.args = args;
     this.live = this.gone = this.home = false;
-    this.leaving = this.next = this.stage = this.run = this.lever = this.steer = this.game3d = this.engine = this.rain = null;
+    this.leaving = this.next = this.stage = this.run = this.lever = this.steer = this.gauges = this.game3d = this.engine = this.rain = null;
     this.cloud = handoff?.cover || null;
     this.speed = this.brake = 1;
     this.last = this.rate = 0;
@@ -66,6 +65,7 @@ export default class Touchdown3d extends Phaser.Scene {
     this.stick = createStick(this.cfg.steer.tapSec);
     this.steer = createSteer(layer.root, this.cfg.buttons, this.stick, { blinkSec: this.cfg.parts.blinkSec, handSec: this.cfg.parts.handSec, onPart: () => this.run?.extend(), onTouch: () => this.run?.touch() });
     this.steer.lock(true);
+    this.gauges = createGauges(layer.root, this.cfg.gauges);
     this.stands = pickBusyStands(this.rules, recentStands());
 
     audio.init(data.get('voice'));
@@ -84,6 +84,7 @@ export default class Touchdown3d extends Phaser.Scene {
       this.engine?.stop();
       this.rain?.stop();
       this.steer.remove();
+      this.gauges.remove();
       this.lever?.remove();
       layer.hide();
       this.cloud?.remove();
@@ -198,7 +199,9 @@ export default class Touchdown3d extends Phaser.Scene {
 
   draw(dt) {
     this.stage.place(this.run, this.speed, dt);
-    if (this.world.frame(performance.now())) this.world.perf.tick(dt * 1000 || 16, true);   // len meria: pristátie nesmie znížiť kvalitu letiska
+    if (!this.world.frame(performance.now())) return;
+    this.gauges.show(this.run);   // v tej istej snímke ako obraz lietadla
+    this.world.perf.tick(dt * 1000 || 16, true);   // len meria: pristátie nesmie znížiť kvalitu letiska
   }
 
   react(e) {

@@ -4,7 +4,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { inApron } from './apron3d.mjs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { drive, waitScene } from './drive.mjs';
+import { drive, stepUntil, timed, waitScene } from './drive.mjs';
 import { boardingState } from './play.mjs';
 import { HALL_DONE, KEY, atPort, goHome, lostGoingHome, record, tapIcon } from './pending.mjs';
 import { cost, inHall } from './hall.mjs';
@@ -158,14 +158,17 @@ export async function nastupPlny(game, ctx) {
   st = await dock(game);
   await game.pause(300);
   budget(check, await cost(game), '14 cestujúcich a sneh, brána');
-  st = await open(game, st.gate);
-  for (let i = 0; i < 80 && st.outside < 14; i++) {
-    await game.pause(150);
-    st = await boardingState(game);
-  }
-  check(st.outside === 14, `všetci sú naraz vonku (${st.outside})`);
-  budget(check, await cost(game), '14 cestujúcich a sneh, chôdza');
-  await shot(game, 'plny');
+  // Všetci sú naraz vonku len necelé 2 s herného času: hodiny stoja a posúvajú sa po krokoch, aby ich záťaž neprepásla.
+  await timed(game, async (wait) => {
+    await game.tap(st.gate.x, st.gate.y);
+    st = await stepUntil(game, wait, (R) => {
+      const s = R.scene(), q = s?.sys.settings.key === 'Boarding' && s.live ? s.robotState() : null;
+      return q?.outside === 14 && q;
+    }, null, 'všetci 14 naraz vonku');
+    check(st.outside === 14, `všetci sú naraz vonku (${st.outside})`);
+    budget(check, await cost(game), '14 cestujúcich a sneh, chôdza');
+    await shot(game, 'plny');
+  });
   await drive(game, ctx, { to: 'Takeoff' });
   const args = departed(ctx);
   check(args.passengers === 14 && args.smiles === 17, `do vzletu ide ${args.passengers} cestujúcich s ${args.smiles} úsmevmi`);

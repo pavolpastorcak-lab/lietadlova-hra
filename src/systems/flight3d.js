@@ -51,6 +51,9 @@ const TAKEOFF = {
 };
 
 const TRY = { from: N, to: N, wind: N, tol: N, hold: N, pull: N }, AT = { x: N, y: N };
+// Prístroje majú kontrolu zvlášť: chyba v ich dátach vypne len ich, nie 3D pristátie.
+const B = 'boolean';
+const GAUGES = { on: B, size: N, att: AT, alt: AT, bankMax: N, pitchMax: N, pitchUnits: N, heightMax: N, strip: N, sweep: [N, N], colors: { rim: C, edge: C, sky: C, ground: C, line: C, mark: C, dial: C, tick: C, strip: C, needle: C } };
 const LANDING = {
   approach: { x0: N, y0: N, xDecide: N, yDecide: N, v: N, flareDist: N, pitch: N, flarePitch: N },
   steer: { v: N, tau: N, tapSec: N, max: N, bank: N, yaw: N, hintSec: N },
@@ -74,12 +77,13 @@ const LANDING = {
 
 export const checkTakeoff = (data) => check(data, TAKEOFF, 'takeoff');
 export const checkLanding = (data) => check(data, LANDING, 'landing');
+export const checkGauges = (data) => check(data, GAUGES, 'landing.gauges');
 
 /** Vyhodí chybu s menom prvej zlej hodnoty. */
 export function check(data, shape = SHAPE, path = 'flight') {
   for (const [k, want] of Object.entries(shape)) {
     const v = data?.[k], name = `${path}.${k}`;
-    if (want === N ? !Number.isFinite(v) : want === C ? !/^#[0-9a-f]{6}$/i.test(v) : typeof v !== 'object' || v === null) throw new Error(`${name}: chýba alebo má zlý tvar`);
+    if (want === N ? !Number.isFinite(v) : want === C ? !/^#[0-9a-f]{6}$/i.test(v) : want === B ? typeof v !== B : typeof v !== 'object' || v === null) throw new Error(`${name}: chýba alebo má zlý tvar`);
     if (typeof want === 'object') check(v, want, name);
   }
 }
@@ -104,6 +108,7 @@ export function collect(scene) {
     const all = JSON.parse(scene.cache.text.get('landing3d'));
     checkLanding(all);
     down = all;
+    try { checkGauges(all.gauges); } catch (error) { console.error('[prístroje] vypínam, pristáva sa bez nich', error); all.gauges = null; }
   } catch (error) {
     failLanding(error);
   }
