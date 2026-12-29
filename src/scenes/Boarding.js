@@ -20,6 +20,7 @@ import { openRecord, departure } from './airport/departure.js';
 import { bindTouch } from './boarding/touch.js';
 import { BoardingView } from '../three/boarding/view.js';
 import * as math from '../three/boarding/math.js';
+import { compiled } from '../three/compiled.js';
 
 export default class Boarding extends Phaser.Scene {
   constructor() { super('Boarding'); }
@@ -123,7 +124,7 @@ export default class Boarding extends Phaser.Scene {
     this.anim = { gate: 0, door: atGate ? 1 : 0 };
     this.clock = this.walked = this.last = 0;
     this.aim();
-    await world.renderer.compileAsync(world.scene, world.rig.cam);   // nech prvá snímka nezasekne
+    await compiled(world.renderer, world.scene, world.rig.cam);   // nech prvá snímka nezasekne
     if (this.visit !== visit) return;
     world.beforeRender = (dt) => this.animate(dt);
     world.last = 0;

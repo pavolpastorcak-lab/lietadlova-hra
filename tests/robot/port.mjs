@@ -4,6 +4,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { drive, readSave, until, waitScene } from './drive.mjs';
+import { holdCoins } from './parent.mjs';
 import { planePoint } from './play.mjs';
 import { hangarSpots } from './shop.mjs';
 import { save5 } from './saves.mjs';
@@ -269,4 +270,18 @@ export async function bez3d(game, ctx) {
   const old = await hangarSpots(game);
   ctx.check(await scene(game) === 'Hangar' && !!old.zelene && !!old.cervene && await game.run(() => !document.getElementById('hangar')), 'bez 3D sa otvorí starý hangár s kartami lietadiel');
   await drive(game, ctx, { to: 'Map' });
+
+  // Bez 3D je prestávka kreslená; rodič ju skončí podržaním na mieste mincí.
+  await game.run((R) => {
+    const now = Date.now();
+    localStorage.setItem('lietadla.settings', JSON.stringify({ version: 1, rest: { after: 1, minutes: 0.5 } }));
+    localStorage.setItem('lietadla.rest', JSON.stringify({ version: 1, after: 1, minutes: 0.5, flights: 0, last: now, rest: { start: now, seen: now, ms: 30000 } }));
+    R.scene().scene.restart();
+  });
+  await waitScene(game, 'Rest');
+  await game.pause(1500);
+  ctx.check(await scene(game) === 'Rest' && !(await game.run((R) => R.scene().dawn)), 'bez 3D sa ukáže kreslená prestávka');
+  await holdCoins(game);
+  await waitScene(game, 'Map');
+  ctx.check(await game.run(() => JSON.parse(localStorage.getItem('lietadla.rest')).rest) === null, 'podržanie ju skončí aj bez 3D');
 }

@@ -22,6 +22,7 @@ import { sideShot } from '../three/flight/math.js';
 import { uniforms } from '../three/material.js';
 import { MIN_FRAME } from '../three/perf.js';
 import { engineRate, liftsOff, takeoffSpeed } from './takeoff/rules.js';
+import { compiled } from '../three/compiled.js';
 
 export default class Takeoff3d extends Phaser.Scene {
   constructor() { super('Takeoff3d'); }
@@ -103,7 +104,7 @@ export default class Takeoff3d extends Phaser.Scene {
     await world.warm();
     if (this.left(visit)) return;
     this.stage.enter(this.run);
-    await world.renderer.compileAsync(world.scene, world.rig.cam);
+    await compiled(world.renderer, world.scene, world.rig.cam);
     if (this.left(visit)) return;
     this.live = true;
     if (weather.at(from) === 'rain') this.rain ||= audio.loop('sfx_rain');

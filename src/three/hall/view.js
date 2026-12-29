@@ -10,6 +10,7 @@ import { personParts } from './people.js';
 import { bagParts } from './bags.js';
 import { roomGeometry, decorGeometry, treeGeometry, lightGeometry, stripeGeometry, beltSpan } from './room.js';
 import { XrayProps } from './xrayView.js';
+import { compiled } from '../compiled.js';
 
 let built = null;
 
@@ -18,7 +19,7 @@ export async function hallView(renderer) {
   if (!built) {
     const view = new HallView(renderer, hall.config(), data.get('port/palette'));
     view.setCrowd({ people: [], bags: [] }, []);
-    await renderer.compileAsync(view.scene, view.camera);
+    await compiled(renderer, view.scene, view.camera);
     built = view;
   }
   return built;

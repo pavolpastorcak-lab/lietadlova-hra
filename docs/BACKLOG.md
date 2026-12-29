@@ -1744,7 +1744,7 @@ Ostatné zvuky existujú (`sfx_engine`, `sfx_wind`, `sfx_touchdown`, `st_brake`,
 
 **Hotovo:** `PRECACHE` a `CACHE_VERSION` +1, súbory do 300 riadkov, PROGRESS, ARCHITECTURE, jeden commit. Bez pushu, `docs/STATE.md` nemeniť.
 
-## [ ] H3: Prestávka v 3D (balík 4, Sonnet)
+## [x] H3: Prestávka v 3D (balík 4, Sonnet)
 **Odkiaľ:** Paľo 29. 12.: dokončiť obrazovky, ktoré ešte nie sú v 3D. Dnes je `Rest` kreslená scéna so spritom lietadla. Malá úloha: plán v pár vetách architektovi, potom snímky pred commitom.
 
 **Čo syn uvidí**

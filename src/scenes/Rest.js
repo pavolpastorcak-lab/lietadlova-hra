@@ -1,27 +1,36 @@
 import { createInput } from '../systems/input.js';
 import * as data from '../systems/data.js';
 import * as audio from '../systems/audio.js';
-import * as rest from '../systems/rest.js';
-import * as stats from '../systems/stats.js';
 import * as economy from '../systems/economy.js';
 import { addPlane } from '../systems/sprites.js';
 import { createSky } from '../ui/daytime.js';
 import { counterZone } from '../ui/coins.js';
 import * as fx from '../ui/fx.js';
-import { homeScene } from '../systems/port3d.js';
+import { get as port, homeScene } from '../systems/port3d.js';
+import * as rest3d from '../systems/rest3d.js';
+import { createRest } from './rest/rules.js';
 
 // Prestávka: noc, hviezdy a spiace lietadlo, bez textu, čísel a odpočítavania. Po uplynutí svitá
-// a ťuk na lietadlo vráti na mapu. Rodič ju skončí podržaním tam, kde sú na mape mince.
-// Vstup je len zo začiatku Map.create (systems/rest.js). Čísla: data/parent.json → rest.scene.
+// a ťuk na lietadlo vráti domov. Rodič ju skončí podržaním tam, kde sú na mape mince.
+// Vstup je len cez rest.check (Port, Globe, Map). S 3D sa sám presmeruje na Rest3d; táto kreslená je náhrada
+// (only2d = 3D prestávka vypadla). Pravidlá: rest/rules.js, čísla: data/parent.json → rest.scene.
 export default class Rest extends Phaser.Scene {
   constructor() { super('Rest'); }
 
-  create() {
+  create(init) {
+    const only2d = init?.only2d, spoke = init?.spoke;
+    delete init?.only2d;   // platí len pre túto návštevu
+    delete init?.spoke;
+    this.sky = this.rules = null;
+    if (!only2d && rest3d.ready()) {
+      port().overlay.curtain(1, fx.curtainColor());   // medzi dvoma scénami sa nesmie mihnúť prázdne plátno
+      this.scene.start('Rest3d');
+      return;
+    }
     const cfg = data.get('parent').rest;
     const look = cfg.scene;
     this.look = look;
-    this.dawn = false;                          // verejné: po svitaní ťuk na lietadlo pokračuje
-    stats.pause(true, Date.now());              // prestávka sa neráta do času hrania
+    this.rules = createRest({ cfg, spoke, play: (key) => audio.play(key), onWake: () => this.wake(), onLeave: () => this.leave() });
 
     // Obloha: hotový prechod času dňa (k = 1 noc s hviezdami, k = 0 ranné zore).
     this.sky = createSky(this, { t0: 'dusk', t1: 'night', k: 1, veil: false, starsY: [20, look.groundY - 120], starsDepth: -5 });
@@ -29,27 +38,20 @@ export default class Rest extends Phaser.Scene {
     this.addSleeper(look);
 
     const input = createInput(this);
-    input.onTapIn(this.zone, () => {
-      if (this.dawn) return this.leave();
-      if (performance.now() - this.spoke >= cfg.voiceRepeatMs) this.speak();
-    });
+    input.onTapIn(this.zone, () => this.rules.tap());
     const c = counterZone();
-    input.onHoldIn(input.hitZone(c.centerX, c.centerY, c.width, c.height), data.get('parent').holdMs, () => this.leave());
+    input.onHoldIn(input.hitZone(c.centerX, c.centerY, c.width, c.height), data.get('parent').holdMs, () => this.rules.end());
 
-    this.speak();
+    this.rules.start();
     this.cameras.main.fadeIn(look.fadeMs, 13, 27, 61);
-    this.time.addEvent({ delay: 1000, loop: true, callback: () => this.tick() });
-    this.events.once('shutdown', () => { audio.stopVoice(); stats.pause(false, Date.now()); });
-    this.tick();
+    this.time.addEvent({ delay: 1000, loop: true, callback: () => this.rules.tick() });
+    this.events.once('shutdown', () => { audio.stopVoice(); this.rules.stop(); });
+    this.rules.tick();
   }
 
-  update(_, delta) { this.sky.update(delta / 1000); }
+  update(_, delta) { this.sky?.update(delta / 1000); }
 
-  // Nie this.time.now: hodiny novej scény sú v create ešte staré a hlas by sa dal zopakovať hneď.
-  speak() {
-    this.spoke = performance.now();
-    audio.play('st_rest');
-  }
+  get dawn() { return !!this.rules?.dawn; }   // verejné: po svitaní ťuk na lietadlo pokračuje
 
   // Mesiac, slnko pod obzorom, zem a nočný závoj na nej.
   drawWorld(look) {
@@ -80,13 +82,8 @@ export default class Rest extends Phaser.Scene {
     this.sleep = fx.breathe(this, body, look.breathe);
   }
 
-  tick() {
-    if (!this.dawn && rest.remaining(Date.now()) <= 0) this.wake();
-  }
-
   // Svitá: hviezdy zhasnú, vyjde slnko a lietadlo sa zobudí (pohupuje sa a občas poskočí).
   wake() {
-    this.dawn = true;
     const look = this.look, ms = look.dawnMs;
     this.tweens.addCounter({ from: 1, to: 0, duration: ms, onUpdate: (t) => this.sky.setK(t.getValue()) });
     this.tweens.add({ targets: [this.veil, this.moon], alpha: 0, duration: ms });
@@ -98,9 +95,5 @@ export default class Rest extends Phaser.Scene {
     this.time.addEvent({ delay: look.hopEveryMs, loop: true, callback: () => fx.hop(this, this.plane, this.baseY) });
   }
 
-  leave() {
-    if (this.__going) return;
-    rest.end(Date.now());
-    fx.go(this, homeScene());
-  }
+  leave() { fx.go(this, homeScene()); }
 }

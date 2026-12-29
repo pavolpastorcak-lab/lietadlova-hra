@@ -18,6 +18,13 @@ const tapPlane = async (game) => {
   await game.tap(z.x, z.y);
 };
 
+// Stav nočnej 3D prestávky, hodiny letiska a dosiahnutý stupeň kvality.
+const nightState = (game) => game.run((R) => R.scene().robotState());
+const port = (game) => game.run(async () => {
+  const { world } = (await import(new URL('./src/systems/port3d.js', location.href).href)).get();
+  return { phase: world.day.phase, hold: world.day.hold, step: world.perf.step };
+});
+
 export const restStore = { 'lietadla.settings': { version: 1, rest: { after: 1, minutes: 0.5 } } };
 
 export async function prestavka(game, ctx) {
@@ -36,11 +43,19 @@ export async function prestavka(game, ctx) {
     R.mapDraws = 0;
     new MutationObserver(() => { if (root.style.display !== 'none') R.mapDraws += 1; }).observe(root, { attributes: true });
   });
-  await game.run((R) => {   // ani letisko sa nesmie pred prestávkou ukázať
-    const root = document.getElementById('port');
-    R.portShown = 0;
-    new MutationObserver(() => { if (root.style.display === 'block') R.portShown += 1; }).observe(root, { attributes: true });
+  // Ani letisko: jeho plátno s otvorenou oponou smie ukázať len hangár (odkiaľ sa ide) a nočnú 3D prestávku.
+  await game.run((R) => {
+    const root = document.getElementById('port'), curtain = document.getElementById('portCurtain');
+    R.portShown = [];
+    const look = () => {
+      if (root.style.display !== 'block' || (curtain.style.display === 'block' && Number(curtain.style.opacity) >= 1)) return;
+      const sc = R.scene(), key = sc?.sys.settings.key, rest = key === 'Rest3d' && sc.robotState();
+      if (key !== 'Hangar3d' && !(rest && rest.ready && !rest.dawn && rest.day.phase === 1)) R.portShown.push(key);
+    };
+    const watch = new MutationObserver(look);
+    for (const node of [root, curtain]) watch.observe(node, { attributes: true });
   });
+  const quality = (await port(game)).step;
   await drive(game, ctx, { to: 'Rest', next: { Hangar: ['Rest'], Port: ['Rest'] } });
   const resting = await pageNow(game);
 
@@ -52,28 +67,47 @@ export async function prestavka(game, ctx) {
   ctx.check(now.coins - before.coins === pay && now.location === 'lon', `prestávka až po výplate: mince ${before.coins} → ${now.coins}`);
   const state = await stored(game, 'lietadla.rest');
   ctx.check(!!state.rest && state.flights === 0 && state.rest.ms === 30000, 'prestávka beží, počítadlo letov je od nuly');
-  ctx.check(await game.run((R) => R.mapDraws) === 0 && await game.run((R) => R.portShown) === 0, 'glóbus ani letisko pred prestávkou nepreblesli');
+  const shown = await game.run((R) => R.portShown.join(' '));
+  ctx.check(await game.run((R) => R.mapDraws) === 0 && shown === '', `glóbus ani letisko pred prestávkou nepreblesli ${shown}`);
   await until(game, (R) => R.played.includes('st_rest'), null, 'hlas st_rest');
   await game.pause(1500);
   shot('prestavka-noc.png', await game.screenshot());
+  const night = await nightState(game), from = (await game.snap()).now;
+  ctx.check(night.day.phase === 1 && night.day.hold && night.moon && !night.sun && !night.lamps && !night.cars && !night.home,
+    `noc: hodiny stoja, mesiac, lietadlo zhasnuté, bez áut a domčeka`);
+  ctx.check(night.drawn.calls <= 22 && night.drawn.triangles <= 62246, `noc: ${night.drawn.calls} vykreslení, ${night.drawn.triangles} trojuholníkov`);
+  await game.pause(3000);
+  const later = await nightState(game), sec = ((await game.snap()).now - from) / 1000, frames = later.frames - night.frames;
+  ctx.check(frames > 0 && frames <= 15 * sec + 1, `v noci najviac 15 snímok za sekundu (${(frames / sec).toFixed(1)})`);
 
   await tapPlane(game);
   await game.pause(1000);
   const heard = await game.run((R) => R.played.filter((k) => k === 'st_rest').length);
-  ctx.check(await scene(game) === 'Rest' && heard === 1, `v noci ťuk na lietadlo nepustí ďalej, hlas zaznel ${heard}×`);
+  ctx.check(await scene(game) === 'Rest3d' && heard === 1, `v noci ťuk na lietadlo nepustí ďalej, hlas zaznel ${heard}×`);
   ctx.check(!(await game.run((R) => R.scene().dawn)), 'ešte je noc');
 
+  // Od začiatku uloženého v priebehu: stavba 3D za oponou sa do 30 s ráta.
+  const start = (await stored(game, 'lietadla.rest')).rest.start;
   await until(game, (R) => R.scene().dawn, null, 'svitanie', 40000);
   const woke = await pageNow(game);
-  ctx.check(woke - resting >= 27000 && woke - resting < 40000, `svitá po ${((woke - resting) / 1000).toFixed(1)} s z 30`);
-  await game.pause(5500);
-  ctx.check(await scene(game) === 'Rest', 'po svitaní sa čaká na ťuk');
+  ctx.check(woke - start >= 27000 && woke - start < 40000, `svitá po ${((woke - start) / 1000).toFixed(1)} s z 30`);
+  await game.pause(2300);
+  shot('prestavka-polovica.png', await game.screenshot());
+  await game.pause(3200);
+  ctx.check(await scene(game) === 'Rest3d', 'po svitaní sa čaká na ťuk');
   shot('prestavka-svitanie.png', await game.screenshot());
+  const morning = await nightState(game);
+  ctx.check(morning.day.phase < 0.01 && morning.sun && !morning.moon && morning.lamps && morning.drawn.calls <= 22,
+    `ráno: slnko, svetlá lietadla svietia, ${morning.drawn.calls} vykreslení`);
   const left = await pageNow(game);
   await tapPlane(game);
   await waitScene(game, 'Port');
   const after = await stored(game, 'lietadla.rest');
   ctx.check(after.rest === null && after.flights === 0, 'ťuk na lietadlo vrátil na letisko, prestávka je preč');
+  await game.pause(1000);
+  shot('prestavka-navrat.png', await game.screenshot());
+  const home = await port(game);
+  ctx.check(home.phase < 0.1 && !home.hold && home.step === quality, `letisko je ráno, hodiny bežia, kvalita ${quality + 1} ostala`);
   await waitScene(game, 'Map');
   ctx.check(await game.run((R) => R.scene().zones.length > 0 && R.mods.audio.activeLoops() === 0), 'mapa funguje');
 
@@ -148,10 +182,12 @@ export async function prestavkaRodic(game, ctx) {
 
   await holdCoins(game, 1000);
   await game.pause(800);
-  ctx.check(await scene(game) === 'Rest', 'podržanie 1 s prestávku neskončí');
+  ctx.check(await scene(game) === 'Rest3d', 'podržanie 1 s prestávku neskončí');
   await holdCoins(game);
   await waitScene(game, 'Map');
   ctx.check((await stored(game, 'lietadla.rest')).rest === null, 'podržanie 3 s na mieste mincí ju skončí');
+  const evening = await port(game);
+  ctx.check(evening.phase === 1 && !evening.hold, 'po ukončení v noci je na letisku večer a hodiny bežia');
 
   await openPage(game);
   const text = (id) => game.run((R, i) => document.getElementById(i).textContent, id);

@@ -13,6 +13,7 @@ import { createLand } from './land.js';
 import { Ground, Things } from './ring.js';
 import { smooth } from '../util.js';
 import { U, basis, fovOf, mixShot, rearShot, sideShot, windowOf } from './math.js';
+import { compiled } from '../compiled.js';
 
 let built = null;
 
@@ -160,7 +161,7 @@ class FlightView {
     if (p) this.precip.set(p, this.lite);
     this.actors.warm();
     this.effects.warm();
-    await this.renderer.compileAsync(this.scene, this.camera);
+    await compiled(this.renderer, this.scene, this.camera);
     this.draw();
     this.precip.mesh.visible = false;
     this.actors.update(0, 0, 0);

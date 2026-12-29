@@ -6,6 +6,7 @@ import { patch } from '../material.js';
 import { basis } from '../hall/math.js';
 import { hull, ringPoints } from './math.js';
 import { roomGeometry, propsGeometry, outsideGeometry } from './room.js';
+import { compiled } from '../compiled.js';
 
 let built = null;
 
@@ -13,7 +14,7 @@ let built = null;
 export async function hangarView(world, cfg, card) {
   if (!built) {
     const view = new HangarView(world, cfg);
-    await world.renderer.compileAsync(view.scene, view.camera);
+    await compiled(world.renderer, view.scene, view.camera);
     view.thumbs = view.takeThumbs(card);
     built = view;
   }

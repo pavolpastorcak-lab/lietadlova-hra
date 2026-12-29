@@ -5,6 +5,7 @@ import { landGeometry } from './land.js';
 import { borderMesh } from './borders.js';
 import { RouteLine } from './route.js';
 import { RAD, ramp } from './math.js';
+import { compiled } from '../compiled.js';
 
 const FAR = 20000;   // kamera v pixeloch obrazovky: guľa má polomer s (najviac pár tisíc)
 
@@ -125,7 +126,7 @@ export class GlobeView {
   }
 
   async compile() {
-    await this.renderer.compileAsync(this.scene, this.camera);
+    await compiled(this.renderer, this.scene, this.camera);
   }
 
   render() {

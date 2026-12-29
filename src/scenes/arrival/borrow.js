@@ -10,8 +10,8 @@ import { hallLayer } from '../../ui/hall/layer.js';
 
 const SMILE = 60;   // vrstva je spoločná s halou: šírku smajlíka berie z jej dát
 
-/** city = mesto letiska, open(visit) = async stavba scény, fail(chyba), cleanup() pri odchode. */
-export function borrow(scene, { city, open, fail, cleanup }) {
+/** city = mesto letiska, open(visit) = async stavba scény, fail(chyba), cleanup() pri odchode, noHome = bez domčeka. */
+export function borrow(scene, { city, open, fail, cleanup, noHome }) {
   const { world, overlay } = port3d.get();
   Object.assign(scene, { world, overlay, live: false, gone: false, leaving: null, next: null, home: false, stage: null, last: 0, size: '' });
   const visit = scene.visit = {};
@@ -26,7 +26,8 @@ export function borrow(scene, { city, open, fail, cleanup }) {
   const emitter = new Phaser.Events.EventEmitter();
   scene.touch = createInput({ input: emitter, events: scene.events, time: scene.time });
   scene.layer = hallLayer(data.get('icons'), hall.config()?.hall.smile || SMILE);
-  scene.layer.show({ emitter, onHome: () => { scene.home = true; fx.leave(scene, () => port3d.homeScene()); } });
+  const onHome = () => { scene.home = true; fx.leave(scene, () => port3d.homeScene()); };
+  scene.layer.show({ emitter, onHome: noHome ? null : onHome });
   audio.init(data.get('voice'));
 
   const off = port3d.onChange((state) => { if (state !== 'ok') scene.bail(); });

@@ -17,6 +17,7 @@ import { inBox } from '../three/boarding/math.js';
 import * as math from '../three/arrival/math.js';
 import { createStage } from '../three/arrival/stage.js';
 import { createCoins3d } from '../three/arrival/coins.js';
+import { compiled } from '../three/compiled.js';
 
 export default class Payout3d extends Phaser.Scene {
   constructor() { super('Payout3d'); }
@@ -68,7 +69,7 @@ export default class Payout3d extends Phaser.Scene {
     this.counter.set(this.sum.shown);
     this.aim();
     this.stage.run((dt) => this.animate(dt));
-    await world.renderer.compileAsync(world.scene, world.rig.cam);
+    await compiled(world.renderer, world.scene, world.rig.cam);
     if (this.visit !== visit) return;
     this.animate(0);
     this.trimmed = this.stage.trim();

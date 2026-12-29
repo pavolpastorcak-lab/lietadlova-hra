@@ -1,7 +1,7 @@
 // Service worker: offline-first. Všetky cesty relatívne k umiestneniu sw.js (podpriečinok na GitHub Pages).
 // CACHE_VERSION zvýš pri KAŽDEJ zmene cachovaného súboru. Nový asset doplň do PRECACHE.
 
-const CACHE_VERSION = 'v81';
+const CACHE_VERSION = 'v82';
 const CACHE_NAME = `lietadla-${CACHE_VERSION}`;
 
 const PRECACHE = [
@@ -174,7 +174,7 @@ const PRECACHE = [
   './src/scenes/Touchdown.js',
   './src/scenes/Landing.js', './src/scenes/Payout.js',
   './src/scenes/Hangar.js',
-  './src/scenes/Rest.js',
+  './src/scenes/Rest.js', './src/scenes/Rest3d.js', './src/scenes/rest/rules.js', './src/systems/rest3d.js',
   './src/scenes/hangar/upgradePanel.js',
   './src/scenes/hangar/planePicker.js',
   './data/destinations.json',
@@ -195,7 +195,7 @@ const PRECACHE = [
   './src/three/ground.js', './src/three/hero.js', './src/three/input.js', './src/three/material.js',
   './src/three/nature.js', './src/three/parking.js', './src/three/path.js', './src/three/perf.js',
   './src/three/plane.js', './src/three/play.js', './src/three/scenery.js', './src/three/terrain.js',
-  './src/three/three.js', './src/three/util.js', './src/three/world.js',
+  './src/three/three.js', './src/three/util.js', './src/three/world.js', './src/three/compiled.js',
   './src/three/flag.js', './src/three/flora.js', './src/three/homes.js', './src/three/precip.js',
   './src/scenes/Port.js', './src/systems/port3d.js', './src/systems/portData.js', './src/systems/placeData.js', './src/systems/places.js',
   './src/ui/portOverlay.js', './src/ui/portIcon.js', './src/ui/airportButton.js',
@@ -225,6 +225,7 @@ const PRECACHE = [
   // Vlajky a výplata v 3D (H2)
   './src/scenes/Landing3d.js', './src/scenes/Payout3d.js', './src/scenes/arrival/borrow.js', './src/scenes/landing/rules.js', './src/scenes/payout/rules.js', './src/systems/arrival.js',
   './src/ui/arrivalText.js', './data/port/arrival.json', './src/three/arrival/math.js', './src/three/arrival/stage.js', './src/three/arrival/flags.js', './src/three/arrival/coins.js',
+  './src/three/rest/math.js', './src/three/rest/stage.js', './data/port/rest.json',
   // Uvoľňovanie cesty v 3D (C1)
   './src/systems/clear.js', './src/scenes/apron/jam.js', './src/scenes/Apron3d.js', './src/scenes/apron3d/touch.js',
   './src/scenes/apron3d/help.js', './src/scenes/apron3d/buttons.js', './src/scenes/apron3d/leave.js', './src/scenes/apron3d/camera.js', './src/scenes/apron3d/state.js',

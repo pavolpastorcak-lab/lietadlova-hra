@@ -27,6 +27,7 @@ import { brakeSpeed, engineRate, pickBusyStands, stops } from './touchdown/rules
 import { createStandGame, recentStands } from './touchdown/standGame.js';
 import { createVoices, preloadSounds } from './touchdown/voices.js';
 import { stepSmiles } from './touchdown/smiles.js';
+import { compiled } from '../three/compiled.js';
 
 export default class Touchdown3d extends Phaser.Scene {
   constructor() { super('Touchdown3d'); }
@@ -120,7 +121,7 @@ export default class Touchdown3d extends Phaser.Scene {
     await world.warm();
     if (this.left(visit)) return;
     this.stage.enter(this.run);
-    await world.renderer.compileAsync(world.scene, world.rig.cam);
+    await compiled(world.renderer, world.scene, world.rig.cam);
     if (this.left(visit)) return;
     this.trimmed = this.stage.trim(this.run);
     this.prepMs = Math.round(performance.now() - start);

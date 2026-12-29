@@ -24,6 +24,7 @@ import { createBoard, obstacle, remove } from './apron/board.js';
 import { pickLevel, markDone } from './apron/pick.js';
 import { ApronView } from '../three/apron/view.js';
 import * as math from '../three/apron/math.js';
+import { compiled } from '../three/compiled.js';
 
 export default class Apron3d extends Phaser.Scene {
   constructor() { super('Apron3d'); }
@@ -130,7 +131,7 @@ export default class Apron3d extends Phaser.Scene {
     this.yaw = cfg.camera.yaw;
     if (handoff) this.blend = { from: handoff.shot, t: 0 };
     aim(this);
-    await world.renderer.compileAsync(world.scene, world.rig.cam);   // nech prvá snímka nezasekne
+    await compiled(world.renderer, world.scene, world.rig.cam);   // nech prvá snímka nezasekne
     if (this.visit !== visit) return;
     this.phase = 'play';
     world.beforeRender = (dt) => this.animate(dt);

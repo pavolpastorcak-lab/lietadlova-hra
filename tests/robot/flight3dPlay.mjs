@@ -166,7 +166,13 @@ async function breakdown(game, ctx, what, home, fault) {
   });
   await game.pause(700);
   const a = await progress(game);
-  await game.run((R) => { R.rules = R.scene().rules; });
+  await game.run((R) => {
+    const r = R.scene().rules, step = r.step;
+    R.rules = r;
+    R.flightEnd = null;
+    // Úsmevy v okamihu konca letu: v tom istom kroku sa tvár môže usmiať až po udalosti finish.
+    r.step = (delta) => { const events = step(delta); R.flightEnd = events.find((e) => e.type === 'finish') || R.flightEnd; return events; };
+  });
   await fault();
   await waitScene(game, 'Flight2d');
   const b = await progress(game);
@@ -175,8 +181,8 @@ async function breakdown(game, ctx, what, home, fault) {
   check(await game.run((R) => R.game.canvas.style.visibility === '' && document.getElementById('hall').style.display === 'none'), `${what}: 3D vrstva je skrytá, starý let vidno`);
   check(await game.run((R) => R.scene().rules === R.rules), `${what}: starý let má tie isté pravidlá`);
   await drive(game, ctx, { to: 'Touchdown' });
-  const end = ctx.entries.Touchdown.data, smiling = await game.run((R) => R.rules.faces.smiling());   // robot po poruche ďalej naráža
-  check(end.stars >= b.stars && end.flightSmiles === smiling && !('carry' in end), `${what}: dolet v 2D, hviezdy ${end.stars}, úsmevy z letu ${end.flightSmiles} (tváre ${smiling})`);
+  const end = ctx.entries.Touchdown.data, done = await game.run((R) => R.flightEnd);   // robot po poruche ďalej naráža
+  check(end.stars >= b.stars && !!done && end.flightSmiles === done.flightSmiles && !('carry' in end), `${what}: dolet v 2D, hviezdy ${end.stars}, úsmevy z letu ${end.flightSmiles} (pri konci letu ${done?.flightSmiles})`);
   await game.up();
   await game.pause(300);
   await game.tap(70, 70);

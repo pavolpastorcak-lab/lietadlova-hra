@@ -9,6 +9,7 @@ import * as globe from '../systems/globe.js';
 import * as hall from '../systems/hall.js';
 import * as hangar3d from '../systems/hangar3d.js';
 import * as arrival from '../systems/arrival.js';
+import * as rest3d from '../systems/rest3d.js';
 import * as clear from '../systems/clear.js';
 import * as flight3d from '../systems/flight3d.js';
 import { queuePlaneSprites, queueSprites } from '../systems/sprites.js';
@@ -29,6 +30,7 @@ export default class Preload extends Phaser.Scene {
     hall.queueLoad(this);
     hangar3d.queueLoad(this);
     arrival.queueLoad(this);
+    rest3d.queueLoad(this);
     clear.queueLoad(this);
     flight3d.queueLoad(this);
   }
@@ -39,6 +41,7 @@ export default class Preload extends Phaser.Scene {
     hall.collect(this);
     hangar3d.collect(this);
     arrival.collect(this);
+    rest3d.collect(this);
     clear.collect(this);
     flight3d.collect(this);
     save.load({
@@ -59,6 +62,7 @@ export default class Preload extends Phaser.Scene {
       await hall.load(this);
       await hangar3d.load(this);
       await arrival.load(this);
+      await rest3d.load(this);
       await clear.load(this);
       await flight3d.load(this);
       this.scene.start(...startTarget());

@@ -201,5 +201,19 @@ export async function globusTrasaNavrat(game, ctx) {
   await game.tap(70, 70);
   await waitScene(game, 'Rest');
   check(true, 'po odchode z odbavenia prišla prestávka podľa pravidiel');
+
+  // Strata grafiky uprostred noci: pokračuje kreslená prestávka, hlas sa neopakuje, hodiny letiska sa pustia.
+  await game.run(async (R) => {
+    await R.listen();
+    R.played.length = 0;
+    R.world = R.scene().world;
+    R.world.renderer.getContext().getExtension('WEBGL_lose_context').loseContext();
+  });
+  await until(game, (R) => R.snap().scene === 'Rest', null, 'kreslená prestávka po strate grafiky');
+  await game.pause(800);
+  const flat = await game.run((R) => ({
+    dawn: R.scene().dawn, voices: R.played.filter((k) => k === 'st_rest').length, hold: R.world.day.hold, phase: R.world.day.phase,
+  }));
+  check(!flat.dawn && flat.voices === 0 && !flat.hold && flat.phase === 1, `strata grafiky v noci: kreslená noc, hlas ${flat.voices}×, hodiny letiska bežia od večera`);
 }
 

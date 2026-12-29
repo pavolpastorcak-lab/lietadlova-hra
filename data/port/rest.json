@@ -1,0 +1,11 @@
+{
+  "nightFps": 15,
+  "camera": { "yaw": -2.0, "pitch": -0.03, "safe": { "top": 370, "side": 250, "bottom": 60 } },
+  "moon": { "x": 250, "y": 92, "r": 56, "color": "#fff1c1", "spot": "#f0dc9c", "glow": "rgba(255,241,193,0.32)" },
+  "sun": { "x": 1010, "fromY": 330, "toY": 96, "r": 68, "color": "#ffd75e", "glow": "rgba(255,244,190,0.5)" },
+  "skyDepth": 600,
+  "lift": 0.2,
+  "hop": { "height": 0.9, "ms": 520, "roll": 0.04 },
+  "precip": { "count": 0.5, "alpha": 0.7 },
+  "budget": { "calls": 22, "reserve": 2, "triangles": 61500, "hide": ["radar", "trees"] }
+}

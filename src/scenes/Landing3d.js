@@ -19,6 +19,7 @@ import * as math from '../three/arrival/math.js';
 import * as THREE from '../three/three.js';
 import { createStage } from '../three/arrival/stage.js';
 import { createFlags } from '../three/arrival/flags.js';
+import { compiled } from '../three/compiled.js';
 
 export default class Landing3d extends Phaser.Scene {
   constructor() { super('Landing3d'); }
@@ -66,7 +67,7 @@ export default class Landing3d extends Phaser.Scene {
     this.flags = createFlags(world.scene, world.pal, cfg, data.get('flags').flags, this.keys, this.slots);
     this.aim();
     this.stage.run((dt) => this.animate(dt));
-    await world.renderer.compileAsync(world.scene, world.rig.cam);
+    await compiled(world.renderer, world.scene, world.rig.cam);
     if (this.visit !== visit) return;
     this.animate(0);
     this.trimmed = this.stage.trim(this.ask ? cfg.budget.reserve : 0);   // po odpovedi pribudnú konfety a stožiar mesta

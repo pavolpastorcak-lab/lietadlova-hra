@@ -28,7 +28,8 @@ const SCENES = {
   Payout3d: { sec: 30, next: ['Hangar', 'Payout'] },
   Hangar: { sec: 30, next: ['Port', 'Hangar3d'] },   // pri 3D len preblikne (presmeruje sa)
   Hangar3d: { sec: 30, next: ['Port', 'Hangar'] },   // 3D hangár, po chybe stará 2D
-  Rest: { sec: 60, next: ['Port'] },   // prestávka (rest.mjs), prechod do nej povolí scenár cez `next`
+  Rest: { sec: 60, next: ['Port', 'Rest3d'] },   // prestávka (rest.mjs), prechod do nej povolí scenár cez `next`; pri 3D len preblikne
+  Rest3d: { sec: 60, next: ['Port', 'Rest'] },   // prestávka na nočnom letisku, po chybe kreslená
 };
 
 export class RobotFail extends Error {
@@ -63,13 +64,13 @@ const ALIAS = {
   Map: PICKERS, Airport: CHECKIN, Hangar: ['Hangar', 'Hangar3d'], Hangar2d: ['Hangar'],
   Takeoff: ['Takeoff', 'Takeoff3d'], Takeoff2d: ['Takeoff'], Flight: ['Flight', 'Flight3d'], Flight2d: ['Flight'],
   Touchdown: ['Touchdown', 'Touchdown3d'], Touchdown2d: ['Touchdown'],
-  Landing: ['Landing', 'Landing3d'], Payout: ['Payout', 'Payout3d'],
+  Landing: ['Landing', 'Landing3d'], Payout: ['Payout', 'Payout3d'], Rest: ['Rest', 'Rest3d'],
 };
 const is = (now, want) => (ALIAS[want] ? ALIAS[want].includes(now) : now === want);
 const has3d = (game) => game.run(async () => (await import(new URL('./src/systems/port3d.js', location.href).href)).ready());
 
 // Obrazovky so starou a 3D verziou: s 3D sa čaká na novú scénu, kým sa postaví (stará len preblikne), bez 3D stačí stará.
-const THREE_D = { Hangar: './src/systems/hangar3d.js', Landing: './src/systems/arrival.js', Payout: './src/systems/arrival.js' };
+const THREE_D = { Hangar: './src/systems/hangar3d.js', Landing: './src/systems/arrival.js', Payout: './src/systems/arrival.js', Rest: './src/systems/rest3d.js' };
 const standsInPage = async (R, [base, path]) => {
   const sc = R.scene(), key = sc && sc.sys.settings.key;
   if (key === `${base}3d`) return sc.robotState().ready && '3d';

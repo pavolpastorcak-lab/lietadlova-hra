@@ -15,6 +15,7 @@ import { Play } from './play.js';
 import { Flag } from './flag.js';
 import { Precip } from './precip.js';
 import { Perf, MIN_FRAME } from './perf.js';
+import { compiled } from './compiled.js';
 
 /** Prekážky pre kameru: budovy letiska a rad mrakodrapov ako jeden blok, aby cez ne nepreletela. */
 export function solids(houses, place) {
@@ -98,7 +99,7 @@ export class World {
     const seen = this.hero.planes.map((p) => [p.g.visible, p.shadow.visible]);
     for (const p of this.hero.planes) p.g.visible = p.shadow.visible = true;
     this.rig.update(0.016);
-    await this.renderer.compileAsync(this.scene, this.rig.cam);
+    await compiled(this.renderer, this.scene, this.rig.cam);
     this.shadows();
     this.renderer.render(this.scene, this.rig.cam);
     this.hero.planes.forEach((p, i) => { [p.g.visible, p.shadow.visible] = seen[i]; });
