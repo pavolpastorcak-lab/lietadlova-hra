@@ -10,10 +10,9 @@ const CSS = `
 #steer .face, #steer .arrow { transition: transform .08s; transform-origin: 50px 50px; }
 #steer .on .face, #steer .on .arrow { transform: scale(.93); }
 #steer .hint { animation: steer-hint .8s ease-in-out infinite; }
-#steer .part { animation: steer-part .8s ease-in-out infinite; }
-#steer .part.u1 { animation: steer-urge .55s ease-in-out infinite; }
-#steer .part.u2 { animation: steer-urge .34s ease-in-out infinite; }
-#steer .part .hand { position: absolute; left: 4%; top: 52%; width: 66%; height: 66%; display: none; animation: steer-hand .7s ease-in-out infinite; }
+#steer .part { animation: steer-part var(--sec) ease-in-out infinite; }
+#steer .part.u1, #steer .part.u2 { animation: steer-urge var(--sec) ease-in-out infinite; }
+#steer .part .hand { position: absolute; left: 4%; top: 52%; width: 66%; height: 66%; display: none; animation: steer-hand var(--hand) ease-in-out infinite; }
 #steer .part.u1 .hand, #steer .part.u2 .hand { display: block; }
 @keyframes steer-hint { 50% { transform: scale(1.13); } }
 @keyframes steer-part { 50% { transform: scale(1.09); } }
@@ -41,7 +40,7 @@ const hand = (c) => `<svg class="hand" viewBox="0 0 100 100"><g transform="rotat
   <path d="M40 14a9 9 0 0 1 18 0v34l18 5q10 4 8 15l-5 22q-2 8 -11 8H47q-7 0 -11-6L21 69q-5-9 3-12q6-2 12 5l4 4Z"/></g></svg>`;
 
 /** root = vrstva haly, cfg = landing.json → buttons, stick = createStick, onPart() = ťuk na klapky alebo kolesá, onTouch() = akýkoľvek dotyk. */
-export function createSteer(root, cfg, stick, { onPart, onTouch }) {
+export function createSteer(root, cfg, stick, { onPart, onTouch, blinkSec, handSec }) {
   if (!document.getElementById('steerCss')) add(document.head, 'style', { id: 'steerCss', textContent: CSS });
   const node = add(root, 'div', { id: 'steer' }), sides = {};
   let locked = false, part = null, shown = null, lit = 0, hinted = 0, urged = 0;
@@ -65,6 +64,8 @@ export function createSteer(root, cfg, stick, { onPart, onTouch }) {
     if (n === urged) return;
     urged = n;
     extra.className = n ? `part u${n}` : 'part';
+    extra.style.setProperty('--sec', `${blinkSec[n]}s`);
+    extra.style.setProperty('--hand', `${handSec}s`);
     const face = extra.querySelector('svg');
     if (face) face.style.filter = n > 1 ? `drop-shadow(0 0 12px ${cfg.hint}) drop-shadow(0 0 30px ${cfg.hint})` : '';
   };

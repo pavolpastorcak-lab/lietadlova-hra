@@ -7,7 +7,7 @@
     { "from": 8, "to": 10, "wind": 0.5, "tol": 5, "hold": 0.8, "pull": 0 },
     { "from": 5, "to": 5, "wind": 0, "tol": 5, "hold": 0, "pull": 0.9, "autoSec": 5.5 }
   ],
-  "parts": { "flapsAt": 0.5, "gearAt": 6.5, "nextSec": 0.4, "repeatSec": 4, "urgeSec": 2.5, "askMinSec": 1.6, "moveSec": 0.9, "flapAngle": 0.62 },
+  "parts": { "flapsAt": 0.5, "gearAt": 6.5, "nextSec": 0.4, "repeatSec": 4, "urgeSec": 2.5, "askMinSec": 1.6, "blinkSec": [0.8, 0.55, 0.34], "handSec": 0.7, "voiceMaxSec": 6, "moveSec": 0.9, "flapAngle": 0.62 },
   "around": { "climb": 17, "climbTau": 0.55, "v": 24, "vTau": 1.2, "turnAt": 1.1, "turn": 0.32, "bank": 0.32, "pitch": 0.24, "cloudAt": 2.5 },
   "reward": { "first": 2, "perfect": 2, "perfectAt": 1.5 },
   "brake": { "v": 13.1, "xLimit": 40, "k": 0.55, "shake": 0.07 },

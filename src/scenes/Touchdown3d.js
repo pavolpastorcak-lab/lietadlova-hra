@@ -64,13 +64,13 @@ export default class Touchdown3d extends Phaser.Scene {
     const layer = this.layer = hallLayer(data.get('icons'), hall.config()?.hall.smile || 54);   // vrstva je spoločná s halou
     layer.show({ emitter, onHome: () => { this.home = true; fx.leave(this, () => port3d.homeScene()); } });
     this.stick = createStick(this.cfg.steer.tapSec);
-    this.steer = createSteer(layer.root, this.cfg.buttons, this.stick, { onPart: () => this.run?.extend(), onTouch: () => this.run?.touch() });
+    this.steer = createSteer(layer.root, this.cfg.buttons, this.stick, { blinkSec: this.cfg.parts.blinkSec, handSec: this.cfg.parts.handSec, onPart: () => this.run?.extend(), onTouch: () => this.run?.touch() });
     this.steer.lock(true);
     this.stands = pickBusyStands(this.rules, recentStands());
 
     audio.init(data.get('voice'));
     preloadSounds(this.rules, this.stands.nums);
-    this.voices = createVoices((sec) => new Promise((done) => this.time.delayedCall(sec * 1000, done)), () => this.live && !this.gone && !this.leaving);
+    this.voices = createVoices((sec) => new Promise((done) => this.time.delayedCall(sec * 1000, done)), () => this.live && !this.gone && !this.leaving, this.cfg.parts.voiceMaxSec);
 
     const off = port3d.onChange((state) => { if (state !== 'ok') this.bail(); });
     const resume = () => { this.last = 0; world.last = 0; world.perf.settle(); };   // po skrytí čas neposkočí

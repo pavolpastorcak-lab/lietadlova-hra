@@ -56,7 +56,7 @@ const LANDING = {
   steer: { v: N, tau: N, tapSec: N, max: N, bank: N, yaw: N, hintSec: N },
   wind: { levels: [N, N, N], wave: N, waveSpeed: N, streaks: [N, N, N] },
   tries: [TRY, TRY, { ...TRY, autoSec: N }],
-  parts: { flapsAt: N, gearAt: N, nextSec: N, repeatSec: N, urgeSec: N, askMinSec: N, moveSec: N, flapAngle: N },
+  parts: { flapsAt: N, gearAt: N, nextSec: N, repeatSec: N, urgeSec: N, askMinSec: N, blinkSec: [N, N, N], handSec: N, voiceMaxSec: N, moveSec: N, flapAngle: N },
   around: { climb: N, climbTau: N, v: N, vTau: N, turnAt: N, turn: N, bank: N, pitch: N, cloudAt: N },
   reward: { first: N, perfect: N, perfectAt: N },
   brake: { v: N, xLimit: N, k: N, shake: N },
