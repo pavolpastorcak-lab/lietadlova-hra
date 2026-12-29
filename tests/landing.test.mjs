@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CASES, CFG, RECORD, brake } from './touchdownHarness.mjs';
-import { brakeSpeed, engineRate, pickStands, stops } from '../src/scenes/touchdown/rules.js';
+import { brakeSpeed, engineRate, pickBusyStands, pickStands, stops } from '../src/scenes/touchdown/rules.js';
 import * as G from '../src/three/landing/guide.js';
 import { createRun } from '../src/three/landing/math.js';
 import { cleanDue } from '../src/systems/tripData.js';
@@ -114,26 +114,77 @@ assert.ok(Math.abs(hold(1) - 25) <= 1, 'krátky ťuk sa doplní na 0,3 s');
 stick.down(4, 1); stick.up(9);
 assert.equal(stick.step(0.1), 1, 'cudzí prst nič nepustí');
 
-// 4) Celé pristátie: udalosti, automatické klapky a kolesá, nápoveda, oblet a pomoc.
+// 4) Celé pristátie. Klapky a kolesá sú povinné: na 1. a 2. pokus sa nič nevysunie samo, na 3. po autoSec.
+// press(run) = ťuk na tlačidlo v tejto snímke, cover = do kedy sa tlačidlo nedá stlačiť (oblak).
 function play(act, opt = {}) {
-  const run = createRun(cfg, { level: 2, runwayZ: 46, taxiZ: 22, rnd: random(opt.seed || 9), ...opt }), log = [], hints = [];
+  const { press, cover = 0, ...rest } = opt;
+  const run = createRun(cfg, { level: 2, runwayZ: 46, taxiZ: 22, rnd: random(opt.seed || 9), ...rest }), log = [], hints = [], urges = new Set();
   let at = 0;
   for (let i = 0; i < 60 * 90 && run.phase !== 'roll'; i++) {
+    run.covered = run.t < cover;
+    if (run.ask && press?.(run)) run.extend();
     run.step(1 / 60, act(run), 1);
     at += 1 / 60;
+    if (run.ask) urges.add(`${run.attempt}:${run.urge}`);
     if (run.hint && run.hint !== hints.at(-1)) hints.push(run.hint);
-    for (const e of run.events.splice(0)) { log.push({ ...e, at }); if (e.type === 'cloud') run.again(); }
+    for (const e of run.events.splice(0)) { log.push({ ...e, at, t: run.t, attempt: run.attempt, flap: run.flap, gear: run.gear }); if (e.type === 'cloud') run.again(); }
   }
-  return { run, log, hints, sec: at };
+  return { run, log, hints, urges, sec: at };
 }
-const lazy = play(() => 0), types = lazy.log.map((e) => e.type + (e.part ? `:${e.part}` : ''));
-assert.deepEqual(types, ['ask:flaps', 'extend:flaps', 'ask:gear', 'extend:gear', 'decide', 'around', 'cloud', 'decide', 'around', 'cloud', 'decide', 'touch'], types.join());
+const names = (p) => p.log.map((e) => e.type + (e.part ? `:${e.part}` : '') + (e.why ? `:${e.why}` : ''));
+const P = cfg.parts, straight = (o) => (Math.abs(o.d) < 0.6 ? 0 : -Math.sign(o.d));
+const lazy = play(() => 0), oblet = ['ask:flaps', 'repeat:flaps', 'decide:flaps', 'around:flaps', 'cloud'];
+assert.deepEqual(names(lazy), [...oblet, ...oblet, 'ask:flaps', 'repeat:flaps', 'extend:flaps', 'ask:gear', 'repeat:gear', 'extend:gear', 'decide', 'touch'], names(lazy).join());
 assert.ok(lazy.run.attempt === 2 && lazy.run.smiles === 0 && lazy.hints.length > 0, 'nečinný: tretí pokus, nápoveda svieti, žiadny bonus');
-assert.ok(Math.abs(lazy.log[1].at - lazy.log[0].at - 3) < 0.05, 'klapky samy po 3 s');
-const good = play((o) => (Math.abs(o.d) < 0.6 ? 0 : -Math.sign(o.d)));
+for (const e of lazy.log.filter((q) => q.type === 'around')) assert.ok(e.flap === 0 && e.gear === 0, `${e.attempt + 1}. pokus: nič sa samo nevysunulo`);
+for (const e of lazy.log.filter((q) => q.type === 'ask' && q.part === 'flaps')) assert.ok(Math.abs(e.t - P.flapsAt) < 0.05 && !e.quiet, 'výzva na klapky na začiatku pokusu');
+const auto = lazy.log.filter((q) => q.type === 'extend');
+assert.ok(Math.abs(auto[0].t - P.flapsAt - cfg.tries[2].autoSec) < 0.05 && auto[1].t < T && lazy.log.at(-1).flap === 1 && lazy.log.at(-1).gear === 1, '3. pokus: vysunie sa samo a pri dosadnutí je celé');
+assert.ok(['0:0', '0:1', '0:2', '1:1', '1:2', '2:2'].every((k) => lazy.urges.has(k)) && !lazy.urges.has('1:0') && !lazy.urges.has('2:1'), `blikanie silnie: ${[...lazy.urges]}`);
+const good = play(straight, { press: () => true });
 assert.ok(good.run.attempt === 0 && good.run.smiles === 4 && good.run.perfect, `presné pristátie: ${good.run.smiles} úsmevy`);
 assert.ok(good.log.at(-1).type === 'touch' && good.sec > 12 && good.sec < 17, `priblíženie s dosadnutím ${good.sec.toFixed(1)} s`);
-assert.ok(!play(() => 0, { gearFixed: true }).log.some((e) => e.part === 'gear'), 'Vrábček má pevné kolesá');
+const wheels = play(() => 0, { gearFixed: true });
+assert.ok(!wheels.log.some((e) => e.part === 'gear' || e.why === 'gear'), 'Vrábček má pevné kolesá');
+assert.deepEqual(play(() => 0, { press: () => true }).log.filter((e) => e.type === 'around').map((e) => e.why), ['center', 'center'], 'vysunuté, ale vedľa dráhy');
+
+// Pomalé dieťa: ťukne d sekúnd po rozsvietení tlačidla, aj keď ho oblak zdrží. Obe stihne s rezervou.
+for (const d of [1, 3, 5]) for (const cover of [0, 1.1]) {
+  const p = play(straight, { press: (o) => o.asked >= d - 1e-9, cover }), done = p.log.filter((e) => e.type === 'extend');
+  const first = p.log.find((e) => e.type === 'ask');
+  assert.ok(p.run.attempt === 0 && done.length === 2, `ťuk po ${d} s: na prvý pokus`);
+  assert.ok(first.t >= Math.max(P.flapsAt, cover) - 0.02, 'pod oblakom sa tlačidlo neukáže');
+  assert.ok(T - done[1].t >= 0.5, `ťuk po ${d} s, oblak ${cover} s: rezerva ${(T - done[1].t).toFixed(2)} s`);
+  if (d === 5 && !cover) console.log(`  pomalé dieťa (5 s): kolesá v ${done[1].t.toFixed(2)} s z ${T.toFixed(2)} s`);
+}
+// Stlačené tesne pred rozhodnutím: pri dotyku s dráhou je všetko celé vysunuté (moveSec proti podrovnaniu).
+for (const late of [1, 2]) {   // koľko tlačidiel ostáva na poslednú chvíľu
+  let last = 0;
+  const press = (o) => ((late === 1 && o.ask === 'flaps') || o.t >= T - (o.ask === 'flaps' ? P.nextSec + 0.1 : 0.02)) && !!(last = o.t);
+  const p = play(straight, { press }), touch = p.log.at(-1);
+  assert.ok(p.run.attempt === 0 && touch.type === 'touch' && touch.flap === 1 && touch.gear === 1, `stlačené na poslednú chvíľu (${late}): pri dotyku vysunuté`);
+  assert.ok(T - last < 0.05, `naozaj tesne pred rozhodnutím (${(T - last).toFixed(3)} s)`);
+}
+
+// Koniec pokusu: stred × klapky × kolesá. Jedna vec: chýbajúca časť pred stredom, klapky pred kolesami; 3. pokus vyjde vždy.
+for (const green of [true, false]) for (const flaps of [true, false]) for (const gear of [true, false]) for (const attempt of [0, 1, 2]) {
+  const why = G.verdict(cfg, { attempt, d: green ? 0 : 20, out: { flaps, gear } });
+  const want = attempt === 2 ? null : !flaps ? 'flaps' : !gear ? 'gear' : green ? null : 'center';
+  assert.equal(why, want, `stred ${green}, klapky ${flaps}, kolesá ${gear}, pokus ${attempt + 1}`);
+}
+
+// Stojiská 3D: jedno obsadené bez čísla, správne miesto nikdy trikrát po sebe, pádnu všetky.
+const recent = [], places = { target: [0, 0, 0], busy: [0, 0, 0] };
+for (let i = 0, r = random(11); i < 10000; i++) {
+  const s = pickBusyStands(CFG, recent, r), free = s.nums.filter((n) => n !== null);
+  assert.ok(s.busy !== s.target && s.nums[s.busy] === null && free.length === 2 && new Set(free).size === 2 && free.every((n) => n >= 1 && n <= 9), `stojiská ${JSON.stringify(s)}`);
+  assert.ok(!(recent.length === 2 && recent[0] === s.target && recent[1] === s.target), 'to isté správne miesto nie trikrát po sebe');
+  recent.push(s.target);
+  recent.splice(0, recent.length - 2);
+  places.target[s.target]++;
+  places.busy[s.busy]++;
+}
+assert.ok(Object.values(places).every((list) => list.every((n) => n > 2900 && n < 3800)), `rovnomerne: ${JSON.stringify(places)}`);
 
 // 5) Odmena sa oreže na strop, inak by cleanDue celý záznam zahodil.
 const economy = json('economy'), env = { planes: json('planes'), economy, destinations: json('destinations') };

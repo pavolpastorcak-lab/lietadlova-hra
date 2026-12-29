@@ -1,0 +1,27 @@
+// Hlasy priblíženia 3D pristátia (hlas je jeden kanál): výzvy čakajú, kým predošlá veta dohrá, veta o oblete ju
+// preruší. Po prvej výzve zaznie „drž lietadlo v strede".
+import * as audio from '../../systems/audio.js';
+
+const PART = { flaps: 'st_land_flaps', gear: 'st_land_gear' };
+const AROUND = { flaps: 'st_land_noflaps', gear: 'st_land_nogear', center: 'st_land_again' };   // podľa toho, čo chýbalo
+const VOICES = ['st_land_steer', ...Object.values(PART), ...Object.values(AROUND), 'st_land_great'];
+const SFX = ['sfx_engine', 'sfx_touchdown', 'sfx_gear', 'sfx_wind'];
+const GUARD = 6;   // s: keby zvuk neohlásil koniec, ďalšie vety nezostanú čakať navždy
+
+/** Zvuky celého pristátia; rules = airport.json → landing, nums = čísla stojísk (na obsadenom null). */
+export const preloadSounds = (rules, nums) => audio.preload([...VOICES, rules.brakeVoice, rules.standVoice, ...SFX, ...nums.filter(Boolean).map((n) => `num_${n}`)]);
+
+/** wait(s) = Promise po s sekundách herného času, alive() = scéna ešte hrá. */
+export function createVoices(wait, alive) {
+  let tail = Promise.resolve(), steer = false;
+  const one = (key) => Promise.race([audio.play(key), wait(GUARD)]);
+  const queue = (key, still) => { tail = tail.then(() => (alive() && still() ? one(key) : null)); };
+  return {
+    /** Výzva alebo jej zopakovanie; keď už tlačidlo medzitým nesvieti, nepovie sa. */
+    ask(part, run) {
+      queue(PART[part], () => run.ask === part);
+      if (!steer) { steer = true; queue('st_land_steer', () => run.phase === 'approach' && run.attempt === 0); }
+    },
+    around(why) { tail = one(AROUND[why]); },
+  };
+}

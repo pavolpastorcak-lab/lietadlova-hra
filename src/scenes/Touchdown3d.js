@@ -1,6 +1,6 @@
-// Pristátie v 3D na letisku mesta, do ktorého sa letí: navádzanie šípkami na os dráhy, klapky, kolesá, dosadnutie alebo
-// oblet, brzdenie pákou a stojisko s číslom. Brzdenie a stojiská majú pravidlá starého pristátia (touchdown/rules.js), navádzanie
-// three/landing/guide.js. Pri poruche grafiky pred dosadnutím staré pristátie, po ňom rovno Landing.
+// Pristátie v 3D na letisku mesta, do ktorého sa letí: navádzanie šípkami na os dráhy, povinné klapky a kolesá, dosadnutie
+// alebo oblet, brzdenie pákou a stojisko s číslom (jedno je obsadené). Brzdenie a stojiská majú pravidlá starého pristátia
+// (touchdown/rules.js), navádzanie three/landing/guide.js. Pri poruche grafiky pred dosadnutím staré pristátie, po ňom rovno Landing.
 // S args.handoff = { cover } preberá zatvorený oblak z 3D letu. Podrobne docs/ARCHITECTURE.md, časť 15.
 import { createInput } from '../systems/input.js';
 import * as data from '../systems/data.js';
@@ -20,10 +20,12 @@ import { createSteer } from '../ui/steer.js';
 import { createStage } from '../three/landing/stage.js';
 import { createRun } from '../three/landing/math.js';
 import { createStick, windLevel, withBonus } from '../three/landing/guide.js';
-import { cloudColor, smooth } from '../three/takeoff/math.js';
+import { cloudColor } from '../three/takeoff/math.js';
 import { MIN_FRAME } from '../three/perf.js';
-import { brakeSpeed, engineRate, pickStands, stops } from './touchdown/rules.js';
-import { createStandGame } from './touchdown/standGame.js';
+import { brakeSpeed, engineRate, pickBusyStands, stops } from './touchdown/rules.js';
+import { createStandGame, recentStands } from './touchdown/standGame.js';
+import { createVoices, preloadSounds } from './touchdown/voices.js';
+import { stepSmiles } from './touchdown/smiles.js';
 
 const FLYING = ['approach', 'flare', 'around'];
 
@@ -64,11 +66,11 @@ export default class Touchdown3d extends Phaser.Scene {
     this.stick = createStick(this.cfg.steer.tapSec);
     this.steer = createSteer(layer.root, this.cfg.buttons, this.stick, { onPart: () => this.run?.extend(), onTouch: () => this.run?.touch() });
     this.steer.lock(true);
-    this.stands = pickStands(this.rules);
+    this.stands = pickBusyStands(this.rules, recentStands());
 
     audio.init(data.get('voice'));
-    audio.preload(['st_land_steer', 'st_land_flaps', 'st_land_gear', 'st_land_again', 'st_land_great', this.rules.brakeVoice, this.rules.standVoice,
-      'sfx_engine', 'sfx_touchdown', 'sfx_gear', 'sfx_wind', ...this.stands.nums.map((n) => `num_${n}`)]);
+    preloadSounds(this.rules, this.stands.nums);
+    this.voices = createVoices((sec) => new Promise((done) => this.time.delayedCall(sec * 1000, done)), () => this.live && !this.gone && !this.leaving);
 
     const off = port3d.onChange((state) => { if (state !== 'ok') this.bail(); });
     const resume = () => { this.last = 0; world.last = 0; world.perf.settle(); };   // po skrytí čas neposkočí
@@ -108,10 +110,12 @@ export default class Touchdown3d extends Phaser.Scene {
     world.wake();
     world.locked = true;
     const index = Math.max(0, data.get('planes').findIndex((p) => p.id === economy.activePlane().id));
-    this.stage = createStage(world, cfg, { index, time: timeOf(from, to), sky: this.args.skyTo, nums: this.stands.nums });
+    const other = data.get('port/models').find((m) => m.id === cfg.visitor.byPlane[data.get('planes')[index].id]);
+    this.stage = createStage(world, cfg, { index, time: timeOf(from, to), sky: this.args.skyTo, nums: this.stands.nums, busy: this.stands.busy, other });
     this.run = createRun(cfg, {
       level: windLevel(data.destination(to), this.wx), gearFixed: !!world.hero.planes[index].P.gearFixed, runwayZ: this.stage.runwayZ, taxiZ: this.stage.taxiZ,
     });
+    this.run.covered = true;   // tlačidlo sa ukáže, až keď sa dá stlačiť (started)
     await world.warm();
     if (this.left(visit)) return;
     this.stage.enter(this.run);
@@ -144,7 +148,7 @@ export default class Touchdown3d extends Phaser.Scene {
 
   started() {
     this.state = 'fly';
-    audio.play('st_land_steer');
+    this.run.covered = false;
     if (this.run.level === 2) audio.play('sfx_wind');
   }
 
@@ -184,12 +188,12 @@ export default class Touchdown3d extends Phaser.Scene {
     }
     run.step(dt, this.stick.step(dt), this.speed);
     for (const e of run.events.splice(0)) this.react(e);
-    this.steer.show(run.phase === 'approach' ? run.s : 0, run.hint, run.ask);
+    this.steer.show(run.phase === 'approach' ? run.s : 0, run.hint, run.ask, run.urge);
     const want = { approach: 1.05, flare: 1, around: 1.6, roll: engineRate(this.speed), leave: 0.95, taxi: 0.95 }[run.phase] ?? 0.7;
     this.rate += (want - this.rate) * (1 - Math.exp(-dt / 0.25));
     this.engine?.setRate(this.rate);
     this.draw(dt);
-    this.faces(dt);
+    if (this.smiles && !stepSmiles(this.smiles, this.cfg.smiles, this.stage, run, this.layer, dt)) this.smiles = null;
   }
 
   draw(dt) {
@@ -198,10 +202,10 @@ export default class Touchdown3d extends Phaser.Scene {
   }
 
   react(e) {
-    if (e.type === 'ask') audio.play(e.part === 'flaps' ? 'st_land_flaps' : 'st_land_gear');
+    if ((e.type === 'ask' && !e.quiet) || e.type === 'repeat') this.voices.ask(e.part, this.run);
     else if (e.type === 'extend') audio.play('sfx_gear');
     else if (e.type === 'decide') this.steer.lock(true);
-    else if (e.type === 'around') audio.play('st_land_again');
+    else if (e.type === 'around') this.voices.around(e.why);
     else if (e.type === 'cloud') this.wipe();
     else if (e.type === 'touch') this.touch(e);
     else if (e.type === 'parked') this.parked();
@@ -215,11 +219,12 @@ export default class Touchdown3d extends Phaser.Scene {
       if (this.left(visit) || this.gone) return;
       if (this.cloud.state === 'gone') this.cloud = null;   // zrušila ho poistka
       this.run.again();
+      this.run.covered = true;
       this.stage.snap();
       this.world.last = 0;
       this.draw(0);
-      const go = () => this.steer.lock(false);
-      if (this.cloud) this.reveal(visit, go, () => {}); else go();
+      const go = () => this.steer.lock(false), open = () => { this.run.covered = false; };
+      if (this.cloud) this.reveal(visit, go, open); else { go(); open(); }
     });
   }
 
@@ -235,20 +240,6 @@ export default class Touchdown3d extends Phaser.Scene {
     if (smiles) this.time.delayedCall(300, () => audio.play('st_land_great'));
     this.time.delayedCall(smiles ? 2300 : 700, () => { if (this.state === 'brake') audio.play(this.rules.brakeVoice); });
     this.lever = createThrottle(this.layer.root, this.input3d, flight3d.takeoffConfig().lever, { goal: 'bottom', onChange: (v) => { this.brake = v; } });
-  }
-
-  // Smajlíky cestujúcich vyletia v rade nad lietadlo, trup nikdy nezakryjú. gap je v herných px, rise v jednotkách sveta.
-  faces(dt) {
-    const s = this.smiles, c = this.cfg.smiles;
-    if (!s) return;
-    s.t += dt;
-    const u = s.t / c.sec, f = frame(), mid = this.stage.above(this.run, 0, 0), top = this.stage.top(this.run) - c.gap * 0.6 * f.k;
-    for (let i = 0; i < s.n; i++) {
-      const k = smooth(u * 1.6 - i * 0.12);
-      const y = top + this.stage.above(this.run, 0, c.rise * k)[1] - mid[1];
-      this.layer.smile(i, u < 1 && k > 0 ? { x: mid[0] + (i - (s.n - 1) / 2) * c.gap * f.k, y } : null);
-    }
-    if (u >= 1) this.smiles = null;
   }
 
   stopped() {
@@ -285,8 +276,8 @@ export default class Touchdown3d extends Phaser.Scene {
     const { run, lever, stands } = this, on = this.live && this.stage;
     return {
       state: this.state, live: this.live, phase: run?.phase, attempt: run?.attempt, t: run?.t, x: run?.x, y: run?.y, d: run?.d, s: run?.s, good: run?.good, hint: run?.hint,
-      ask: run?.ask || null, flap: run?.flap, gear: run?.gear, level: run?.level, flying: FLYING.includes(run?.phase), speed: this.speed, brake: this.brake, smiles: this.args?.smiles,
-      cloud: this.cloud?.state || null, trimmed: this.trimmed, buttons: this.cfg?.buttons, target: stands?.target, nums: stands?.nums,
+      ask: run?.ask || null, urge: run?.urge, out: run?.out && { ...run.out }, draws: on ? this.world.renderer.info.render.calls : null, bits: on ? this.world.fx.bits.length : null, flap: run?.flap, gear: run?.gear, level: run?.level, flying: FLYING.includes(run?.phase), speed: this.speed, brake: this.brake, smiles: this.args?.smiles,
+      cloud: this.cloud?.state || null, trimmed: this.trimmed, buttons: this.cfg?.buttons, target: stands?.target, busy: stands?.busy, nums: stands?.nums,
       lever: lever && { ...lever.at(), bottom: flight3d.takeoffConfig().lever.bottom, top: flight3d.takeoffConfig().lever.top },
       plane: on ? this.stage.outline(run) : null, control: on ? this.stage.control : null, pads: on && this.state === 'stand' ? [0, 1, 2].map((i) => this.stage.padPoint(i)) : null,
     };

@@ -1,7 +1,7 @@
 // Dráha lietadla a kamera 3D pristátia, čisté (bez Three, testuje tests/landing3d.test.mjs). Jednotky letiska, lietadlo letí na
 // +x nad osou dráhy, d = odchýlka na +z (vpravo). Čísla v data/port/landing.json. Kreslenie kamery: takeoff/math.js (camPose).
 import { clamp01, smooth } from '../takeoff/math.js';
-import { bonus, drift, inGreen, lands, startTry } from './guide.js';
+import { bonus, drift, inGreen, startTry, verdict } from './guide.js';
 
 const STEP = 1 / 120;   // pohyb po krokoch: rovnaká dráha pri každej dĺžke snímky
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -23,25 +23,42 @@ export function taxiPath(S, taxiZ, pad, from, stopZ) {
 /**
  * Pohyb lietadla. phase: 'approach' → 'flare' → 'roll' → 'stand' → 'leave' → 'taxi' → 'parked', pri zlom pokuse 'around'
  * a znova 'approach'. opt = { level (vietor 0..2), gearFixed, runwayZ, taxiZ, rnd }. Udalosti (events) si scéna vyberie po kroku:
- * ask, extend, decide, around, cloud, touch, parked.
+ * ask, repeat, extend, decide, around, cloud, touch, parked.
+ * Klapky a kolesá sú povinné: prvé dva pokusy sa nič samo nevysunie, posledný po autoSec. covered = tlačidlo sa nedá
+ * stlačiť (oblak), výzva počká. urge 0..2 = ako výrazne tlačidlo bliká.
  */
 export function createRun(cfg, opt) {
   const A = cfg.approach, P = cfg.parts, G = cfg.around, B = cfg.brake, S = cfg.stands, rnd = opt.rnd || Math.random;
   const sec = (A.xDecide - A.x0) / A.v, slope = (A.yDecide - A.y0) / (A.xDecide - A.x0), flareSec = A.flareDist / A.v;
   const o = {
     phase: 'approach', attempt: 0, level: opt.level, t: 0, x: A.x0, y: A.y0, z: 0, v: A.v, pitch: A.pitch, bank: 0, yaw: Math.PI / 2,
-    flap: 0, gear: opt.gearFixed ? 1 : 0, ask: null, asked: 0, out: { flaps: false, gear: !!opt.gearFixed }, idle: 0, hint: 0, s: 0,
+    flap: 0, gear: opt.gearFixed ? 1 : 0, ask: null, asked: 0, urge: 0, repeated: false, covered: false, gearFrom: P.gearAt,
+    out: { flaps: false, gear: !!opt.gearFixed }, idle: 0, hint: 0, s: 0,
     good: false, smiles: 0, perfect: false, wheel: 0, events: [], sec, flareSec, ...startTry(cfg, 0, rnd),
   };
   let rest = 0, d0 = 0, vy = 0, turn = 0, path = null, along = 0;
   const say = (type, more = {}) => o.events.push({ type, ...more });
   const go = (phase) => { o.phase = phase; o.t = 0; };
 
+  const out = (part) => {
+    o.out[part] = true;
+    say('extend', { part });
+    if (part === 'flaps') o.gearFrom = Math.max(o.gearFrom, o.t + P.nextSec);   // kolesá až chvíľu po klapkách
+  };
+  // Vždy jedno tlačidlo: najprv klapky, potom kolesá. Výzva sa raz zopakuje, keď ju stihne dopovedať.
   const parts = (dt) => {
-    if (!o.ask) {
-      const next = !o.out.flaps ? 'flaps' : !o.out.gear ? 'gear' : null;
-      if (next && o.t >= P[`${next}At`]) { o.ask = next; o.asked = 0; say('ask', { part: next }); }
-    } else if ((o.asked += dt) >= P.autoSec) o.extend();
+    if (o.ask) {
+      o.asked += dt;
+      o.urge = Math.min(2, o.attempt + Math.floor(o.asked / P.urgeSec));
+      const auto = cfg.tries[o.attempt].autoSec;
+      if (auto && o.asked >= auto) o.extend();
+      else if (!o.repeated && o.asked >= P.repeatSec && sec - o.t >= P.askMinSec) { o.repeated = true; say('repeat', { part: o.ask }); }
+      return;
+    }
+    const next = !o.out.flaps ? 'flaps' : !o.out.gear ? 'gear' : null;
+    if (!next || o.covered || o.t < (next === 'flaps' ? P.flapsAt : o.gearFrom)) return;
+    Object.assign(o, { ask: next, asked: 0, repeated: false, urge: Math.min(2, o.attempt) });
+    say('ask', { part: next, quiet: sec - o.t < P.askMinSec });
   };
   const moving = (dt) => {
     if (o.out.flaps) o.flap = Math.min(1, o.flap + dt / P.moveSec);
@@ -61,11 +78,11 @@ export function createRun(cfg, opt) {
     o.pitch = near(o.pitch, A.pitch, 0.3, dt);
     parts(dt);
     if (o.t < sec) return;
-    if (o.ask) o.extend();   // dosadá sa vždy s vysunutými
-    o.hint = 0;
-    const ok = lands(cfg, o);
-    say('decide', { ok, d: o.d });
-    if (ok) { const b = bonus(cfg, o); o.smiles = b.smiles; o.perfect = b.perfect; d0 = o.d; go('flare'); } else { vy = slope * A.v; turn = 0; say('around'); go('around'); }
+    Object.assign(o, { ask: null, urge: 0, hint: 0 });
+    if (o.attempt >= cfg.tries.length - 1) for (const part of ['flaps', 'gear']) if (!o.out[part]) out(part);   // posledný pokus vyjde vždy
+    const why = verdict(cfg, o), ok = !why;
+    say('decide', { ok, d: o.d, why });
+    if (ok) { const b = bonus(cfg, o); o.smiles = b.smiles; o.perfect = b.perfect; d0 = o.d; go('flare'); } else { vy = slope * A.v; turn = 0; say('around', { why }); go('around'); }
   };
 
   const flare = (dt) => {
@@ -132,16 +149,17 @@ export function createRun(cfg, opt) {
   };
   /** Klapky alebo kolesá, na ktoré sa práve pýta tlačidlo. */
   o.extend = () => {
-    if (!o.ask) return;
-    say('extend', { part: o.ask });
-    o.out[o.ask] = true;
+    const part = o.ask;
+    if (!part) return;
     o.ask = null;
+    o.urge = 0;
+    out(part);
   };
   o.touch = () => { o.idle = 0; o.hint = 0; };
   /** Ďalší pokus zo začiatku priblíženia (pod oblakom). Čo je vysunuté, ostane. */
   o.again = () => {
     o.attempt = Math.min(cfg.tries.length - 1, o.attempt + 1);
-    Object.assign(o, startTry(cfg, o.attempt, rnd), { x: A.x0, y: A.y0, v: A.v, pitch: A.pitch, bank: 0, yaw: Math.PI / 2, idle: 0, hint: 0 });
+    Object.assign(o, startTry(cfg, o.attempt, rnd), { x: A.x0, y: A.y0, v: A.v, pitch: A.pitch, bank: 0, yaw: Math.PI / 2, idle: 0, hint: 0, ask: null, urge: 0, gearFrom: o.out.flaps ? P.flapsAt : P.gearAt });
     go('approach');
   };
   /** Lietadlo zastalo na dráhe. */

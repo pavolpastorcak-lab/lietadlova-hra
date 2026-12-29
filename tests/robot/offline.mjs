@@ -60,14 +60,14 @@ export async function offline(game, ctx) {
   const played = await game.run((R) => R.played);
 
   // S ?let3d=0 sa z 3D letu, vzletu a pristátia nenačíta nič, len rozhodovač systems/flight3d.js; 3D (predvolene, aj ?let3d=1) ide celé bez siete.
-  const parts = () => game.responses.filter((r) => /three\/flight\/|Flight3d\.js|ui\/flight\/|port\/flight\.json|Takeoff3d\.js|three\/takeoff\/|ui\/throttle\.js|ui\/cloudWipe\.js|port\/takeoff\.json|Touchdown3d\.js|three\/landing\/|ui\/steer\.js|touchdown\/standGame\.js|port\/landing\.json/.test(r.url)).length;
+  const parts = () => game.responses.filter((r) => /three\/flight\/|Flight3d\.js|ui\/flight\/|port\/flight\.json|Takeoff3d\.js|three\/takeoff\/|ui\/throttle\.js|ui\/cloudWipe\.js|port\/takeoff\.json|Touchdown3d\.js|three\/landing\/|ui\/steer\.js|touchdown\/(standGame|voices|smiles)\.js|port\/landing\.json/.test(r.url)).length;
   ctx.check(parts() === 0 && await game.run((R) => !R.game.scene.getScene('Flight3d')), `s ?let3d=0: ${parts()} súborov 3D letu, scéna neexistuje`);
   await game.goto({ let3d: '1' });
   await waitScene(game, 'Port');
   await startFlight(game, { from: 'lon', to: 'bts' });
   await game.pause(500);
   await inFlight(game);
-  ctx.check(parts() === 29, `offline s ?let3d=1 letí 3D let, ${parts()} súborov z cache`);
+  ctx.check(parts() === 32, `offline s ?let3d=1 letí 3D let, ${parts()} súborov z cache`);
 
   const direct = game.responses.filter((r) => !r.sw && !/^(blob|data):/.test(r.url) && !r.url.includes(PROBE));
   ctx.check(game.responses.length > 100 && !direct.length,

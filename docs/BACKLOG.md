@@ -1656,7 +1656,7 @@ Ostatné zvuky existujú (`sfx_engine`, `sfx_wind`, `sfx_touchdown`, `st_brake`,
 
 **Hotovo:** Node testy pre obe pravidlá, celý robot raz (`--limit=10`, najviac 480 s), snímky odletu v noci a za súmraku (letisko tesne pred oblakom a prvý obraz letu vedľa seba), PROGRESS, ARCHITECTURE, jeden commit. Bez pushu, `docs/STATE.md` nemeniť.
 
-## [ ] L6: Klapky a kolesá sú povinné, na stojisku stojí cudzie lietadlo (balík 3, Sonnet, v76)
+## [x] L6: Klapky a kolesá sú povinné, na stojisku stojí cudzie lietadlo (balík 3, Sonnet, v76)
 **Odkiaľ:** Paľo so synom, 28. 12.: klapky sa dnes po pár sekundách vysunú samy; správne stojisko sa dá ľahko uhádnuť. **Najprv plán architektovi** (hlavne rozpočet kreslenia). Až po L5.
 
 **1. Klapky a kolesá**

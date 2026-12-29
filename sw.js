@@ -1,7 +1,7 @@
 // Service worker: offline-first. Všetky cesty relatívne k umiestneniu sw.js (podpriečinok na GitHub Pages).
 // CACHE_VERSION zvýš pri KAŽDEJ zmene cachovaného súboru. Nový asset doplň do PRECACHE.
 
-const CACHE_VERSION = 'v75';
+const CACHE_VERSION = 'v76';
 const CACHE_NAME = `lietadla-${CACHE_VERSION}`;
 
 const PRECACHE = [
@@ -234,8 +234,8 @@ const PRECACHE = [
   './data/port/flight.json',
   './src/scenes/Takeoff3d.js', './src/scenes/takeoff/rules.js', './src/three/takeoff/math.js', './src/three/takeoff/stage.js',
   './src/ui/throttle.js', './src/ui/cloudWipe.js', './data/port/takeoff.json',
-  './src/scenes/Touchdown3d.js', './src/scenes/touchdown/rules.js', './src/scenes/touchdown/standGame.js', './src/ui/steer.js',
-  './src/three/landing/guide.js', './src/three/landing/math.js', './src/three/landing/parts.js', './src/three/landing/controls.js', './src/three/landing/stage.js', './data/port/landing.json',
+  './src/scenes/Touchdown3d.js', './src/scenes/touchdown/rules.js', './src/scenes/touchdown/standGame.js', './src/scenes/touchdown/voices.js', './src/scenes/touchdown/smiles.js', './src/ui/steer.js',
+  './src/three/landing/guide.js', './src/three/landing/math.js', './src/three/landing/parts.js', './src/three/landing/controls.js', './src/three/landing/stage.js', './src/three/landing/visitor.js', './data/port/landing.json',
 ];
 
 // Inštalácia sa pýta servera, nie cache prehliadača (GitHub Pages: max-age=600), inak by si nová verzia

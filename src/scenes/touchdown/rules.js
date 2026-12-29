@@ -20,3 +20,16 @@ export function pickStands(cfg, rnd = Math.random) {
   }
   return { nums, target: between(0, nums.length - 1) };
 }
+
+/**
+ * 3D stojiská: na jednom stojí cudzie lietadlo (busy, bez čísla), na ostatných sú čísla. recent = posledné správne
+ * miesta; to isté trikrát po sebe nepadne. Vráti { nums, target, busy }.
+ */
+export function pickBusyStands(cfg, recent = [], rnd = Math.random) {
+  const places = [...Array(cfg.standCount).keys()], pick = (list) => list[Math.floor(rnd() * list.length)];
+  const [a, b] = recent.slice(-2), ban = recent.length > 1 && a === b ? a : -1;
+  const target = pick(places.filter((i) => i !== ban)), busy = pick(places.filter((i) => i !== target));
+  const [lo, hi] = cfg.numberRange, free = Array.from({ length: hi - lo + 1 }, (_, i) => lo + i);
+  const nums = places.map((i) => (i === busy ? null : free.splice(Math.floor(rnd() * free.length), 1)[0]));
+  return { nums, target, busy };
+}

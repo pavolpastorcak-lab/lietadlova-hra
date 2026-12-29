@@ -50,6 +50,9 @@ export const inGreen = (cfg, o) => Math.abs(o.d) <= cfg.tries[o.attempt].tol;
 /** Pri dráhe: dosadne? Posledný pokus vyjde vždy. */
 export const lands = (cfg, o) => o.attempt >= cfg.tries.length - 1 || inGreen(cfg, o);
 
+/** Pri dráhe: null = dosadne, inak čo chýbalo ('flaps' | 'gear' | 'center'). Chýbajúca časť má prednosť pred stredom. */
+export const verdict = (cfg, o) => (o.attempt >= cfg.tries.length - 1 ? null : !o.out.flaps ? 'flaps' : !o.out.gear ? 'gear' : inGreen(cfg, o) ? null : 'center');
+
 /** Úsmevy letu s odmenou; nad strop by save záznam výplaty zahodil. */
 export const withBonus = (smiles, extra, max) => Math.min(max, (smiles || 0) + extra);
 

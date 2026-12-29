@@ -8,6 +8,7 @@ import { until as waitFor, waitScene } from './drive.mjs';
 import { cost } from './hall.mjs';
 import { LIMIT } from './places.mjs';
 import { atPort, goHome } from './pending.mjs';
+import { controlsLook, tapPart } from './landing3dParts.mjs';
 
 const OUT = join(dirname(fileURLToPath(import.meta.url)), 'out');
 const SHOTS = !!process.env.ROBOT_SHOTS;
@@ -84,7 +85,7 @@ export async function pristatie3dVzhlad(game, ctx) {
   const ALL = ['daleko', 'stred', 'prah', 'dosadnutie', 'brzdenie', 'cisla', 'stojisko'];
 
   /** Jedno pristátie: vybrané fázy odfotí, všetky zmeria. pad = 0..2 určí správne stojisko. */
-  const run = async (name, o, { window = null, phases = ALL, nums, pad } = {}) => {
+  const run = async (name, o, { window = null, phases = ALL, nums, pad } = {}) => {   // v nums je null = obsadené stojisko
     if (window) await game.viewport(...window);
     await game.run((R, x) => { R.fix = x; }, { nums, pad });
     await startLanding(game, o);
@@ -92,19 +93,21 @@ export async function pristatie3dVzhlad(game, ctx) {
     await hold(game, true);
     const cut = (await state(game)).trimmed;
     ctx.log(`  ${name}: najviac ${cut.first} vykreslení pred skrytím, ${cut.most} po ňom (${cut.hidden.join(', ') || 'nič sa neskrylo'})`);
-    if (nums) await game.run((R) => { const s = R.scene(); Object.assign(s.stands, { nums: R.fix.nums, target: R.fix.pad ?? 1 }); s.stage.renumber(R.fix.nums); });
+    if (nums) await game.run((R) => { const s = R.scene(); Object.assign(s.stands, { nums: R.fix.nums, target: R.fix.pad, busy: R.fix.nums.indexOf(null) }); s.stage.renumber(R.fix.nums); });
     const snap = async (phase) => { await measure(`${name} ${phase}`); if (phases.includes(phase)) await shot(game, `${name}-${ALL.indexOf(phase) + 1}-${phase}`); };
     await put(game, -250, 13);
     await advance(game, 60);
     await snap('daleko');
     const built = await gpu();
-    // Ďalej beží skutočný čas (klapky a kolesá sa vysunú samy), posúva sa len odchýlka od osi.
+    // Ďalej beží skutočný čas, klapky a kolesá sa ťuknú a posúva sa len odchýlka od osi.
     const side = (d) => game.run((R, v) => { Object.assign(R.scene().run, { d: v, vd: 0, side: 1 }); }, d);
     await until(game, (s) => s.ask === 'flaps', 'tlačidlo klapiek');
+    await tapPart(game);
     await until(game, (s) => s.x > -162, 'stred');
     await side(5);
     await advance(game, 60);
     await snap('stred');
+    if ((await until(game, (s) => s.ask === 'gear' || s.out.gear, 'tlačidlo kolies')).ask) await tapPart(game);
     await until(game, (s) => s.x > -107, 'prah');
     await side(1.8);
     await advance(game, 420);
@@ -137,9 +140,9 @@ export async function pristatie3dVzhlad(game, ctx) {
   };
 
   if (wants('lietadla')) {
-    await run('male-den', { plane: 'zelene', to: 'zur' }, { nums: [1, 2, 3], pad: 0 });
-    await run('stredne-den', { plane: 'modre', to: 'rim' }, { nums: [4, 5, 6], pad: 1 });
-    await run('velke-den', { plane: 'cervene', to: 'bts', from: 'rim' }, { nums: [7, 8, 9], pad: 2 });
+    await run('male-den', { plane: 'zelene', to: 'zur' }, { nums: [1, 2, null], pad: 0 });
+    await run('stredne-den', { plane: 'modre', to: 'rim' }, { nums: [null, 5, 6], pad: 1 });
+    await run('velke-den', { plane: 'cervene', to: 'bts', from: 'rim' }, { nums: [7, null, 9], pad: 2 });
   }
   if (wants('noc')) {
     await run('male-noc-dazd', { plane: 'zelene', from: 'dxb', to: 'sto' }, { phases: ['daleko', 'stred', 'prah', 'brzdenie', 'cisla', 'stojisko'] });
@@ -157,76 +160,7 @@ export async function pristatie3dVzhlad(game, ctx) {
   if (wants('okna')) {
     for (const w of [[1280, 752], [1600, 720], [1024, 900]]) await run(`okno-${w.join('x')}`, { plane: 'cervene', from: 'rim', to: 'bts' }, { window: w, phases: ['daleko', 'prah', 'cisla', 'stojisko'] });
   }
-  if (wants('ovladanie')) {
-    await startLanding(game, { plane: 'modre', to: 'rim' });
-    await hold(game, true);
-    const B = (await state(game)).buttons;
-    await put(game, -240, 12);
-    await advance(game, 60);
-    await shot(game, 'knipel-stred');
-    for (const [side, d] of [['left', 12], ['right', -12]]) {
-      await put(game, -235, d);
-      await game.down(B[side].x, B[side].y);
-      await advance(game, 450);
-      await shot(game, `knipel-${side === 'left' ? 'vlavo' : 'vpravo'}`);
-      await game.up();
-      await advance(game, 500);
-    }
-    await put(game, -240, 13, { idle: 2.9 });
-    await advance(game, 400);
-    check((await state(game)).hint === -1, 'mimo zeleného pásu bez dotyku pulzuje šípka k osi');
-    await sleep(350);
-    await shot(game, 'napoveda-pulzuje-lava-sipka');
-    await put(game, -213, 2);
-    await shot(game, 'klapky-1-zasunute');
-    await until(game, (s) => s.ask === 'flaps', 'klapky');
-    await shot(game, 'klapky-2-tlacidlo');
-    await game.down(B.part.x, B.part.y);
-    await game.up();
-    await advance(game, 1100);
-    await put(game, -190, 2);
-    await advance(game, 60);
-    await shot(game, 'klapky-3-vysunute');
-    await until(game, (s) => s.ask === 'gear', 'kolesá');
-    await shot(game, 'kolesa-1-tlacidlo');
-    await game.down(B.part.x, B.part.y);
-    await game.up();
-    await advance(game, 1100);
-    await shot(game, 'kolesa-2-vysunute');
-    await hold(game, false);
-    await goHome(game);
-  }
-  // Knipel alebo barany podľa lietadla: vľavo, v strede, vpravo.
-  if (wants('barany')) {
-    const day = { from: 'bts', to: 'rim' }, night = { from: 'dxb', to: 'sto' }, wide = [1600, 720], tall = [1024, 900];
-    for (const [name, o, win] of [
-      ['lastovicka-den', { plane: 'modre', ...day }], ['albatros-den', { plane: 'cervene', ...day }], ['vrabcek-den', { plane: 'zelene', ...day }],
-      ['lastovicka-noc-dazd', { plane: 'modre', ...night }], ['albatros-noc-dazd', { plane: 'cervene', ...night }],
-      ['lastovicka-okno-1024x900', { plane: 'modre', ...day }, tall], ['albatros-okno-1024x900', { plane: 'cervene', ...day }, tall],
-      ['lastovicka-okno-1600x720', { plane: 'modre', ...day }, wide], ['albatros-okno-1600x720', { plane: 'cervene', ...day }, wide],
-    ]) {
-      if (win) await game.viewport(...win);
-      await startLanding(game, o);
-      await game.pause(700);
-      await hold(game, true);
-      const B = (await state(game)).buttons;
-      for (const [part, side, d] of [['1-vlavo', 'left', 7], ['2-stred', null, 1], ['3-vpravo', 'right', -7]]) {
-        if (part !== '2-stred' && o.plane === 'zelene') continue;
-        await put(game, -170, d);
-        if (side) await game.down(B[side].x, B[side].y);
-        await advance(game, 450);
-        const { control } = await state(game);
-        check(Math.abs(control.lean - ({ left: -1, right: 1 }[side] || 0)) < 0.03, `${name}: ${control.kind} natočené ${control.lean.toFixed(2)}`);
-        await measure(`${name} ${part}`);
-        await shot(game, `ovladanie-${name}-${part}`);
-        await game.up();
-        await advance(game, 600);
-      }
-      await hold(game, false);
-      await goHome(game);
-      if (win) await game.viewport(1280, 800);
-    }
-  }
+  await controlsLook(game, { check, wants, shot, measure });
   if (wants('oblet')) {
     for (const [name, o] of [['velke', { plane: 'cervene', from: 'rim', to: 'bts' }], ['male-noc', { plane: 'zelene', from: 'dxb', to: 'sto' }]]) {
       await startLanding(game, o);
@@ -254,7 +188,7 @@ export async function pristatie3dVzhlad(game, ctx) {
   if (wants('odmena')) {
     await startLanding(game, { plane: 'modre', to: 'rim' });
     await hold(game, true);
-    await put(game, -93, 0.5);
+    await put(game, -93, 0.5, { out: { flaps: true, gear: true } });
     await until(game, (s) => s.phase === 'roll', 'dosadnutie');
     await advance(game, 900);
     await measure('odmena s konfetami');
@@ -263,11 +197,13 @@ export async function pristatie3dVzhlad(game, ctx) {
     await goHome(game);
   }
   if (wants('sneh')) {
+    // Nevyplatené pristátie z časti vyššie by po obnovení stránky ukázalo výplatu namiesto letiska.
+    await game.run(async () => (await import(new URL('./src/systems/trip.js', location.href).href)).settle());
     await game.goto({ let3d: '1', season: 'xmas' });
     await atPort(game);
     await game.run((R) => R.load());
     await run('sneh-velke', { plane: 'cervene', from: 'rim', to: 'bts' }, { phases: ['daleko', 'prah', 'cisla'] });
-    await run('sneh-male-noc', { plane: 'zelene', from: 'dxb', to: 'zur' }, { phases: ['stred', 'stojisko'] });
+    await run('sneh-male-noc', { plane: 'zelene', from: 'dxb', to: 'zur' }, { phases: ['stred', 'cisla', 'stojisko'] });
   }
   if (only.includes('fps')) await frameRate(game, ctx);
   if (worst.calls) ctx.log(`  najhoršie: ${worst.calls} vykreslení (${worst.what}), ${worst.triangles} trojuholníkov`);

@@ -111,7 +111,7 @@ export function sock(c, droop) {
 // Číslice z paličiek ako na dráhe (ground.js), tu hrubšie a väčšie; čítajú sa zo strany +z (odtiaľ hľadí kamera).
 const SEG = { 1: 'bc', 2: 'abged', 3: 'abgcd', 4: 'fgbc', 5: 'afgcd', 6: 'afgedc', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg' };
 
-/** Tri podložky s číslami na ploche. userData.pose(i, posun, mierka) hýbe jednou z nich bez ďalšieho vykreslenia. */
+/** Tri podložky na ploche, na voľných číslo, obsadená (num = null) je sivá. userData.pose(i, posun, mierka) hýbe jednou z nich bez ďalšieho vykreslenia. */
 export function pads(S, c, nums) {
   const g = new Geo(), h = S.digit, w = h * 0.6, t = h * 0.2, r = S.half, from = [];
   const bars = {
@@ -122,8 +122,8 @@ export function pads(S, c, nums) {
     from.push(g.p.length);
     g.at(S.xs[i], 0, S.z, 0, () => {
       g.rect(-r, -r, r, r, 0.2, c.edge, { glow: 2 });
-      g.rect(-r + 0.6, -r + 0.6, r - 0.6, r - 0.6, 0.24, c.face, { glow: 2 });
-      for (const s of SEG[n]) g.rect(...bars[s], 0.29, c.digit, { glow: 2 });
+      g.rect(-r + 0.6, -r + 0.6, r - 0.6, r - 0.6, 0.24, n ? c.face : c.busy, { glow: 2 });
+      if (n) for (const s of SEG[n]) g.rect(...bars[s], 0.29, c.digit, { glow: 2 });
     });
   });
   from.push(g.p.length);

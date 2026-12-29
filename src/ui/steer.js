@@ -1,5 +1,5 @@
 // Ovládanie priblíženia nakreslené kódom (SVG nad 3D, vo vrstve haly): dve veľké šípky vľavo a vpravo dole a tlačidlo klapky
-// alebo kolies. Šípky majú vlastné udalosti dotyku, lebo systems/input.js berie len jeden prst a ťuk hlási až po zdvihnutí;
+// alebo kolies (bliká postupne výraznejšie, potom naň ťuká ruka). Šípky majú vlastné udalosti dotyku, lebo systems/input.js berie len jeden prst a ťuk hlási až po zdvihnutí;
 // ktorá platí, rozhoduje createStick (three/landing/guide.js). Bez textu.
 import { add, frame } from './hudParts.js';
 
@@ -11,8 +11,14 @@ const CSS = `
 #steer .on .face, #steer .on .arrow { transform: scale(.93); }
 #steer .hint { animation: steer-hint .8s ease-in-out infinite; }
 #steer .part { animation: steer-part .8s ease-in-out infinite; }
+#steer .part.u1 { animation: steer-urge .55s ease-in-out infinite; }
+#steer .part.u2 { animation: steer-urge .34s ease-in-out infinite; }
+#steer .part .hand { position: absolute; left: 4%; top: 52%; width: 66%; height: 66%; display: none; animation: steer-hand .7s ease-in-out infinite; }
+#steer .part.u1 .hand, #steer .part.u2 .hand { display: block; }
 @keyframes steer-hint { 50% { transform: scale(1.13); } }
-@keyframes steer-part { 50% { transform: scale(1.09); } }`;
+@keyframes steer-part { 50% { transform: scale(1.09); } }
+@keyframes steer-urge { 50% { transform: scale(1.17); } }
+@keyframes steer-hand { 50% { transform: translate(14%, -16%) scale(.9); } }`;
 
 const box = (c, inner) => `<svg viewBox="0 0 100 100"><rect class="face" x="4" y="4" width="92" height="92" rx="27" fill="${c.base}" stroke="${c.edge}" stroke-width="5"/>${inner}</svg>`;
 
@@ -30,11 +36,15 @@ const PARTS = {
     ${[34, 66].map((x) => `<circle cx="${x}" cy="66" r="14" fill="${c.tire}" stroke="${c.edge}" stroke-width="3"/><circle cx="${x}" cy="66" r="5" fill="${c.accent}"/>`).join('')}<path d="M34 66H66" stroke="${c.metal}" stroke-width="5"/>${down(c, 84, 40)}`),
 };
 
+// Ukazovák mieri šikmo hore doprava na tlačidlo; špička prsta je pri strede.
+const hand = (c) => `<svg class="hand" viewBox="0 0 100 100"><g transform="rotate(38 50 50)" fill="${c.hand}" stroke="${c.base}" stroke-width="5" stroke-linejoin="round">
+  <path d="M40 14a9 9 0 0 1 18 0v34l18 5q10 4 8 15l-5 22q-2 8 -11 8H47q-7 0 -11-6L21 69q-5-9 3-12q6-2 12 5l4 4Z"/></g></svg>`;
+
 /** root = vrstva haly, cfg = landing.json → buttons, stick = createStick, onPart() = ťuk na klapky alebo kolesá, onTouch() = akýkoľvek dotyk. */
 export function createSteer(root, cfg, stick, { onPart, onTouch }) {
   if (!document.getElementById('steerCss')) add(document.head, 'style', { id: 'steerCss', textContent: CSS });
   const node = add(root, 'div', { id: 'steer' }), sides = {};
-  let locked = false, part = null, shown = null, lit = 0, hinted = 0;
+  let locked = false, part = null, shown = null, lit = 0, hinted = 0, urged = 0;
   const color = (n, on) => n.querySelector('.face').setAttribute('fill', on ? cfg.active : cfg.base);
 
   for (const side of [-1, 1]) {
@@ -50,6 +60,14 @@ export function createSteer(root, cfg, stick, { onPart, onTouch }) {
   }
   const extra = add(node, 'div', { className: 'part' }, { display: 'none' });
   extra.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!locked && part) { onTouch(); onPart(); } });
+  // Sila blikania 0..2; pri 2 aj zelená žiara.
+  const urge = (n) => {
+    if (n === urged) return;
+    urged = n;
+    extra.className = n ? `part u${n}` : 'part';
+    const face = extra.querySelector('svg');
+    if (face) face.style.filter = n > 1 ? `drop-shadow(0 0 12px ${cfg.hint}) drop-shadow(0 0 30px ${cfg.hint})` : '';
+  };
 
   const place = () => {
     const f = frame(), put = (n, at, size) => Object.assign(n.style, { left: `${f.x + (at.x - size / 2) * f.k}px`, top: `${f.y + (at.y - size / 2) * f.k}px`, width: `${size * f.k}px`, height: `${size * f.k}px` });
@@ -64,8 +82,8 @@ export function createSteer(root, cfg, stick, { onPart, onTouch }) {
   place();
 
   return {
-    /** s = šípka, ktorá platí, hint = nápoveda k osi (−1, 1 alebo 0), name = 'flaps' | 'gear' | null. */
-    show(s, hint, name) {
+    /** s = šípka, ktorá platí, hint = nápoveda k osi (−1, 1 alebo 0), name = 'flaps' | 'gear' | null, level = 0..2. */
+    show(s, hint, name, level = 0) {
       if (s !== lit) for (const side of [-1, 1]) { sides[side].classList.toggle('on', side === s); color(sides[side], side === s); }
       lit = s;
       if (hint !== hinted) for (const side of [-1, 1]) {
@@ -74,10 +92,12 @@ export function createSteer(root, cfg, stick, { onPart, onTouch }) {
         sides[side].querySelector('.face').setAttribute('stroke-width', side === hint ? 9 : 5);
       }
       hinted = hint;
-      if (name === part) return;
-      part = name;
-      if (name && name !== shown) extra.innerHTML = PARTS[shown = name](cfg);
-      extra.style.display = name ? 'block' : 'none';
+      if (name !== part) {
+        part = name;
+        if (name && name !== shown) { extra.innerHTML = PARTS[shown = name](cfg) + hand(cfg); urged = -1; }
+        extra.style.display = name ? 'block' : 'none';
+      }
+      if (name) urge(level);
     },
     get part() { return part; },
     lock(on) { locked = on; stick.clear(); node.style.opacity = on ? '0' : '1'; for (const n of node.children) n.style.pointerEvents = on ? 'none' : 'auto'; },

@@ -39,6 +39,8 @@
   "st_land_gear": {"file":"voice/sk/st_land_gear.mp3","text":"Vysuň kolesá."},
   "st_land_again": {"file":"voice/sk/st_land_again.mp3","text":"Nevadí, skúsime to ešte raz."},
   "st_land_great": {"file":"voice/sk/st_land_great.mp3","text":"Krásne pristátie!"},
+  "st_land_noflaps": {"file":"voice/sk/st_land_noflaps.mp3","text":"Zabudli sme na klapky. Skúsime to znova."},
+  "st_land_nogear": {"file":"voice/sk/st_land_nogear.mp3","text":"Zabudli sme na kolesá. Skúsime to znova."},
   "num_1": {"file":"voice/sk/num_1.mp3","text":"Jeden."},
   "num_2": {"file":"voice/sk/num_2.mp3","text":"Dva."},
   "num_3": {"file":"voice/sk/num_3.mp3","text":"Tri."},

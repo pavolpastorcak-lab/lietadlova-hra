@@ -1,9 +1,10 @@
-// Hranie pristátia v 3D (L3): celý úsek z letu po výplatu, oblety a tretí pokus, šípky, skrytie hry, okno,
-// domov, pamäť, poruchy v každej fáze a pokazené dáta. Vzhľad a rozpočet: landing3dLook.mjs.
+// Hranie pristátia v 3D (L3, L6): celý úsek z letu po výplatu, povinné klapky a kolesá, oblety a tretí pokus, šípky,
+// skrytie hry, okno, domov, obsadené stojisko, pamäť, poruchy v každej fáze a pokazené dáta. Vzhľad a rozpočet: landing3dLook.mjs.
 import { checkFlight, drive, readSave, stepUntil, timed, until, waitScene } from './drive.mjs';
 import { atPort, goHome, lostGoingHome } from './pending.mjs';
 import { startFlight } from './flight3dLook.mjs';
 import { inLanding, startLanding, state } from './landing3dLook.mjs';
+import { lit, watch } from './landing3dParts.mjs';
 
 export const brokenLanding = { rewrite: (name, body) => (name === '/data/port/landing.json' ? Buffer.from('{"approach":{"x0":-255}}') : body) };
 const takeLogged = (game, tag) => { const l = game.problems.filter((p) => p.includes(tag)); l.forEach((p) => game.problems.splice(game.problems.indexOf(p), 1)); return l.length; };
@@ -13,6 +14,8 @@ const gpu = (game) => game.run((R) => { const i = R.scene().world.renderer.info;
 const inPhase = (R, x) => { const s = R.scene(); return s.sys.settings.key === 'Touchdown3d' && s.robotState().phase === x && !s.cloud; };
 const phase = (game, name, ms) => until(game, inPhase, name, `fáza ${name}`, ms);
 const set = (game, more) => game.run((R, o) => { Object.assign(R.scene().run, o); }, more);
+// Tesne pred rozhodnutím, na osi a s vysunutými klapkami aj kolesami.
+const NEAR = { t: 11.5, d: 0.5, out: { flaps: true, gear: true } };
 
 // Letisko po pristátí ako pred ním.
 async function restored(game, ctx, what) {
@@ -35,6 +38,7 @@ export async function pristatie3d(game, ctx) {
   await game.run((R) => R.listen());
   const before = await readSave(game);
   await startFlight(game, { from: 'bts', to: 'rim' });
+  await watch(game);
   await game.run((R) => { const s = R.scene(); s.elapsed = s.flight.durationSec * 0.93; });
   await drive(game, ctx, { to: 'Touchdown' });
   check(await key(game) === 'Touchdown3d', 'po 3D lete je pristátie v 3D');
@@ -44,6 +48,8 @@ export async function pristatie3d(game, ctx) {
   check(await loops(game) === 1, `hrá práve jeden motor (slučky: ${await loops(game)})`);
   let last = first;
   await drive(game, ctx, { to: 'Landing', hook: async () => { const s = await state(game); if (s?.live) last = s; return false; } });
+  const seen = await lit(game, ctx, 'po 3D lete', '1. pokus flaps');
+  check(seen.draws > 0 && seen.draws <= 22 && seen.bits === 0, `skutočné snímky najviac ${seen.draws} vykreslení, konfety pri stojisku ${seen.bits}`);
   const got = ctx.entries.Landing.data, max = await game.run((R) => R.mods.data.get('economy').trip.maxSmiles);
   check(last.attempt === 0 ? got.smiles >= Math.min(max, given.smiles + 1) : got.smiles === given.smiles, `odmena pri dosadnutí: úsmevy ${given.smiles} → ${got.smiles} (pokus ${last.attempt + 1}, najviac ${max})`);
   check(['from', 'to', 'passengers', 'stars', 'flightSmiles'].every((k) => got[k] === given[k]) && !('handoff' in got) && !('only2d' in got), 'ostatné údaje letu prešli bez zmeny');
@@ -77,32 +83,40 @@ export async function pristatie3dOblet(game, ctx) {
   await atPort(game);
   await game.run((R) => R.load());
   await game.run((R) => R.listen());
+  await watch(game);
   await startLanding(game, { to: 'zur' });
   const built = await gpu(game);
   for (const attempt of [0, 1]) {
-    await timed(game, (wait) => stepUntil(game, wait, inPhase, 'around', 'fáza around', 30000));   // oblet trvá chvíľu: čaká sa v herných hodinách
+    await timed(game, async (wait) => {   // čaká sa v herných hodinách; po rozsvietení tlačidla rovno skok k rozhodnutiu
+      await stepUntil(game, wait, (R) => R.scene().robotState().ask === 'flaps', null, 'tlačidlo klapiek');
+      await set(game, { t: 11.5 });
+      await stepUntil(game, wait, inPhase, 'around', 'fáza around', 30000);
+    });
     const s = await state(game);
-    check(s.attempt === attempt, `${attempt + 1}. pokus bez dotyku: oblet`);
-    await until(game, (R, n) => { const q = R.scene().robotState(); return q.attempt === n && !q.cloud; }, attempt + 1, 'nový pokus', 20000);
+    check(s.attempt === attempt && s.flap === 0 && !s.out.flaps, `${attempt + 1}. pokus bez dotyku: oblet, klapky sa samy nevysunuli (${s.flap})`);
+    await until(game, (R, n) => { const q = R.scene().robotState(); return q.attempt === n && !q.cloud && q.ask === 'flaps'; }, attempt + 1, 'nový pokus', 20000);
     const b = await state(game);
-    check(b.phase === 'approach' && b.x < -200, `${attempt + 2}. pokus od začiatku (x ${b.x.toFixed(0)})`);
+    check(b.phase === 'approach' && b.x < -200 && b.urge >= 1, `${attempt + 2}. pokus od začiatku (x ${b.x.toFixed(0)}), tlačidlo bliká silnejšie (${b.urge})`);
   }
+  await lit(game, ctx, 'po oblete', '2. pokus flaps');
   await phase(game, 'roll', 30000);
   let s = await state(game);
-  check(s.attempt === 2 && s.smiles === 2 && Math.abs(s.d) < 7, `tretí pokus pristane sám, bez odmeny navyše (úsmevy ${s.smiles}, od osi ${s.d.toFixed(1)})`);
+  check(s.attempt === 2 && s.smiles === 2 && Math.abs(s.d) < 7 && s.flap === 1, `tretí pokus vysunie a pristane sám, bez odmeny navyše (úsmevy ${s.smiles}, od osi ${s.d.toFixed(1)})`);
   check(JSON.stringify(await gpu(game)) === JSON.stringify(built), 'počas troch pokusov na grafike nič nevzniklo');
   const heard = await game.run((R) => R.played);
-  check(heard.filter((k) => k === 'st_land_again').length === 2, 'výzva na ďalší pokus zaznela dvakrát');
+  check(heard.filter((k) => k === 'st_land_noflaps').length === 2 && !heard.includes('st_land_again'), `oblet povie, že chýbali klapky (${heard.join(', ')})`);
 
   // Brzda a stojiská: zlé číslo nič nepokazí.
   await game.drag(s.lever.x, s.lever.y, s.lever.x, s.lever.bottom + 40);
   await until(game, (R) => R.scene().robotState().pads, null, 'čísla stojísk', 20000);
   await game.pause(900);
   s = await state(game);
-  const wrong = s.pads[(s.target + 1) % 3];
-  await game.tap(wrong[0], wrong[1]);
-  await game.pause(300);
-  check((await state(game)).state === 'stand', 'zlé stojisko sa len zatrasie');
+  check(s.busy !== s.target && s.nums[s.busy] === null && s.nums.filter(Number.isInteger).length === 2, `jedno stojisko obsadené bez čísla (${JSON.stringify(s.nums)}, správne ${s.target})`);
+  for (const [i, what] of [[s.busy, 'obsadené'], [3 - s.busy - s.target, 'zlé voľné']]) {
+    await game.tap(...s.pads[i]);
+    await game.pause(300);
+    check((await state(game)).state === 'stand', `${what} stojisko sa len zatrasie`);
+  }
   await game.tap(...s.pads[s.target]);
   await waitScene(game, 'Landing', 20000);
   await game.pause(500);
@@ -126,7 +140,7 @@ export async function pristatie3dOblet(game, ctx) {
   await game.pause(500);
   check((await state(game)).s === 1, 'pravá šípka tlačí vpravo');
   await game.up();
-  await timed(game, async (wait) => {   // tlačidlo svieti len 3 s hry, potom sa klapky vysunú samy
+  await timed(game, async (wait) => {
     await stepUntil(game, wait, (R) => R.scene().robotState().ask === 'flaps', null, 'tlačidlo klapiek');
     await game.down(part.x, part.y);
     await game.up();
@@ -150,16 +164,20 @@ export async function pristatie3dOblet(game, ctx) {
   await game.pause(150);
   const c = await state(game);
   check(b.x === a.x && c.x - b.x < 6, `skrytá hra stojí (x ${a.x.toFixed(1)} → ${b.x.toFixed(1)} → ${c.x.toFixed(1)})`);
-  await timed(game, async (wait) => {   // zmena okna trvá skutočný čas: bez stojacich hodín by sa kolesá vysunuli skôr, než ich robot uvidí pýtať
+  await timed(game, async (wait) => {   // zmena okna trvá skutočný čas: so stojacimi hodinami lietadlo medzitým nedoletí k dráhe
     await game.viewport(1024, 900);
     await wait(300);
     const win = await game.run(() => { const r = [...document.querySelectorAll('#steer > div')].map((n) => n.getBoundingClientRect()).filter((q) => q.width); return { w: innerWidth, h: innerHeight, inside: r.every((q) => q.left >= 0 && q.right <= innerWidth && q.top >= 0 && q.bottom <= innerHeight) }; });
     check(win.inside, `okno ${win.w}×${win.h}: šípky aj tlačidlo celé na obraze`);
     await game.viewport(1280, 800);
     await stepUntil(game, wait, (R) => R.scene().robotState().ask === 'gear', null, 'tlačidlo kolies');
-    await stepUntil(game, wait, (R) => R.scene().robotState().gear === 1, null, 'kolesá sa vysunú aj bez ťuku');
+    await stepUntil(game, wait, inPhase, 'around', 'oblet bez kolies', 30000);
   });
-  check((await game.run((R) => R.played)).includes('st_land_gear'), 'výzva na kolesá zaznela a bez ťuku sa vysunuli samy');
+  s = await state(game);
+  check(s.gear === 0 && s.flap === 1, `kolesá sa samy nevysunuli, klapky ostali (${s.flap}, ${s.gear})`);
+  await until(game, (R) => { const q = R.scene().robotState(); return q.attempt === 1 && !q.cloud && q.ask === 'gear'; }, null, 'druhý pokus pýta rovno kolesá', 20000);
+  const told = await game.run((R) => R.played);
+  check(told.includes('st_land_gear') && told.includes('st_land_nogear'), 'zazneli výzva na kolesá aj veta, že chýbali');
   const save = await readSave(game);
   await goHome(game);
   await game.pause(700);
@@ -175,7 +193,7 @@ export async function pristatie3dPamat(game, ctx) {
   const memory = [];
   for (let i = 0; i < 10; i++) {
     await startLanding(game, { to: ['zur', 'rim'][i % 2], plane: ['zelene', 'modre', 'cervene'][i % 3] });
-    if (i % 5 === 1) { await set(game, { t: 11.2, d: 0.5 }); await phase(game, 'roll'); await game.pause(1000); }
+    if (i % 5 === 1) { await set(game, NEAR); await phase(game, 'roll'); await game.pause(1000); }
     await goHome(game);
     memory.push(await gpu(game));
   }
@@ -211,7 +229,7 @@ async function fault(game, ctx, what, when, want, how = 'lose') {
     tick();
   }, { when, how });
   if (when === 'cloud') await set(game, { t: 11, d: 15 });
-  if (when === 'roll' || when === 'stand') await set(game, { t: 11.5, d: 0.5 });
+  if (when === 'roll' || when === 'stand') await set(game, NEAR);
   if (when === 'stand') {
     await phase(game, 'roll');
     const { lever } = await state(game);
@@ -223,7 +241,9 @@ async function fault(game, ctx, what, when, want, how = 'lose') {
   check(s.key === want && s.layers && s.args.to === 'rim' && !('only2d' in s.args), `${what}: ${s.key}, vrstvy preč (${s.layers}), let do ${s.args.to}`);
   if (want === 'Landing') check(s.args.smiles > 2, `${what}: odmena ostala (úsmevy 2 → ${s.args.smiles})`);
   ctx.entries = {};
-  await drive(game, ctx, { to: 'Payout' });
+  let flat = null;   // čísla v 2D náhrade: tri, z 3D sa neberie nič
+  await drive(game, ctx, { to: 'Payout', hook: async () => { flat ||= await game.run((R) => { const q = R.scene(); return q.sys.settings.key === 'Touchdown' && q.stands?.pads.map((p) => p.n); }); return false; } });
+  if (want === 'Touchdown') check(flat?.length === 3 && flat.every(Number.isInteger), `${what}: 2D pristátie má tri čísla (${flat})`);
   check(ctx.entries.Payout.data.to === 'rim', `${what}: hra došla k výplate`);
 }
 

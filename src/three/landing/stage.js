@@ -5,11 +5,13 @@ import { camPose, clamp01, smooth, toGame, toWindow } from '../takeoff/math.js';
 import { blend, poseArgs, shotName, shots } from './math.js';
 import { secondsOf } from '../../systems/skyClock.js';
 import * as parts from './parts.js';
+import { visitor } from './visitor.js';
 import { control, controlKind } from './controls.js';
 
 const AIR = ['approach', 'flare', 'around'];
 
-/** opt = { index (lietadlo v planes.json), time ('day' | 'dusk' | 'night'), sky (poloha dňa z konca letu), nums (čísla stojísk) }. */
+/** opt = { index (lietadlo v planes.json), time ('day' | 'dusk' | 'night'), sky (poloha dňa z konca letu), nums (čísla
+ *  stojísk, na obsadenom null), busy (obsadené stojisko), other (model cudzieho lietadla) }. */
 export function createStage(world, cfg, opt) {
   const { hero, rig, day } = world, cam = rig.cam, { runway, taxiway } = world.layout, S = cfg.stands;
   const saved = { t: day.t, hold: day.hold }, plane = hero.planes[opt.index], P = plane.P;
@@ -56,7 +58,9 @@ export function createStage(world, cfg, opt) {
     for (const m of [...moves]) {
       m.t += dt;
       const u = clamp01(m.t / (m.kind === 'shake' ? 0.45 : 1.2));
-      made.pads.userData.pose(m.i, m.kind === 'shake' ? Math.sin(m.t * 42) * 0.7 * (1 - u) : 0, m.kind === 'pulse' ? 1 + 0.14 * Math.sin(u * Math.PI * 4) ** 2 * (u < 1 ? 1 : 0) : 1);
+      const dx = m.kind === 'shake' ? Math.sin(m.t * 42) * 0.7 * (1 - u) : 0;
+      made.pads.userData.pose(m.i, dx, m.kind === 'pulse' ? 1 + 0.14 * Math.sin(u * Math.PI * 4) ** 2 * (u < 1 ? 1 : 0) : 1);
+      if (m.i === opt.busy) made.visitor.position.x = S.xs[m.i] + dx;   // zatrasie sa aj s lietadlom
       if (u >= 1) moves.splice(moves.indexOf(m), 1);
     }
     dress(run);
@@ -109,10 +113,11 @@ export function createStage(world, cfg, opt) {
       hero.calm = true;
       made = {
         flaps: parts.flaps(P, plane.wing, cfg.parts.flapAngle), guide: parts.guide(cfg.guide, runway.z, ground), yoke: control(kind, cfg.controls),
-        sock: parts.sock(cfg.sock, [1, 0.6, 0.12][run.level]), pads: parts.pads(S, cfg.pads, opt.nums),
+        sock: parts.sock(cfg.sock, [1, 0.6, 0.12][run.level]), pads: parts.pads(S, cfg.pads, opt.nums), visitor: visitor(opt.other, world.pal, cfg.visitor),
       };
+      made.visitor.position.set(S.xs[opt.busy], 0.12, cfg.visitor.z + made.visitor.userData.mid);
       plane.g.add(made.flaps);
-      world.scene.add(made.guide, made.yoke, made.sock, made.pads);
+      world.scene.add(made.guide, made.yoke, made.sock, made.pads, made.visitor);
       world.clouds.visible = world.extraTrees.visible = false;   // mraky sú nad kamerou, polovica stromov v hájikoch nechýba
       world.lights.mesh.visible = world.night > 0.05;
       place(run, 0, 0);
@@ -126,7 +131,7 @@ export function createStage(world, cfg, opt) {
       const A = cfg.approach, end = { ...run, t: 0, d: 0, y: 0, pitch: 0, bank: 0, gear: 1, flap: 1, good: true, v: 0 };
       const views = [
         run, { ...end, phase: 'approach', x: -190, y: 34 }, { ...end, phase: 'approach', x: A.xDecide, y: A.yDecide }, { ...end, phase: 'flare', x: -70, y: 2 },
-        { ...end, phase: 'roll', x: -56, extra: 1 }, { ...end, phase: 'stand', x: 0 }, { ...end, phase: 'parked', x: S.xs[1], d: S.z + plane.mid - runway.z, yaw: Math.PI, extra: 1 },
+        { ...end, phase: 'roll', x: -56, extra: 1 }, { ...end, phase: 'stand', x: 0 }, { ...end, phase: 'parked', x: S.xs[1], d: S.z + plane.mid - runway.z, yaw: Math.PI },   // konfety a prach po dosadnutí už dávno spadli
       ];
       const hide = [...cfg.budget.hide], count = (v) => {
         shown = ['stand', 'parked'].includes(v.phase) ? 1 : 0;
@@ -135,7 +140,7 @@ export function createStage(world, cfg, opt) {
         place(v, 0, 0);
         hero.rpm = 1;   // s kotúčom roztočenej vrtule
         world.beforeRender = () => aim(v);
-        return draws() + (v.extra || 0);   // extra: konfety a prach od kolies
+        return draws() + (v.extra || 0);   // extra: konfety a prach od kolies pri dojazde
       };
       let most = Math.max(...views.map(count));
       const first = most;
@@ -149,8 +154,8 @@ export function createStage(world, cfg, opt) {
     /** Nový pokus: kamera skočí na začiatok (pod oblakom). */
     snap() { from = shot = null; },
     showPads() { shown = 0.01; },
-    /** Iné čísla na podložkách (snímky pre architekta). */
-    renumber(nums) { const old = made.pads; made.pads = parts.pads(S, cfg.pads, nums); world.scene.add(made.pads); old.removeFromParent(); old.geometry.dispose(); made.pads.visible = false; },
+    /** Iné čísla na podložkách (snímky pre architekta), null = tam stojí cudzie lietadlo. */
+    renumber(nums) { const old = made.pads; made.pads = parts.pads(S, cfg.pads, nums); world.scene.add(made.pads); old.removeFromParent(); old.geometry.dispose(); made.pads.visible = false; const k = nums.indexOf(null); if (k >= 0) made.visitor.position.x = S.xs[opt.busy = k]; },
     choose(i) { pad = i; },
     shake(i) { moves.push({ i, kind: 'shake', t: 0 }); },
     pulse(i) { moves.push({ i, kind: 'pulse', t: 0 }); },

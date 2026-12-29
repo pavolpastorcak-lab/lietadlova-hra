@@ -9,6 +9,7 @@ import { buildScenery } from '../src/three/scenery.js';
 import { heightAt } from '../src/three/terrain.js';
 import { makePlaneParts } from '../src/three/plane.js';
 import { control, controlKind } from '../src/three/landing/controls.js';
+import { visitor } from '../src/three/landing/visitor.js';
 import { camPose, toGame, toWindow } from '../src/three/takeoff/math.js';
 import * as L from '../src/three/landing/math.js';
 import { brakeSpeed, stops } from '../src/scenes/touchdown/rules.js';
@@ -109,7 +110,7 @@ assert.ok(cfg.around.cloudAt + 0.35 + 0.45 + 0.2 < 8);
 const LEVERS = { 'hneď': () => 0, 'po 5 s': (t) => (t < 5 ? 1 : 0), 'pomaly': (t) => Math.max(0, 1 - t / 6), 'vôbec': () => 1, 'napoly': () => 0.5 }, ends = {};
 for (const [name, lever] of Object.entries(LEVERS)) {
   const run = L.createRun(cfg, { level: 0, runwayZ: RZ, taxiZ: layout.taxiway.z, rnd: random(5) });
-  while (run.phase !== 'roll') run.step(1 / 60, best(run));
+  for (let i = 0; run.phase !== 'roll'; i++) { assert.ok(i < 3600, 'dosadne do minúty'); run.step(1 / 60, best(run)); run.extend(); }
   let speed = 1, last = run.x, t = 0;
   for (; t < 40 && run.phase === 'roll'; t += 1 / 60) {
     speed = brakeSpeed(speed, lever(t), 1 / 60, rules);
@@ -152,9 +153,43 @@ for (const p of PLANES) S.xs.forEach((x, i) => {
 });
 assert.ok(Math.max(...parkSec) <= 6.5, `na stojisko do ${Math.max(...parkSec).toFixed(1)} s`);
 
+// 6b) Cudzie lietadlo (L6): pre každé synovo lietadlo, obsadené a voľné stojisko sa pri rolovaní v pôdoryse ani
+//     nedotknú (18 kombinácií) a nič z plochy ním neprechádza.
+const visitors = json('planes').map((plane) => {
+  const other = json('port/models').find((m) => m.id === cfg.visitor.byPlane[plane.id]), own = PLANES.find((p) => p.id === plane.model.type);
+  assert.ok(other && other.id !== own.id, `${plane.id}: cudzie lietadlo je iný model`);
+  const mesh = visitor(other, pal, cfg.visitor), a = mesh.geometry.attributes.position;
+  const local = Array.from({ length: a.count }, (_, i) => [a.getX(i), a.getY(i), a.getZ(i)]);
+  return { own, other, local, mid: mesh.userData.mid };
+});
+let near = Infinity, nearAt = '';
+for (const { own, local, mid, other } of visitors) S.xs.forEach((bx, busy) => {
+  const pts = local.map(([x, y, z]) => [bx - x, GROUND + y, cfg.visitor.z + mid - z]);   // natočené nosom k terminálu
+  const hit = pts.find(([x, y, z]) => y > 0.4 && things.some((o) => o.y > 0.9 && Math.abs(o.x - x) < 0.9 && Math.abs(o.z - z) < 0.9 && y - o.y < 0.1));
+  assert.ok(!hit, `${other.id} na x ${bx}: nezasahuje do veci na ploche (${hit && hit.map((n) => n.toFixed(1))})`);
+  const cells = new Set(pts.map(([x, , z]) => `${Math.round(x)}|${Math.round(z)}`));
+  const flat = [...cells].map((key) => key.split('|').map(Number));
+  S.xs.forEach((x, i) => {
+    if (i === busy) return;
+    const run = L.createRun(cfg, { level: 0, runwayZ: RZ, taxiZ: layout.taxiway.z, rnd: random(5) });
+    Object.assign(run, { phase: 'stand', x: ends['vôbec'].x, y: 0, d: 0, pitch: 0, bank: 0, gear: 1 });
+    run.toStand(i, own, 1778);
+    for (let n = 0; n < 720 && run.phase !== 'parked'; n++) {
+      run.step(1 / 60);
+      if (n % 4) continue;
+      for (const q of own.low) {
+        const v = world(run, q);
+        for (const [fx, fz] of flat) { const g = Math.hypot(fx - v.x, fz - v.z); if (g < near) { near = g; nearAt = `${own.id} na x ${x}, cudzie na x ${bx}`; } }
+      }
+    }
+  });
+});
+assert.ok(near > 0.8, `cudzie lietadlo neprekáža rolovaniu (${near.toFixed(1)}: ${nearAt})`);
+
 // 7) Obraz v štyroch oknách: lietadlo mimo šípok, tlačidla a páky, prah dráhy viditeľný, čísla celé, prázdna obloha nikde.
 const box = (b, size) => [b.x - size / 2, b.y - size / 2, b.x + size / 2, b.y + size / 2];
-const B = cfg.buttons, OVER = [box(B.left, B.size), box(B.right, B.size), box(B.part, B.part.size)];
+const B = cfg.buttons, k = B.part.size, hand = [B.part.x - 0.46 * k, B.part.y + 0.02 * k, B.part.x + 0.2 * k, B.part.y + 0.68 * k];   // ťukajúca ruka (ui/steer.js)
+const OVER = [box(B.left, B.size), box(B.right, B.size), box(B.part, k), hand];
 const inside = ([x, y], [a, b, c, d], m = 6) => x > a - m && x < c + m && y > b - m && y < d + m;
 const outline = (s, p) => [[0, 2, p.nose], [0, 2, p.nose - p.length], [0, p.top, p.nose - p.length], [p.span / 2, 2, 0], [-p.span / 2, 2, 0], [0, 0, 0]].map((q) => world(s, q).toArray());
 for (const [w, h] of WINDOWS) for (const p of PLANES) {
@@ -243,4 +278,4 @@ PLANES.forEach((p, i) => {
 });
 if (process.argv.includes('--mesta')) console.log('zakrytá časť pásu pod lietadlom:', band);
 assert.deepEqual(worse, [], `pás v osi vidno aspoň ako za knipelom: ${JSON.stringify(band)}`);
-console.log(`landing3d.test.mjs OK (${pick.length} krajín; lietadlo nad vecami ${reserve.plane.toFixed(1)}: ${reserve.at}; kamera ${reserve.camera.toFixed(1)}, výhľad ${reserve.sight.toFixed(1)}; zastaví na x ${Object.entries(ends).map(([k, e]) => `${k} ${e.x.toFixed(0)}`).join(', ')}; stojisko ${Math.min(...parkSec).toFixed(1)}–${Math.max(...parkSec).toFixed(1)} s)`);
+console.log(`landing3d.test.mjs OK (${pick.length} krajín; lietadlo nad vecami ${reserve.plane.toFixed(1)}: ${reserve.at}; kamera ${reserve.camera.toFixed(1)}, výhľad ${reserve.sight.toFixed(1)}; zastaví na x ${Object.entries(ends).map(([k, e]) => `${k} ${e.x.toFixed(0)}`).join(', ')}; stojisko ${Math.min(...parkSec).toFixed(1)}–${Math.max(...parkSec).toFixed(1)} s; od cudzieho lietadla ${near.toFixed(1)})`);

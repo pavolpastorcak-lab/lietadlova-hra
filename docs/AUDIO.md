@@ -39,7 +39,9 @@ Každý riadok = jeden mp3 súbor. **Názov súboru musí byť presne ako v tabu
 | `st_land_steer.mp3` | Drž lietadlo v strede dráhy. (3D pristátie L3: keď sa oblak rozostúpi na 1. pokus) |
 | `st_land_flaps.mp3` | Vysuň klapky. (3D pristátie L3: keď sa rozsvieti tlačidlo klapiek) |
 | `st_land_gear.mp3` | Vysuň kolesá. (3D pristátie L3: keď sa rozsvieti tlačidlo kolies, Vrábček ich má pevné) |
-| `st_land_again.mp3` | Nevadí, skúsime to ešte raz. (3D pristátie L3: na začiatku obletu) |
+| `st_land_again.mp3` | Nevadí, skúsime to ešte raz. (3D pristátie: na začiatku obletu, keď sú klapky aj kolesá vonku, ale lietadlo je mimo stredu) |
+| `st_land_noflaps.mp3` | Zabudli sme na klapky. Skúsime to znova. (3D pristátie L6: oblet bez klapiek) |
+| `st_land_nogear.mp3` | Zabudli sme na kolesá. Skúsime to znova. (3D pristátie L6: oblet bez kolies, klapky boli vonku) |
 | `st_land_great.mp3` | Krásne pristátie! (3D pristátie L3: po dosadnutí na 1. pokus, potom `st_brake`) |
 | `num_1.mp3` až `num_9.mp3` | Jeden. Dva. Tri. Štyri. Päť. Šesť. Sedem. Osem. Deväť. (každé číslo zvlášť) |
 | `dest_lon.mp3` | Letíme do Londýna. |
@@ -262,3 +264,4 @@ Všetky kľúče z `data/voice.json` majú súbor. Hlasové zástupky sú TTS, k
 - **Dávka 16 (2026-12-24, balík 3):** `st_apron_turn.mp3` „Potiahni prstom a pozri sa z druhej strany." (Katarína, `eleven_v4`, 10 kreditov) pre C1. Nikto ho zatiaľ nepočul.
 - **Dávka 17 (2026-12-28, balík 3):** `st_land_steer`, `st_land_flaps`, `st_land_gear`, `st_land_again`, `st_land_great` (Katarína, `eleven_v4`, 24 kreditov) a `sfx/gear.mp3` (1 s, 5 kreditov) pre L3. Dĺžka a hlasitosť zmerané, sedia so `st_apron_turn`. Nikto ich zatiaľ nepočul.
 - **Dávka 18 (2026-12-28, balík 3):** `sfx/touchdown.mp3` nahradený novým (1 s, dva pokusy, 10 kreditov). Starý bol takmer nepočuteľný (špička 0,05). Prvý pokus bol skoro celý pod 500 Hz, z malého reproduktora tabletu by ho nebolo počuť; druhý je zapískanie gumy s energiou nad 1 kHz, dlhé 0,4 s. `volume` 0,4 ho dáva na úroveň hlasu `st_land_great`, ktorý zaznie 0,3 s po dosadnutí. Uchom zatiaľ nepočutý. **Poučenie:** hlasitosť zvukov merať aj nad 500 Hz.
+- **Dávka 19 (2026-12-29, balík 3):** `st_land_noflaps`, `st_land_nogear` (Katarína, `eleven_v4`, 16 kreditov) pre L6. Hlasitosť sedí so `st_land_again`. Uchom nepočuté.
