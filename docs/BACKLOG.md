@@ -1765,7 +1765,7 @@ Ostatné zvuky existujú (`sfx_engine`, `sfx_wind`, `sfx_touchdown`, `st_brake`,
 
 **Hotovo:** `PRECACHE` a `CACHE_VERSION` +1, súbory do 300 riadkov, PROGRESS, ARCHITECTURE, jeden commit. Bez pushu, `docs/STATE.md` nemeniť.
 
-## [ ] M1: Stojisko do 99 (balík 4, Sonnet)
+## [x] M1: Stojisko do 99 (balík 4, Sonnet)
 **Odkiaľ:** Paľo 29. 12.: stojisko s číslami do 99, celé čísla povedané naraz. Dnes po brzdení hlas povie číslo 1 až 9 a syn ťukne na podložku. Plán najprv architektovi (mení dáta, zvuky aj robota).
 
 **Čo syn uvidí**

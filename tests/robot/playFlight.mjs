@@ -77,7 +77,7 @@ export const FLIGHT_PLAYERS = {
     return 'let: koniec trasy';
   },
 
-  // Drží šípku k osi, ťukne klapky a kolesá, potiahne brzdu a trafí číslo.
+  // Drží šípku k osi, ťukne klapky a kolesá, potiahne brzdu a poskladá číslo stojiska.
   async Touchdown3d(game) {
     const s = await game.run((R) => { const q = R.scene(); return q.sys.settings.key === 'Touchdown3d' ? q.robotState() : null; });
     if (s?.live && !s.cloud && s.phase === 'approach') {
@@ -88,7 +88,11 @@ export const FLIGHT_PLAYERS = {
       return `pristátie 3D: navádzanie na os (od osi ${s.d.toFixed(1)}, pokus ${s.attempt + 1})`;
     }
     if (s?.live && s.state === 'brake' && s.brake > 0) await game.drag(s.lever.x, s.lever.y, s.lever.x, s.lever.bottom + 40);
-    if (s?.live && s.pads) { await game.pause(900); await game.tap(...s.pads[s.target]); }
+    if (s?.live && s.stand?.active) {   // po jednej číslici: tá, čo patrí do prvého prázdneho okienka
+      await game.pause(900);
+      const tile = s.stand.tiles.find((q) => !q.used && q.digit === s.stand.want[s.stand.filled]);
+      if (tile) await game.tap(tile.x, tile.y);
+    }
     await game.pause(200);
     return `pristátie 3D: stav "${s?.state}", fáza ${s?.phase} sa posunie ďalej`;
   },

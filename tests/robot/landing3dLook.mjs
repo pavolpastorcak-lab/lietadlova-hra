@@ -82,18 +82,23 @@ export async function pristatie3dVzhlad(game, ctx) {
     worst.triangles = Math.max(worst.triangles, c.triangles);
     check(c.calls <= LIMIT.calls && c.triangles <= LIMIT.tris, `${what}: ${c.calls} vykreslení, ${c.triangles} trojuholníkov (strop ${LIMIT.calls} a ${LIMIT.tris})`);
   };
-  const ALL = ['daleko', 'stred', 'prah', 'dosadnutie', 'brzdenie', 'cisla', 'stojisko'];
+  const ALL = ['daleko', 'stred', 'prah', 'dosadnutie', 'brzdenie', 'cisla', 'cislica', 'rozsvietene', 'stojisko'];
 
-  /** Jedno pristátie: vybrané fázy odfotí, všetky zmeria. pad = 0..2 určí správne stojisko. */
-  const run = async (name, o, { window = null, phases = ALL, nums, pad } = {}) => {   // v nums je null = obsadené stojisko
+  /** Jedno pristátie: vybrané fázy odfotí, všetky zmeria. fix = [číslo, správne stojisko, obsadené], inak náhodne. */
+  const run = async (name, o, { window = null, phases = ALL, fix } = {}) => {
     if (window) await game.viewport(...window);
-    await game.run((R, x) => { R.fix = x; }, { nums, pad });
     await startLanding(game, o);
     await game.pause(700);   // opona sa ešte otvára
     await hold(game, true);
     const cut = (await state(game)).trimmed;
     ctx.log(`  ${name}: najviac ${cut.first} vykreslení pred skrytím, ${cut.most} po ňom (${cut.hidden.join(', ') || 'nič sa neskrylo'})`);
-    if (nums) await game.run((R) => { const s = R.scene(); Object.assign(s.stands, { nums: R.fix.nums, target: R.fix.pad, busy: R.fix.nums.indexOf(null) }); s.stage.renumber(R.fix.nums); });
+    if (fix) await game.run(async (R, [n, target, busy]) => {
+      const s = R.scene(), { pickTiles } = await import(new URL('./src/scenes/touchdown/rules.js', location.href).href);
+      const nums = [0, 1, 2].map((i) => (i === busy ? null : i === target ? n : ''));
+      s.task = { n, tiles: pickTiles(s.cfg.number, n) };
+      Object.assign(s.stands, { nums, target, busy });
+      s.stage.renumber(nums);
+    }, fix);
     const snap = async (phase) => { await measure(`${name} ${phase}`); if (phases.includes(phase)) await shot(game, `${name}-${ALL.indexOf(phase) + 1}-${phase}`); };
     await put(game, -250, 13);
     await advance(game, 60);
@@ -126,11 +131,16 @@ export async function pristatie3dVzhlad(game, ctx) {
     await advance(game, 1700);
     await sleep(700);   // páka zmizne prechodom CSS
     await snap('cisla');
-    const s = await state(game);
-    if (pad !== undefined) { await game.run((R, i) => { R.scene().stands.target = i; }, pad); s.target = pad; }
-    await hold(game, false);
-    await game.tap(s.pads[s.target][0], s.pads[s.target][1]);
-    await hold(game, true);
+    await standClear(check, await state(game), name);
+    for (let i = 0; (await state(game)).stand.active; i++) {
+      const { stand } = await state(game), tile = stand.tiles.find((t) => !t.used && t.digit === stand.want[stand.filled]);
+      await hold(game, false);
+      await game.tap(tile.x, tile.y);
+      await hold(game, true);
+      if (i === 0 && stand.want.length > 1) { await sleep(700); await snap('cislica'); }
+    }
+    await advance(game, 600);
+    await snap('rozsvietene');
     await until(game, (q) => q.state === 'done', 'stojisko');
     await advance(game, 120);
     await snap('stojisko');
@@ -140,12 +150,12 @@ export async function pristatie3dVzhlad(game, ctx) {
   };
 
   if (wants('lietadla')) {
-    await run('male-den', { plane: 'zelene', to: 'zur' }, { nums: [1, 2, null], pad: 0 });
-    await run('stredne-den', { plane: 'modre', to: 'rim' }, { nums: [null, 5, 6], pad: 1 });
-    await run('velke-den', { plane: 'cervene', to: 'bts', from: 'rim' }, { nums: [7, null, 9], pad: 2 });
+    await run('male-den', { plane: 'zelene', to: 'zur' }, { fix: [47, 0, 2] });
+    await run('stredne-den', { plane: 'modre', to: 'rim' }, { fix: [11, 1, 0] });
+    await run('velke-den', { plane: 'cervene', to: 'bts', from: 'rim' }, { fix: [7, 2, 1] });
   }
   if (wants('noc')) {
-    await run('male-noc-dazd', { plane: 'zelene', from: 'dxb', to: 'sto' }, { phases: ['daleko', 'stred', 'prah', 'brzdenie', 'cisla', 'stojisko'] });
+    await run('male-noc-dazd', { plane: 'zelene', from: 'dxb', to: 'sto' }, { phases: ['daleko', 'stred', 'prah', 'brzdenie', 'cisla', 'rozsvietene', 'stojisko'], fix: [40, 1, 0] });
     await run('male-noc-dublin', { plane: 'zelene', from: 'dxb', to: 'dub' }, { phases: ['daleko', 'stred', 'prah'] });
     await run('stredne-sumrak', { plane: 'modre', from: 'bts', to: 'ath' }, { phases: ['daleko', 'stred', 'cisla'] });
     await run('velke-noc', { plane: 'cervene', from: 'bts', to: 'dxb' }, { phases: ['daleko', 'prah', 'dosadnutie', 'cisla'] });
@@ -158,7 +168,7 @@ export async function pristatie3dVzhlad(game, ctx) {
     for (const [to, what] of [['zur', 'hory'], ['dxb', 'mrakodrapy'], ['sll', 'more-tropy'], ['mct', 'mct'], ['uln', 'jurty'], ['ast', 'step']]) await run(`mesto-${what}`, { plane: 'modre', from: 'rim', to }, { phases: ['daleko', 'prah'] });
   }
   if (wants('okna')) {
-    for (const w of [[1280, 752], [1600, 720], [1024, 900]]) await run(`okno-${w.join('x')}`, { plane: 'cervene', from: 'rim', to: 'bts' }, { window: w, phases: ['daleko', 'prah', 'cisla', 'stojisko'] });
+    for (const w of [[1280, 752], [1600, 720], [1024, 900]]) await run(`okno-${w.join('x')}`, { plane: 'cervene', from: 'rim', to: 'bts' }, { window: w, phases: ['daleko', 'prah', 'cisla', 'rozsvietene', 'stojisko'], fix: [w[0] > 1300 ? 99 : 44, 2, 0] });
   }
   await controlsLook(game, { check, wants, shot, measure });
   if (wants('oblet')) {
@@ -202,11 +212,20 @@ export async function pristatie3dVzhlad(game, ctx) {
     await game.goto({ let3d: '1', season: 'xmas' });
     await atPort(game);
     await game.run((R) => R.load());
-    await run('sneh-velke', { plane: 'cervene', from: 'rim', to: 'bts' }, { phases: ['daleko', 'prah', 'cisla'] });
-    await run('sneh-male-noc', { plane: 'zelene', from: 'dxb', to: 'zur' }, { phases: ['stred', 'cisla', 'stojisko'] });
+    await run('sneh-velke', { plane: 'cervene', from: 'rim', to: 'bts' }, { phases: ['daleko', 'prah', 'cisla', 'rozsvietene'] });
+    await run('sneh-male-noc', { plane: 'zelene', from: 'dxb', to: 'zur' }, { phases: ['stred', 'cisla', 'cislica', 'rozsvietene', 'stojisko'], fix: [88, 0, 1] });
   }
   if (only.includes('fps')) await frameRate(game, ctx);
   if (worst.calls) ctx.log(`  najhoršie: ${worst.calls} vykreslení (${worst.what}), ${worst.triangles} trojuholníkov`);
+}
+
+// Okienka a číslice: celé na obraze, neprekrývajú sa, nezakrývajú správne stojisko, lietadlo ani ikonu domov.
+async function standClear(check, s, name) {
+  const all = [...s.stand.boxes, ...s.stand.tiles], box = (q) => ({ x0: q.x - q.size / 2, x1: q.x + q.size / 2, y0: q.y - q.size / 2, y1: q.y + q.size / 2 });
+  const cross = (a, b) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1, rects = all.map(box);
+  const [x, y] = s.pads[s.target], stand = { x0: x - 70, x1: x + 70, y0: y - 40, y1: y + 40 }, home = { x0: 15, x1: 125, y0: 15, y1: 125 };
+  const bad = rects.filter((a, i) => a.x0 < 0 || a.x1 > 1280 || a.y0 < 0 || a.y1 > 800 || cross(a, stand) || cross(a, home) || cross(a, s.plane) || rects.some((b, j) => j > i && cross(a, b)));
+  check(!bad.length && all.every((q) => q.size >= 120), `${name}: okienka a číslice nič nezakrývajú (stojisko ${x.toFixed(0)}, ${y.toFixed(0)}; lietadlo po y ${s.plane.y1.toFixed(0)}; prekážajú ${bad.length})`);
 }
 
 // Snímky za sekundu na priblížení a brzdení s Albatrosom v snehu (skutočné hodiny, preto --speed=1).

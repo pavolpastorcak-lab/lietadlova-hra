@@ -109,26 +109,48 @@ export function sock(c, droop) {
 }
 
 // Číslice z paličiek ako na dráhe (ground.js), tu hrubšie a väčšie; čítajú sa zo strany +z (odtiaľ hľadí kamera).
-const SEG = { 1: 'bc', 2: 'abged', 3: 'abgcd', 4: 'fgbc', 5: 'afgcd', 6: 'afgedc', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg' };
+const SEG = { 0: 'abcdef', 1: 'bc', 2: 'abged', 3: 'abgcd', 4: 'fgbc', 5: 'afgcd', 6: 'afgedc', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg' };
 
-/** Tri podložky na ploche, na voľných číslo, obsadená (num = null) je sivá. userData.pose(i, posun, mierka) hýbe jednou z nich bez ďalšieho vykreslenia. */
+/**
+ * Tri podložky na ploche: num = null obsadená (sivá), '' tmavá voľná, číslo = tmavá a pod zemou pripravená rozsvietená
+ * s číslom, ktorú userData.light(i) vytiahne. userData.pose(i, posun, mierka) hýbe jednou z nich. Nič z toho nepridá vykreslenie.
+ */
 export function pads(S, c, nums) {
-  const g = new Geo(), h = S.digit, w = h * 0.6, t = h * 0.2, r = S.half, from = [];
-  const bars = {
-    a: [-w / 2, -h / 2, w / 2, -h / 2 + t], g: [-w / 2, -t / 2, w / 2, t / 2], d: [-w / 2, h / 2 - t, w / 2, h / 2],
-    f: [-w / 2, -h / 2, -w / 2 + t, t / 2], b: [w / 2 - t, -h / 2, w / 2, t / 2], e: [-w / 2, -t / 2, -w / 2 + t, h / 2], c: [w / 2 - t, -t / 2, w / 2, h / 2],
+  const g = new Geo(), r = S.half, from = [], lit = [];
+  const plate = (color, edge, y) => {
+    g.rect(-r, -r, r, r, y, edge, { glow: 2 });
+    g.rect(-r + 0.6, -r + 0.6, r - 0.6, r - 0.6, y + 0.04, color, { glow: 2 });
+  };
+  const digit = (d, x, h) => {
+    const w = h * 0.6, t = h * 0.2;
+    const bars = {
+      a: [-w / 2, -h / 2, w / 2, -h / 2 + t], g: [-w / 2, -t / 2, w / 2, t / 2], d: [-w / 2, h / 2 - t, w / 2, h / 2],
+      f: [-w / 2, -h / 2, -w / 2 + t, t / 2], b: [w / 2 - t, -h / 2, w / 2, t / 2], e: [-w / 2, -t / 2, -w / 2 + t, h / 2], c: [w / 2 - t, -t / 2, w / 2, h / 2],
+    };
+    for (const s of SEG[d]) { const [x0, z0, x1, z1] = bars[s]; g.rect(x0 + x, z0, x1 + x, z1, 0.39, c.digit, { glow: 2 }); }
   };
   nums.forEach((n, i) => {
     from.push(g.p.length);
     g.at(S.xs[i], 0, S.z, 0, () => {
-      g.rect(-r, -r, r, r, 0.2, c.edge, { glow: 2 });
-      g.rect(-r + 0.6, -r + 0.6, r - 0.6, r - 0.6, 0.24, n ? c.face : c.busy, { glow: 2 });
-      if (n) for (const s of SEG[n]) g.rect(...bars[s], 0.29, c.digit, { glow: 2 });
+      plate(n === null ? c.busy : c.dark, c.edge, 0.2);
+      const start = g.p.length;
+      if (Number.isInteger(n)) {
+        plate(c.face, c.lit, 0.3);
+        const list = [...String(n)], h = list.length > 1 ? S.digit2 : S.digit;
+        list.forEach((d, k) => digit(d, (k - (list.length - 1) / 2) * h * 0.74, h));
+      }
+      lit[i] = [start, g.p.length];
     });
   });
   from.push(g.p.length);
   const m = new THREE.Mesh(g.build(), worldMat), at = m.geometry.attributes.position, base = at.array.slice();
   m.frustumCulled = false;
+  const show = (i, on) => {
+    for (let q = lit[i][0]; q < lit[i][1]; q += 3) at.array[q + 1] = on ? base[q + 1] : -5;
+    at.needsUpdate = true;
+  };
+  nums.forEach((_, i) => show(i, false));
+  m.userData.light = (i) => show(i, true);
   m.userData.pose = (i, dx, k) => {
     for (let q = from[i]; q < from[i + 1]; q += 3) {
       at.array[q] = S.xs[i] + (base[q] - S.xs[i]) * k + dx;

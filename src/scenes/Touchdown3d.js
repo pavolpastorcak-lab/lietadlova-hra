@@ -1,5 +1,5 @@
 // Pristátie v 3D na letisku mesta, do ktorého sa letí: navádzanie šípkami na os dráhy, povinné klapky a kolesá, dosadnutie
-// alebo oblet, brzdenie pákou a stojisko s číslom (jedno je obsadené). Brzdenie a stojiská majú pravidlá starého pristátia
+// alebo oblet, brzdenie pákou a stojisko s číslom do 99 (jedno je obsadené). Brzdenie a stojiská majú pravidlá
 // (touchdown/rules.js), navádzanie three/landing/guide.js. Pri poruche grafiky pred dosadnutím staré pristátie, po ňom rovno Landing.
 // S args.handoff = { cover } preberá zatvorený oblak z 3D letu. Podrobne docs/ARCHITECTURE.md, časť 15.
 import { createInput } from '../systems/input.js';
@@ -24,7 +24,7 @@ import { createStick, windLevel, withBonus } from '../three/landing/guide.js';
 import { cloudColor } from '../three/takeoff/math.js';
 import { MIN_FRAME } from '../three/perf.js';
 import { brakeSpeed, engineRate, pickBusyStands, stops } from './touchdown/rules.js';
-import { createStandGame, recentStands } from './touchdown/standGame.js';
+import { createStandGame, pickTask, recentStands } from './touchdown/standGame.js';
 import { createVoices, preloadSounds } from './touchdown/voices.js';
 import { stepSmiles } from './touchdown/smiles.js';
 import { compiled } from '../three/compiled.js';
@@ -60,17 +60,19 @@ export default class Touchdown3d extends Phaser.Scene {
 
     const emitter = new Phaser.Events.EventEmitter();
     this.input3d = createInput({ input: emitter, events: this.events, time: this.time });
-    this.input3d.on('tap', (p) => { if (this.live && !this.leaving) this.game3d?.tap(p); });   // čísla stojísk
+    this.input3d.on('tap', (p) => { if (this.live && !this.leaving) this.game3d?.tap(p); });   // číslice stojiska
     const layer = this.layer = hallLayer(data.get('icons'), hall.config()?.hall.smile || 54);   // vrstva je spoločná s halou
     layer.show({ emitter, onHome: () => { this.home = true; fx.leave(this, () => port3d.homeScene()); } });
     this.stick = createStick(this.cfg.steer.tapSec);
     this.steer = createSteer(layer.root, this.cfg.buttons, this.stick, { blinkSec: this.cfg.parts.blinkSec, handSec: this.cfg.parts.handSec, onPart: () => this.run?.extend(), onTouch: () => this.run?.touch() });
     this.steer.lock(true);
     this.gauges = createGauges(layer.root, this.cfg.gauges);
-    this.stands = pickBusyStands(this.rules, recentStands());
+    const stands = this.stands = pickBusyStands(this.rules, recentStands());
+    this.task = pickTask(this.cfg.number);
+    stands.nums = stands.nums.map((_, i) => (i === stands.busy ? null : i === stands.target ? this.task.n : ''));
 
     audio.init(data.get('voice'));
-    preloadSounds(this.rules, this.stands.nums);
+    preloadSounds(this.rules, [this.task.n]);
     this.voices = createVoices((sec) => new Promise((done) => this.time.delayedCall(sec * 1000, done)), () => this.live && !this.gone && !this.leaving, this.cfg.parts.voiceMaxSec);
 
     const off = port3d.onChange((state) => { if (state !== 'ok') this.bail(); });
@@ -85,6 +87,7 @@ export default class Touchdown3d extends Phaser.Scene {
       this.engine?.stop();
       this.rain?.stop();
       this.steer.remove();
+      this.game3d?.remove();
       this.gauges.remove();
       this.lever?.remove();
       layer.hide();
@@ -253,7 +256,8 @@ export default class Touchdown3d extends Phaser.Scene {
     this.lever.hide();
     this.engine.stop();
     this.engine = null;
-    this.game3d = createStandGame(this, this.stage, this.rules, this.stands, (i) => this.taxi(i));
+    this.game3d = createStandGame(this, this.stage, { rules: this.rules, cfg: this.cfg, style: data.get('icons').style,
+      root: this.layer.root, target: this.stands.target, task: this.task, onRight: (i) => this.taxi(i) });
     this.game3d.start();
   }
 
@@ -281,7 +285,7 @@ export default class Touchdown3d extends Phaser.Scene {
     return {
       state: this.state, live: this.live, phase: run?.phase, attempt: run?.attempt, t: run?.t, x: run?.x, y: run?.y, d: run?.d, s: run?.s, good: run?.good, hint: run?.hint,
       ask: run?.ask || null, urge: run?.urge, out: run?.out && { ...run.out }, draws: on ? this.world.renderer.info.render.calls : null, bits: on ? this.world.fx.bits.length : null, flap: run?.flap, gear: run?.gear, level: run?.level, flying: FLYING.includes(run?.phase), speed: this.speed, brake: this.brake, smiles: this.args?.smiles,
-      cloud: this.cloud?.state || null, trimmed: this.trimmed, buttons: this.cfg?.buttons, target: stands?.target, busy: stands?.busy, nums: stands?.nums,
+      cloud: this.cloud?.state || null, trimmed: this.trimmed, buttons: this.cfg?.buttons, target: stands?.target, busy: stands?.busy, nums: stands?.nums, stand: this.game3d?.robot(),
       lever: lever && { ...lever.at(), bottom: flight3d.takeoffConfig().lever.bottom, top: flight3d.takeoffConfig().lever.top },
       plane: on ? this.stage.outline(run) : null, control: on ? this.stage.control : null, pads: on && this.state === 'stand' ? [0, 1, 2].map((i) => this.stage.padPoint(i)) : null,
     };

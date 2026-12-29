@@ -1,6 +1,7 @@
 // Časti robota 3D pristátia: stráženie tlačidla klapiek a kolies pri hraní (landing3d.mjs) a snímky ovládania
 // (súčasť ručného scenára pristatie3d-vzhlad v landing3dLook.mjs).
 import { atPort, goHome } from './pending.mjs';
+import { until as waitFor } from './drive.mjs';
 import { advance, hold, put, startLanding, state, until } from './landing3dLook.mjs';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -258,4 +259,31 @@ export async function gaugesClear(game, { check }, what) {
   }
   await hold(game, false);
   check(!bad.length, `${what}: prístroje sedia s run a nič neprekrývajú (${bad.slice(0, 5).join('; ') || 'tri okná, od kraja po kraj dráhy'})`);
+}
+
+/** Skladanie čísla stojiska: zlá číslica sa len zatrasie, ťuk na okienko povie číslo, dvojťuk nevloží dvakrát. */
+export async function composeStand(game, { check }) {
+  await waitFor(game, (R) => R.scene().robotState().stand?.active, null, 'číslice stojiska', 20000);
+  await game.pause(900);
+  let s = await state(game);
+  const { n, want } = s.stand, said = () => game.run((R, k) => R.played.filter((q) => q === k).length, `num_${n}`);
+  check(s.busy !== s.target && s.nums[s.busy] === null && s.nums[s.target] === n && s.nums.filter((q) => q === '').length === 1, `jedno stojisko obsadené, ostatné tmavé, číslo ${n} čaká na správnom (${JSON.stringify(s.nums)})`);
+  check(s.stand.tiles.length === want.length + 2 && s.stand.boxes.length === want.length && s.stand.tiles.every((q) => q.size >= 120), `okienka ${s.stand.boxes.length}, číslice ${s.stand.tiles.map((q) => q.digit).join(' ')}`);
+  const wrong = s.stand.tiles.find((q) => q.digit !== want[0]);
+  await game.tap(wrong.x, wrong.y);
+  await game.pause(300);
+  s = await state(game);
+  check(s.state === 'stand' && s.stand.filled === 0 && s.stand.tiles.every((q) => !q.used), 'zlá číslica sa len zatrasie');
+  await game.pause(2500);   // veta o stojisku aj číslo dohrajú
+  const before = await said();
+  await game.tap(s.stand.boxes[0].x, s.stand.boxes[0].y);
+  await game.pause(600);
+  check(await said() === before + 1, `ťuk na okienko povie číslo (num_${n}: ${before} → ${await said()})`);
+  for (let i = 0; i < want.length; i++) {
+    s = await state(game);
+    const tile = s.stand.tiles.find((q) => !q.used && q.digit === want[i]);
+    await game.tap(tile.x, tile.y);
+    await game.tap(tile.x, tile.y);
+    check((await state(game)).stand.filled === i + 1, `dvojťuk vloží číslicu ${want[i]} raz (${i + 1} z ${want.length})`);
+  }
 }

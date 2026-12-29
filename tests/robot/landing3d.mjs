@@ -4,7 +4,7 @@ import { checkFlight, drive, readSave, stepUntil, timed, until, waitScene } from
 import { atPort, goHome, lostGoingHome } from './pending.mjs';
 import { startFlight } from './flight3dLook.mjs';
 import { inLanding, startLanding, state } from './landing3dLook.mjs';
-import { gauges, gaugesBroken, gaugesClear, lit, watch } from './landing3dParts.mjs';
+import { composeStand, gauges, gaugesBroken, gaugesClear, lit, watch } from './landing3dParts.mjs';
 
 export const brokenLanding = { rewrite: (name, body) => (name === '/data/port/landing.json' ? Buffer.from('{"approach":{"x0":-255}}') : body) };
 const takeLogged = (game, tag) => { const l = game.problems.filter((p) => p.includes(tag)); l.forEach((p) => game.problems.splice(game.problems.indexOf(p), 1)); return l.length; };
@@ -25,7 +25,7 @@ async function restored(game, ctx, what) {
       hero: h.state === 'stand' && !h.calm && h.engine == null && Math.hypot(h.pos.x - k.home.x, h.pos.z - k.home.z) < 0.01 && h.pitch === 0 && h.bank === 0 && h.gearK === 1,
       camera: w.beforeRender == null && !cam.view?.enabled && !w.locked,
       parts: w.extraTrees.visible === !w.lite && w.radar.visible && w.pools.visible && w.lights.mesh.visible && kinds.every((m) => m.visible) && !w.day.hold,
-      layers: !document.getElementById('steer') && !document.getElementById('gauges') && !document.getElementById('throttle') && !document.getElementById('cloudWipe') && document.getElementById('hall').style.display === 'none',
+      layers: !document.getElementById('steer') && !document.getElementById('gauges') && !document.getElementById('throttle') && !document.getElementById('cloudWipe') && !document.getElementById('standDigits') && document.getElementById('hall').style.display === 'none',
     };
   });
   ctx.check(s.hero && s.camera && s.parts && s.layers, `${what}: letisko ako pred pristátím (lietadlo ${s.hero}, kamera ${s.camera}, diely a hodiny ${s.parts}, vrstvy preč ${s.layers})`);
@@ -56,7 +56,7 @@ export async function pristatie3d(game, ctx) {
   await drive(game, ctx, { to: 'Hangar' });
   const after = ctx.entries.Hangar.save, payout = ctx.entries.Payout.data;
   const heard = await game.run((R) => R.played);
-  check(['st_land_steer', 'st_land_flaps', 'sfx_gear', 'sfx_touchdown', 'st_brake'].every((k) => heard.includes(k)) && heard.some((k) => /^num_\d$/.test(k)), `zazneli výzvy, vysunutie, dosadnutie, brzda aj číslo stojiska (${heard.join(', ')})`);
+  check(['st_land_steer', 'st_land_flaps', 'sfx_gear', 'sfx_touchdown', 'st_brake'].every((k) => heard.includes(k)) && heard.some((k) => /^num_\d{1,2}$/.test(k)), `zazneli výzvy, vysunutie, dosadnutie, brzda aj číslo stojiska (${heard.join(', ')})`);
   await drive(game, ctx, { to: 'Map' });
   check(after.location === 'rim' && payout.to === 'rim' && after.coins > before.coins, `doletel do Ríma, mince ${before.coins} → ${after.coins}`);
   await checkFlight(game, ctx, { from: 'bts', to: 'rim', before, after, payout });
@@ -118,18 +118,9 @@ export async function pristatie3dOblet(game, ctx) {
   const heard = await game.run((R) => R.played);
   check(heard.filter((k) => k === 'st_land_noflaps').length === 2 && !heard.includes('st_land_again'), `oblet povie, že chýbali klapky (${heard.join(', ')})`);
 
-  // Brzda a stojiská: zlé číslo nič nepokazí.
+  // Brzda a stojisko: zlá číslica nič nepokazí.
   await game.drag(s.lever.x, s.lever.y, s.lever.x, s.lever.bottom + 40);
-  await until(game, (R) => R.scene().robotState().pads, null, 'čísla stojísk', 20000);
-  await game.pause(900);
-  s = await state(game);
-  check(s.busy !== s.target && s.nums[s.busy] === null && s.nums.filter(Number.isInteger).length === 2, `jedno stojisko obsadené bez čísla (${JSON.stringify(s.nums)}, správne ${s.target})`);
-  for (const [i, what] of [[s.busy, 'obsadené'], [3 - s.busy - s.target, 'zlé voľné']]) {
-    await game.tap(...s.pads[i]);
-    await game.pause(300);
-    check((await state(game)).state === 'stand', `${what} stojisko sa len zatrasie`);
-  }
-  await game.tap(...s.pads[s.target]);
+  await composeStand(game, ctx);
   await waitScene(game, 'Landing', 20000);
   await game.pause(500);
   check(await loops(game) === 0, 'po pristátí nehrá motor');
@@ -235,7 +226,7 @@ async function fault(game, ctx, what, when, want, how = 'lose') {
     const is = (k) => R.scene().sys.settings.key === k, st = () => R.scene().robotState();
     const ready = {
       closing: () => is('Flight3d') && R.scene().closing, prepare: () => is('Touchdown3d') && !R.scene().live && !!R.scene().cloud,
-      approach: () => st().x > -230, cloud: () => st().phase === 'around' && !!R.scene().cloud, roll: () => st().phase === 'roll', stand: () => st().state === 'stand',
+      approach: () => st().x > -230, cloud: () => st().phase === 'around' && !!R.scene().cloud, roll: () => st().phase === 'roll', stand: () => st().stand?.filled === 1,
     }[o.when];
     const tick = () => { if (ready()) boom(); else requestAnimationFrame(tick); };
     tick();
@@ -246,10 +237,13 @@ async function fault(game, ctx, what, when, want, how = 'lose') {
     await phase(game, 'roll');
     const { lever } = await state(game);
     await game.drag(lever.x, lever.y, lever.x, lever.bottom + 40);
+    await until(game, (R) => R.scene().sys.settings.key === 'Touchdown3d' && R.scene().robotState().stand?.active, null, 'číslice stojiska', 20000);
+    const { stand } = await state(game), tile = stand.tiles.find((q) => q.digit === stand.want[0]);
+    await game.tap(tile.x, tile.y);   // porucha príde uprostred skladania
   }
   await waitScene(game, want === 'Touchdown' ? 'Touchdown2d' : want, 25000);
   await game.pause(500);
-  const s = await game.run((R) => ({ key: R.scene().sys.settings.key, args: R.scene().args || R.scene().sys.settings.data, layers: !document.getElementById('steer') && !document.getElementById('gauges') && !document.getElementById('cloudWipe') && !document.getElementById('throttle') && document.getElementById('hall').style.display === 'none' && R.game.canvas.style.visibility === '' }));
+  const s = await game.run((R) => ({ key: R.scene().sys.settings.key, args: R.scene().args || R.scene().sys.settings.data, layers: !document.getElementById('steer') && !document.getElementById('gauges') && !document.getElementById('cloudWipe') && !document.getElementById('throttle') && !document.getElementById('standDigits') && document.getElementById('hall').style.display === 'none' && R.game.canvas.style.visibility === '' }));
   check(s.key === want && s.layers && s.args.to === 'rim' && !('only2d' in s.args), `${what}: ${s.key}, vrstvy preč (${s.layers}), let do ${s.args.to}`);
   if (want === 'Landing') check(s.args.smiles > 2, `${what}: odmena ostala (úsmevy 2 → ${s.args.smiles})`);
   ctx.entries = {};

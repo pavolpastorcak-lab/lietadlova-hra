@@ -10,13 +10,13 @@ import { control, controlKind } from './controls.js';
 
 const AIR = ['approach', 'flare', 'around'];
 
-/** opt = { index (lietadlo v planes.json), time ('day' | 'dusk' | 'night'), sky (poloha dňa z konca letu), nums (čísla
- *  stojísk, na obsadenom null), busy (obsadené stojisko), other (model cudzieho lietadla) }. */
+/** opt = { index (lietadlo v planes.json), time ('day' | 'dusk' | 'night'), sky (poloha dňa z konca letu), nums (stojiská:
+ *  null obsadené, '' tmavé, na správnom číslo), busy (obsadené stojisko), other (model cudzieho lietadla) }. */
 export function createStage(world, cfg, opt) {
   const { hero, rig, day } = world, cam = rig.cam, { runway, taxiway } = world.layout, S = cfg.stands;
   const saved = { t: day.t, hold: day.hold }, plane = hero.planes[opt.index], P = plane.P;
   const kind = controlKind(P), hand = cfg.controls[kind];   // knipel alebo barany
-  const size = { length: P.length, span: P.wing.span, mid: plane.mid }, at = new THREE.Vector3(), hit = {};
+  const size = { length: P.length, span: P.wing.span, mid: plane.mid }, at = new THREE.Vector3();
   const kinds = world.fleet.kinds, moves = [];   // moves: prebiehajúce pohyby čísel { i, kind, t }
   let made = null, ground = 0, pose = null, clock = 0, shot = null, name = '', from = null, since = 0, lean = 0, turned = 0, shown = 0, pad = 0;
 
@@ -159,8 +159,8 @@ export function createStage(world, cfg, opt) {
     choose(i) { pad = i; },
     shake(i) { moves.push({ i, kind: 'shake', t: 0 }); },
     pulse(i) { moves.push({ i, kind: 'pulse', t: 0 }); },
-    /** Číslo stojiska pod pixelom okna, −1 = žiadne. */
-    padAt(x, y) { rig.groundAt(x, y, hit); return S.xs.findIndex((q) => Math.abs(hit.x - q) < S.hit && Math.abs(hit.z - S.z) < S.hit); },
+    /** Na stojisku i sa rozsvieti poskladané číslo. */
+    light(i) { made.pads.userData.light(i); },
     padPoint(i) { return pose && toGame(pose, toWindow(pose, [S.xs[i], 0.2, S.z])); },
     /** Pixel okna nad lietadlom (smajlíky) alebo pred nosom (odtiaľ vyrastie oblak). */
     above(run, dx, up) { return toWindow(pose, [run.x + dx, ground + run.y + P.gear + P.radius * 2 + up, runway.z + run.d]); },

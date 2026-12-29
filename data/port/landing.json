@@ -11,7 +11,7 @@
   "around": { "climb": 17, "climbTau": 0.55, "v": 24, "vTau": 1.2, "turnAt": 1.1, "turn": 0.32, "bank": 0.32, "pitch": 0.24, "cloudAt": 2.5 },
   "reward": { "first": 2, "perfect": 2, "perfectAt": 1.5 },
   "brake": { "v": 13.1, "xLimit": 40, "k": 0.55, "shake": 0.07 },
-  "stands": { "xs": [-4, 20, 44], "z": 3, "half": 7.5, "digit": 12, "hit": 11, "edge": 0.84, "leaveSec": 0.8, "leaveV": 9, "turnR": 9, "v": 21, "turnV": 12, "slow": 8, "endSec": 0.9 },
+  "stands": { "xs": [-4, 20, 44], "z": 3, "half": 7.5, "digit": 12, "digit2": 9, "edge": 0.84, "leaveSec": 0.8, "leaveV": 9, "turnR": 9, "v": 21, "turnV": 12, "slow": 8, "endSec": 0.9 },
   "camera": {
     "up": 3, "follow": 0.55, "toRollSec": 1.5, "toStandsSec": 1.4, "toParkSec": 0.8,
     "approach": { "pitch": 0.36, "len": 150, "lenBySpan": 6, "x": 640, "y": 500 },
@@ -27,7 +27,13 @@
     "wheelBig": { "x": 640, "y": 726, "width": 232, "tilt": 0.7, "look": 0.16, "dist": 12, "drop": 420 }
   },
   "sock": { "x": -90, "z": 72, "pole": 7, "length": 9, "color": "#ff5a3c", "white": "#ffffff" },
-  "pads": { "face": "#2f7fd0", "edge": "#ffffff", "digit": "#ffffff", "busy": "#8b95a3" },
+  "pads": { "face": "#2f7fd0", "edge": "#ffffff", "digit": "#ffffff", "busy": "#8b95a3", "dark": "#35415a", "lit": "#ffd54f" },
+  "number": { "min": 1, "max": 99, "oneDigit": 0.25, "remember": 3, "extra": 2 },
+  "digits": {
+    "box": { "y": 135, "size": 150, "gap": 24 },
+    "tile": { "y": 712, "size": 140, "step": 200, "offsets": [[-8, -7], [8, 6], [-4, -4], [10, 8]] },
+    "flySec": 0.45, "litSec": 1.0
+  },
   "visitor": { "z": -1, "shadow": "#5f6a7a", "byPlane": { "zelene": "lastovicka", "modre": "vrabcek", "cervene": "vrabcek" } },
   "buttons": {
     "size": 190, "left": { "x": 150, "y": 660 }, "right": { "x": 1130, "y": 660 }, "part": { "x": 1130, "y": 410, "size": 160 },

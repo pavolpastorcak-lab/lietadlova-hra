@@ -137,8 +137,8 @@ export async function prestavka(game, ctx) {
   ctx.check((await stored(game, 'lietadla.rest')).rest === null, 'aj druhú skončí podržanie');
 }
 
-// Vymyslený prehľad a bežiaca 10-minútová prestávka (pripravia sa v úložisku pred štartom hry).
-const NOW = Date.now();
+// Vymyslený prehľad a bežiaca 10-minútová prestávka (pripravia sa v úložisku pred štartom hry). Sú to gettery: openGame si
+// ich prečíta až pri spustení scenára, inak by z prestávky pri celom behu ubehlo niekoľko minút ešte pred scenárom.
 const day = (back) => {
   const d = new Date();
   const x = new Date(d.getFullYear(), d.getMonth(), d.getDate() - back);
@@ -148,10 +148,15 @@ const DAYS = [[0, 3, 720], [1, 5, 1500], [3, 2, 480], [4, 8, 2400], [5, 1, 200],
 export const parentSave = save5({ coins: 230, location: 'par', bestStars: { 'bts-lon': 3, 'lon-par': 2 } });
 export const parentStore = {
   'lietadla.settings': { version: 1, rest: { after: 3, minutes: 10 } },
-  'lietadla.rest': { version: 1, after: 3, minutes: 10, flights: 0, last: NOW, rest: { start: NOW, seen: NOW, ms: 600000 } },
-  'lietadla.stats': {
-    version: 1, since: day(20), total: { flights: 57, sec: 15000 },
-    days: Object.fromEntries(DAYS.map(([back, flights, sec]) => [day(back), { flights, sec }])),
+  get 'lietadla.rest'() {
+    const now = Date.now();
+    return { version: 1, after: 3, minutes: 10, flights: 0, last: now, rest: { start: now, seen: now, ms: 600000 } };
+  },
+  get 'lietadla.stats'() {
+    return {
+      version: 1, since: day(20), total: { flights: 57, sec: 15000 },
+      days: Object.fromEntries(DAYS.map(([back, flights, sec]) => [day(back), { flights, sec }])),
+    };
   },
 };
 

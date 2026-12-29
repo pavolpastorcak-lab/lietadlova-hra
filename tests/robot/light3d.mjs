@@ -23,7 +23,7 @@ const flying = (game) => game.run((R) => {
 });
 const landing = (game) => game.run(async (R) => {
   const s = R.scene();
-  if (s?.sys.settings.key !== 'Touchdown3d' || !s.stage) return null;
+  if (s?.sys.settings.key !== 'Touchdown3d' || !s.live) return null;   // až pripravené: dážď sa púšťa po zahriatí grafiky
   const { uniforms } = await import(new URL('./src/three/material.js', location.href).href);
   return { night: uniforms.night.value, pos: s.world.day.pos, sky: s.args.skyTo, wx: s.wx, sounding: !!s.rain };
 });

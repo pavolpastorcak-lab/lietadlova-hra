@@ -22,8 +22,8 @@ export function pickStands(cfg, rnd = Math.random) {
 }
 
 /**
- * 3D stojiská: na jednom stojí cudzie lietadlo (busy, bez čísla), na ostatných sú čísla. recent = posledné správne
- * miesta; to isté trikrát po sebe nepadne. Vráti { nums, target, busy }.
+ * 3D stojiská: na jednom stojí cudzie lietadlo (busy), recent = posledné správne miesta; to isté trikrát po sebe
+ * nepadne. Vráti { nums, target, busy } (od M1 sa z nich berie len target a busy, číslo vyberá pickNumber).
  */
 export function pickBusyStands(cfg, recent = [], rnd = Math.random) {
   const places = [...Array(cfg.standCount).keys()], pick = (list) => list[Math.floor(rnd() * list.length)];
@@ -32,4 +32,27 @@ export function pickBusyStands(cfg, recent = [], rnd = Math.random) {
   const [lo, hi] = cfg.numberRange, free = Array.from({ length: hi - lo + 1 }, (_, i) => lo + i);
   const nums = places.map((i) => (i === busy ? null : free.splice(Math.floor(rnd() * free.length), 1)[0]));
   return { nums, target, busy };
+}
+
+/** Číslice čísla zľava doprava. */
+export const digitsOf = (n) => [...String(n)].map(Number);
+
+/** 3D stojisko: číslo z cfg.min až cfg.max (landing.json → number), asi každé štvrté jednociferné, recent = posledné čísla. */
+export function pickNumber(cfg, recent = [], rnd = Math.random) {
+  const one = rnd() < cfg.oneDigit, lo = one ? cfg.min : 10, hi = one ? 9 : cfg.max, ban = recent.slice(-cfg.remember);
+  const pool = Array.from({ length: hi - lo + 1 }, (_, i) => lo + i).filter((n) => !ban.includes(n));
+  return pool[Math.floor(rnd() * pool.length)];
+}
+
+const orders = (list) => (list.length < 2 ? [list] : list.flatMap((x, i) => orders(list.filter((_, j) => j !== i)).map((rest) => [x, ...rest])));
+
+/**
+ * Číslice v ponuke zľava doprava: správne a cfg.extra iných, navzájom rôznych. Nula nie je prvá zľava (pri jednocifernom
+ * sa neponúka vôbec) a dve správne neležia hneď vedľa seba v správnom poradí.
+ */
+export function pickTiles(cfg, n, rnd = Math.random) {
+  const want = digitsOf(n), free = [...Array(10).keys()].filter((d) => !want.includes(d) && (d > 0 || want.length > 1));
+  const extra = Array.from({ length: cfg.extra }, () => free.splice(Math.floor(rnd() * free.length), 1)[0]);
+  const ok = orders([...want, ...extra]).filter((t) => t[0] !== 0 && !(want.length > 1 && t.some((d, i) => d === want[0] && t[i + 1] === want[1])));
+  return ok[Math.floor(rnd() * ok.length)];
 }
