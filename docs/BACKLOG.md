@@ -1836,6 +1836,26 @@ Ostatné zvuky existujú (`sfx_engine`, `sfx_wind`, `sfx_touchdown`, `st_brake`,
 
 **Hotovo:** `PRECACHE` a `CACHE_VERSION` +1, súbory do 300 riadkov, PROGRESS, ARCHITECTURE, jeden commit, celý robot raz (`--limit=12`, na pozadí, do 540 s). Bez pushu, `docs/STATE.md` nemeniť.
 
+## [ ] M5: Pohľad zozadu (balík 4, Sonnet)
+**Odkiaľ:** Paľo 29. 12.: v strede letu kamera zájde za lietadlo a syn zbiera hviezdy bez prekážok. Najťažšia úloha balíka, plán najprv architektovi.
+
+**Čo syn uvidí**
+1. Asi v polovici letu (keď práve nefúka poryv) lietadlo vletí do bieleho oblaku. Hlas `fly_rear`.
+2. Z oblaku vyletí a vidno ho zozadu: pred ním krajina, obloha a hviezdy v oblúkoch, ktoré letia oproti. Prstom ho posúva doľava, doprava, hore a dole, lietadlo sa pri tom nakláňa. Žiadne mraky, vtáky, vietor ani náraz.
+3. Asi po 12 sekundách ďalší oblak a let pokračuje zboku presne tam, kde prestal.
+
+**Hlavné rozhodnutie: pravidlá letu sa nemenia.** Je to medzihra mimo `scenes/flight/rules.js`: kým trvá, `rules.step()` sa nevolá, čas letu, prekážky, vietor a tváre stoja. Preto `tests/data/flight-v70.json` ani `flight.test.mjs` netreba meniť. Medzihra má vlastné čisté pravidlá v novom súbore (poloha za prstom, let hviezd, zber, koniec) s vlastným Node testom.
+- Hviezdy idú do toho istého počítadla (`rules.stars`), najviac 8 za medzihru (zhruba toľko, koľko by ich za ten čas dal bežný let). Netrafená hviezda nič neberie.
+- Prepnutie pohľadu je vždy celé skryté v oblaku (`ui/cloudWipe.js`): mraky, vtáky a hviezdy bežného letu sú navrhnuté len zboku a zozadu ich nesmie byť vidno. Po návrate má lietadlo krátko nezraniteľnosť (`rules.invuln`), prst treba položiť znova.
+- Raz za let, na každej trase, len v 3D. V 2D náhrade nič.
+
+**Ako:** záber `rearShot` a `camera.rear` už existujú (`three/flight/math.js`, `flight.json`), krajinu na strane kamery dostavia `lookFrom` (za oblakom, vopred, nech obraz nezastane). `Flight3d.js` má 238 riadkov: medzihru daj do `scenes/flight/rear.js` a `three/flight/`. Hviezdy zozadu natočené k hráčovi, aspoň 90 herných px pri zbere, zhovievavý dosah. Čísla v `data/port/flight.json` → `rear`. Rozpočet letu bez zvýšenia, počas medzihry nič nevzniká v pamäti, po desiatich letoch nerastie.
+- Strata grafiky počas medzihry: starý let pokračuje s nazbieranými hviezdami. Domov funguje. Karta v pozadí medzihru zastaví. Prechod do pristátia, svetlo a denná doba bez zmeny. Turbulencie (M4) počas medzihry nie sú.
+
+**Robot:** `robotState()` medzihry, jeden scenár ju odohrá celú (nazbiera hviezdy, skontroluje počítadlo, že čas letu stál a prekážky ostali na mieste), ostatné ju skrátia nastavením z testu, aby celý beh ostal do 540 s. Strata grafiky a domov uprostred. **Snímky:** vlet do oblaku, zozadu deň, noc, sneh, more, mesto, všetky tri lietadlá, obe krajné okná, návrat nabok.
+
+**Hotovo:** `PRECACHE` a `CACHE_VERSION` +1, súbory do 300 riadkov, PROGRESS, ARCHITECTURE, jeden commit, celý robot raz (`--limit=12`, na pozadí, do 540 s). Bez pushu, `docs/STATE.md` nemeniť.
+
 ## Odložené nápady
 - **Suveníry do zbierky** (namiesto albumu pohľadníc): originálny suvenír ako odmena za vzdialenú destináciu. Neskôr, treba kresby alebo Magnific.
 - **Želania cestujúcich:** zatiaľ nie. Ak by každý zo 6 cestujúcich chcel inam, rozhodovanie je pre 6-ročného ťažké; systém treba najprv doladiť (napr. jedno spoločné želanie na let).
