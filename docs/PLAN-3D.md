@@ -107,16 +107,25 @@ Paľo 2026-12-24: pred rozširovaním letiska prerobiť do 3D uvoľňovanie cest
 - **Pristátie sa smie nepodariť (zmena 2026-12-28, predtým „nejde pokaziť"):** keď je lietadlo pri dráhe priďaleko od stredu, nedosadne, samo pridá plyn, obletí krátky okruh a syn to skúsi znova. Žiadna nehoda, nič sa nestráca. Pri ďalšom pokuse je vietor slabší, po druhom nepodarenom hra pomôže tak, že sa pristáť podarí. Presnosť a prvý pokus dajú odmenu navyše. Čísla navrhne brief L3.
 - **Overené v kóde:** Vrábček má pevný podvozok (dostane len klapky), Lastovička a Albatros ho zaťahujú. Klapky žiadny model nemá, treba ich dorobiť. Zostup a dosadnutie okolo letiska už vie `three/hero.js`.
 
-### Nový balík 4: nové minihry (návrh stropu 300 kreditov)
-1. **Stojisko 100 až 999:** hlas povie číslo, syn ho poskladá z rozhádzaných číslic, stojisko sa rozsvieti. Kontroluje sa len zhoda s hľadaným číslom, žiadne kombinácie. Hlas sa skladá z 36 nahrávok (stovky 9, desiatky 8, 1 až 19), asi 180 kreditov. Číslo musí zaznieť, samotné prepisovanie z tabule by nič neučilo.
-2. **Pohľad zozadu:** v strede letu kamera zájde za lietadlo, syn zbiera hviezdy, bez prekážok.
-3. **Turbulencie:** minihra s týmto menom v kóde ani v histórii nie je. Je len poryv vetra hore a dole na trasách do Dublinu, Madridu a Lisabonu (R2c). Návrh: rozšíriť na viac trás a dať ho viditeľne cítiť aj v 3D.
-4. **Váženie kufrov** a po pristátí **skutočný čas a rýchlosť letu** (zo starého balíka 2).
-5. **Vzhľad zvyšku:** pozadie kvízu s vlajkami a prestávky.
+### Nový balík 4: zvyšok hry v 3D a nové minihry (SCHVÁLENÝ, Paľo 2026-12-29, 8 úloh)
+**Rozhodol Paľo 2026-12-29:** všetko naraz a jeden test na konci (vie, že je to viac ako bežných 3 až 5 úloh); strop **500 nových kreditov**, len hlasy a zvuky; stojisko s číslami **do 99** (nie 999); hangár len s dnešnými tromi lietadlami; parkovné ostáva v balíku 5; v79 zatiaľ **nezverejniť**.
+
+| # | Úloha | Obsah |
+|---|---|---|
+| H1 | **3D hangár** | Dnešné tri lietadlá v 3D, prstom sa dajú otáčať, výber, kúpa a vylepšenia. Ceny, dolet a save bez zmeny. |
+| H2 | **Hádanie vlajky a výplata v 3D** | `Landing` (vlajka, názov krajiny, kvíz) a `Payout` (kôpky mincí) vo vzhľade 3D letiska. Pravidlá a sumy bez zmeny. |
+| H3 | **Prestávka v 3D** | `Rest`: spiace lietadlo na nočnom 3D letisku, potom svitanie. |
+| M1 | **Stojisko do 99** | Hlas povie číslo, syn ho poskladá z rozhádzaných číslic, stojisko sa rozsvieti. Kontroluje sa len zhoda, zlá číslica sa vráti, nič sa nestráca. |
+| M2 | **Váženie kufrov** | Na odbavení váha; ťažký kufor treba odľahčiť, kým nie je v rovnováhe. |
+| M3 | **Čas a rýchlosť letu** | Po pristátí skutočný čas letu a rýchlosť podľa typu lietadla. |
+| M4 | **Turbulencie** | Dnešný poryv vetra na viac trasách a v 3D ho viditeľne cítiť. |
+| M5 | **Pohľad zozadu** | V strede letu kamera zájde za lietadlo, syn zbiera hviezdy bez prekážok. Najťažšia úloha: hviezdy sú dnes navrhnuté len na pohľad zboku a pravidlá letu stráži záznam z v70. |
+
+**Poradie:** H1 → H2 → H3 → M1 → M2 → M3 → M4 → M5. Hlasy čísel pripraví architekt vopred, Paľo ich schváli uchom pred M1.
 
 ### Potom
 - **Balík 5:** rozširovanie letiska (starý balík 3 nižšie, jeho bod 1 je hotový).
-- **Balík 6:** nové lietadlá a hangár v 3D (starý balík 4).
+- **Balík 6:** nové lietadlá (starý balík 4; 3D hangár s dnešnými lietadlami je v balíku 4 ako H1).
 - **Finále:** pamiatky, riadiaca veža, zvláštne lety, skutočný deň a noc, nové destinácie.
 
 ### Postup a náročnosť (Paľo 2026-12-28, ešte nie je rozvrhnuté do úloh)
@@ -143,7 +152,7 @@ Paľo 2026-12-24: pred rozširovaním letiska prerobiť do 3D uvoľňovanie cest
 - Čísla v dátach a Node test, ktorý odohrá stovky letov a stráži, po koľkých letoch čo príde.
 
 ### Otvorené otázky pre Paľa
-Pre balík 3 žiadne, všetko je rozhodnuté (24. 12.). Pred balíkom 4: strop kreditov.
+Pre balíky 3 a 4 žiadne, všetko je rozhodnuté (29. 12.).
 
 ## Balíky
 S = 1 úloha, M = 2–3, L = 4 a viac. Po každom balíku jeden test na tablete.

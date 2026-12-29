@@ -1689,6 +1689,33 @@ Ostatné zvuky existujú (`sfx_engine`, `sfx_wind`, `sfx_touchdown`, `st_brake`,
 
 **Hotovo:** ako L5.
 
+## [ ] H1: 3D hangár (balík 4, Sonnet)
+**Odkiaľ:** Paľo 29. 12.: dokončiť zvyšné obrazovky, ktoré ešte nie sú v 3D. Dnes je `Hangar` plochý obrázok so spritom lietadla. **Najprv plán architektovi** (viac ako 3 súbory), potom snímky pred commitom.
+
+**Čo syn uvidí**
+- Vnútro hangára v štýle 3D letiska: podlaha, steny, strecha, svetlá, pár vecí (rebrík, debna, náradie), otvorené vráta s oblohou. V strede stojí jeho lietadlo.
+- **Obzeranie:** jeden prst ťahom otáča lietadlo dokola, po pustení jemne dobehne. Bez dotyku sa pomaly točí samo. Kamera ukáže celé lietadlo pri všetkých troch (dĺžky 11, 21 a 32), aj v oknách 1024 × 900 a 1600 × 720.
+- **Výber lietadla:** tri karty ako dnes. Vlastné: ťuk ho vyberie (`economy.setActivePlane`) a príde do stredu, bez obnovenia celej scény. Nevlastné: ťuk ho len **ukáže** v strede, aby si ho poobzeral, a objaví sa veľké tlačidlo s cenou; kúpi sa až ním. Bez mincí je tlačidlo bledé a po ťuku sa zatrasie. (Rozhodol architekt: dnes ťuk hneď minie 1500 mincí.) Odchod počas prezerania nevlastného lietadla nesmie nič zmeniť v save.
+- **Vylepšenia:** tri panely ako dnes (sedadlá, nádrž, motor) s tými istými údajmi a cenami, na maxime panel nie je. Dnešné bodky sedadiel nahradí rad ikon sedadiel v paneli (kúpené plné, ďalšie sivé). Pri prezeraní nevlastného lietadla sú panely skryté.
+- **Odchod:** domček a veľké zelené tlačidlo ako dnešná brána. Po kúpe vylepšenia hra sama odíde na letisko ako dnes.
+
+**Ako**
+- Nová scéna `Hangar3d` a `three/hangar/`; dáta `data/port/hangar.json` (rozmery, farby, svetlo, kamera, otáčanie, polohy a veľkosti prvkov). `systems/` modul načíta a overí dáta ako `hall.js` a `globe.js` (text, chyba = 2D náhrada).
+- **Starý `Hangar` ostáva ako náhrada** bez 3D, po chybe a po strate grafiky. Všetci volajú ďalej `'Hangar'` (`Payout`, `Port`, `Preload`), ten sa pri funkčnom 3D sám presmeruje ako `Takeoff` na `Takeoff3d`; počas presmerovania nesmie nič bliknúť.
+- Vlastná scéna Three vykresľovačom letiska, svet letiska zamknutý (vzor `three/hall/view.js`). Geometrie lietadiel použiť hotové z `world.hero.planes`, nestavať druhýkrát; vlastné materiály a svetlo, aby noc letiska hangár nestmavila (vzor `patch(m, own)` v `three/flight/`). Letisko po odchode musí byť presne ako predtým.
+- Karty, panely, cena a tlačidlá sú HTML a SVG nad plátnom (vzor `ui/hall/`, `ui/hudParts.js`), takže nepridajú vykreslenia. Ikony z `data/icons.json`.
+- Rozpočet: najviac 20 vykreslení a 56 tis. trojuholníkov, pamäť po 10 vstupoch nerastie.
+- **Nemeniť:** `economy.js`, `planes.json`, ceny, save (`SAVE_VERSION` 6), zámok `busy` proti dvojťuku, plná nádrž zadarmo po kúpe doletu a lietadla, `confetti` a `sfx_upgrade` (konfety môžu byť v 3D). Žiadne nové lietadlá, hlasy ani zvuky.
+
+**Robot a testy**
+- `tests/robot/drive.mjs`: `Hangar` = `Hangar` alebo `Hangar3d` (aj `ctx.entries`), `Hangar2d` = len staré; nech ostatné scenáre netreba meniť. `Hangar3d` dostane `robotState()` (polohy kariet, panelov, tlačidla kúpy a odchodu, ceny, čo je v strede).
+- Scenár `hangar` v `shop.mjs` hrá nový hangár s tými istými očakávaniami minci po minci a navyše: prezretie nevlastného lietadla a odchod nezmení save, dvojťuk na kúpu odpočíta raz. Stará náhrada sa skontroluje v existujúcom scenári bez 3D. Žiadny nový celý scenár.
+- Node test: kamera zmestí všetky tri lietadlá vo všetkých oknách a nič sa neprekrýva s panelmi, kontrola dát.
+- Celý robot raz (`--limit=12`, na pozadí, cieľ do 540 s) a všetky `tests/*.test.mjs`, `jam` mimo robota.
+- Snímky: každé lietadlo v strede, nevlastné s cenou s mincami aj bez nich, všetko na maxime, obe krajné okná.
+
+**Hotovo:** `PRECACHE` a `CACHE_VERSION` v80, súbory do 300 riadkov, PROGRESS, ARCHITECTURE (krátka časť 16), jeden commit. Bez pushu, `docs/STATE.md` nemeniť.
+
 ## Odložené nápady
 - **Suveníry do zbierky** (namiesto albumu pohľadníc): originálny suvenír ako odmena za vzdialenú destináciu. Neskôr, treba kresby alebo Magnific.
 - **Želania cestujúcich:** zatiaľ nie. Ak by každý zo 6 cestujúcich chcel inam, rozhodovanie je pre 6-ročného ťažké; systém treba najprv doladiť (napr. jedno spoločné želanie na let).
