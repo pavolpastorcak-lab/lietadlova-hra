@@ -19,6 +19,7 @@ import { openRecord, station } from './airport/departure.js';
 import { createActors, walk, zones, personBox, bagBox } from './hall/actors.js';
 import { checkin } from './hall/checkin.js';
 import { bags } from './hall/bags.js';
+import { weigh, weighTask, WEIGH_VOICES } from './hall/weigh.js';
 import { xray } from './hall/xray.js';
 import { arrive, xraySpots } from './hall/xrayStage.js';
 import { stationCam } from '../three/hall/xrayMath.js';
@@ -28,12 +29,14 @@ import { MIN_FRAME } from '../three/perf.js';
 
 const RUNNERS = { checkin, bags, security: xray };
 const SOUNDS = ['sfx_airport', 'sfx_belt'];
+const mix = (a, b, u) => Object.fromEntries(Object.keys(b).map((k) => [k, a[k] + (b[k] - a[k]) * u]));
 
 export default class Hall extends Phaser.Scene {
   constructor() { super('Hall'); }
 
   create(args) {
-    this.live = this.walking = this.gone = this.beltRuns = false;
+    this.live = this.walking = this.gone = this.beltRuns = this.weighedDone = false;
+    this.side = null;
     this.view = this.rec = this.leaving = this.next = null;
     if (trip.due()) { this.scene.start('Payout', {}); return; }   // najprv vyplatiť odlietaný úsek
     const { from, to, route } = args || {};
@@ -50,7 +53,7 @@ export default class Hall extends Phaser.Scene {
     this.smiles = rec.smiles;
     this.cleanups = [];
     this.frames = new Set();
-    this.speaking = this.extraState = null;
+    this.speaking = this.extraState = this.weighState = null;
 
     const { world, overlay } = port3d.get();
     this.world = world;
@@ -70,7 +73,7 @@ export default class Hall extends Phaser.Scene {
 
     const voices = hall.STATIONS.map((id) => stations.find((s) => s.id === id).voice);
     audio.init(data.get('voice'));
-    audio.preload([...voices, ...SOUNDS]);
+    audio.preload([...voices, ...SOUNDS, ...(cfg.weigh ? WEIGH_VOICES : [])]);
     voiceLocal.preloadLocal(voices, rec.from);
     const ambient = audio.loop('sfx_airport');
 
@@ -125,11 +128,18 @@ export default class Hall extends Phaser.Scene {
   }
 
   play() {
+    const offs = [];
+    this.cleanups.push(() => { offs.splice(0).forEach((fn) => fn()); this.frames.clear(); this.extraState = this.weighState = null; });
+    const h = this.context((event, fn) => { this.touch.on(event, fn); offs.push(() => this.touch.off(event, fn)); });
+    // Váženie (M2) je začiatok stanice pri páse; pokyn stanice zaznie až po ňom. Po chybe idú kufre rovno na pás.
+    const task = this.station === 'bags' && !this.weighedDone && weighTask(this.cfg, this.rec.seed, this.who);
+    if (task) {
+      const next = () => { this.weighedDone = true; this.cleanups.splice(0).forEach((fn) => fn()); this.play(); };
+      try { weigh(h, this.cfg, task, season.gift(task.owner), next); } catch (error) { console.error('[váha]', error); next(); }
+      return;
+    }
     const s = data.get('airport').stations.find((x) => x.id === this.station);
     this.speaking = voiceLocal.playStation(this, s.voice, this.rec.from);
-    const offs = [];
-    this.cleanups.push(() => { offs.splice(0).forEach((fn) => fn()); this.frames.clear(); this.extraState = null; });
-    const h = this.context((event, fn) => { this.touch.on(event, fn); offs.push(() => this.touch.off(event, fn)); });
     RUNNERS[this.station](h, () => this.finish());
   }
 
@@ -139,7 +149,10 @@ export default class Hall extends Phaser.Scene {
     return {
       scene, time: this.time, on, people, bags: list, layout: cfg.layout, timing: cfg.timing, drag: cfg.drag,
       get cam() { return scene.cam; },
-      actors: this.actors, view: this.view, layer: this.layer, seed: this.rec.seed, speaking: this.speaking,
+      actors: this.actors, view: this.view, layer: this.layer, who: this.who, seed: this.rec.seed,
+      get speaking() { return scene.speaking; },
+      aside: (camera) => (this.side = camera ? { camera, t: 0 } : null),   // pohľad vedľa (váha)
+      robotWeigh: (fn) => { this.weighState = fn; },
       frame: (fn) => { this.frames.add(fn); return () => this.frames.delete(fn); },
       robot: (fn) => { this.extraState = fn; },
       set moving(run) { scene.beltRuns = run; },
@@ -205,8 +218,9 @@ export default class Hall extends Phaser.Scene {
     const to = this.frameFor(this.station, w, h);
     if (this.walking) {
       const from = this.frameFor(this.walking.from, w, h), u = this.walking.t;
-      this.cam = Object.fromEntries(Object.keys(to).map((k) => [k, from[k] + (to[k] - from[k]) * u]));
+      this.cam = mix(from, to, u);
     } else this.cam = to;
+    if (this.side) this.cam = mix(this.cam, stationCam(this.side.camera, w, h), this.side.t);
     view.setCamera(this.cam, w, h);
     view.animate(c, this.beltRuns);
     this.actors.people.forEach((a, i) => {
@@ -227,9 +241,9 @@ export default class Hall extends Phaser.Scene {
   robotState() {
     const f = frame(), w = innerWidth, h = innerHeight;
     const game = (z) => ({ x: (z.x - f.x) / f.k, y: (z.y - f.y) / f.k, w: z.w / f.k, h: z.h / f.k });
-    const { people, bags: list } = this.actors;
+    const { people, bags: list } = this.actors, scale = this.weighState?.() || null;
     return {
-      station: this.station, ready: this.live && !this.walking, seed: this.rec.seed, smiles: this.smiles,
+      station: this.station, ready: this.live && !this.walking && (!scale || scale.phase === 'play'), weigh: scale, seed: this.rec.seed, smiles: this.smiles,
       signature: JSON.stringify(this.who),
       people: zones(this.cam, w, h, people, personBox, () => true)
         .map((z, i) => ({ ...game(z), done: !!(this.station === 'checkin' ? people[i].ticket : people[i].smile) })),

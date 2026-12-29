@@ -1794,7 +1794,7 @@ Ostatné zvuky existujú (`sfx_engine`, `sfx_wind`, `sfx_touchdown`, `st_brake`,
 
 **Hotovo:** `PRECACHE` a `CACHE_VERSION` +1, súbory do 300 riadkov, PROGRESS, ARCHITECTURE, AUDIO, jeden commit. Bez pushu, `docs/STATE.md` nemeniť.
 
-## [ ] M2: Váženie kufrov (balík 4, Sonnet)
+## [x] M2: Váženie kufrov (balík 4, Sonnet)
 **Odkiaľ:** Paľo 29. 12.: na odbavení váha, ťažký kufor treba odľahčiť, kým nie je v rovnováhe. Plán najprv architektovi.
 
 **Dôležité rozhodnutie:** váženie **nie je nová stanica**. Je to začiatok stanice `bags` v 3D hale. Zoznam staníc, `lietadla.pending`, save a stará 2D náhrada sa nemenia, takže rozrobené odbavenie z v79 až dneška platí ďalej. Prerušené váženie začne odznova so stanicou `bags`.

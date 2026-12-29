@@ -2,16 +2,18 @@
 // Bez 3D, po chybe alebo s pokazenými dátami hrá staré letisko zboku.
 import * as data from './data.js';
 import * as port3d from './port3d.js';
+import * as weigh from './weigh.js';
 
 const SCENES = { checkin: 'Hall', bags: 'Hall', security: 'Hall', boarding: 'Boarding', gate: 'Boarding' };
 export const STATIONS = Object.keys(SCENES).filter((id) => SCENES[id] === 'Hall');   // stanice vo vnútri haly
 const FILES = {   // ako text: pokazený súbor nezhodí hru
   hall: 'hall/hall', people: 'hall/people', bags: 'hall/bags', xray: 'hall/xray', items: 'hall/items', boarding: 'port/boarding',
 };
+const WEIGH = 'hall/weigh';   // zvlášť: pokazené váženie nesmie vypnúť halu
 let cfg = null, registered = false;
 
 export function queueLoad(scene) {
-  Object.values(FILES).forEach((k) => scene.load.text(k, `./data/${k}.json`));
+  [...Object.values(FILES), WEIGH].forEach((k) => scene.load.text(k, `./data/${k}.json`));
 }
 
 /** Overí to, bez čoho by sa hala nedala postaviť alebo ovládať. Vyhodí chybu s menom chýbajúcej veci. */
@@ -59,6 +61,17 @@ export function collect(scene) {
   }
 }
 
+// Až po overení vecí (zlé items.json hlási hala sama). Vlastný try: pokazené váženie halu nevypne.
+function addWeigh(text) {
+  try {
+    const rules = JSON.parse(text);
+    weigh.check(rules, cfg.items);
+    cfg.weigh = rules;
+  } catch (error) {
+    console.error('[váha] vypínam, kufre idú rovno na pás', error);
+  }
+}
+
 export function fail(error) {
   console.error('[hala] vypínam, odbavenie beží na starom letisku', error);
   cfg = null;
@@ -73,6 +86,7 @@ export async function load(scene) {
     ]);
     xray.check(cfg.xray, cfg.items);   // až tu: ich moduly potrebujú Three
     outside.check(cfg.boarding);
+    addWeigh(scene.cache.text.get(WEIGH));
     scene.scene.add('Hall', Hall);
     scene.scene.add('Boarding', Boarding);
     registered = true;

@@ -10,6 +10,7 @@ import { personParts } from './people.js';
 import { bagParts } from './bags.js';
 import { roomGeometry, decorGeometry, treeGeometry, lightGeometry, stripeGeometry, beltSpan } from './room.js';
 import { XrayProps } from './xrayView.js';
+import { WeighProps } from './weighView.js';
 import { compiled } from '../compiled.js';
 
 let built = null;
@@ -26,7 +27,7 @@ export async function hallView(renderer) {
 }
 
 class HallView {
-  constructor(renderer, { hall: cfg, xray }, pal) {
+  constructor(renderer, { hall: cfg, xray, weigh }, pal) {
     this.renderer = renderer;
     this.cfg = cfg;
     this.pal = pal;
@@ -69,6 +70,7 @@ class HallView {
     this.scene.add(sun, new THREE.HemisphereLight(l.sky, l.ground, l.hemiI));
 
     this.xray = new XrayProps(this.scene, xray);
+    this.weigh = weigh ? new WeighProps(this.scene, weigh) : null;
 
     this.mats = [crowdMaterial(), crowdMaterial(true)];   // [ľudia, kufre]
     this.crowds = null;
@@ -95,6 +97,7 @@ class HallView {
 
   clear() {
     this.xray?.clear();
+    this.weigh?.clear();
     for (const m of this.crowds || []) { this.scene.remove(m); m.geometry.dispose(); }
     this.crowds = null;
   }

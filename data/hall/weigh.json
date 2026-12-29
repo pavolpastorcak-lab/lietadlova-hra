@@ -1,0 +1,24 @@
+{
+  "skip": 3,
+  "count": [4, 5],
+  "weights": { "jablko": 1, "okuliare": 1, "ciapka": 1, "sluchadla": 1, "tricko": 1, "kniha": 2, "auticko": 2, "topanka": 2, "fotoaparat": 2, "macko": 3, "lopta": 3, "dazdnik": 3 },
+  "size": [70, 104, 146],
+  "camera": { "x": -29, "z": 1, "pitch": 0.2, "fov": 30, "px": 60, "floor": 790 },
+  "layout": {
+    "pivot": [640, 140], "arm": 280, "tiltMin": 20, "tiltMax": 54,
+    "case": { "x": 360, "y": 318, "dx": 170, "dy": 160, "slot": [164, 150] },
+    "basket": { "x": 540, "y": 718, "dx": 150, "slot": [146, 140] },
+    "weight": { "x": 920 },
+    "tray": 584,
+    "lamp": [640, 50],
+    "owner": { "x": 1150, "y": 792, "h": 300 }
+  },
+  "timing": { "puffMs": 900, "panMs": 1400, "flyMs": 380, "arc": 90, "settleMs": 500, "closeMs": 450, "okMs": 900, "okMaxMs": 4500, "idleSec": 6 },
+  "lid": 1.62,
+  "colors": {
+    "post": "#5b6b80", "beam": "#ffb81f", "cap": "#e8453c", "tray": "#c3ccd8", "chain": "#8494a8", "inside": "#2b3140",
+    "handle": "#2b3140", "clasp": "#ffc928",
+    "basket": "#d9a058", "basketDark": "#8a5a2b", "weight": "#4a5568", "weightTop": "#ffc928",
+    "lampOff": "#8a94a3", "lampOn": "#2fd455"
+  }
+}

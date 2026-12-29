@@ -133,7 +133,7 @@ assert.equal(math.pickZone([{ x: 0, y: 0, w: 10, h: 10 }], 50, 0), -1);
 // 5) Dáta sa načítajú vždy (prepínač už nie je); kým scény nie sú zaregistrované (bez 3D, chyba), hrá staré letisko.
 const loaded = [];
 hall.queueLoad({ load: { text: (key, url) => loaded.push(url) } });
-assert.deepEqual(loaded.sort(), ['hall/hall', 'hall/people', 'hall/bags', 'hall/xray', 'hall/items', 'port/boarding'].map((k) => `./data/${k}.json`).sort());
+assert.deepEqual(loaded.sort(), ['hall/hall', 'hall/people', 'hall/bags', 'hall/xray', 'hall/items', 'hall/weigh', 'port/boarding'].map((k) => `./data/${k}.json`).sort());
 assert.equal(hall.ready(), false, 'kým scéna nie je zaregistrovaná, hrá letisko');
 assert.equal(hall.sceneFor(0), null);
 const { station } = await import('../src/scenes/airport/departure.js');

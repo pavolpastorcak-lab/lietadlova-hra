@@ -3,6 +3,7 @@
 // ctx.to = špendlík, na ktorý sa ťuká.
 import { chooseOnGlobe } from './globeHands.mjs';
 import { solveBag } from './hallXrayPlay.mjs';
+import { hint } from '../../src/systems/weigh.js';
 import { FLIGHT_PLAYERS } from './playFlight.mjs';
 
 // Cieľ na výbere (glóbus alebo plochá mapa): poloha v herných súradniciach, stav a kvapka (null = nie je tu).
@@ -151,6 +152,12 @@ export const PLAYERS = {
     if (st.station === 'security') {
       if (!st.xray?.ready) { await game.pause(200); return 'hala, kontrola: kufor prichádza'; }
       return `hala, kontrola: kufor (${await solveBag(game)})`;
+    }
+    if (st.weigh) {   // váženie na začiatku batožiny: ťuká, kým sa rameno nevyrovná
+      const W = st.weigh, k = hint(W.items.map((o) => o.weight), W.target, W.items.map((o) => o.out));
+      if (W.phase === 'play' && k >= 0) await game.tap(W.items[k].x, W.items[k].y);
+      await game.pause(500);
+      return 'hala, váženie kufra';
     }
     const bag = st.bags.find((o) => !o.done);
     if (bag) await game.drag(bag.x, bag.y, st.belt.x, st.belt.y);

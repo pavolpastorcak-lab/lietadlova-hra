@@ -69,11 +69,11 @@ export async function halaLet(game, ctx) {
   await checkFlight(game, ctx, { from, to, before, after, payout });
 }
 
-/** Ťuká, kým nie je check-in hotový a hala nestojí pri páse. */
+/** Ťuká, kým nie je check-in hotový a hala nestojí pri páse (prípadné váženie sa dohrá). */
 export async function toBags(game) {
   for (let i = 0; i < 40; i++) {
     const st = await inHall(game);
-    if (st.station === 'bags') return st;
+    if (st.station === 'bags' && !st.weigh) return st;
     await PLAYERS.Hall(game);
   }
   throw new Error('check-in v hale sa nedokončil');
@@ -277,7 +277,7 @@ export async function halaStrata(game, ctx) {
   await game.tap(70, 70);
   await atPort(game);
   await tapIcon(game);
-  st = await inHall(game, 'bags');
+  st = await toBags(game);
   await game.pause(600);
   const c = await cost(game);
   await shot(game, 'po-obnove');

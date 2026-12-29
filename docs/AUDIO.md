@@ -45,6 +45,9 @@ Každý riadok = jeden mp3 súbor. **Názov súboru musí byť presne ako v tabu
 | `st_land_great.mp3` | Krásne pristátie! (3D pristátie L3: po dosadnutí na 1. pokus, potom `st_brake`) |
 | `num_1.mp3` až `num_9.mp3` | Jeden. Dva. Tri. Štyri. Päť. Šesť. Sedem. Osem. Deväť. (každé číslo zvlášť) |
 | `num_10.wav` až `num_99.wav` | Desať. až Deväťdesiatdeväť. (celé číslo naraz; 3D stojisko do 99, M1). `49` a `80` až `89` sú vyrobené nanovo kvôli výslovnosti. |
+| `weigh_heavy.mp3` | Tento kufor je priťažký. Vyber z neho niečo von. (váženie kufrov, M2) |
+| `weigh_ok.mp3` | Výborne! Kufor váži presne toľko, koľko má. |
+| `weigh_light.mp3` | Teraz je príliš ľahký. Niečo mu vráť. (najviac raz za úlohu) |
 | `dest_lon.mp3` | Letíme do Londýna. |
 | `land_lon.mp3` | V Londýne prší. |
 | `dest_ber.mp3` | Letíme do Berlína. |

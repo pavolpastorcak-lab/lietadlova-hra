@@ -28,6 +28,7 @@ import * as stops from './stops.mjs';
 import * as breaks from './stopsBreaks.mjs';
 import { priamyZem, priamyBez3d, directSave, directStore } from './direct.mjs';
 import * as hala from './hall.mjs';
+import { vaha, vahaPokazena, brokenWeigh, fullStore, weighStore } from './hallWeigh.mjs';
 import * as rontgen from './hallXray.mjs';
 import * as rontgenViac from './hallXrayMore.mjs';
 import { halaZastavka, halaVzhlad, brokenHall, brokenXray, brokenBoarding, halaPokazena, halaBez3d } from './hallMore.mjs';
@@ -60,6 +61,8 @@ export const SCENARIOS = [
   { name: 'hala-dotyk', weight: 35, save: home, query: { kvalita: '4' }, run: hala.halaDotyk },
   { name: 'hala-strata', weight: 35, save: home, run: hala.halaStrata },
   { name: 'hala-pokazena', weight: 35, save: home, server: brokenHall, run: halaPokazena },
+  { name: 'vaha', weight: 50, save: hala.bigSave, season: 'xmas', store: fullStore(), run: vaha },
+  { name: 'vaha-pokazena', weight: 15, save: home, store: weighStore(), server: brokenWeigh, run: vahaPokazena },
   { name: 'hala-bez3d', weight: 30, save: home, block: ['*vendor/three/*'], run: halaBez3d },
   { name: 'zaznam-v66', weight: 45, save: home, run: zaznamV66 },
   { name: 'hala-zastavka', short: true, weight: 70, save: stops.oneSave, run: halaZastavka },

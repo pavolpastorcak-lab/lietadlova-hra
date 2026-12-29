@@ -1,7 +1,7 @@
 // Service worker: offline-first. Všetky cesty relatívne k umiestneniu sw.js (podpriečinok na GitHub Pages).
 // CACHE_VERSION zvýš pri KAŽDEJ zmene cachovaného súboru. Nový asset doplň do PRECACHE.
 
-const CACHE_VERSION = 'v83';
+const CACHE_VERSION = 'v84';
 const CACHE_NAME = `lietadla-${CACHE_VERSION}`;
 
 const PRECACHE = [
@@ -217,6 +217,7 @@ const PRECACHE = [
   './src/systems/xray.js', './src/systems/xrayShapes.js', './src/ui/hall/xrayScreen.js', './src/ui/hall/xrayHud.js',
   './src/three/hall/xrayMath.js', './src/three/hall/xrayRoom.js', './src/three/hall/xrayItem.js', './src/three/hall/xrayView.js',
   './data/hall/xray.json', './data/hall/items.json',
+  './data/hall/weigh.json', './src/systems/weigh.js', './src/scenes/hall/weigh.js', './src/three/hall/weighMath.js', './src/three/hall/weighView.js',   // váženie (M2)
   './src/scenes/Boarding.js', './src/scenes/boarding/touch.js',
   './src/three/boarding/math.js', './src/three/boarding/stage.js', './src/three/boarding/view.js', './data/port/boarding.json',
   // 3D hangár (H1)
