@@ -1809,7 +1809,7 @@ Ostatné zvuky existujú (`sfx_engine`, `sfx_wind`, `sfx_touchdown`, `st_brake`,
 
 **Ako:** vlastný súbor hry v `scenes/hall/`, kreslenie v `three/hall/`, dáta `data/hall/weigh.json`. Veci z `data/hall/items.json` a `three/hall/xrayItem.js`, farba kufra podľa majiteľa. Dotyková plocha veci aspoň 110 herných bodov, plochy sa neprekrývajú, všetko sa zmestí v 1280 × 800, 1024 × 900 a 1600 × 720. Rozpočet haly 20 vykreslení a 56 tis. trojuholníkov. Strata grafiky a pokazené dáta: pokračuje sa ako dnes v `bags` bez váženia (pokazené `weigh.json` nesmie vypnúť halu).
 
-**Hlasy** `weigh_heavy`, `weigh_ok`, `weigh_light` dodá architekt po výbere Paľom; dovtedy len záznam vo `voice.json`, chýbajúci súbor = ticho.
+**Hlasy** `weigh_heavy`, `weigh_ok`, `weigh_light` vybral Paľo 29. 12. 2026, sú v `assets-raw/voice-b4/vybrane/`, texty: „Tento kufor je priťažký. Vyber z neho niečo von." / „Výborne! Kufor váži presne toľko, koľko má." / „Teraz je príliš ľahký. Niečo mu vráť." Skopíruj ich do `assets/audio/voice/sk/` a zapíš do `voice.json`.
 
 **Robot:** `robotState()` s plochami vecí a stavom váhy, hala vie váženie odohrať, jeden scenár skúsi priveľa vybrať a vrátiť, odchod domov počas váženia. **Snímky:** ťažký, rovnováha, priveľa vybraté, 14 cestujúcich, Vianoce, obe krajné okná.
 
@@ -1820,7 +1820,7 @@ Ostatné zvuky existujú (`sfx_engine`, `sfx_wind`, `sfx_touchdown`, `st_brake`,
 
 - Na 3D výplate hore v strede karta: vlajka odkiaľ, malé lietadlo, vlajka kam; hodiny s ručičkami a „2 h 10 min"; tachometer s ručičkou a „830 km/h". Ručičky sa raz roztočia na svoje miesto. Karta nezakrýva kôpky, čísla, domček ani počítadlo v žiadnom okne a nespomaľuje hru: mince sa dajú zbierať hneď.
 - `data/planes.json` dostane skutočnú cestovnú rýchlosť `kmh` podľa typu (Vrábček malé vrtuľové okolo 300, Lastovička okolo 830, Albatros okolo 900; vybrať podľa skutočného vzoru a zdôvodniť). Čas = vzdialenosť `routes.km` / rýchlosť + 20 minút na vzlet a pristátie, zaokrúhlený na 5 minút, čistá funkcia s Node testom. Na ceste so zastávkami vždy len práve odletený úsek.
-- Dĺžka hry letu, palivo, ceny a save bez zmeny. V 2D náhrade karta nie je. Hlas `pay_time` raz, keď sa karta ukáže (dodá architekt, dovtedy ticho).
+- Dĺžka hry letu, palivo, ceny a save bez zmeny. V 2D náhrade karta nie je. Hlas `pay_time` raz, keď sa karta ukáže: „Pozri, ako dlho a ako rýchlo si letel." (vybral Paľo, `assets-raw/voice-b4/vybrane/pay_time.mp3`).
 - Snímky: krátky let Vrábčekom, najdlhší Albatrosom, obe krajné okná, noc.
 
 **Hotovo:** `PRECACHE` a `CACHE_VERSION` +1, súbory do 300 riadkov, PROGRESS, ARCHITECTURE, jeden commit, celý robot raz (`--limit=12`, na pozadí, do 540 s). Bez pushu, `docs/STATE.md` nemeniť.
@@ -1831,7 +1831,7 @@ Ostatné zvuky existujú (`sfx_engine`, `sfx_wind`, `sfx_touchdown`, `st_brake`,
 - Poryvy (`flight.wind`, `scenes/flight/gusts.js`) dostanú asi tri z piatich trás namiesto dnešných, najkratšie a prvé trasy nie. Len dáta vo `flights.json`; sila a počet podľa dĺžky, nikdy viac ako dnešné maximum. Pravidlá letu a záznam `tests/data/flight-v70.json` sa **nemenia ani neprepisujú**; ak test porovnáva trasu, ktorej sa menia dáta, vyrieš to pevnými dátami v teste a napíš to architektovi v pláne.
 - V 3D: pri varovaní krátko bliknú čiary vetra ako dnes, počas poryvu sa lietadlo chveje (náklon, nos hore a dole), krídla sa jemne prehnú alebo zakývajú, kamera sa trochu trasie, okolo letia útržky mrakov. Po poryve sa plynulo upokojí. Čísla v `data/port/flight.json`. Žiadne záblesky, obraz nesmie robiť nevoľno: posun kamery najviac 1 % šírky.
 - Chvenie je len obraz: poloha pre zrážky, hviezdy a prst sa nemení. Za turbulencie sa nič nestráca.
-- Hlas `fly_turb` pri prvom poryve letu (raz za let, dodá architekt, dovtedy ticho), `sfx_wind` ako dnes. 2D náhrada dostane len nové trasy.
+- Hlas `fly_turb` pri prvom poryve letu (raz za let: „Pozor, turbulencie! Drž lietadlo pevne.", vybral Paľo, `assets-raw/voice-b4/vybrane/fly_turb.mp3`), `sfx_wind` ako dnes. 2D náhrada dostane len nové trasy.
 - Robot: počas poryvu sa obraz lietadla naozaj hýbe a po ňom je pokoj, rozpočet vykreslení letu bez zmeny. Snímky: varovanie, vrchol poryvu, po poryve, búrka, noc.
 
 **Hotovo:** `PRECACHE` a `CACHE_VERSION` +1, súbory do 300 riadkov, PROGRESS, ARCHITECTURE, jeden commit, celý robot raz (`--limit=12`, na pozadí, do 540 s). Bez pushu, `docs/STATE.md` nemeniť.
@@ -1840,7 +1840,7 @@ Ostatné zvuky existujú (`sfx_engine`, `sfx_wind`, `sfx_touchdown`, `st_brake`,
 **Odkiaľ:** Paľo 29. 12.: v strede letu kamera zájde za lietadlo a syn zbiera hviezdy bez prekážok. Najťažšia úloha balíka, plán najprv architektovi.
 
 **Čo syn uvidí**
-1. Asi v polovici letu (keď práve nefúka poryv) lietadlo vletí do bieleho oblaku. Hlas `fly_rear`.
+1. Asi v polovici letu (keď práve nefúka poryv) lietadlo vletí do bieleho oblaku. Hlas `fly_rear` („Teraz letíme za lietadlom. Pozbieraj hviezdy!", vybral Paľo, `assets-raw/voice-b4/vybrane/fly_rear.mp3`).
 2. Z oblaku vyletí a vidno ho zozadu: pred ním krajina, obloha a hviezdy v oblúkoch, ktoré letia oproti. Prstom ho posúva doľava, doprava, hore a dole, lietadlo sa pri tom nakláňa. Žiadne mraky, vtáky, vietor ani náraz.
 3. Asi po 12 sekundách ďalší oblak a let pokračuje zboku presne tam, kde prestal.
 
