@@ -30,6 +30,7 @@ export default class Takeoff3d extends Phaser.Scene {
     this.live = this.gone = false;
     this.leaving = this.next = this.stage = this.run = this.cloud = this.lever = this.engine = null;
     this.speed = this.throttle = this.last = 0;
+    this.rain = null;
     this.handed = false;
     if (!flight3d.takeoffReady()) { this.scene.start('Takeoff', init); return; }
     this.args = trip.depart(init || {});   // cesta so zastávkami sa zapíše skôr, než zmizne odbavenie
@@ -55,7 +56,7 @@ export default class Takeoff3d extends Phaser.Scene {
 
     const hint = this.rules.hintVoice, from = this.args.from;
     audio.init(data.get('voice'));
-    audio.preload([hint, 'sfx_engine', 'sfx_takeoff']);
+    audio.preload([hint, 'sfx_engine', 'sfx_takeoff', 'sfx_rain']);
     voiceLocal.preloadLocal([hint], from);
     this.engine = audio.loop('sfx_engine');
 
@@ -69,6 +70,7 @@ export default class Takeoff3d extends Phaser.Scene {
       this.live = false;
       this.visit = null;
       this.engine.stop();
+      this.rain?.stop();
       this.lever.remove();
       layer.hide();
       if (!this.handed) this.cloud?.remove();   // odovzdaný oblak patrí letu
@@ -104,6 +106,7 @@ export default class Takeoff3d extends Phaser.Scene {
     await world.renderer.compileAsync(world.scene, world.rig.cam);
     if (this.left(visit)) return;
     this.live = true;
+    if (weather.at(from) === 'rain') this.rain ||= audio.loop('sfx_rain');
     world.last = 0;
     this.draw(0);
     fx.openCurtain(this);
@@ -159,7 +162,7 @@ export default class Takeoff3d extends Phaser.Scene {
     this.lever.lock();
     this.lever.hide();
     audio.play('sfx_takeoff');
-    this.next = { where: () => flight3d.sceneKey(), args: this.args };
+    this.next = { where: () => flight3d.sceneKey(), args: { ...this.args, skyFrom: this.world.day.pos } };
   }
 
   wipe() {
@@ -176,7 +179,8 @@ export default class Takeoff3d extends Phaser.Scene {
     if (key !== 'Flight3d') { this.cloud.remove(); this.scene.start(key, this.args); return; }
     const cam = flight3d.config().camera, h = this.cfg.handoff, side = sideShot(cam);
     this.handed = true;
-    this.scene.start(key, { ...this.args, handoff: { shot: { ...side, yaw: h.yaw * Math.PI / 180, dist: side.dist * h.dist }, ms: h.ms, cover: this.cloud } });
+    // Let sa začne presne vo svetle, ktoré je na letisku (hodiny pod oblakom stoja).
+    this.scene.start(key, { ...this.args, skyFrom: this.world.day.pos, handoff: { shot: { ...side, yaw: h.yaw * Math.PI / 180, dist: side.dist * h.dist }, ms: h.ms, cover: this.cloud } });
   }
 
   // Volá fx.go pri odchode domov: opona cez 3D (kamera Phasera ho nezakryje). Kým je letisko za oponou, ostane zatiahnutá.

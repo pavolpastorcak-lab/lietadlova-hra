@@ -26,7 +26,7 @@ export function valid(raw, env) {
   if (Number.isInteger(seed) && seed >= 0 && seed <= 0xffffffff) rec.seed = seed;
   if (route === undefined) return rec;
   if (!Array.isArray(route) || route.length < 3 || new Set(route).size !== route.length || route[0] !== from || route[1] !== to) return null;
-  return route.slice(1).every((id, i) => env.legal(route[i], id)) ? { ...rec, route: [...route] } : null;
+  return route.slice(1).every((id, i) => env.leg(route, i)) ? { ...rec, route: [...route] } : null;
 }
 
 function current() {
@@ -37,7 +37,7 @@ function current() {
     here: save.get().location, plane: plane.id, capacity,
     stations: ap.stations.map((s) => s.id), maxSmiles: capacity + ap.security.bags,
     open: (to) => { const d = data.destination(to); return !!d && economy.pinState(d, plane) === 'open'; },
-    legal: (a, b) => !!data.destination(b) && routes.legal(a, b, economy.planeRange(plane)),
+    leg: (way, i) => !!data.destination(way[i + 1]) && routes.legFuel(way, i, economy.planeRanges(plane)) !== null,
   };
 }
 

@@ -2,6 +2,7 @@
 import * as THREE from './three.js';
 import { uniforms, makeSky } from './material.js';
 import { easeInOut, lerp } from './util.js';
+import { phaseOf, posOf } from '../systems/skyClock.js';
 
 const COLORS = ['top', 'mid', 'low', 'fog', 'sun', 'hemiSky', 'hemiGround'];
 const CLOUDY = ['top', 'mid', 'fog', 'sun', 'hemiSky']; // farby, ktoré mení počasie a ráz miesta
@@ -38,14 +39,11 @@ export class Day {
     this.apply();
   }
 
+  /** Poloha v kruhu dňa (systems/skyClock.js): v nej sa začne let. */
+  get pos() { return posOf(this.t, this.s); }
+
   /** 0 = deň, 1 = večer */
-  get phase() {
-    const s = this.s; let t = this.t % (s.day + s.toEvening + s.evening + s.toDay);
-    if (t < s.day) return 0;
-    t -= s.day; if (t < s.toEvening) return t / s.toEvening;
-    t -= s.toEvening; if (t < s.evening) return 1;
-    return 1 - (t - s.evening) / s.toDay;
-  }
+  get phase() { return phaseOf(this.pos); }
 
   /** Počasie a ráz miesta: farby oblohy a sila slnka (mood), dohľad (fog). Bez nich presne pôvodný deň. */
   setSky(mood, fog) {

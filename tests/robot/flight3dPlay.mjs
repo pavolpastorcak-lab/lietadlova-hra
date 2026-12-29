@@ -3,6 +3,7 @@
 import { checkFlight, drive, readSave, waitScene } from './drive.mjs';
 import { flightMistake } from './chaosFlight.mjs';
 import { inFlight, startFlight } from './flight3dLook.mjs';
+import * as light from './light3d.mjs';
 import { atPort, goHome, tapIcon } from './pending.mjs';
 import { FLIGHT_PLAYERS } from './playFlight.mjs';
 import { checkFlash, watchTakeoff } from './takeoff3dLook.mjs';
@@ -40,11 +41,13 @@ export async function let3dLet(game, ctx) {
   await atPort(game);
   await game.run((R) => R.listen());
   const before = await readSave(game);
+  const dusk = await light.pin(game, 1.2);   // medzi súmrakom a nocou
   await tapIcon(game);
   await waitScene(game, 'Apron3d');
   await watchTakeoff(game);
   await drive(game, ctx, { to: 'Flight3d', next: NEXT });
   await inFlight(game);
+  await light.checkStart(game, ctx, dusk, 1.2, [0, 1]);
   await checkFlash(game, ctx);
   await game.pause(500);
   const start = await gpu(game);
@@ -81,7 +84,9 @@ export async function let3dLet(game, ctx) {
   check(hit.sad >= 1 && hit.stars >= stars && await shake(game) > 0, `náraz: smutných tvárí ${hit.sad}, hviezdy ${stars} → ${hit.stars}, obraz sa zatrasie`);
 
   let worst = 0, looks = 0, badHud = 0;
+  const seen = light.watch(game);
   await drive(game, ctx, { to: 'Touchdown', hook: async () => {
+    await seen.hook();
     if (looks++ % 12) return false;
     if (await shake(game)) return false;   // počas otrasu sa obraz hýbe zámerne
     const s = await game.run((R) => (R.scene().live ? R.scene().stars : null));
@@ -96,13 +101,16 @@ export async function let3dLet(game, ctx) {
   check(same(start, ctx.gpu), `počas letu sa nič nevytvorilo: ${text(start)} → ${text(ctx.gpu)}`);
   const heard = await game.run((R) => R.played);
   check(['sfx_bump', 'sfx_star'].every((k) => heard.includes(k)), 'zaznel náraz aj hviezdička');
-  await drive(game, ctx, { to: 'Landing' });
+  await drive(game, ctx, { to: 'Landing', hook: async () => { await seen.hook(); return false; } });
+  light.checkEnd(ctx, seen, { arrive: 2.2, look: 'night', rain: true });   // Londýn je trasa na súmrak: o krok ďalej
+  await light.checkSaved(game, ctx);
   check(!!ctx.entries.Touchdown3d && await game.run((R) => R.game.canvas.style.visibility === '' && document.getElementById('hall').style.display === 'none'), 'po lete je pristátie v 3D a po ňom je 3D vrstva skrytá');
   await drive(game, ctx, { to: 'Hangar' });
   const after = ctx.entries.Hangar.save, payout = ctx.entries.Payout.data;
   check(!ctx.entries.Flight, 'starý let sa nespustil');
   await drive(game, ctx, { to: 'Map' });
   await checkFlight(game, ctx, { from: 'bts', to: 'lon', before, after, payout });
+  await light.rainNight(game, ctx);
 }
 
 // Hodnoty letiska, na ktoré let nesmie siahnuť.

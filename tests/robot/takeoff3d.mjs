@@ -142,7 +142,7 @@ export async function vzlet3dPlyn(game, ctx) {
   await show();
   await inFlight(game);
   await until(game, () => !document.getElementById('cloudWipe'), null, 'oblak sa rozostúpil');
-  check(await game.run((R) => R.scene().elapsed < 1.5), 'let začína od začiatku trate');
+  { const e = await game.run((R) => R.scene().elapsed); check(e < 1.5, `let začína od začiatku trate (${e.toFixed(2)} s)`); }
   await goHome(game);
 
   // Zmena okna uprostred rozbehu: záber aj páka sa prepočítajú.

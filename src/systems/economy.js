@@ -74,6 +74,8 @@ export const engineInfo = (plane) => upgradeInfo(plane, 'engine');
 export function planeRange(plane) {
   return plane.range[save.get().planes[plane.id].range].value;
 }
+/** Dolety po kúpený stupeň (routes.legFuel: cesta uložená pred kúpou platí ďalej). */
+export const planeRanges = (plane) => plane.range.slice(0, save.get().planes[plane.id].range + 1).map((r) => r.value);
 
 // Dolet sa meria od miesta, kde lietadlo stojí; Bratislava je dosiahnuteľná vždy.
 export const inRange = (dest, plane) => routes.reachable(save.get().location, dest.id, planeRange(plane));

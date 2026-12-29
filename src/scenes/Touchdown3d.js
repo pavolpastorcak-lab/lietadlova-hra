@@ -108,7 +108,7 @@ export default class Touchdown3d extends Phaser.Scene {
     world.wake();
     world.locked = true;
     const index = Math.max(0, data.get('planes').findIndex((p) => p.id === economy.activePlane().id));
-    this.stage = createStage(world, cfg, { index, time: timeOf(from, to), nums: this.stands.nums });
+    this.stage = createStage(world, cfg, { index, time: timeOf(from, to), sky: this.args.skyTo, nums: this.stands.nums });
     this.run = createRun(cfg, {
       level: windLevel(data.destination(to), this.wx), gearFixed: !!world.hero.planes[index].P.gearFixed, runwayZ: this.stage.runwayZ, taxiZ: this.stage.taxiZ,
     });

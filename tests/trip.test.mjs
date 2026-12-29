@@ -1,4 +1,4 @@
-// Cesta so zastávkami (G3): trasy proti hrubej sile, výplata a palivo po úsekoch, zavretie hry v každom bode,
+// Cesta so zastávkami (G3): trasy, výplata a palivo po úsekoch, zavretie hry v každom bode,
 // migrácia, poškodené záznamy, záloha a priame lety bez zmeny. Spustenie: node tests/trip.test.mjs
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -33,38 +33,8 @@ const reload = () => { save.lockWrites(false); save.load(all); };   // hra sa za
 const far = (over = {}) => save5({ coins: 500, fuel: 2600, planes: { zelene: { capacity: 1, range: 5, engine: 0 } }, ...over });
 const MCT = ['bts', 'tbs', 'mct'], SLL = ['bts', 'tbs', 'dxb', 'sll'];
 
-// 1) Trasy: všetky dvojice miest a všetky dolety proti hrubej sile (zastávky a km, nie presná trasa pri zhode).
-function brute(from, to, range, max) {
-  let paths = [[from]];
-  const len = (p) => p.slice(1).reduce((sum, id, i) => sum + km(p[i], id), 0);
-  for (let stops = 0; stops <= max; stops++) {
-    const next = [], done = [];
-    for (const p of paths) {
-      const a = p[p.length - 1];
-      for (const b of ids) if (!p.includes(b) && (b === 'bts' || b === near[a] || km(a, b) <= range)) (b === to ? done : next).push([...p, b]);
-    }
-    if (done.length) return { stops, km: Math.min(...done.map(len)) };
-    paths = next;
-  }
-  return null;
-}
+// 1) Trasy proti hrubej sile a skrátené cesty: tests/shortcut.test.mjs.
 const near = Object.fromEntries(ids.map((a) => [a, routes.nearest(a)]));
-const ranges = [...new Set(all.planes.flatMap((p) => p.range.map((r) => r.value)))];
-let checked = 0;
-for (const range of ranges) {
-  for (const a of ids) {
-    const plan = routes.plan(a, range, cfg.maxStops);
-    assert.ok(!plan.has(a));
-    for (const b of ids) {
-      if (a === b) continue;
-      const want = brute(a, b, range, cfg.maxStops), r = plan.get(b);
-      const got = r ? { stops: r.length - 2, km: r.slice(1).reduce((sum, id, i) => sum + km(r[i], id), 0) } : null;
-      assert.deepEqual(got, want, `${a}-${b} pri ${range} km`);
-      if (r) assert.ok(r[0] === a && r[r.length - 1] === b && new Set(r).size === r.length && r.slice(1).every((id, i) => routes.legal(r[i], id, range)), `${r}`);
-      checked += 1;
-    }
-  }
-}
 const from = (range) => ids.filter((id) => id !== 'bts' && !routes.plan('bts', range, cfg.maxStops).has(id)).length;
 assert.equal(cfg.maxStops, 2);
 assert.deepEqual([from(2600), from(900)], [0, 14], 'z Bratislavy pri 2 600 km všetko, pri 900 km 14 miest nie');
@@ -286,4 +256,4 @@ assert.equal(store.get(KEY), landedDisk);
 start(far({ coins: 10, fuel: 100 }));
 assert.deepEqual([economy.refuel(economy.activePlane()), disk().coins, disk().fuel], [{ coins: 10, km: 500 }, 0, 600]);
 
-console.log(`OK: cesta so zastávkami, ${checked} trás proti hrubej sile`);
+console.log('OK: cesta so zastávkami');

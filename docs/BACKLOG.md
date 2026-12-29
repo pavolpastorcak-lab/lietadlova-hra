@@ -1637,7 +1637,7 @@ Ostatné zvuky existujú (`sfx_engine`, `sfx_wind`, `sfx_touchdown`, `st_brake`,
 
 **Dokončenie:** Node testy (`jam` zvlášť, nie súčasne s robotom), celý robot raz s `--limit=10`, ARCHITECTURE časť 15 (do 300 riadkov), PROGRESS, BACKLOG, jeden commit `L4: 3D let pre všetkých, v74`. Bez pushu, `docs/STATE.md` nemeniť, zverejnenie len na Paľovo „zverejni".
 
-## [ ] L5: Denný čas bez skokov a cesta bez zbytočnej druhej zastávky (balík 3, Sonnet, v75)
+## [x] L5: Denný čas bez skokov a cesta bez zbytočnej druhej zastávky (balík 3, Sonnet, v75)
 **Odkiaľ:** Paľo so synom testovali 28. 12. (v73). „Pristávali sme v noci, dotankovali v noci počas sneženia, dali sme vzlet a síce snežilo, ale bol deň." A cesta Bratislava – Lisabon mala druhú zastávku v Španielsku, kde sa netankovalo. **Najprv plán architektovi** (mení pravidlá cesty uložené v save).
 
 **1. Denný čas**

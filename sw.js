@@ -1,7 +1,7 @@
 // Service worker: offline-first. Všetky cesty relatívne k umiestneniu sw.js (podpriečinok na GitHub Pages).
 // CACHE_VERSION zvýš pri KAŽDEJ zmene cachovaného súboru. Nový asset doplň do PRECACHE.
 
-const CACHE_VERSION = 'v74';
+const CACHE_VERSION = 'v75';
 const CACHE_NAME = `lietadla-${CACHE_VERSION}`;
 
 const PRECACHE = [
@@ -25,6 +25,7 @@ const PRECACHE = [
   './src/systems/voiceLocal.js',
   './src/systems/economy.js',
   './src/systems/routes.js',
+  './src/systems/skyClock.js',
   './src/systems/sprites.js',
   './src/systems/weather.js',
   './assets/sprites/plane/plane_zelene_side.png',

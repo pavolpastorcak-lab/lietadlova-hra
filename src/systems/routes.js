@@ -23,9 +23,31 @@ export function reachable(from, to, range) {
 // Úsek, ktorý sa smie letieť: v dolete, domov a do najbližšieho mesta vždy.
 export const legal = (from, to, range) => from !== to && (reachable(from, to, range) || to === nearest(from));
 
+// Koľko km musí byť v nádrži na úsek i uloženej trasy (0 = domov a najbližšie mesto); null = úsek sa letieť nesmie.
+// ranges = dolety lietadla po dnešný stupeň (posledný platí). Dlhší je len skrátený posledný úsek (treba plnú nádrž),
+// a to len na trase, ktorú plan() pri niektorom z doletov sám ponúkne.
+export function legFuel(route, i, ranges) {
+  const a = route[i], b = route[i + 1], range = ranges[ranges.length - 1];
+  if (legal(a, b, range)) return b === HOME || b === nearest(a) ? 0 : km(a, b);
+  const max = data.get('economy').trip.maxStops;
+  return i === 1 && route.length === 3 && offered(route, ranges, max) ? range : null;
+}
+
+// Výber mesta sa pýta na ten istý úsek pri každom cieli: výsledok sa pamätá, trasy sa nerátajú dookola.
+const known = new Map();
+function offered(route, ranges, max) {
+  const key = `${route}|${ranges}|${max}`;
+  if (!known.has(key)) known.set(key, ranges.some((r) => String(plan(route[0], r, max).get(route[route.length - 1])) === String(route)));
+  return known.get(key);
+}
+
+// Dve zastávky a posledný úsek zadarmo (cieľ je najbližšie mesto druhej): na druhej by sa netankovalo, preto sa
+// vynechá a z prvej sa letí rovno do cieľa, aj keď je to ďalej ako dolet.
+const skipFree = (way) => (way.length === 4 && nearest(way[2]) === way[3] ? [way[0], way[1], way[3]] : way);
+
 // Trasy z mesta `from` do všetkých miest, kam sa dá dostať s najviac `maxStops` zastávkami: Map id → [from, …zastávky, id].
 // Najmenej zastávok, z nich najmenej km, pri zhode poradie v dátach. Po vrstvách: k mestu s n úsekmi vedie najkratšia
-// trasa cez mesto, ktoré je najmenej n − 1 úsekov ďaleko.
+// trasa cez mesto, ktoré je najmenej n − 1 úsekov ďaleko. Hotová trasa prejde ešte cez skipFree.
 export function plan(from, range, maxStops) {
   const ids = data.get('destinations').map((d) => d.id), found = new Map();
   let layer = new Map([[from, { len: 0, route: [from] }]]);
@@ -42,6 +64,7 @@ export function plan(from, range, maxStops) {
     layer = new Map(ids.filter((id) => next.has(id)).map((id) => [id, next.get(id)]));
     layer.forEach((v, id) => found.set(id, v.route));
   }
+  found.forEach((way, id) => found.set(id, skipFree(way)));
   return found;
 }
 

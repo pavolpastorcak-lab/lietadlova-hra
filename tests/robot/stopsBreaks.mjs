@@ -132,6 +132,40 @@ export async function cestaNula(game, ctx) {
   await press(game, 'go');
   const after = await fly(game, ctx, { from: 'ath', to: 'cai', last: true });
   check(after.fuel === 0 && after.coins > 0, `v cieli palivo ${after.fuel}, zarobené ${after.coins}`);
+  await skratenyUsek(game, ctx);
+}
+
+// Bratislava – Zürich – Lisabon (L5): druhá zastávka vypadla a posledný úsek je dlhší ako dolet. Na zastávke svieti
+// to isté tankovanie ako inde, po ňom (aj zadarmo) hneď zelené „letíme ďalej“. Všetko skutočnými ťukmi.
+const atZurich = (coins) => atStop({ location: 'zur', coins, fuel: 650, planes: { zelene: { capacity: 0, range: 2, engine: 0 } } }, { route: ['bts', 'zur', 'lis'] });
+async function skratenyUsek(game, ctx) {
+  const { check } = ctx;
+  for (const coins of [3, 0]) {
+    await close(game, atZurich(coins));
+    await atPort(game);
+    await press(game, 'fuel');
+    for (let i = 0; i < 60 && (await button(game)).state !== 'go'; i++) await game.pause(100);
+    const s = await disk(game);
+    check(s.fuel === 1300 && s.coins === coins && (await button(game)).state === 'go' && same(s.trip.route, ['bts', 'zur', 'lis']),
+      `dlhý úsek, ${coins} mincí: plná nádrž (${s.fuel} km) zadarmo, mince ${s.coins}, tlačidlo ponúka let`);
+  }
+  // To isté nádržou na glóbuse.
+  await close(game, atZurich(0));
+  await waitScene(game, 'Map');
+  const tank = await game.run((R) => R.mods.data.get('economy').fuel.tank);
+  await game.tap(tank.x, tank.y);
+  await game.pause(1800);
+  check((await disk(game)).fuel === 1300, 'dlhý úsek: nádrž na glóbuse doplní tiež plnú');
+  await select(game, 'lis');
+  await confirmFlight(game);
+  await waitScene(game, 'Takeoff');
+  check(same((await disk(game)).trip.route, ['bts', 'zur', 'lis']), 'dlhý úsek: ťuk na cieľ na glóbuse pokračuje v ceste vzletom');
+  await close(game, atZurich(0));
+  await atPort(game);
+  await press(game, 'fuel');
+  await press(game, 'go');
+  const after = await fly(game, ctx, { from: 'zur', to: 'lis', last: true });
+  check(after.fuel === 0 && after.location === 'lis', `po dlhom úseku je lietadlo v ${after.location}, palivo ${after.fuel}`);
 }
 
 export async function cestaOpustenie(game, ctx) {

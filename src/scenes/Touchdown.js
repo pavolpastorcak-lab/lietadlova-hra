@@ -36,7 +36,8 @@ export default class Touchdown extends Phaser.Scene {
       this.scene.start('Touchdown3d', rest);
       return;
     }
-    this.args = rest;
+    const { skyTo, ...own } = rest;   // 2D pristátie má čas trasy, svetlo z 3D letu nepreberá (ani Landing po ňom)
+    this.args = own;
     this.cfg = data.get('airport').landing;
     this.speed = 1;
     this.brake = 1;               // poloha páky 1 (hore) → 0 (dole)

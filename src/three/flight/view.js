@@ -50,7 +50,7 @@ class FlightView {
     return s;
   }
 
-  /** o = { rules, specs, time, blend, storm, hero, seed, lite } */
+  /** o = { rules, specs, sky, blend, storm, hero, seed, lite } */
   prepare(o) {
     const { rules } = o;
     Object.assign(this, { rules, specs: o.specs, seed: o.seed, lite: o.lite, travel: 0, shake: 0, blink: 0, mode: null, turn: null });

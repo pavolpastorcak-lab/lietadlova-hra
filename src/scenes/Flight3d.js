@@ -13,7 +13,7 @@ import * as hall from '../systems/hall.js';
 import * as places from '../systems/places.js';
 import * as weather from '../systems/weather.js';
 import * as fx from '../ui/fx.js';
-import { startTime } from '../ui/daytime.js';
+import { flightSpan, landedAt, lookOf } from '../systems/skyClock.js';
 import { createCloud } from '../ui/cloudWipe.js';
 import { cloudColor } from '../three/takeoff/math.js';
 import { createInput } from '../systems/input.js';
@@ -96,12 +96,13 @@ export default class Flight3d extends Phaser.Scene {
 
   async open(visit, handoff) {
     const start = performance.now(), { from, to } = this.args, { world } = this, cfg = flight3d.config();
-    const rules = rulesFor(this.args), flight = rules.flight, c = fx.fxCfg(), tc = c.time || {}, time = flight.time || 'day';
+    const rules = rulesFor(this.args), flight = rules.flight, c = fx.fxCfg(), tc = c.time || {};
+    const span = this.span = flightSpan(this.args.skyFrom, flight.time || 'day', tc.shift);   // svetlo z letiska, len dopredu
     const spec = (id) => places.spec(data.get('port/places'), data.get('port/palette'), data.destination(id), weather.at(id));
     this.sky = flightWeather(flight, from, to);
     const view = flightView(world, cfg, c.wind);
     view.prepare({
-      rules, specs: [spec(flight.from), spec(to)], time: [startTime(time), time], blend: [tc.blendFrom ?? 0.3, tc.blendTo ?? 0.8],
+      rules, specs: [spec(flight.from), spec(to)], sky: span, blend: [tc.blendFrom ?? 0.3, tc.blendTo ?? 0.8],
       storm: c.storm?.cloudScale, seed: [...`${flight.from}-${to}`].reduce((n, ch) => (n * 31 + ch.charCodeAt(0)) >>> 0, 7), lite: world.lite,
       hero: world.hero.planes[Math.max(0, data.get('planes').findIndex((p) => p.id === economy.activePlane().id))],
     });
@@ -132,7 +133,7 @@ export default class Flight3d extends Phaser.Scene {
     requestAnimationFrame(() => requestAnimationFrame(() => {
       if (this.visit !== visit || this.gone) return;
       if (cover.state === 'gone') fx.openCurtain(this); else this.overlay.curtain(0, fx.curtainColor());
-      cover.open(startTime(time), go);
+      cover.open(this.args.skyFrom === undefined ? lookOf(span[0]) : null, go);   // oblak z letiska už farbu oblohy má
     }));
   }
 
@@ -203,12 +204,14 @@ export default class Flight3d extends Phaser.Scene {
     const { to, passengers, smiles } = this.args;
     this.live = false;   // posledný obraz ostane pod oponou alebo oblakom
     this.cruise.stop();
-    const args = { ...this.args, to, passengers, smiles: (smiles || 0) + flightSmiles, flightSmiles, stars };
+    const { skyFrom, ...rest } = this.args;
+    const args = { ...rest, to, passengers, smiles: (smiles || 0) + flightSmiles, flightSmiles, stars,
+      ...(skyFrom !== undefined && { skyTo: landedAt(this.span) }) };   // len v argumentoch scén, do save nejde
     if (!flight3d.landingReady()) { fx.leave(this, () => 'Touchdown', args); return; }
     // Pristátie v 3D: oblak vo farbe oblohy cieľa vyrastie z lietadla a pod ním sa vymenia svety.
     this.next = { where: () => 'Touchdown', args };   // let je dohraný, aj keby 3D vypadlo
     this.closing = true;
-    const C = flight3d.takeoffConfig().cloud, night = { dusk: 0.6, night: 1 }[this.rules.flight.time] || 0, f = frame(), p = this.rules.plane;
+    const C = flight3d.takeoffConfig().cloud, night = this.view.u.night.value, f = frame(), p = this.rules.plane;
     this.cover = createCloud(C, cloudColor(C, weather.at(to), night), night);
     this.cover.close([f.x + (p.x + 90) * f.k, f.y + p.y * f.k], () => {
       if (this.gone || this.leaving) return;

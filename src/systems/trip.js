@@ -10,6 +10,8 @@ import * as routes from './routes.js';
 import { cleanDue } from './tripData.js';
 
 const planeOf = (id) => data.get('planes').find((p) => p.id === id);
+/** Koľko km musí byť v nádrži na ďalší úsek cesty; null = úsek sa letieť nesmie. */
+const legNeed = (t) => routes.legFuel(t.route, t.at, economy.planeRanges(planeOf(t.plane)));
 
 /** Zahodí cestu (nové odbavenie). Nevyplatený úsek ostáva. */
 export function drop() {
@@ -23,8 +25,7 @@ export function drop() {
 export function current() {
   const s = save.get(), t = s.trip;
   if (!t) return null;
-  const next = t.route[t.at + 1];
-  if (t.route[t.at] !== s.location || !routes.legal(s.location, next, economy.planeRange(planeOf(t.plane)))) { drop(); return null; }
+  if (t.route[t.at] !== s.location || legNeed(t) === null) { drop(); return null; }
   return t.plane === s.activePlane ? t : null;
 }
 
@@ -32,14 +33,12 @@ export function current() {
 export function step() {
   const t = current();
   if (!t) return null;
-  const to = t.route[t.at + 1];
-  return { to, state: economy.pinState(data.destination(to), economy.activePlane()) === 'open' ? 'go' : 'fuel' };
+  return { to: t.route[t.at + 1], state: economy.fuelInfo(economy.activePlane()).fuel >= legNeed(t) ? 'go' : 'fuel' };
 }
 
 /** Koľko km treba na najbližší úsek (0 = netreba tankovať): pre economy.refuel, aby cesta bez mincí neuviazla. */
 export function need() {
-  const st = step();
-  return st && st.state === 'fuel' ? routes.km(save.get().location, st.to) : 0;
+  return step()?.state === 'fuel' ? legNeed(current()) : 0;
 }
 
 /** Argumenty vzletu ďalšieho úseku. S `to` len vtedy, keď je to najbližšia zastávka alebo cieľ cesty; inak null. */

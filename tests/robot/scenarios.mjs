@@ -41,6 +41,7 @@ import { vzlet3dVzhlad } from './takeoff3dLook.mjs';
 import * as pristatie from './landing3d.mjs';
 import { pristatie3dVzhlad } from './landing3dLook.mjs';
 import * as let3d from './flight3dPlay.mjs';
+import { rozpocet3d } from './budget3d.mjs';
 
 const home = save5();
 const inLondon = save5({ location: 'lon', fuel: 1500 });
@@ -82,6 +83,7 @@ export const SCENARIOS = [
   { name: 'pristatie3d-pamat', weight: 30, save: home, run: pristatie.pristatie3dPamat },
   { name: 'pristatie3d-vzhlad', manual: true, weight: 60, save: home, run: pristatie3dVzhlad },
   { name: 'let3d-vzhlad', weight: 40, save: home, run: let3dVzhlad },
+  { name: 'rozpocet3d', manual: true, weight: 150, save: home, run: rozpocet3d },
   { name: 'nastup-let', ...flight2d, weight: 45, save: home, store: pendingStore(), run: nastupLet },
   { name: 'nastup-poruchy', weight: 40, save: home, store: pendingStore(), run: nastupPoruchy },
   { name: 'nastup-pokazeny', weight: 30, save: home, server: brokenBoarding, run: halaPokazena },

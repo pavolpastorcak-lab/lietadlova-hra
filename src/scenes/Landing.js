@@ -7,6 +7,7 @@ import * as fx from '../ui/fx.js';
 import { addSprite, role } from '../systems/sprites.js';
 import { desaturate, addVeil } from '../ui/haze.js';
 import * as daytime from '../ui/daytime.js';
+import { lookOf } from '../systems/skyClock.js';
 import * as weather from '../systems/weather.js';
 import { createWeatherFx } from '../ui/weatherFx.js';
 import { drawBackdrop } from './landing/backdrop.js';
@@ -23,7 +24,8 @@ export default class Landing extends Phaser.Scene {
     const dest = data.destination(args && args.to);
     if (args) trip.land(args);   // lietadlo pristálo: poloha, palivo a dlh za let jedným zápisom (vyplatí ho Payout)
     const wx = weather.at(dest && dest.id);   // rovnaké počasie a čas dňa ako pristátie
-    const time = daytime.timeOf(args && args.from, args && args.to);   // čas trasy (R2d): len pozadie a závoj
+    // Svetlo z 3D letu, inak čas trasy (R2d): len pozadie a závoj.
+    const time = args?.skyTo !== undefined ? lookOf(args.skyTo) : daytime.timeOf(args?.from, args?.to);
     if (wx === 'sun' && time !== 'night') this.sunny(time);
     else drawBackdrop(this, wx, time);   // dážď, sneh, noc: bez slnka
 

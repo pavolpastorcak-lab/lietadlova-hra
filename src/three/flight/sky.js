@@ -2,12 +2,12 @@
 // počasie a ráz miest dodá systems/places.js. Všetky hodnoty sú vlastné, letiska sa nedotknú.
 import * as THREE from '../three.js';
 import { makeSky } from '../material.js';
-import { lerp, clamp } from '../util.js';
+import { lerp, clamp, easeInOut } from '../util.js';
+import { phaseOf } from '../../systems/skyClock.js';
 import { skyClouds, unproject } from './math.js';
 
 const COLORS = ['top', 'mid', 'low', 'fog', 'sun', 'hemiSky', 'hemiGround'], NUMS = ['sunI', 'hemiI', 'night'];
 const CLOUDY = ['top', 'mid', 'fog', 'sun', 'hemiSky'];
-const PHASE = { day: 0, dusk: 0.5, night: 1 };
 const veil = new THREE.Color(), white = new THREE.Color('#ffffff');
 
 /** Bledý mrak pozadia bez obrysu, v kocke od −1 po 1, s rovným spodkom. */
@@ -44,7 +44,7 @@ export class FlightSky {
     scene.add(this.sun, this.hemi, this.sky.mesh, this.clouds);
   }
 
-  /** route = { time: [odlet, cieľ], blend: [od, do], specs: [miesto odletu, miesto cieľa] } */
+  /** route = { sky: [odlet, prílet] (poloha dňa), blend: [od, do], specs: [miesto odletu, miesto cieľa] } */
   set(route) {
     this.route = route;
     const mood = (s) => (s.mood ? { color: new THREE.Color(s.mood.color), mix: s.mood.mix, sun: s.mood.sun ?? 1, wet: !!s.precip, mode: s.precip?.mode } : null);
@@ -54,8 +54,8 @@ export class FlightSky {
   /** p = priebeh letu, m = podiel krajiny cieľa, L = { rain, snow } sila počasia */
   update(p, m, L) {
     const { route: R, keys: K, cur: c } = this;
-    const k = clamp((p - R.blend[0]) / (R.blend[1] - R.blend[0]), 0, 1), f = lerp(PHASE[R.time[0]], PHASE[R.time[1]], k);
-    const [a, b, t] = f < 0.5 ? [K.day, K.sunset, f * 2] : [K.sunset, K.evening, f * 2 - 1];
+    const k = clamp((p - R.blend[0]) / (R.blend[1] - R.blend[0]), 0, 1), f = phaseOf(lerp(R.sky[0], R.sky[1], k));
+    const [a, b, t] = f < 0.5 ? [K.day, K.sunset, easeInOut(f * 2)] : [K.sunset, K.evening, easeInOut(f * 2 - 1)];   // ako three/day.js
     for (const n of COLORS) c[n].lerpColors(a[n], b[n], t);
     const [sunI, hemiI, night] = NUMS.map((n) => lerp(a[n], b[n], t));
     let sun = 1;

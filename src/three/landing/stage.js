@@ -3,12 +3,13 @@
 import * as THREE from '../three.js';
 import { camPose, clamp01, smooth, toGame, toWindow } from '../takeoff/math.js';
 import { blend, poseArgs, shotName, shots } from './math.js';
+import { secondsOf } from '../../systems/skyClock.js';
 import * as parts from './parts.js';
 import { control, controlKind } from './controls.js';
 
 const AIR = ['approach', 'flare', 'around'];
 
-/** opt = { index (lietadlo v planes.json), time ('day' | 'dusk' | 'night'), nums (čísla stojísk) }. */
+/** opt = { index (lietadlo v planes.json), time ('day' | 'dusk' | 'night'), sky (poloha dňa z konca letu), nums (čísla stojísk) }. */
 export function createStage(world, cfg, opt) {
   const { hero, rig, day } = world, cam = rig.cam, { runway, taxiway } = world.layout, S = cfg.stands;
   const saved = { t: day.t, hold: day.hold }, plane = hero.planes[opt.index], P = plane.P;
@@ -20,7 +21,9 @@ export function createStage(world, cfg, opt) {
   // Čas dňa, ktorý syn videl na konci letu. Hodiny počas pristátia stoja, potom idú ďalej odtiaľto.
   const setDay = () => {
     const s = day.s, now = day.phase;
-    if (opt.time === 'dusk') day.t = s.day + s.toEvening / 2;
+    if (opt.sky !== undefined) {   // presne tá poloha, v ktorej skončil let; deň ani noc, kde hodiny už sú, sa nepretáčajú
+      if (Math.abs(day.pos - opt.sky) > 1e-6) day.t = secondsOf(opt.sky, s);
+    } else if (opt.time === 'dusk') day.t = s.day + s.toEvening / 2;
     else if (opt.time === 'night' ? now !== 1 : now !== 0) day.t = opt.time === 'night' ? s.day + s.toEvening : 0;
     day.hold = true;
     day.apply();

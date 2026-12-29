@@ -24,6 +24,7 @@
   "fx": {
     "time": {
       "blendFrom": 0.3, "blendTo": 0.8,
+      "shift": { "day": 0, "dusk": 1, "night": 2 },
       "day": { "sky": "#87ceeb" },
       "dusk": { "sky": "#f0a070", "veil": "0xff8a65", "veilAlpha": 0.18, "tint": "0xffc9a8", "far": "0xffc9a8" },
       "night": { "sky": "#0d1b3d", "veil": "0x0a1530", "veilAlpha": 0.45, "tint": "0x4a5a8c", "far": "0x4a5a88" },
