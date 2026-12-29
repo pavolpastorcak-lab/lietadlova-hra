@@ -50,7 +50,7 @@
   "num_7": {"file":"voice/sk/num_7.mp3","text":"Sedem."},
   "num_8": {"file":"voice/sk/num_8.mp3","text":"Osem."},
   "num_9": {"file":"voice/sk/num_9.mp3","text":"Deväť."},
-  "sfx_touchdown": {"file":"sfx/touchdown.mp3","text":"(zvuk) dosadnutie kolies na dráhu, ~1 s","volume":0.4},
+  "sfx_touchdown": {"file":"sfx/touchdown.wav","text":"(zvuk) zaškrípanie pneumatík pri dosadnutí, ~0,5 s","volume":0.5},
   "sfx_gear": {"file":"sfx/gear.mp3","text":"(zvuk) vysunutie kolies a klapiek, 1 s","volume":0.6},
   "dest_ber": {"file":"voice/sk/dest_ber.mp3","text":"Letíme do Berlína."},
   "land_ber": {"file":"voice/sk/land_ber.mp3","text":"V Berlíne svieti slnko."},

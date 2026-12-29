@@ -104,7 +104,7 @@ Navyše jeden **zvuk** (nie hlas): `assets/audio/sfx/bump.mp3`, krátke jemné �
 
 Ďalšie dva **zvuky** (nie hlas) pre vzlet, tiež do `assets/audio/sfx/`: `engine.mp3` (motor lietadla, plynulá **slučka** ~2 s bez ticha na konci, hra mení jeho výšku podľa rýchlosti) a `takeoff.mp3` (nábeh a odlepenie, ~2 s).
 
-Pre pristátie jeden **zvuk** do `assets/audio/sfx/`: `touchdown.mp3` (dosadnutie kolies na dráhu, ~1 s, hlasitosť 0,4). Motor sa pri pristátí používa ten istý `engine.mp3`. Pre 3D pristátie (L3) navyše `gear.mp3` (`sfx_gear`, vysunutie kolies a klapiek, 1 s, hlasitosť 0,6).
+Pre pristátie jeden **zvuk** do `assets/audio/sfx/`: `touchdown.wav` (zaškrípanie pneumatík pri dosadnutí, ~0,5 s, bez úderu, hlasitosť 0,5). Motor sa pri pristátí používa ten istý `engine.mp3`. Pre 3D pristátie (L3) navyše `gear.mp3` (`sfx_gear`, vysunutie kolies a klapiek, 1 s, hlasitosť 0,6).
 
 Zvuky v hre (4c), všetky v `assets/audio/sfx/`, hlasitosť je v `data/voice.json` (pole `volume`):
 
@@ -245,7 +245,7 @@ Postup: 5 letov za sebou (aj zo zahraničia). Pri každom lete má log ukázať 
 ## 6. Zástupky z Magnificu (stav 2026-11-10)
 Všetky kľúče z `data/voice.json` majú súbor. Hlasové zástupky sú TTS, kým ich Paľo nenahradí vlastnými nahrávkami (rovnaký názov súboru, potom zvýšiť `CACHE_VERSION`).
 - **Hlas:** Magnific → Voiceover, hlas „Katarína Horváthová" (ElevenLabs), model `eleven_v3`, rýchlosť 0,9, stabilita 0,5. Ďalšie hlasy generuj s tým istým nastavením.
-- **Zvuky:** Magnific → Sound effects: `bump` (1 s), `engine` (slučka 2 s), `takeoff` (2 s), `touchdown` (1 s).
+- **Zvuky:** Magnific → Sound effects: `bump` (1 s), `engine` (slučka 2 s), `takeoff` (2 s), `touchdown` (2 s, potom zostrihať na 0,5 s).
 - **Na vypočutie:** čísla `num_1`–`num_9` sú jednoslovné a model pri nich občas pridá ticho alebo ruch (dĺžky 0,7 až 3,9 s). Ktoré neznejú čisto, treba vygenerovať znova alebo nahrať.
 - **Dávka 2 (2026-11-10):** `st_checkin.mp3` nahradený Paľovou novou verziou (model `eleven_v4`, znie prirodzenejšie; **ďalšie hlasy generuj modelom `eleven_v4`**, hlas a ostatné nastavenie rovnaké). Nové zvuky v `assets/audio/sfx/`: `cruise` (slučka, motory v lete), `star`, `coins`, `upgrade` (pneumatický uťahovák), `airport` (slučka, šum haly), `belt` (slučka, pás), `gate`. Do hry ich zapojí úloha 4c.
 - **Dávka 3 (2026-11-11):** `st_security.mp3` (hlas, `eleven_v4`) a `sfx/bin.mp3` (vec padne do koša, 1 s). Zapojí úloha 5b.
@@ -265,3 +265,4 @@ Všetky kľúče z `data/voice.json` majú súbor. Hlasové zástupky sú TTS, k
 - **Dávka 17 (2026-12-28, balík 3):** `st_land_steer`, `st_land_flaps`, `st_land_gear`, `st_land_again`, `st_land_great` (Katarína, `eleven_v4`, 24 kreditov) a `sfx/gear.mp3` (1 s, 5 kreditov) pre L3. Dĺžka a hlasitosť zmerané, sedia so `st_apron_turn`. Nikto ich zatiaľ nepočul.
 - **Dávka 18 (2026-12-28, balík 3):** `sfx/touchdown.mp3` nahradený novým (1 s, dva pokusy, 10 kreditov). Starý bol takmer nepočuteľný (špička 0,05). Prvý pokus bol skoro celý pod 500 Hz, z malého reproduktora tabletu by ho nebolo počuť; druhý je zapískanie gumy s energiou nad 1 kHz, dlhé 0,4 s. `volume` 0,4 ho dáva na úroveň hlasu `st_land_great`, ktorý zaznie 0,3 s po dosadnutí. Uchom zatiaľ nepočutý. **Poučenie:** hlasitosť zvukov merať aj nad 500 Hz.
 - **Dávka 19 (2026-12-29, balík 3):** `st_land_noflaps`, `st_land_nogear` (Katarína, `eleven_v4`, 16 kreditov) pre L6. Hlasitosť sedí so `st_land_again`. Uchom nepočuté.
+- **Dávka 20 (2026-12-29, balík 3):** `sfx/touchdown.mp3` nahradený `sfx/touchdown.wav` (0,47 s, 32 kHz mono, WAV, lebo na PC nie je nástroj na mp3; hra ho číta rovnako). Paľo povedal, že zvuk z dávky 18 je čudný (skoro čistý tón, píšťalka), odmietol štyri verzie poskladané kódom (búchanie) a z piatich zostrihaných z Magnificu vybral uchom „vyššie a čistejšie". Spolu 65 kreditov aj s nepoužitými pokusmi. Zadanie, ktoré vyšlo: „Airplane tires chirp at landing: one short rubber tire screech on dry asphalt runway, quick skid squeal that fades fast". **Poučenie:** slová thump, thud a touchdown dajú dunenie; zvuk vyberá Paľo uchom z viacerých verzií, meranie a spektrogram len vyradia zlé (tenká rovná čiara = píšťalka, stĺp pod 400 Hz = úder).
