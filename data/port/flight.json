@@ -4,6 +4,13 @@
     "rear": { "yaw": 85, "pitch": 14, "dist": 52, "ahead": 4, "up": 2 },
     "near": 6, "far": 5000
   },
+  "rear": {
+    "at": 0.5, "gapSec": 2, "sec": 12, "speed": 45, "followMs": 120, "lift": 90, "start": [640, 460],
+    "box": { "minX": 220, "maxX": 1060, "minY": 300, "maxY": 660 }, "reach": { "x": 220, "y": 120 }, "windowSec": 0.3,
+    "stars": [[400, 520, 2.6], [340, 470, 3.3], [400, 420, 4], [880, 400, 5.6], [960, 470, 6.3], [640, 600, 8], [400, 580, 8.9], [330, 500, 9.8]],
+    "closing": 90, "showSec": 4, "popSec": 0.35, "bank": 0.3, "bankVx": 0.0006, "invulnMs": 1800,
+    "shot": { "yaw": 90, "pitch": 8, "dist": 85, "ahead": 0, "up": 3 }, "precip": [0, -20, 0]
+  },
   "plane": { "length": 23, "bankOpen": 0.29, "openSec": 1, "bankVy": 0.0009, "bankMax": 0.3, "propSpin": 26, "lift": [0.16, 1.35] },
   "turbulence": {
     "full": 120, "roll": 0.17, "rollHz": [1.3, 2.3], "pitch": 0.055, "pitchHz": [1.9, 3.1], "bob": 0.6, "bobHz": [2.2, 3.5],

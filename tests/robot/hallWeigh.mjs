@@ -4,6 +4,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { stepUntil, timed } from './drive.mjs';
 import { cost, inHall } from './hall.mjs';
 import { atPort, goHome, record, tapIcon, pendingStore } from './pending.mjs';
 import { PLAYERS, hallState } from './play.mjs';
@@ -30,6 +31,7 @@ async function scale(game, phase = 'play') {
   throw new Error(`váženie neprišlo do fázy ${phase} (${JSON.stringify((await hallState(game)).weigh)})`);
 }
 
+const inPhase = (R, phase) => { const s = R.scene(); return !!(s && s.sys.settings.key === 'Hall' && s.live && s.robotState().weigh?.phase === phase); };
 const outs = (st) => st.weigh.items.map((o) => (o.out ? 1 : 0)).join('');
 const heard = async (game, key) => (await game.run((R) => R.played)).filter((k) => k === key).length;
 const tapItem = async (game, i) => {
@@ -42,14 +44,19 @@ export async function vaha(game, ctx) {
   const { check } = ctx;
   await atPort(game);
   await game.run((R) => R.listen());
-  await tapIcon(game);
-  let st = await scale(game, 'puff');
-  await game.pause(600);
-  await shot(game, 'nafuknuty');
-  const row = await cost(game);
-  await scale(game, 'pan');
-  await game.pause(700);
-  const way = await cost(game);
+  // Nafúknutie (900 ms) a presun kamery (1400 ms) sú krátke: hodiny hry stoja a posúvajú sa po krokoch, aby ich záťaž neprepásla.
+  let row, way;
+  await timed(game, async (wait) => {
+    await tapIcon(game);
+    await stepUntil(game, wait, inPhase, 'puff', 'váženie: kufor sa nafukuje', 120000);   // limit v hernom čase, hala sa medzitým načíta
+    await wait(600);
+    await shot(game, 'nafuknuty');
+    row = await cost(game);
+    await stepUntil(game, wait, inPhase, 'pan', 'váženie: kamera ide k váhe');
+    await wait(700);
+    way = await cost(game);
+  });
+  let st;
   check([row, way].every((c) => c.calls <= 20 && c.triangles <= 56000), `v rade ${row.calls}/${row.triangles}, pri presune ${way.calls}/${way.triangles}`);
 
   st = await scale(game);

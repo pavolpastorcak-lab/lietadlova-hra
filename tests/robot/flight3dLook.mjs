@@ -23,8 +23,9 @@ export async function inFlight(game) {
   throw new Error('3D let nenabehol');
 }
 
-/** Spustí 3D let priamo z aktuálnej scény. plane = id lietadla (len v pamäti), share = podiel trasy, y = výška lietadla. */
-export async function startFlight(game, { from = 'bts', to = 'zur', plane = 'zelene' } = {}) {
+/** Spustí 3D let priamo z aktuálnej scény. plane = id lietadla (len v pamäti), share = podiel trasy, y = výška lietadla.
+ *  Medzihru „Pohľad zozadu“ preskočí, ak ju scenár neskúša (mid). */
+export async function startFlight(game, { from = 'bts', to = 'zur', plane = 'zelene', mid = false } = {}) {
   await game.run((R, o) => {
     const s = R.mods.save.get();
     s.activePlane = o.plane;
@@ -34,6 +35,7 @@ export async function startFlight(game, { from = 'bts', to = 'zur', plane = 'zel
     now.scene.start('Flight3d', { from: o.from, to: o.to, passengers: 4, smiles: 2 });
   }, { from, to, plane });
   await inFlight(game);
+  if (!mid) await game.run((R) => R.scene().mid.skip());
 }
 
 /** Postaví scénu: podiel trasy, poloha lietadla (a prsta) a veci [druh, x, y], potom chvíľu letí.
@@ -41,6 +43,7 @@ export async function startFlight(game, { from = 'bts', to = 'zur', plane = 'zel
 export async function pose(game, { share, x = 470, y = 380, items = [], ms = 700, clear = true, hold = false }) {
   await game.run((R, o) => {
     const s = R.scene(), r = s.rules;
+    s.mid?.skip();   // medzihra by záber prekryla (budget3d štartuje let priamo)
     if (o.share !== undefined) s.elapsed = r.flight.durationSec * o.share;
     r.realStep ||= r.step;
     const stop = o.hold ? r.elapsed : r.flight.durationSec - 0.4;

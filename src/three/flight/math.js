@@ -41,6 +41,13 @@ export function project(shot, base, [x, y, z]) {
   return { x: W / 2 + dot(d, b.right) * f, y: H / 2 - dot(d, b.up) * f + shot.shift / U, depth };
 }
 
+/** Opačne pre ľubovoľný záber: herné px na obrazovke → bod vo svete v rovine x = plane (lietadlo zozadu a jeho hviezdy). */
+export function onPlane(shot, base, px, py, plane) {
+  const b = basis(shot), a = ((px - W / 2) * U) / base, c = ((H / 2 + shot.shift / U - py) * U) / base;
+  const dir = b.fwd.map((v, i) => v + b.right[i] * a + b.up[i] * c), t = (plane - b.pos[0]) / dir[0];
+  return b.pos.map((v, i) => v + dir[i] * t);
+}
+
 /** Opačne pre záber zboku: herné px → bod v hĺbke z. */
 export function unproject(shot, base, px, py, z) {
   const f = ((base - z) / base) * U;

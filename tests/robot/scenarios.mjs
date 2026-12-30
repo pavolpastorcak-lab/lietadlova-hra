@@ -42,6 +42,7 @@ import { vzlet3dVzhlad } from './takeoff3dLook.mjs';
 import * as pristatie from './landing3d.mjs';
 import { pristatie3dVzhlad } from './landing3dLook.mjs';
 import * as let3d from './flight3dPlay.mjs';
+import { let3dZozadu } from './flight3dRear.mjs';
 import { rozpocet3d } from './budget3d.mjs';
 
 const home = save5();
@@ -73,6 +74,7 @@ export const SCENARIOS = [
   { name: 'cesta3d-pokazena', weight: 15, save: home, store: cesta.apronStore(), server: cestaHra.brokenApron, run: cestaHra.cesta3dPokazena },
   { name: 'cesta3d-vzhlad', weight: 30, save: home, run: (g, c) => cesta.cesta3dVzhlad(g, { ...c, rainSave: inLondon }) },
   { name: 'let3d-let', weight: 50, save: home, store: cesta.apronStore(), run: let3d.let3dLet },
+  { name: 'let3d-zozadu', weight: 45, save: home, run: let3dZozadu },
   { name: 'let3d-domov', weight: 35, save: home, run: let3d.let3dDomov },
   { name: 'let3d-strata', weight: 30, save: home, run: let3d.let3dStrata },
   { name: 'let3d-pokazeny', short: true, weight: 20, save: home, server: let3d.brokenFlight, run: async (g, c) => { await let3d.let3dPokazeny(g, c); await vzlet3d.vzlet3dPokazeny(g, c); } },

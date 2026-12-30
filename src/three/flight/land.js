@@ -31,6 +31,8 @@ export function createLand({ from, to, travel, seed, cfg, side = -1 }) {
   const A = profile(from), B = profile(to), same = from === to;
   const far = seed % 977, S0 = side > 0 ? 511 : 0;
   const rnd = (a, b = 0) => { const v = Math.sin((a + far + S0) * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
+  // Pás pri švíku (d = 0) farbí druhá strana rovnakou náhodou ako strana za lietadlom, inak zozadu v strede obrazu vidno čiaru.
+  const near0 = (a, b = 0) => { const v = Math.sin((a + far) * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
   const wave = (s, d, k, o) => noise(s * k + o + far, d * k + o + S0);
   const mixAt = (s) => (same ? 0 : smooth(cfg.mix[0] * travel, cfg.mix[1] * travel, s));
   let lastS = NaN, P = null;
@@ -112,11 +114,11 @@ export function createLand({ from, to, travel, seed, cfg, side = -1 }) {
     return set[n % set.length];
   }
 
-  /** Farba trojuholníka so stredom (s, d, y); low = jeho najnižší vrchol, cell = { col, fs, fd, road }. */
+  /** Farba trojuholníka so stredom (s, d, y); low = jeho najnižší vrchol, cell = { col, fs, fd, road, seam }. */
   function color(s, d, y, low, cell, n) {
-    const m = mixAt(s), k = Math.floor(rnd(n, cell.col) * 97);
+    const m = mixAt(s), r = cell.seam ? near0 : rnd, k = Math.floor(r(n, cell.col) * 97);
     const c = m <= 0 ? tint(A, s, d, y, low, cell, k) : m >= 1 ? tint(B, s, d, y, low, cell, k) : mixRgb(tint(A, s, d, y, low, cell, k), tint(B, s, d, y, low, cell, k), m);
-    const j = cell.road ? 1 : 1 + (rnd(n, cell.col + 7) - 0.5) * 0.06;
+    const j = cell.road ? 1 : 1 + (r(n, cell.col + 7) - 0.5) * 0.06;
     return [c[0] * j, c[1] * j, c[2] * j];
   }
 

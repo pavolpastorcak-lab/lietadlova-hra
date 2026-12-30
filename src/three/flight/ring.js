@@ -93,7 +93,7 @@ export class Ground extends Ring {
     const { land: L, cfg, rows } = this, a = this.edge(i), b = this.edge(i + 1), side = L.side;
     let v = at;
     const tri = (p, q, r, j, n) => {
-      const cell = { col: i, fs: Math.floor(i / 3), fd: Math.floor(j / 3), road: side < 0 && j === this.road };
+      const cell = { col: i, fs: Math.floor(i / 3), fd: Math.floor(j / 3), road: side < 0 && j === this.road, seam: side > 0 && j === 0 };
       const c = L.color((p[0] + q[0] + r[0]) / 3, (p[2] + q[2] + r[2]) / 3, (p[1] + q[1] + r[1]) / 3, Math.min(p[1], q[1], r[1]), cell, n);
       const list = side < 0 ? [p, q, r] : [p, r, q];
       for (const k of list) this.put(v++, k[0], cfg.ground + k[1], k[2] * side, c, 0);

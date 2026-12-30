@@ -81,6 +81,17 @@ const LANDING = {
   budget: { calls: N, hide: [] },
 };
 
+// Medzihra „Pohľad zozadu“ (M5) má kontrolu zvlášť: chyba v jej dátach vypne len ju, nie 3D let.
+const REAR = {
+  at: N, gapSec: N, sec: N, speed: N, followMs: N, lift: N, start: [N, N], box: { minX: N, maxX: N, minY: N, maxY: N }, reach: { x: N, y: N },
+  windowSec: N, stars: [], closing: N, showSec: N, popSec: N, bank: N, bankVx: N, invulnMs: N,
+  shot: { yaw: N, pitch: N, dist: N, ahead: N, up: N }, precip: [N, N, N],
+};
+export function checkRear(data) {
+  check(data, REAR, 'flight.rear');
+  if (!data.stars.length || !data.stars.every((s) => s?.length === 3 && s.every(Number.isFinite))) throw new Error('flight.rear.stars: chýba alebo má zlý tvar');
+}
+
 export const checkTakeoff = (data) => check(data, TAKEOFF, 'takeoff');
 export const checkLanding = (data) => check(data, LANDING, 'landing');
 export const checkGauges = (data) => check(data, GAUGES, 'landing.gauges');
@@ -99,6 +110,7 @@ export function collect(scene) {
   try {
     const all = JSON.parse(scene.cache.text.get('flight3d'));
     check(all);
+    try { checkRear(all.rear); } catch (error) { console.error('[medzihra] vypínam, letí sa bez nej', error); all.rear = null; }
     cfg = all;
   } catch (error) {
     fail(error);

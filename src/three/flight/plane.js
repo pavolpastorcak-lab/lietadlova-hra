@@ -71,6 +71,19 @@ export class FlightPlane {
     this.lift.value = c.lift[0] + (c.lift[1] - c.lift[0]) * (1 - o.light);
   }
 
+  /** Pohľad zozadu (medzihra): poloha vo svete a náklon do zatáčky (kladný = pravé krídlo dole). */
+  behind(dt, at, roll, light, time) {
+    const c = this.cfg;
+    this.roll = damp(this.roll, roll, 5, dt);
+    this.root.position.set(...at);
+    this.root.rotation.z = 0;
+    this.tilt.rotation.set(this.roll, 0, 0);
+    this.tilt.position.y = 0.25 * Math.sin(time * 2.2);
+    for (const m of this.now.props) m.rotation.z += c.propSpin * dt;
+    this.mat.opacity = 1;
+    this.lift.value = c.lift[0] + (c.lift[1] - c.lift[0]) * (1 - light);
+  }
+
   /** Obrázok lietadla z boku do ukazovateľa trasy: plátno w × h. */
   picture(renderer, w, h) {
     const scene = new THREE.Scene(), cam = new THREE.OrthographicCamera(-12.5, 12.5, 12.5 * h / w, -12.5 * h / w, 1, 200);

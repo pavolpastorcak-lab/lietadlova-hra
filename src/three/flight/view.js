@@ -52,7 +52,7 @@ class FlightView {
     return s;
   }
 
-  /** o = { rules, specs, sky, blend, storm, hero, seed, lite } */
+  /** o = { rules, specs, sky, blend, storm, hero, seed, lite, rear (bude medzihra) } */
   prepare(o) {
     const { rules } = o;
     Object.assign(this, { rules, specs: o.specs, seed: o.seed, lite: o.lite, travel: 0, shake: 0, blink: 0, mode: null, turn: null });
@@ -60,13 +60,18 @@ class FlightView {
     this.lookSide();
     this.long = (rules.flight.durationSec + rules.cfg.returnMs / 1000) * rules.speed * U;
     this.u.time.value = 0;
+    // Druhá strana krajiny pre pohľad zozadu (medzihra) vznikne už za oponou, nie uprostred letu.
+    if (o.rear && this.lands.length < 2) this.lands.push(this.addLand(1));
+    this.near(false);
     this.lands.forEach((s) => this.fill(s));
     this.sky.set(o);
-    this.sky.clouds.visible = !o.lite && o.specs.every((s) => s.clouds);
+    this.clouds = this.sky.clouds.visible = !o.lite && o.specs.every((s) => s.clouds);
     this.plane.use(o.hero);
     this.plane.reset();
     this.actors.reset(o.storm || STORM_SCALE);
     this.effects.reset();
+    this.actors.behind(false);   // istota po lete, ktorý skončil uprostred medzihry
+    this.precip.u.uCenter.value.set(...this.cfg.weather.center);
   }
 
   fill(s) {

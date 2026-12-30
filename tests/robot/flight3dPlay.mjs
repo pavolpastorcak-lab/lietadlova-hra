@@ -48,6 +48,7 @@ export async function let3dLet(game, ctx) {
   await watchTakeoff(game);
   await drive(game, ctx, { to: 'Flight3d', next: NEXT });
   await inFlight(game);
+  await game.run((R) => R.scene().mid.skip());   // medzihru skúša let3d-zozadu; tu sa meria obraz pri pravidlách
   await light.checkStart(game, ctx, dusk, 1.2, [0, 1]);
   await checkFlash(game, ctx);
   await game.pause(500);

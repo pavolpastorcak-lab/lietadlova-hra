@@ -12,8 +12,9 @@ export const leverHandle = (game) => game.run((R) => {
 });
 
 // Let v 3D má rovnaký stav aj ovládanie, hrá ho ten istý hráč. Kým sa krajina skladá za oponou, čaká.
+// Medzihru „Pohľad zozadu“ preskakuje (skúša ju let3d-zozadu), inak by sa každý celý let predĺžil.
 const wait3d = async (game) => {
-  if (await game.run((R) => !!R.scene().live)) return FLIGHT_PLAYERS.Flight(game);
+  if (await game.run((R) => { const s = R.scene(); s.mid?.skip(); return !!s.live; })) return FLIGHT_PLAYERS.Flight(game);
   await game.pause(100);
   return 'let v 3D: krajina za oponou';
 };

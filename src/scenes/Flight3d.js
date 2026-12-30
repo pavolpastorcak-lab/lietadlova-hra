@@ -1,6 +1,7 @@
 // Let v 3D (L1): hrá sa presne ako starý let (scenes/Flight.js), pravidlá sú tie isté (flight/rules.js), mení sa len obraz.
 // Kreslí vykresľovač letiska na jeho plátne, dotyk a domov má vrstva haly, ukazovatele ui/flight/hud.js.
-// Keď 3D vypadne, starý let pokračuje s tými istými pravidlami z toho istého miesta (carry).
+// Keď 3D vypadne, starý let pokračuje s tými istými pravidlami z toho istého miesta (carry). V polovici trasy medzihra
+// „Pohľad zozadu“ (flight/rear.js): pravidlá stoja, kým trvá.
 // S args.handoff = { shot, ms?, cover? } sa začne z daného záberu v bode returnX, returnY vodorovne (cover = oblak zo vzletu,
 // pravidlá počkajú, kým sa rozostúpi). Na konci zatvorí oblak a odovzdá ho pristátiu v 3D (L3), bez neho ide staré pristátie.
 // Podrobne docs/ARCHITECTURE.md.
@@ -23,10 +24,11 @@ import { frame } from '../ui/hudParts.js';
 import { rulesFor } from './Flight.js';
 import { createCruise } from './flight/cruise.js';
 import { flightWeather } from './flight/weather.js';
+import { createInterlude } from './flight/rear.js';
 import { flightView } from '../three/flight/view.js';
 import { MIN_FRAME } from '../three/perf.js';
 
-const SOUNDS = ['sfx_bump', 'sfx_star', 'sfx_cruise', 'sfx_rain', 'sfx_wind', 'fly_turb'];
+const SOUNDS = ['sfx_bump', 'sfx_star', 'sfx_cruise', 'sfx_rain', 'sfx_wind', 'fly_turb', 'fly_rear'];
 
 export default class Flight3d extends Phaser.Scene {
   constructor() { super('Flight3d'); }
@@ -38,7 +40,7 @@ export default class Flight3d extends Phaser.Scene {
     this.live = this.gone = this.opening = this.closing = this.warned = false;
     this.leaving = this.next = null;
     this.cover = handoff?.cover || null;   // oblak pri príchode, potom aj pri odchode
-    this.view = this.hud = this.rules = this.rain = null;
+    this.view = this.hud = this.rules = this.rain = this.mid = null;
     this.last = this.late = 0;
     if (!flight3d.ready()) { this.cover?.remove(); this.scene.start('Flight', this.args); return; }
     const { world, overlay } = port3d.get();
@@ -52,7 +54,9 @@ export default class Flight3d extends Phaser.Scene {
 
     const emitter = new Phaser.Events.EventEmitter();
     const input = createInput({ input: emitter, events: this.events, time: this.time });
-    for (const name of ['dragStart', 'drag', 'dragEnd']) input.on(name, (p) => this.rules?.[name](p));
+    for (const name of ['dragStart', 'drag', 'dragEnd']) {
+      input.on(name, (p) => { this.mid?.touch(name, p); if (!this.mid?.active) this.rules?.[name](p); });
+    }
     const layer = this.layer = hallLayer(data.get('icons'), hall.config()?.hall.smile || 54);   // vrstva je spoločná s halou
     layer.show({ emitter, onHome: () => fx.leave(this, () => port3d.homeScene()) });
 
@@ -104,6 +108,7 @@ export default class Flight3d extends Phaser.Scene {
     view.prepare({
       rules, specs: [spec(flight.from), spec(to)], sky: span, blend: [tc.blendFrom ?? 0.3, tc.blendTo ?? 0.8],
       storm: c.storm?.cloudScale, seed: [...`${flight.from}-${to}`].reduce((n, ch) => (n * 31 + ch.charCodeAt(0)) >>> 0, 7), lite: world.lite,
+      rear: !!cfg.rear,
       hero: world.hero.planes[Math.max(0, data.get('planes').findIndex((p) => p.id === economy.activePlane().id))],
     });
     if (handoff) view.turnFrom(handoff.shot, handoff.ms ?? cfg.camera.handoffMs);
@@ -114,6 +119,7 @@ export default class Flight3d extends Phaser.Scene {
     await view.warm();
     if (this.visit !== visit) return;
     Object.assign(this, { view, rules });
+    this.mid = createInterlude(this);
     this.hud = createFlightHud(this.layer.root, { icons: data.get('icons'), faces: flight.faces, happy: rules.faces.happy, stars: rules.stars, plane });
     this.prepMs = Math.round(performance.now() - start);
     world.perf.low = Infinity;   // ?fps=1 od tejto chvíle meria let
@@ -148,9 +154,10 @@ export default class Flight3d extends Phaser.Scene {
   update(t, delta) {
     if (this.opening || this.closing) { this.turning(t); return; }
     if (!this.live) return;
-    const { rules } = this;
+    const { rules, mid } = this;
     try {
-      const events = rules.step(delta), end = events.find((e) => e.type === 'finish');
+      if (mid.active) { this.cruise.update(rules.plane.x, delta); mid.update(t, delta); return; }
+      const before = rules.elapsed, events = rules.step(delta), end = events.find((e) => e.type === 'finish');
       this.cruise.update(rules.plane.x, delta);
       for (const e of events) this.react(e);
       this.late += delta;
@@ -162,6 +169,7 @@ export default class Flight3d extends Phaser.Scene {
         this.world.perf.tick(ms, true);   // len meria: let nesmie znížiť kvalitu letiska
       }
       if (end) this.finish(end);
+      else if (mid.due(before)) mid.start();
     } catch (error) {
       flight3d.fail(error);
       this.bail();

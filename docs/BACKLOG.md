@@ -1845,7 +1845,7 @@ Ostatné zvuky existujú (`sfx_engine`, `sfx_wind`, `sfx_touchdown`, `st_brake`,
 - Robot: `let3dLet` (`bts`→`lon`) dostane poryvy, kontrola „obraz sedí do 3 px" vzorky počas poryvu preskočí. Strop celého robota 600 s.
 - Popri tom overiť v `tests/robot/rest.mjs`, prečo `prestavka-rodic` raz padol na „po ukončení v noci je na letisku večer" (pravdepodobne čas pod záťažou); opraviť len test, ak sa to potvrdí.
 
-## [ ] M5: Pohľad zozadu (balík 4, Sonnet)
+## [x] M5: Pohľad zozadu (balík 4, Sonnet)
 **Odkiaľ:** Paľo 29. 12.: v strede letu kamera zájde za lietadlo a syn zbiera hviezdy bez prekážok. Najťažšia úloha balíka, plán najprv architektovi.
 
 **Čo syn uvidí**

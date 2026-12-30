@@ -35,17 +35,19 @@ function toneMat(u, bias) {
   });
 }
 
+const GLOW_BIAS = 0.019;
+
 function glowMat(c) {
   return new THREE.ShaderMaterial({
-    uniforms: { uColor: { value: new THREE.Color(c.glow) }, uSize: { value: c.glowSize }, uAlpha: { value: c.glowAlpha } },
+    uniforms: { uColor: { value: new THREE.Color(c.glow) }, uSize: { value: c.glowSize }, uAlpha: { value: c.glowAlpha }, uBias: { value: GLOW_BIAS } },
     vertexShader: `
-      uniform float uSize; varying vec2 vP;
+      uniform float uSize, uBias; varying vec2 vP;
       void main() {
         vP = position.xy;
         vec4 mv = modelViewMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
         mv.xy += position.xy * uSize * 0.5 * length(instanceMatrix[1].xyz);
         gl_Position = projectionMatrix * mv;
-        gl_Position.z += 0.019 * gl_Position.w;
+        gl_Position.z += uBias * gl_Position.w;
       }`,
     fragmentShader: `
       uniform vec3 uColor; uniform float uAlpha; varying vec2 vP;
@@ -147,6 +149,30 @@ export class Actors {
     this.glow.count = n.star;
     this.glow.visible = n.star > 0;
     this.glow.instanceMatrix.needsUpdate = true;
+  }
+
+  /** Pohľad zozadu: mraky a vtáky zboku sa nekreslia a hviezdy stoja naozaj v hĺbke (bez posunu vrstiev by zapadli za zem). */
+  behind(on) {
+    this.meshes.cloud.visible = this.meshes.bird.visible = this.meshes.star.visible = this.glow.visible = false;
+    this.meshes.star.material.uniforms.uBias.value = on ? 0 : BIAS.star;
+    this.glow.material.uniforms.uBias.value = on ? 0.00005 : GLOW_BIAS;
+  }
+
+  /** Hviezdy medzihry: list = [{ pos: [x, y, z], k (veľkosť), phase }], otočené k hráčovi. */
+  stars(list, time) {
+    const m = this.meshes.star, o = this.o, A = this.cfg.actors.star;
+    list.forEach((s, i) => {
+      o.position.set(...s.pos);
+      o.rotation.set(0, -Math.PI / 2 + A.sway * Math.sin((time / A.swaySec) * Math.PI + s.phase), 0);
+      o.scale.setScalar(Math.max(s.k, 1e-3));
+      o.updateMatrix();
+      m.setMatrixAt(i, o.matrix);
+      this.glow.setMatrixAt(i, o.matrix);
+      m.userData.info.setXY(i, 0, 0);   // shader z fázy posúva hĺbku a žiara by hviezdu prekryla
+    });
+    m.count = this.glow.count = list.length;
+    m.visible = this.glow.visible = list.length > 0;
+    m.instanceMatrix.needsUpdate = this.glow.instanceMatrix.needsUpdate = m.userData.info.needsUpdate = true;
   }
 
   /** Všetky druhy naraz do záberu (príprava programov grafiky za oponou). */

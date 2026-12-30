@@ -222,6 +222,14 @@
   - Robot: `let3d-vzhlad` už nepadá, keď let pod záťažou doletí počas fotenia; `let3d-let` neporovnáva obraz s pravidlami počas poryvu; `offline` čaká 34 súborov 3D letu. `prestavka-rodic`: príčina občasného pádu sa nepotvrdila, kontrola teraz vypíše jas, hodiny a kvalitu.
   - OTESTOVANÉ: celý robot 85/87 za 467,8 s (`--limit=12`, `--seed=11`, strop 600); padli `offline` (starý počet súborov v teste, opravené) a `vaha` (váženie nedošlo do fázy „puff", M4 sa ho nedotýka), oba potom samostatne prešli. 37 `tests/*.test.mjs` (`jam` mimo robota) a `proto3d/tests/pan.test.mjs` OK. Rozpočet v poryve najviac 18 vykreslení a asi 30 800 trojuholníkov (strop 22 a 62 246). Snímky `tests/robot/out/let3d-turb-*.png`.
   - NEOTESTOVANÉ: tablet (či syn chvenie cíti a nie je mu z neho nevoľno, čitateľnosť útržkov na svetlej oblohe), hlas v hre nikto nepočul, aktualizácia zo staršej verzie na zverejnenej adrese.
+- **Úloha M5: Pohľad zozadu** (balík 4, 2026-12-30, CACHE_VERSION v87, save ostáva verzia 6, nezverejnené)
+  - Raz za 3D let, v pokojnej chvíli okolo polovice trasy, lietadlo vletí do oblaku, 12 s ho vidno zozadu a syn prstom zbiera 8 hviezd (bez prekážok, netrafená nič neberie), ďalší oblak a let pokračuje presne tam, kde zastal. Hlas `fly_rear`. V 2D náhrade nič.
+  - Pravidlá letu, záznam z v70 ani pohľad zboku sa nemenili. Hviezdy idú do toho istého počítadla (najviac o 8 za úsek viac, teda aj vyššia výplata).
+  - Po návrate 1,8 s nezraniteľnosť; prst, ktorý ostal na obrazovke, riadi hneď (lietadlo k nemu priletí plynulo).
+  - Úpravy oproti plánu: krajina zozadu začína o polovicu dráhy skôr, zvislý šev v strede krajiny je preč, netrafená hviezda za lietadlom rýchlo zmizne (inak narástla cez pol obrazu), jedna hviezda je posunutá, aby nečinné lietadlo nezbieralo.
+  - Robot: nový scenár `let3d-zozadu`; `vaha` čaká na fázy `puff` a `pan` v hernom čase (hra sa nemenila); `offline` čaká 35 súborov 3D letu.
+  - OTESTOVANÉ: celý robot 87/88 za 473 s (`--limit=12`, `--seed=11`, strop 600); padol len nový `let3d-zozadu` (fázu s oblakom, 0,35 s, test pod záťažou zmeškal). Potom opravený test a vyblednuté hviezdy zozadu; 6 scenárov pod rovnakou záťažou (`let3d-zozadu`, `-vzhlad`, `-domov`, `-strata`, `vzlet3d`, `pocasie`) prešlo trikrát po sebe. Celý robot sa po oprave neopakoval (spustí ho architekt). 37 `tests/*.test.mjs` a samostatne `jam` OK. Zozadu najviac 14 vykreslení a 47 539 trojuholníkov (strop 22 a 62 246); pamäť po 4. lete nerastie (48 geometrií, 3 textúry, 33 programov, 12 letov).
+  - NEOTESTOVANÉ: tablet (plynulosť: pri výmene krajiny pod bielym oblakom sa na PC obraz zastaví na 50 až 170 ms, na tablete to bude viac; či syn hviezdy stíha), hlas v hre nikto nepočul, aktualizácia zo staršej verzie na zverejnenej adrese.
 
 ## Ďalšie nápady syna (nerealizované)
 - **v1.5:** počasie počas letu, mraky sa menia z malých bielych na tmavo sivé búrkové (napr. let do Londýna, kde prší).
