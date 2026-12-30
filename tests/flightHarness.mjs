@@ -81,6 +81,9 @@ export async function boot() {
   const errors = data.collect({ cache: { json: { get: (k) => JSON.parse(read(`data/${k}.json`)) }, text: { get: () => read('data/port/places.json') } } });
   console.warn = warn;
   if (errors?.length) throw new Error(errors.join('\n'));
+  // Pevné dáta záznamu: vo v70 mali poryvy len mestá (destinations[].wind), nie stupne podľa km (pribudli v M4,
+  // strážia ich tests/turbulence.test.mjs). Inak by sa lety do stredne a dlho vzdialených miest nedali porovnať.
+  data.get('flights').byKm.forEach((t) => delete t.wind);
   save.load({ planes: data.get('planes'), flights: data.get('flights'), economy: data.get('economy'), destinations: data.get('destinations') });
   const fx = data.get('sprites').fx;
   fx.wind.lines = fx.time.stars.count = fx.season.xmas.snow.max = fx.storm.rain.max = 0;

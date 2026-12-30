@@ -17,7 +17,11 @@ export function queueLoad(scene) {
 const N = 0, C = '';
 const SHAPE = {
   camera: { dist: N, height: N, handoffMs: N, near: N, far: N, rear: { yaw: N, pitch: N, dist: N, ahead: N, up: N } },
-  plane: { length: N, bankOpen: N, openSec: N, bankVy: N, bankMax: N, gustRoll: N, gustSec: N, propSpin: N, lift: [N, N] },
+  plane: { length: N, bankOpen: N, openSec: N, bankVy: N, bankMax: N, propSpin: N, lift: [N, N] },
+  turbulence: {
+    full: N, roll: N, rollHz: [N, N], pitch: N, pitchHz: [N, N], bob: N, bobHz: [N, N], camX: N, camY: N, camHz: [N, N],
+    wisps: { from: N, everyMs: N, ms: N, size: N, z: N, alpha: N, color: C },
+  },
   edge: { from: N, ramp: N, margin: N },
   actors: {
     slots: { cloud: N, bird: N, star: N }, duskTint: C, nightTint: C, tintMix: N,

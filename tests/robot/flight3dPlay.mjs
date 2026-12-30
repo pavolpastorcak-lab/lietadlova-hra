@@ -27,6 +27,7 @@ const offset = (game) => game.run((R) => {
   return worst;
 });
 const shake = (game) => game.run((R) => R.scene().view.shake);
+const gusting = (game) => game.run((R) => R.scene().view?.turb?.env > 0);
 const hud = (game) => game.run(() => {
   const box = document.querySelector('#hall .flight');
   return box && { stars: Number(box.querySelector('b').textContent), sad: [...box.children].filter((n) => n.children.length === 2 && n.children[1].style.visibility === 'visible').length };
@@ -88,7 +89,7 @@ export async function let3dLet(game, ctx) {
   await drive(game, ctx, { to: 'Touchdown', hook: async () => {
     await seen.hook();
     if (looks++ % 12) return false;
-    if (await shake(game)) return false;   // počas otrasu sa obraz hýbe zámerne
+    if (await shake(game) || await gusting(game)) return false;   // počas otrasu a turbulencie sa obraz hýbe zámerne
     const s = await game.run((R) => (R.scene().live ? R.scene().stars : null));
     if (s === null) return false;
     worst = Math.max(worst, await offset(game));

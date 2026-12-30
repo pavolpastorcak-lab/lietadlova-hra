@@ -4,6 +4,7 @@ import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { timed, waitScene } from './drive.mjs';
+import { turbulencie } from './flight3dTurb.mjs';
 import { cost } from './hall.mjs';
 import { LIMIT } from './places.mjs';
 
@@ -35,15 +36,19 @@ export async function startFlight(game, { from = 'bts', to = 'zur', plane = 'zel
   await inFlight(game);
 }
 
-/** Postaví scénu: podiel trasy, poloha lietadla (a prsta) a veci [druh, x, y], potom chvíľu letí. */
-export async function pose(game, { share, x = 470, y = 380, items = [], ms = 700, clear = true }) {
+/** Postaví scénu: podiel trasy, poloha lietadla (a prsta) a veci [druh, x, y], potom chvíľu letí.
+ *  Let pri tom nedoletí (pod záťažou by hra prešla do pristátia skôr, než test začne ďalší záber); hold = čas letu stojí. */
+export async function pose(game, { share, x = 470, y = 380, items = [], ms = 700, clear = true, hold = false }) {
   await game.run((R, o) => {
     const s = R.scene(), r = s.rules;
     if (o.share !== undefined) s.elapsed = r.flight.durationSec * o.share;
+    r.realStep ||= r.step;
+    const stop = o.hold ? r.elapsed : r.flight.durationSec - 0.4;
+    r.step = (delta) => { r.elapsed = Math.min(r.elapsed, stop); return r.realStep(delta); };
     r.targetX = r.plane.x = o.x; r.targetY = r.plane.y = o.y;
     if (o.clear) { r.items.length = 0; s.view.actors.live.length = 0; }
     r.invuln = 1e6;
-  }, { share, x, y, clear });
+  }, { share, x, y, clear, hold });
   await game.pause(ms);
   await game.run((R, o) => {
     const s = R.scene(), r = s.rules, storm = s.view.actors.storm, H = { cloud: [150, 90], stormCloud: [150 * storm, 90 * storm], bird: [90, 50], star: [60, 60] };
@@ -108,6 +113,7 @@ export async function let3dVzhlad(game, ctx) {
     await scene('320-sneh', alps, { share: 0.1, items: MIX });
     await game.viewport();
   }
+  await turbulencie(game, ctx, measure);
   await takeOver(game, ctx);
   console.log(`[let3d] najviac ${worst.calls} vykreslení, ${worst.triangles} trojuholníkov`);
 }

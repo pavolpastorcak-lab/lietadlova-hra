@@ -1825,7 +1825,7 @@ Ostatné zvuky existujú (`sfx_engine`, `sfx_wind`, `sfx_touchdown`, `st_brake`,
 
 **Hotovo:** `PRECACHE` a `CACHE_VERSION` +1, súbory do 300 riadkov, PROGRESS, ARCHITECTURE, jeden commit, celý robot raz (`--limit=12`, na pozadí, do 540 s). Bez pushu, `docs/STATE.md` nemeniť.
 
-## [ ] M4: Turbulencie (balík 4, Sonnet)
+## [x] M4: Turbulencie (balík 4, Sonnet)
 **Odkiaľ:** Paľo 29. 12.: dnešný poryv vetra na viac trasách a v 3D ho viditeľne cítiť. Plán najprv architektovi.
 
 - Poryvy (`flight.wind`, `scenes/flight/gusts.js`) dostanú asi tri z piatich trás namiesto dnešných, najkratšie a prvé trasy nie. Len dáta vo `flights.json`; sila a počet podľa dĺžky, nikdy viac ako dnešné maximum. Pravidlá letu a záznam `tests/data/flight-v70.json` sa **nemenia ani neprepisujú**; ak test porovnáva trasu, ktorej sa menia dáta, vyrieš to pevnými dátami v teste a napíš to architektovi v pláne.

@@ -46,6 +46,7 @@ Každý riadok = jeden mp3 súbor. **Názov súboru musí byť presne ako v tabu
 | `num_1.mp3` až `num_9.mp3` | Jeden. Dva. Tri. Štyri. Päť. Šesť. Sedem. Osem. Deväť. (každé číslo zvlášť) |
 | `num_10.wav` až `num_99.wav` | Desať. až Deväťdesiatdeväť. (celé číslo naraz; 3D stojisko do 99, M1). `49` a `80` až `89` sú vyrobené nanovo kvôli výslovnosti. |
 | `pay_time.mp3` | Pozri, ako dlho a ako rýchlo si letel. (karta vo 3D výplate, M3) |
+| `fly_turb.mp3` | Pozor, turbulencie! Drž lietadlo pevne. (3D let, raz za let pri varovaní pred prvým poryvom, M4) |
 | `weigh_heavy.mp3` | Tento kufor je priťažký. Vyber z neho niečo von. (váženie kufrov, M2) |
 | `weigh_ok.mp3` | Výborne! Kufor váži presne toľko, koľko má. |
 | `weigh_light.mp3` | Teraz je príliš ľahký. Niečo mu vráť. (najviac raz za úlohu) |
@@ -124,7 +125,7 @@ Zvuky v hre (4c), všetky v `assets/audio/sfx/`, hlasitosť je v `data/voice.jso
 | `belt.mp3` | slučka, kým je aktívna stanica batožiny (pás) |
 | `gate.mp3` | otvorenie brány na letisku |
 | `rain.mp3` | **CHÝBA (dodá architekt)**; slučka, jemný dážď, hrá v búrke počas letu do daždivých miest (hlasitosť rastie so zatiahnutím, 0,5), zastaví sa pri odchode zo scény; do dodania je ticho |
-| `wind.mp3` | jednorazový poryv vetra ~2 s (`sfx_wind`, hlasitosť 0,6), hrá raz na začiatku varovania pred poryvom vetra počas letu (dub, mad, lis); súbor existuje |
+| `wind.mp3` | jednorazový poryv vetra ~2 s (`sfx_wind`, hlasitosť 0,6), hrá raz na začiatku varovania pred poryvom vetra počas letu (úseky nad 850 km a lety do dub, mad, lis); súbor existuje |
 | `bin.mp3` | zakázaná vec padne do koša pri bezpečnostnej kontrole |
 | `drive.mp3` | vozidlo odchádza v hádanke Arrows (`sfx_drive`, hlasitosť 0,7) |
 | `honk.mp3` | ťuk na zablokované vozidlo v hádanke (`sfx_honk`, hlasitosť 0,6) |

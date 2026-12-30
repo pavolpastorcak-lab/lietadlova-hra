@@ -26,7 +26,7 @@ import { flightWeather } from './flight/weather.js';
 import { flightView } from '../three/flight/view.js';
 import { MIN_FRAME } from '../three/perf.js';
 
-const SOUNDS = ['sfx_bump', 'sfx_star', 'sfx_cruise', 'sfx_rain', 'sfx_wind'];
+const SOUNDS = ['sfx_bump', 'sfx_star', 'sfx_cruise', 'sfx_rain', 'sfx_wind', 'fly_turb'];
 
 export default class Flight3d extends Phaser.Scene {
   constructor() { super('Flight3d'); }
@@ -35,7 +35,7 @@ export default class Flight3d extends Phaser.Scene {
     const { handoff, ...args } = init || {};
     delete init?.handoff;   // Phaser drží dáta scény aj po odchode
     this.args = args;
-    this.live = this.gone = this.opening = this.closing = false;
+    this.live = this.gone = this.opening = this.closing = this.warned = false;
     this.leaving = this.next = null;
     this.cover = handoff?.cover || null;   // oblak pri príchode, potom aj pri odchode
     this.view = this.hud = this.rules = this.rain = null;
@@ -177,10 +177,18 @@ export default class Flight3d extends Phaser.Scene {
 
   react(e) {
     this.view.react(e);
-    if (e.type === 'wind') audio.play('sfx_wind');
+    if (e.type === 'wind') this.gustWarning();
     else if (e.type === 'happy') this.hud.happy(e.i);
     else if (e.type === 'star') { this.hud.setStars(e.stars); audio.play('sfx_star'); }
     else if (e.type === 'hit') { this.hud.sad(e.sad); audio.play('sfx_bump'); }
+  }
+
+  // Varovanie pred poryvom; o turbulencii povie len raz za let.
+  gustWarning() {
+    audio.play('sfx_wind');
+    if (this.warned) return;
+    this.warned = true;
+    audio.play('fly_turb');
   }
 
   paint(dt) {

@@ -194,7 +194,8 @@ export async function prestavkaRodic(game, ctx) {
   await waitScene(game, 'Map');
   ctx.check((await stored(game, 'lietadla.rest')).rest === null, 'podržanie 3 s na mieste mincí ju skončí');
   const evening = await port(game);
-  ctx.check(evening.phase === 1 && !evening.hold, 'po ukončení v noci je na letisku večer a hodiny bežia');
+  ctx.check(evening.phase === 1 && !evening.hold,   // hodnoty v správe: občasný pád pri celom behu nemá známu príčinu
+    `po ukončení v noci je na letisku večer a hodiny bežia (jas ${evening.phase}, hodiny stoja: ${evening.hold}, kvalita ${evening.step + 1})`);
 
   await openPage(game);
   const text = (id) => game.run((R, i) => document.getElementById(i).textContent, id);

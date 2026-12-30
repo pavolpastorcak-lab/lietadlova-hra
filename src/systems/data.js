@@ -176,12 +176,13 @@ function checkTime(sprites, errors) {
   if (!tm.wing || !(tm.wing.blinkMs > 0)) errors.push('sprites.fx.time.wing: chýba blinkMs');
 }
 
-// Voliteľný vietor v lete: destinations[].wind + sprites.fx.wind (ak ho niektoré mesto používa).
-function checkWind(dests, sprites, errors) {
-  const list = (dests || []).filter((d) => d.wind !== undefined);
-  list.forEach((d) => {
+// Voliteľný vietor v lete: destinations[].wind a flights.byKm[].wind + sprites.fx.wind (ak ho niekto používa).
+function checkWind(dests, tiers, sprites, errors) {
+  const list = [...(dests || []).map((d) => [`destinations ${d.id}`, d]), ...(tiers || []).map((t, i) => [`flights.byKm[${i}]`, t])]
+    .filter(([, d]) => d.wind !== undefined);
+  list.forEach(([who, d]) => {
     ['every', 'durationSec', 'push'].forEach((k) => {
-      if (!d.wind || !(d.wind[k] > 0)) errors.push(`destinations ${d.id}: wind.${k} má byť > 0`);
+      if (!d.wind || !(d.wind[k] > 0)) errors.push(`${who}: wind.${k} má byť > 0`);
     });
   });
   const wc = sprites && sprites.fx && sprites.fx.wind;
@@ -251,7 +252,7 @@ export function collect(scene) {
   checkIconData(store, errors);
   checkMaps(store.destinations, store.sprites, errors);
   checkWeather(store.destinations, store.sprites, errors);
-  checkWind(store.destinations, store.sprites, errors);
+  checkWind(store.destinations, store.flights?.byKm, store.sprites, errors);
   checkItems('economy', [store.economy], REQUIRED.economy, errors);
   const fu = store.economy && store.economy.fuel;
   if (!fu || !(fu.kmPerCoin > 0) || !(fu.fillSec > 0) || !fu.tank) errors.push('economy.fuel: chýba kmPerCoin, fillSec alebo tank');

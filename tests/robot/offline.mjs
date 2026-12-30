@@ -68,7 +68,7 @@ export async function offline(game, ctx) {
   await startFlight(game, { from: 'lon', to: 'bts' });
   await game.pause(500);
   await inFlight(game);
-  ctx.check(parts() === 33, `offline s ?let3d=1 letí 3D let, ${parts()} súborov z cache`);
+  ctx.check(parts() === 34, `offline s ?let3d=1 letí 3D let, ${parts()} súborov z cache`);
 
   const direct = game.responses.filter((r) => !r.sw && !/^(blob|data):/.test(r.url) && !r.url.includes(PROBE));
   ctx.check(game.responses.length > 100 && !direct.length,

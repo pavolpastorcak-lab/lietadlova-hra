@@ -1,7 +1,7 @@
 // Service worker: offline-first. Všetky cesty relatívne k umiestneniu sw.js (podpriečinok na GitHub Pages).
 // CACHE_VERSION zvýš pri KAŽDEJ zmene cachovaného súboru. Nový asset doplň do PRECACHE.
 
-const CACHE_VERSION = 'v85';
+const CACHE_VERSION = 'v86';
 const CACHE_NAME = `lietadla-${CACHE_VERSION}`;
 
 const PRECACHE = [
@@ -235,7 +235,7 @@ const PRECACHE = [
   './src/systems/flight3d.js', './src/scenes/Flight3d.js', './src/ui/flight/hud.js',
   './src/three/flight/math.js', './src/three/flight/land.js', './src/three/flight/models.js', './src/three/flight/ring.js',
   './src/three/flight/shapes.js', './src/three/flight/actors.js', './src/three/flight/sky.js', './src/three/flight/sea.js',
-  './src/three/flight/effects.js', './src/three/flight/plane.js', './src/three/flight/view.js',
+  './src/three/flight/effects.js', './src/three/flight/plane.js', './src/three/flight/view.js', './src/three/flight/turbulence.js',
   './data/port/flight.json',
   './src/scenes/Takeoff3d.js', './src/scenes/takeoff/rules.js', './src/three/takeoff/math.js', './src/three/takeoff/stage.js',
   './src/ui/throttle.js', './src/ui/cloudWipe.js', './data/port/takeoff.json',

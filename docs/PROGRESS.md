@@ -215,6 +215,13 @@
   - OTESTOVANÉ: dva celé behy (seed 11 a 37) 68/68; všetkých 19 `tests/*.test.mjs` a `pan.test.mjs` OK; pokazená výplata, prechod hádanka → vzlet a koniec letu (nahlásil `londyn` aj krátky `hala-let`) a bledé tlačidlo na glóbuse (`globus-trasa`); `--url` na vlastnej adrese 5 vybraných scenárov; `globus-trasa` pri `--speed=1`.
   - NEOTESTOVANÉ: `--url` na skutočnej testovacej adrese, iný počítač, celý beh pri inej `--speed` alebo `--jobs`.
 - [x] Opravený nestály robot `let3d-strata` („dolet v 2D"): úsmevy z letu porovnáva s hodnotou z okamihu udalosti `finish`, nie s tvárami prečítanými po lete (tvár sa môže usmiať v tom istom kroku po udalosti); hra sa nemenila.
+- **Úloha M4: Turbulencie** (balík 4, 2026-12-30, CACHE_VERSION v86, save ostáva verzia 6, nezverejnené)
+  - Poryvy vetra sú aj podľa dĺžky úseku (`flights.json` → `byKm`): do 850 km nie, ďalej 2, 2, 3 a 4 za let so silou 80, 95, 105 a 120. Dub, mad a lis majú vietor ako doteraz (riadi aj pristátie), preto fúka aj na krátkych letoch do nich. Pri dolete 1300 km má poryvy asi 62 % úsekov.
+  - 3D let: pri varovaní čiary a zvuk ako doteraz, v poryve sa lietadlo chveje (krídla sa kývajú, nos hore a dole, pohup), kamera sa jemne trasie (v jednom smere do 0,6 % šírky) a okolo letia útržky mrakov; potom pokoj. Raz za let zaznie „Pozor, turbulencie! Drž lietadlo pevne." (`fly_turb`, vybral Paľo). Pravidlá letu, záznam z v70 ani 2D let sa nemenili (2D má len nové trasy s poryvmi).
+  - Nové: `three/flight/turbulence.js`, `tests/turbulence.test.mjs`, robot `flight3dTurb.mjs` (v `let3d-vzhlad`). Čísla: `data/port/flight.json` → `turbulence`.
+  - Robot: `let3d-vzhlad` už nepadá, keď let pod záťažou doletí počas fotenia; `let3d-let` neporovnáva obraz s pravidlami počas poryvu; `offline` čaká 34 súborov 3D letu. `prestavka-rodic`: príčina občasného pádu sa nepotvrdila, kontrola teraz vypíše jas, hodiny a kvalitu.
+  - OTESTOVANÉ: celý robot 85/87 za 467,8 s (`--limit=12`, `--seed=11`, strop 600); padli `offline` (starý počet súborov v teste, opravené) a `vaha` (váženie nedošlo do fázy „puff", M4 sa ho nedotýka), oba potom samostatne prešli. 37 `tests/*.test.mjs` (`jam` mimo robota) a `proto3d/tests/pan.test.mjs` OK. Rozpočet v poryve najviac 18 vykreslení a asi 30 800 trojuholníkov (strop 22 a 62 246). Snímky `tests/robot/out/let3d-turb-*.png`.
+  - NEOTESTOVANÉ: tablet (či syn chvenie cíti a nie je mu z neho nevoľno, čitateľnosť útržkov na svetlej oblohe), hlas v hre nikto nepočul, aktualizácia zo staršej verzie na zverejnenej adrese.
 
 ## Ďalšie nápady syna (nerealizované)
 - **v1.5:** počasie počas letu, mraky sa menia z malých bielych na tmavo sivé búrkové (napr. let do Londýna, kde prší).

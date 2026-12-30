@@ -1,22 +1,24 @@
-// Drobné efekty 3D letu v pevnom počte: iskry pri hviezde, obláčik pri náraze, stopa za lietadlom (jedna sieť bodov)
-// a čiary poryvu vetra (druhá). Časy a farby: data/port/flight.json → effects, vietor data/sprites.json → fx.wind.
+// Drobné efekty 3D letu v pevnom počte: iskry pri hviezde, obláčik pri náraze, stopa za lietadlom a útržky mrakov
+// v turbulencii (jedna sieť bodov) a čiary poryvu vetra (druhá). Časy a farby: data/port/flight.json → effects
+// a turbulence.wisps, vietor data/sprites.json → fx.wind.
 import * as THREE from '../three.js';
 import { U, toWorld } from './math.js';
 
 const pointMat = (u) => new THREE.ShaderMaterial({
   uniforms: { uScale: u.pointScale },
   vertexShader: `
-    attribute vec4 tint; attribute float size; uniform float uScale; varying vec4 vC;
+    attribute vec4 tint; attribute float size; attribute float soft; uniform float uScale; varying vec4 vC; varying float vIn;
     void main() {
       vec4 mv = modelViewMatrix * vec4(position, 1.0);
       gl_Position = projectionMatrix * mv;
       gl_PointSize = size * uScale / -mv.z;
       vC = tint;
+      vIn = 0.36 * (1.0 - soft);
     }`,
   fragmentShader: `
-    varying vec4 vC;
+    varying vec4 vC; varying float vIn;
     void main() {
-      float a = smoothstep(0.5, 0.36, length(gl_PointCoord - 0.5)) * vC.a;
+      float a = smoothstep(0.5, vIn, length(gl_PointCoord - 0.5)) * vC.a;
       if (a < 0.02) discard;
       gl_FragColor = vec4(vC.rgb, a);
       #include <colorspace_fragment>
@@ -27,10 +29,11 @@ const pointMat = (u) => new THREE.ShaderMaterial({
 export class Effects {
   constructor(scene, cfg, u, wind) {
     const c = this.cfg = cfg.effects;
-    Object.assign(this, { list: [], trailT: 0, wind });
+    Object.assign(this, { list: [], trailT: 0, wispT: 0, wind, wisps: cfg.turbulence.wisps });
     const g = new THREE.BufferGeometry();
     const add = (name, size) => { const a = new THREE.BufferAttribute(new Float32Array(c.max * size), size); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(name, a); return a; };
     this.pos = add('position', 3); this.tint = add('tint', 4); this.size = add('size', 1);
+    this.soft = add('soft', 1);   // 0 = ostrý krúžok, 1 = mäkký útržok
     this.points = new THREE.Points(g, pointMat(u));
     this.points.frustumCulled = false;
     this.points.renderOrder = 9;
@@ -46,7 +49,7 @@ export class Effects {
     scene.add(this.points, this.lines);
   }
 
-  reset() { this.list = []; this.trailT = 0; this.lines.visible = false; }
+  reset() { this.list = []; this.trailT = this.wispT = 0; this.lines.visible = false; }
 
   color(hex) { return this.colors.get(hex) || this.colors.set(hex, new THREE.Color(hex)).get(hex); }
 
@@ -65,8 +68,21 @@ export class Effects {
   sparks(x, y) { const p = toWorld(x, y); this.burst(this.cfg.sparks, p.x, p.y); }
   puff(x, y, storm) { const p = toWorld(x, y), c = this.cfg.puff; this.burst(c, p.x, p.y, storm ? c.stormColor : c.color, false); }
 
-  /** plane = { x, y } vo svete; show = poryv { alpha, dir } alebo null */
-  update(dt, plane, show, win) {
+  // Útržok mraku: šesť mäkkých bodov cez seba (splynú do potrhaného obláčika) prejde sprava doľava cez celý obraz,
+  // za hernou rovinou, aby veci nezakryl.
+  wisp(win) {
+    const c = this.wisps, half = win.halfW * U * 1.15, y = (Math.random() * 2 - 1) * win.halfH * U * 0.8, k = 0.7 + 0.6 * Math.random();
+    for (const [ox, oy, s] of [[-0.85, -0.08, 0.5], [-0.52, 0.03, 0.75], [-0.18, 0.14, 1], [0.14, -0.03, 0.95], [0.48, 0.07, 0.7], [0.8, -0.06, 0.45]]) {
+      const size = c.size * k * s;
+      this.emit({ x: half + (ox + 2) * c.size * k, y: y + oy * c.size, z: c.z, dx: -2 * half - 4 * c.size, dy: 0, ms: c.ms, size: [size, size], color: c.color, a: c.alpha, hold: 8, soft: 1, lin: true });
+    }
+  }
+
+  /** plane = { x, y } vo svete; show = poryv { alpha, dir } alebo null; env = sila turbulencie 0..1 */
+  update(dt, plane, show, win, env = 0) {
+    const W = this.wisps;
+    if (env <= W.from) this.wispT = W.everyMs;   // prvý útržok hneď s poryvom
+    else if ((this.wispT += dt * 1000) >= W.everyMs) { this.wispT = 0; this.wisp(win); }
     const T = this.cfg.trail;
     this.trailT += dt * 1000;
     if (this.trailT >= T.everyMs) {
@@ -75,14 +91,15 @@ export class Effects {
     }
     this.list = this.list.filter((p) => (p.t += (dt * 1000) / p.ms) < 1);
     this.list.forEach((p, i) => {
-      const e = 1 - (1 - p.t) ** 2;
+      const e = p.lin ? p.t : 1 - (1 - p.t) ** 2;
       this.pos.setXYZ(i, p.x + p.dx * e, p.y + p.dy * e, p.z);
       this.tint.setXYZW(i, p.color.r, p.color.g, p.color.b, p.a * (1 - p.t ** (p.hold || 1)));   // iskry svietia skoro do konca
       this.size.setX(i, p.size[0] + (p.size[1] - p.size[0]) * p.t);
+      this.soft.setX(i, p.soft || 0);
     });
     this.points.geometry.setDrawRange(0, this.list.length);
     this.points.visible = this.list.length > 0;
-    for (const a of [this.pos, this.tint, this.size]) a.needsUpdate = true;
+    for (const a of [this.pos, this.tint, this.size, this.soft]) a.needsUpdate = true;
     this.gust(dt, show, win);
   }
 

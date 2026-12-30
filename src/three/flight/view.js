@@ -12,6 +12,7 @@ import { Sea } from './sea.js';
 import { createLand } from './land.js';
 import { Ground, Things } from './ring.js';
 import { smooth } from '../util.js';
+import { shakeAt, strength } from './turbulence.js';
 import { U, basis, fovOf, mixShot, rearShot, sideShot, windowOf } from './math.js';
 import { compiled } from '../compiled.js';
 
@@ -55,6 +56,7 @@ class FlightView {
   prepare(o) {
     const { rules } = o;
     Object.assign(this, { rules, specs: o.specs, seed: o.seed, lite: o.lite, travel: 0, shake: 0, blink: 0, mode: null, turn: null });
+    this.turb = shakeAt(0, 0, this.cfg.turbulence);
     this.lookSide();
     this.long = (rules.flight.durationSec + rules.cfg.returnMs / 1000) * rules.speed * U;
     this.u.time.value = 0;
@@ -128,10 +130,11 @@ class FlightView {
     this.shake = Math.max(0, this.shake - dt * 1000);
     this.blink = Math.max(0, this.blink - dt * 1000);
     const wave = Math.abs(((B.ms - this.blink) / B.each) % 2 - 1);   // 100 ms dole, 100 ms hore, ako v 2D
-    const show = r.wind.show, b = basis(this.shot);
-    this.plane.update(dt, r.plane, { time: u.time.value, gust: show ? show.alpha : 0, calm: r.returning, light: this.sky.light, eye: { y: b.pos[1], dist: this.shot.dist, side: Math.cos(this.shot.yaw) }, alpha: this.blink ? B.alpha + (1 - B.alpha) * wave : 1 });
+    const b = basis(this.shot), T = cfg.turbulence, env = r.returning ? 0 : strength(r.wind.offset, T);
+    this.turb = shakeAt(u.time.value, env, T);
+    this.plane.update(dt, r.plane, { shake: this.turb, calm: r.returning, light: this.sky.light, eye: { y: b.pos[1], dist: this.shot.dist, side: Math.cos(this.shot.yaw) }, alpha: this.blink ? B.alpha + (1 - B.alpha) * wave : 1 });
     this.actors.update(dt, r.speed, u.time.value);
-    this.effects.update(dt, this.plane.root.position, show, this.win);
+    this.effects.update(dt, this.plane.root.position, r.wind.show, this.win, env);
   }
 
   rainfall(L) {
@@ -148,8 +151,9 @@ class FlightView {
     const c = this.camera, s = this.shot, b = basis(s), { win, cfg } = this, S = cfg.effects.shake;
     c.position.set(...b.pos);
     c.lookAt(s.x, s.y, s.z);
-    const j = () => (this.shake ? (Math.random() * 2 - 1) * S.px * win.k : 0);
-    c.setViewOffset(win.w, win.h, j(), (-s.shift / U) * win.k + j(), win.w, win.h);
+    // Náraz trasie ako doteraz; inak v poryve jemné plynulé chvenie (nesčítavajú sa).
+    const j = (soft) => (this.shake ? (Math.random() * 2 - 1) * S.px * win.k : soft * win.w);
+    c.setViewOffset(win.w, win.h, j(this.turb.camX), (-s.shift / U) * win.k + j(this.turb.camY), win.w, win.h);
     this.sky.drift(this.travel, sideShot(cfg.camera), cfg.camera.dist, win);
     this.sky.sky.mesh.position.copy(c.position);
     this.renderer.render(this.scene, c);

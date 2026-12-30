@@ -1,5 +1,5 @@
 // Lietadlo hráča v 3D lete: tie isté geometrie ako na letisku (three/hero.js), vlastné materiály a poloha. Všetky typy sú na obraze
-// rovnako dlhé, lebo majú rovnakú dotykovú plochu. Nakláňanie okolo osi a kolísanie v poryve sú len obraz.
+// rovnako dlhé, lebo majú rovnakú dotykovú plochu. Nakláňanie okolo osi a chvenie v poryve (turbulence.js) sú len obraz.
 import * as THREE from '../three.js';
 import { patch, Lights } from '../material.js';
 import { damp, clamp, smooth } from '../util.js';
@@ -51,20 +51,21 @@ export class FlightPlane {
     return { group, props, lamps: lamps.mesh };
   }
 
-  reset() { this.roll = 0; this.open = 0; this.gust = 0; this.lastY = null; }
+  reset() { this.roll = 0; this.open = 0; this.lastY = null; this.tilt.position.y = this.tilt.rotation.z = 0; }
 
-  /** plane = { x, y, angle } z pravidiel, o = { time, gust (sila poryvu alebo 0), calm (návrat na pristátie), light (sila svetla 0..1), alpha, eye (kamera) } */
+  /** plane = { x, y, angle } z pravidiel, o = { shake (chvenie v poryve), calm (návrat na pristátie), light (sila svetla 0..1), alpha, eye (kamera) } */
   update(dt, plane, o) {
     const c = this.cfg, p = toWorld(plane.x, plane.y), vy = this.lastY === null || dt <= 0 ? 0 : (plane.y - this.lastY) / dt;
     this.lastY = plane.y;
     this.open = clamp(this.open + (o.calm ? -dt / 0.6 : dt / c.openSec), 0, 1);   // začína aj končí vodorovne
-    this.gust = damp(this.gust, o.gust, 4, dt);
     const bank = o.calm ? 0 : clamp(vy * c.bankVy, -c.bankMax, c.bankMax);
     this.roll = damp(this.roll, bank, 5, dt);
     this.root.position.set(p.x, p.y, 0);
     this.root.rotation.z = -plane.angle * Math.PI / 180;
     const eye = Math.atan2(p.y - o.eye.y, o.eye.dist);   // krídla vidno rovnako, nech letí hore alebo dole
-    this.tilt.rotation.x = (c.bankOpen + eye) * o.eye.side * smooth(0, 1, this.open) + this.roll + this.gust * c.gustRoll * Math.sin((o.time / c.gustSec) * Math.PI * 2);
+    this.tilt.rotation.x = (c.bankOpen + eye) * o.eye.side * smooth(0, 1, this.open) + this.roll + o.shake.roll;
+    this.tilt.rotation.z = o.shake.pitch;   // nos hore a dole
+    this.tilt.position.y = o.shake.bob;      // len pohup: root ostáva tam, kde je lietadlo pre pravidlá (berie ho stopa)
     for (const m of this.now.props) m.rotation.z += c.propSpin * dt;
     this.mat.opacity = o.alpha;
     this.lift.value = c.lift[0] + (c.lift[1] - c.lift[0]) * (1 - o.light);
