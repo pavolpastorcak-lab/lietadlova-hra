@@ -123,8 +123,11 @@ Paľo 2026-12-24: pred rozširovaním letiska prerobiť do 3D uvoľňovanie cest
 
 **Poradie:** H1 → H2 → H3 → M1 → M2 → M3 → M4 → M5. Hlasy čísel pripraví architekt vopred, Paľo ich schváli uchom pred M1.
 
+### Nový balík 5: suveníry a stavanie (SCHVÁLENÝ, Paľo 2026-12-30, 5 úloh)
+**Rozhodol Paľo:** T4 rýchlejší robot → S1 suveníry a album → S2 úroveň pilota → S3 stavanie na letisku → S4 zvyšné stavby a tempo. Stavby len v Bratislave, odomkne ich zbierka a postavia sa za mince, veľké dajú malý bonus. Strop 500 kreditov. Syn hrá testovaciu verziu a po dokončení začne odznova, preto sa starý postup neodmeňuje spätne. Zadania: BACKLOG, „Balík 5".
+
 ### Potom
-- **Balík 5:** rozširovanie letiska (starý balík 3 nižšie, jeho bod 1 je hotový).
+- **Zo starého balíka 3 ostáva:** parkovisko s výberom parkovného a živý ruch (zatiaľ nezaradené).
 - **Balík 6:** nové lietadlá (starý balík 4; 3D hangár s dnešnými lietadlami je v balíku 4 ako H1).
 - **Finále:** pamiatky, riadiaca veža, zvláštne lety, skutočný deň a noc, nové destinácie.
 

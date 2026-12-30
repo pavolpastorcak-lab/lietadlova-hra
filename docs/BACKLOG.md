@@ -1871,6 +1871,64 @@ Ostatné zvuky existujú (`sfx_engine`, `sfx_wind`, `sfx_touchdown`, `st_brake`,
 - Zmeny architekta: zvislý šev v strede krajiny sa musí odstrániť; krajina zozadu ide okolo stredu trasy (začne o polovicu dráhy skôr), aby na krátkej trase nebolo vidno cieľ a potom zas stred; prst, ktorý syn po návrate stále drží, má lietadlo riadiť hneď, ak to ide cez dnešné `dragStart` bez zmeny pravidiel a bez skoku.
 - Porucha `rear` vypne len medzihru. Robot: scenár `let3d-zozadu`, ostatné ju preskočia. K tomu oprava testu `vaha` (pod záťažou zmešká krátke fázy `puff` a `pan`).
 
+## Balík 5: suveníry a stavanie (schválil Paľo 2026-12-30)
+**Spoločné pre T4 a S1 až S4**
+- **Rozhodol Paľo:** suveníry po mestách v troch stupňoch, 7 zbierok, úroveň pilota za lety, stavanie len v Bratislave, stavbu odomkne zbierka a postaví sa za mince, veľké stavby dajú malý bonus k výplate, ozdoby sú na radosť. Strop 500 kreditov, len hlasy a zvuky.
+- **Syn hrá testovaciu verziu a po dokončení balíka začne hru odznova.** Starý postup sa preto spätne neodmeňuje: album aj úroveň začnú od nuly. Starý save sa napriek tomu musí načítať bez straty mincí, lietadiel, vylepšení a rozletenej cesty, aj zo zálohy (`systems/backup.js`).
+- **Tempo:** 5 až 8 letov za deň, jedna úroveň alebo hotová zbierka asi raz za hranie, všetko asi po 480 letoch. Čísla v `data/`, stráži ich Node test, ktorý odohrá stovky letov.
+- **Nikdy:** časovače, čakanie, energia, denné tresty, náhodné balíčky, strata získaného, písmená a zaujímavosti o krajinách (zamietnuté), text okrem čísel a názvov miest.
+- **Vzhľad:** všetko kódom v štýle 3D letiska, žiadne obrázky. Obsah (suveníry, zbierky, stavby, ozdoby, ceny) v `data/`, nie v kóde. Bez 3D hra beží ďalej, odmeny sa pripíšu, len sa nemusia ukázať v 3D.
+- **Rozpočet letiska:** 22 vykreslení a 62 246 trojuholníkov, dnes takmer bez rezervy. Platí aj pre nástup, výplatu, vlajky a prestávku, ktoré kreslia ten istý svet.
+- Celý robot: cieľ po T4 do 420 s, nové kontroly prednostne do existujúcich scenárov.
+
+## [ ] T4: Rýchlejší robot 2 (balík 5, Sonnet)
+**Odkiaľ:** celý beh trvá 470 až 520 s z cieľa 540 s a balík 5 pridá kontroly. Hra sa nemení (`CACHE_VERSION` ostáva v87). Plán najprv architektovi: kde sa čas míňa (zmerať, nie hádať) a čo ho skráti.
+- Najdlhšie scenáre 30. 12.: `letisko-mesta` 111 s, `cesta-2` 105, `priamy-zem` 98, `cesta-1` 83, `aktualizacia` 83, `pristatie3d-strata` 80, `cesta-nula` 72, `letisko` 68, `globus` 67.
+- **Cieľ:** do 420 s na tomto PC pri 6 naraz, **bez vypustenia kontrol a bez zmäkčenia limitov**. Zoznam kontrol pred a po musí sedieť (vzor T3 v PROGRESS), každá zrušená len ak ju iná preukázateľne robí.
+- Skontrolovať, či viac ako 6 naraz pomôže a testy pritom nepadajú; ak nie, nechať 6.
+- Doteraz občas padali pre záťaž: `prestavka-rodic`, `globus`, `let3d-strata`, `vzlet3d-plyn`, `aktualizacia`. Čo sa dá, previesť na herný čas (`timed`, `stepUntil`), ako `vaha`.
+- **Overenie:** dva celé behy (semienka 11 a 43), oba bez pádu alebo s vysvetlením. PROGRESS, ARCHITECTURE časť 7, BACKLOG `[x]`, jeden commit, bez pushu.
+
+## [ ] S1: Suveníry a album (balík 5, Sonnet)
+Plán najprv architektovi (mení dáta aj save).
+**Čo syn uvidí**
+1. Po pristátí v cudzom meste (po vlajke, pri výplate) dostane suvenír mesta: prvá návšteva bronzový, potom strieborný a zlatý. Suvenír sa zatočí, zaznie jeho názov a odletí do albumu. Pri ďalších návštevách sa naplní bodka k ďalšiemu stupňu, takže každý let niečo dá. Mince sa pritom dajú zbierať hneď.
+2. Album: ikona na 3D letisku, sedem políc (zbierok), na každej suveníry jej miest. Nezískaný je tmavý obrys. Ťuk na suvenír ho zväčší, dá sa otáčať prstom a povie názov. Hotová polica svieti stupňom, ktorý majú všetky jej suveníry.
+**Zbierky:** Stred (ber, zur, ams, par), Juh (rim, ath, ist, tun), Západ (lon, dub, mad, lis), Sever (sto, fin, mos), Púšť (alg, rak, cai), Ázia (tbs, gyd, ast, uln), Arábia (dxb, mct, sll). Bratislava suvenír nemá.
+**Suveníry (3D z jednoduchých tvarov v `data/souvenirs.json`):** lon hodinová veža, par Eiffelova veža, ber Brandenburská brána, zur kravský zvonec, ams veterný mlyn, rim Koloseum, ath chrám so stĺpmi, ist mešita s kupolou, tun modré dvere, dub harfa, mad gitara, lis žltá električka, sto drevený koník, fin sob, mos matrioška, alg karavána s ťavou, rak lampáš, cai pyramída, tbs vínový džbán, gyd ohnivé veže, ast veža so zlatou guľou, uln jurta, dxb mrakodrap Burdž Chalífa, mct truhlička s kadidlom, sll palma s kokosom.
+**Pravidlá:** návšteva sa zapíše práve raz, spolu s výplatou úseku (`trip.settle`), aj na ceste so zastávkami za každý úsek; domov, zavretie hry a druhý vstup nič nepridajú ani nestratia. Stupne podľa počtu návštev v dátach (návrh 1, 3, 6). `SAVE_VERSION` 7 s migráciou, začína prázdne.
+**Ako:** čisté pravidlá v `systems/` s Node testom; modely ako jedna geometria na suvenír, stupeň mení len farbu a lesk; album je vlastný pohľad (vzor hangár), najviac 20 vykreslení. Vo výplate sa zmestiť do rozpočtu letiska a neprekryť kôpky, kartu letu ani domček v oknách 1280 × 800, 1024 × 900 a 1600 × 720.
+**Snímky:** všetkých 25 suvenírov v troch stupňoch, album prázdny, rozrobený a plný, výplata so suvenírom cez deň a v noci, obe krajné okná.
+**Hotovo:** `PRECACHE` a `CACHE_VERSION` +1, súbory do 300 riadkov, PROGRESS, ARCHITECTURE, BACKLOG `[x]`, jeden commit, celý robot raz na pozadí s pevným limitom. Bez pushu, `docs/STATE.md` nemeniť.
+
+## [ ] S2: Úroveň pilota (balík 5, Sonnet)
+Plán najprv architektovi.
+- **Úroveň rastie za dokončené lety,** nie za mince. Prahy v `data/` sa postupne predlžujú (prvá úroveň po 2 letoch, neskôr asi po 8), spolu asi 40 úrovní na 480 letov.
+- **Obraz:** odznak s číslom a krúžkom postupu na 3D letisku a pri výplate. Nová úroveň: krátka oslava (konfety, hlas, najviac 3 s, dá sa preťuknúť) a ozdoba na letisko, ktorú si syn vyzdvihne do zásoby. Ozdoby sa ukladajú do save už teraz, umiestni ich S3; v S2 sa ukážu v zásobe v albume.
+- **Ozdoby** (`data/`, 12 druhov, dajú sa získať viackrát): kvetinový záhon, lampa, lavička, strom, živý plot, vlajkový stožiar, fontánka, socha lietadla, balóny, smerovník, kvetináč, piknikový stôl. Poradie podľa úrovne je pevné, nie náhodné.
+- **Tempo:** Node test odohrá 600 letov rozumným hráčom (dnešné ceny, dolet a mestá) a vypíše, po koľkých letoch príde každá úroveň, stupeň zbierky a lietadlo; hranice stráži.
+**Hotovo:** `PRECACHE` a `CACHE_VERSION` +1, súbory do 300 riadkov, PROGRESS, ARCHITECTURE, BACKLOG `[x]`, jeden commit, celý robot raz na pozadí s pevným limitom. Bez pushu, `docs/STATE.md` nemeniť.
+
+## [ ] S3: Stavanie na letisku (balík 5, Sonnet)
+Plán najprv architektovi. Najťažšia úloha balíka.
+**Čo syn uvidí**
+1. V Bratislave na 3D letisku tlačidlo s kladivkom. Po ťuku sa ukážu voľné miesta (čiarkovaný obrys) a dole police so stavbami a ozdobami, ktoré má. Zamknutá stavba ukazuje, ktorú zbierku treba.
+2. Vyberie vec, ťukne na miesto, vec tam radostne vyrastie. Stavba stojí mince (veľké tlačidlo s cenou, ako v hangári), ozdoba nič.
+3. Ťuk na postavené ho zdvihne a dá sa presunúť na iné voľné miesto alebo vrátiť do zásoby. Zadarmo, nič sa nestratí.
+**Stavby:** sedem, každá za jednu zbierku a v troch podobách (bronz, striebro, zlato = väčšia a bohatšia, vylepšenie za mince na tom istom mieste). Návrh: nástupný most, druhé parkovisko, približovacie svetlá, hasičská stanica, kaviareň s terasou, vyhliadka, radar. V S3 hotové prvé štyri v prvej podobe, zvyšok S4.
+**Miesta:** pevné v `data/port/` (asi 7 veľkých a 16 malých), mimo dráhy, stojiska, ciest a pohľadu na lietadlo. Presne určené stavby (most, svetlá, parkovisko) majú svoje miesto, ostatné si syn vyberie.
+**Ako:** `three/builds.js` má z prototypu tri miesta, v hre vypnuté (`builds: false`); použiť, čo sa dá, `proto3d/` nesmie prestať fungovať. V hre všetko postavené spojiť do jednej geometrie, ktorá sa prestaví len pri zmene, a vykreslenie navyše ušetriť inde. V cudzom meste sa nekreslí nič. Save prežije zmenu dát (neznáma vec alebo miesto sa vráti do zásoby).
+**Bonus:** veľká stavba pridá k výplate 1 mincu, spolu najviac 10, na karte výplaty je vidno, odkiaľ sú. Pravidlo v `economy.js`, suma v dátach.
+**Snímky:** prázdne miesta, rozostavané, plné letisko cez deň, v noci a v snehu, police, obe krajné okná.
+**Hotovo:** `PRECACHE` a `CACHE_VERSION` +1, súbory do 300 riadkov, PROGRESS, ARCHITECTURE, BACKLOG `[x]`, jeden commit, celý robot raz na pozadí s pevným limitom. Bez pushu, `docs/STATE.md` nemeniť.
+
+## [ ] S4: Zvyšné stavby, oslava zbierky a tempo (balík 5, Sonnet)
+- Zvyšné stavby a ich tri podoby, rozpočet letiska s úplne plným letiskom vo všetkých scénach, ktoré ho kreslia.
+- Hotová zbierka: krátka oslava pri výplate (polica albumu sa rozsvieti, ukáže sa stavba, ktorú odomkla) a cesta rovno k stavaniu, keď je syn v Bratislave.
+- Doladiť ceny a prahy podľa testu tempa: prvá stavba do 15 letov, ďalšia odmena asi raz za 5 až 8 letov, všetko asi po 480 letoch, žiadna medzera dlhšia ako 12 letov bez novej veci.
+- Prejsť novú hru od začiatku robotom aspoň po prvú stavbu.
+**Hotovo:** `PRECACHE` a `CACHE_VERSION` +1, súbory do 300 riadkov, PROGRESS, ARCHITECTURE, BACKLOG `[x]`, jeden commit, celý robot raz na pozadí s pevným limitom. Bez pushu, `docs/STATE.md` nemeniť.
+
 ## Odložené nápady
 - **Suveníry do zbierky** (namiesto albumu pohľadníc): originálny suvenír ako odmena za vzdialenú destináciu. Neskôr, treba kresby alebo Magnific.
 - **Želania cestujúcich:** zatiaľ nie. Ak by každý zo 6 cestujúcich chcel inam, rozhodovanie je pre 6-ročného ťažké; systém treba najprv doladiť (napr. jedno spoločné želanie na let).
