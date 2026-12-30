@@ -1,5 +1,5 @@
 // Scenáre glóbusu (G1): každé mesto prstom, zhluk a ťah z vlajky nič nevyberú, dva prsty a dvojťuk, medze,
-// stavy miest, časy otvorenia, iný rozmer okna, strata grafiky a ?fps=1. Snímky (ROBOT_SHOTS=1) idú do out/globus-*.png.
+// stavy miest, časy otvorenia (globus-cas), iný rozmer okna, strata grafiky a ?fps=1. Snímky (ROBOT_SHOTS=1) idú do out/globus-*.png.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';

@@ -2,6 +2,7 @@
 // season: ?season= (predvolene none, aby výsledok nezávisel od dátumu), sw: nechať service worker,
 // store: ďalšie kľúče localStorage pred štartom hry, server: nastavenia vlastného servera (server.mjs).
 // manual: true = v celom behu nejde, len cez --only= (alebo ROBOT_SHOTS=1): zábery na pozeranie.
+// alone: true = beží až po ostatných sám (meria skutočný čas, záťaž by ho skreslila).
 // short: true = skrátené lety (preskočí sa prvých 90 % trasy, playFlight.mjs). Bez príznaku sa letí celé:
 // londyn, nova-hra, zahranicie-domov, cesta-1, offline, aktualizacia, hala-plna, ikony a 1. úsek cesta-2 musia ostať celé.
 import * as trips from './trips.mjs';
