@@ -90,11 +90,19 @@ assert.ok(r.dawn && seen.wake === 1, 'po uplynutí svitne práve raz');
 r.tap();
 assert.equal(seen.leave, 1, 'ťuk po svitaní pustí domov');
 assert.equal(JSON.parse(store.get(rest.KEY)).rest, null, 'prestávka je ukončená');
+r.tap(); r.tick(); r.end();
+assert.deepEqual([seen.wake, seen.leave], [1, 1], 'kým sa zatvára opona, ďalší ťuk neodíde druhýkrát');
 
 begin(1000);
 const early = make();
 early.end();
 assert.ok(seen.leave === 2 && JSON.parse(store.get(rest.KEY)).rest === null, 'rodič ju skončí aj v noci');
+// Po konci sa opona ešte zatvára a sekundový tick beží ďalej: nesmie svitnúť (hodiny by ostali ráno) ani prehovoriť.
+const before = played.length;
+early.spoke = performance.now() - parent.voiceRepeatMs;   // start() tu nebežal, hlas by inak nebol na rade
+early.tick(); early.tap(); early.end();
+assert.ok(!early.dawn && seen.wake === 1, 'po konci v noci už nesvitne');
+assert.deepEqual([seen.leave, played.length], [2, before], 'po konci už neodíde druhýkrát ani neprehovorí');
 
 console.log(report.join('\n'));
 console.log('OK rest3d');

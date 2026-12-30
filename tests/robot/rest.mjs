@@ -211,7 +211,7 @@ export async function prestavkaRodic(game, ctx) {
   ctx.check((await stored(game, 'lietadla.rest')).rest === null, 'podržanie 3 s na mieste mincí ju skončí');
   const evening = await port(game);
   ctx.log(`  ${await clockTrace(game)}`);
-  ctx.check(evening.phase === 1 && !evening.hold,   // hodnoty v správe: občasný pád pri celom behu nemá známu príčinu
+  ctx.check(evening.phase === 1 && !evening.hold,   // hodnoty v správe; kedysi padalo, lebo po konci ešte svitlo (rules.js, done)
     `po ukončení v noci je na letisku večer a hodiny bežia (jas ${evening.phase}, hodiny stoja: ${evening.hold}, kvalita ${evening.step + 1})`);
 
   await openPage(game);
