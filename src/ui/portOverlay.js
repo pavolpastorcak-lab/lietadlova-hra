@@ -13,7 +13,7 @@ const CSS = `
 #port button { position: absolute; right: 18px; bottom: 18px; display: flex; align-items: center; justify-content: center;
   box-sizing: border-box; border-style: solid; border-radius: 50%; padding: 0; touch-action: none; }
 #port button:active { transform: scale(.92); }
-#port pre { position: absolute; left: 10px; bottom: 10px; margin: 0; padding: 8px 12px; border-radius: 10px;
+#port pre { position: absolute; left: 10px; bottom: 140px; margin: 0; padding: 8px 12px; border-radius: 10px;
   background: rgba(0,0,0,.6); color: #fff; font: 15px/1.35 ui-monospace, monospace; pointer-events: none; }
 #portCurtain { position: fixed; inset: 0; z-index: 11; display: none; pointer-events: none; }`;
 

@@ -5,6 +5,7 @@
 //  - pri chybe zápisu sa všetko vráti a po úspechu ostane zámok zápisov až do obnovenia stránky.
 import * as save from './save.js';
 import { KEY as PENDING_KEY } from './pending.js';   // rozrobený let: nezálohuje sa, obnova ho zmaže
+import { saneAlbum } from './albumData.js';
 
 export const APP = 'lietadla';
 export const BACKUP_VERSION = 1;
@@ -47,7 +48,8 @@ function sane(s) {
     && isObj(s.planes) && Object.values(s.planes).every(tiers)
     && (s.owned === undefined || Array.isArray(s.owned))
     && (s.bestStars === undefined || (isObj(s.bestStars) && Object.values(s.bestStars).every(count)))
-    && (s.fuel === undefined || s.fuel === null || count(s.fuel));
+    && (s.fuel === undefined || s.fuel === null || count(s.fuel))
+    && (s.album === undefined || saneAlbum(s.album));
 }
 
 // Overí obsah súboru. data = { planes, economy, destinations }. Nič nezapisuje.

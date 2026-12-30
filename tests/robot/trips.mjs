@@ -10,13 +10,15 @@ export async function londyn(game, ctx) {
   await flight(game, ctx);
   newCheckin(ctx);
   flew(ctx, '3d');
+  const { album } = await readSave(game);
+  ctx.check(album.visits.lon === 1, `album: prvý Londýn zapísaný raz (${JSON.stringify(album.visits)})`);
 }
 
 // Úplne nová hra bez save: prvý let dieťaťa na mesto, ktoré je hneď otvorené.
 export async function novaHra(game, ctx) {
   await waitScene(game, 'Map');
   const s = await readSave(game);
-  ctx.check(s.coins === 0 && s.location === 'bts' && s.saveVersion === 6, `nová hra: ${s.coins} mincí v "${s.location}", save verzie ${s.saveVersion}`);
+  ctx.check(s.coins === 0 && s.location === 'bts' && s.saveVersion === 7, `nová hra: ${s.coins} mincí v "${s.location}", save verzie ${s.saveVersion}`);
   // Bez zastávky (z.route má len glóbus; cesty so zastávkou hrá stops.mjs).
   ctx.to = await game.run((R) => R.scene().zones.find((z) => z.state === 'open' && z.d.id !== R.mods.save.get().location && (!z.route || z.route.length === 2)).d.id);
   await flight(game, ctx);

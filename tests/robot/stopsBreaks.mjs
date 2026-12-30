@@ -72,7 +72,7 @@ export async function cestaZavretieZem(game, ctx) {
   }
   check(!(await record(game)), 'kým je úsek nevyplatený, výber cieľa, letisko ani odbavenie sa neotvoria, najprv je výplata');
   await owe();
-  const count = await flights(game);
+  const count = await flights(game), seen = (await disk(game)).album.visits.ath || 0;
   await close(game);
   await waitScene(game, 'Payout');
   const paid = gist(await disk(game));
@@ -81,6 +81,7 @@ export async function cestaZavretieZem(game, ctx) {
   await close(game);
   await atPort(game);
   check(same(gist(await disk(game)), paid) && await flights(game) === count + 1 && (await button(game)).state === 'fuel', 'zavretie pri výplate: mince ani let sa nezdvojili');
+  check((await disk(game)).album.visits.ath === seen + 1, `album: úsek zarátal návštevu práve raz (${seen} → ${seen + 1})`);
 
   // Zastávka: natankované ostane natankované.
   const full = await refuel(game, ctx);

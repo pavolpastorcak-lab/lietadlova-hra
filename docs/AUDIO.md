@@ -133,6 +133,22 @@ Zvuky v hre (4c), všetky v `assets/audio/sfx/`, hlasitosť je v `data/voice.jso
 
 Zdroj pravdy je `data/voice.json` (tam sú tie isté texty). Ak chceš text zmeniť, zmeň ho v oboch miestach, alebo napíš mne.
 
+### Suveníry (S1, album a výplata)
+
+Súbory sú `.wav` (nie mp3), názov `sou_<mesto>.wav` a `alb_*.wav`.
+
+| Názov súboru | Čo má hlas povedať |
+|---|---|
+| `sou_ber`, `sou_zur`, `sou_ams`, `sou_par` | Brandenburská brána z Berlína. · Kravský zvonec zo Zürichu. · Veterný mlyn z Amsterdamu. · Eiffelova veža z Paríža. |
+| `sou_rim`, `sou_ath`, `sou_ist`, `sou_tun` | Koloseum z Ríma. · Chrám so stĺpmi z Atén. · Mešita s kupolou z Istanbulu. · Modré dvere z Tunisu. |
+| `sou_lon`, `sou_dub`, `sou_mad`, `sou_lis` | Big Ben z Londýna. · Harfa z Dublinu. · Gitara z Madridu. · Žltá električka z Lisabonu. |
+| `sou_sto`, `sou_fin`, `sou_mos` | Drevený koník zo Štokholmu. · Sob z Helsínk. · Matrioška z Moskvy. |
+| `sou_alg`, `sou_rak`, `sou_cai` | Ťava z Alžíru. · Lampáš z Marakéša. · Pyramída z Káhiry. |
+| `sou_tbs`, `sou_gyd`, `sou_ast`, `sou_uln` | Hlinený džbán z Tbilisi. · Ohnivé veže z Baku. · Veža so zlatou guľou z Astany. · Jurta z Ulanbátaru. |
+| `sou_dxb`, `sou_mct`, `sou_sll` | Vysoký mrakodrap z Dubaja. · Truhlička s kadidlom z Maskatu. · Palma s kokosom zo Salály. |
+| `alb_new`, `alb_silver`, `alb_gold` | Máš nový suvenír! · Teraz máš strieborný suvenír! · Teraz máš zlatý suvenír! |
+| `alb_shelf`, `alb_open`, `alb_missing` | Celá polička je plná! · Toto sú tvoje suveníry. · Toto ešte nemáme. Musíme tam doletieť. |
+
 ### Pokyny v miestnom jazyku (R4a)
 Keď lietadlo štartuje zo zahraničia (`save.location` mimo Bratislavy), pokyny staníc zaznejú najprv po slovensky a po pauze 400 ms (`airport.json` → `localVoicePauseMs`) v jazyku mesta (`destinations.json` → `lang`). Kľúč `<pokyn>_<lang>` (napr. `st_checkin_fr`), súbor `voice/<lang>/<pokyn>.mp3`. Bez súboru zaznie len slovenská veta. Nápoveda po nečinnosti je len slovenská. Jazyky: en (Londýn, Dublin), de (Berlín, Zürich), fr (Paríž), it (Rím), es (Madrid), pt (Lisabon), nl (Amsterdam), sv (Štokholm), el (Atény), tr (Istanbul), fi (Helsinki).
 
@@ -275,3 +291,4 @@ Všetky kľúče z `data/voice.json` majú súbor. Hlasové zástupky sú TTS, k
 - **Dávka 20 (2026-12-29, balík 3):** `sfx/touchdown.mp3` nahradený `sfx/touchdown.wav` (0,47 s, 32 kHz mono, WAV, lebo na PC nie je nástroj na mp3; hra ho číta rovnako). Paľo povedal, že zvuk z dávky 18 je čudný (skoro čistý tón, píšťalka), odmietol štyri verzie poskladané kódom (búchanie) a z piatich zostrihaných z Magnificu vybral uchom „vyššie a čistejšie". Spolu 65 kreditov aj s nepoužitými pokusmi. Zadanie, ktoré vyšlo: „Airplane tires chirp at landing: one short rubber tire screech on dry asphalt runway, quick skid squeal that fades fast". **Poučenie:** slová thump, thud a touchdown dajú dunenie; zvuk vyberá Paľo uchom z viacerých verzií, meranie a spektrogram len vyradia zlé (tenká rovná čiara = píšťalka, stĺp pod 400 Hz = úder).
 - **Dávka 21 (2026-12-29, balík 4):** `num_10.wav` až `num_99.wav` (Katarína, 238 kreditov; celé čísla vybral Paľo) pre M1. Do hry ich kopíruje `node tools/nums.mjs` z `assets-raw/num/` (originály nemení) a vyrovná hlasitosť reči na `num_1` až `num_9`, špička najviac 0,95. WAV 24 kHz mono, spolu asi 4,8 MB. **`num_49` a `num_80` až `num_89` sú vyrobené nanovo kvôli výslovnosti** (Paľo si čísla vypočul; vyrobil architekt, `tools/nums.mjs` potom pustený znova). V hre ich nikto nepočul.
 - **O1 (2026-12-30, nič negenerované, 0 kreditov):** `st_stand` a `num_1` až `num_9` orezané a uložené ako WAV 24 kHz mono namiesto mp3. Po „Nájdi stojisko číslo“ bolo asi 1,5 s ticha (`st_stand` mal 2,96 s, reč končila v 1,45 s); teraz je medzera pred číslom 0,12 až 0,16 s v 3D a 0,18 až 0,22 s v 2D (vypočítané zo súborov, uchom nepočuté). Nové mp3 nahrávky s tichom: `node tools/trim.mjs kľúč …` (mp3 zmaže) a prepísať kľúč v `data/voice.json`. Koniec reči stráži `tests/stand.test.mjs`.
+- **Dávka 22 (2026-12-30, balík 5):** 36 hlasov, 210 kreditov, Katarína, `eleven_v4`, veselšie verzie B so značkou `[happy, excited]` alebo `[warm, cheerful]`; vybral Paľo uchom, originály v `assets-raw/voice-b5/`. V hre je 31 z nich (`sou_*`, `alb_*`, S1), WAV 24 kHz mono, reč RMS 0,14, špička najviac 0,90.

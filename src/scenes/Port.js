@@ -5,8 +5,10 @@ import * as audio from '../systems/audio.js';
 import * as rest from '../systems/rest.js';
 import * as port3d from '../systems/port3d.js';
 import * as globe from '../systems/globe.js';
+import * as album3d from '../systems/album3d.js';
 import * as fx from '../ui/fx.js';
 import * as trip from '../systems/trip.js';
+import { albumButtonBox, hideAlbumButton, showAlbumButton } from '../ui/albumButton.js';
 import { openTrip } from './port/trip.js';
 import { resume as resumeFlight, waiting } from './airport/departure.js';
 
@@ -64,6 +66,7 @@ export default class Port extends Phaser.Scene {
       off();
       this.trip?.close();
       this.trip = null;
+      hideAlbumButton();
       overlay.root.removeEventListener('pointerdown', touched);
       this.game.events.off('visible', resume);
       world.tapPlane = world.tapHouse = world.iconHit = null;
@@ -87,6 +90,7 @@ export default class Port extends Phaser.Scene {
     this.world.wake();   // po stavbe neposkočí čas a kvalita sa neznižuje
     this.frame(this.time.now);
     this.trip = openTrip({ scene: this, overlay: this.overlay, leave: () => this.leave() });
+    if (album3d.ready()) showAlbumButton(this.overlay.root, data.get('icons'), album3d.config().album.button, () => this.openAlbum());
     if (this.trip) audio.play(this.trip.voice);
     this.openCurtain();
   }
@@ -144,6 +148,13 @@ export default class Port extends Phaser.Scene {
     this.time.delayedCall(this.cfg.hangarDelayMs, () => fx.go(this, 'Hangar'));
   }
 
+  openAlbum() {
+    if (this.busy) return;
+    this.busy = true;
+    this.world.locked = true;
+    this.time.delayedCall(this.cfg.hangarDelayMs, () => fx.go(this, 'Album'));
+  }
+
   // Terminál poskočí a potom pokračuje rozrobený let, bez neho mapa.
   openTerminal() {
     if (this.busy) return;
@@ -157,7 +168,7 @@ export default class Port extends Phaser.Scene {
   placeIcon() {
     const { icon } = this.overlay;
     const spot = this.rec && !this.zooming && this.world.play.iconSpot(this.cfg.hud.pending.anchor);
-    if (spot) icon.place(spot.tip, spot.avoid); else icon.hide();
+    if (spot) icon.place(spot.tip, spot.avoid, albumButtonBox()); else icon.hide();
   }
 
   /** Kde je na obrazovke lietadlo (testovací robot); null, kým sa naň nedá ťuknúť. */

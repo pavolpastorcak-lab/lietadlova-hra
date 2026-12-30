@@ -2,7 +2,7 @@
 // season: ?season= (predvolene none, aby výsledok nezávisel od dátumu), sw: nechať service worker,
 // store: ďalšie kľúče localStorage pred štartom hry, server: nastavenia vlastného servera (server.mjs).
 // manual: true = v celom behu nejde, len cez --only= (alebo ROBOT_SHOTS=1): zábery na pozeranie.
-// alone: true = beží až po ostatných sám (meria skutočný čas, záťaž by ho skreslila).
+// alone: true = beží až po ostatných sám (meria skutočný čas, záťaž by ho skreslila). speed = vlastná rýchlosť hry.
 // short: true = skrátené lety (preskočí sa prvých 90 % trasy, playFlight.mjs). Bez príznaku sa letí celé:
 // londyn, nova-hra, zahranicie-domov, cesta-1, offline, aktualizacia, hala-plna, ikony a 1. úsek cesta-2 musia ostať celé.
 import * as trips from './trips.mjs';
@@ -13,6 +13,8 @@ import { aktualizacia, updateServer } from './update.mjs';
 import { vlajky } from './flags.mjs';
 import { ikony, ikonySave, ikonyServer } from './icons.mjs';
 import { letisko, bez3d, portSave } from './port.mjs';
+import { albumVzhlad } from './albumLook.mjs';
+import { album, albumCas, albumSave } from './album.mjs';
 import { letiskoMesta, placesSave } from './places.mjs';
 import { kutik, zaloha, backupSave } from './parent.mjs';
 import { hlasitost } from './volume.mjs';
@@ -124,6 +126,9 @@ export const SCENARIOS = [
   { name: 'vlajky', weight: 20, save: home, block: ['*vendor/three/*'], run: vlajky },   // špendlíky plochej mapy
   { name: 'ikony', ...old2d, weight: 40, save: ikonySave, server: ikonyServer, run: ikony },   // snímka z letu až po 60 krokoch: let celý
   { name: 'letisko', weight: 70, save: portSave, run: letisko },
+  { name: 'album', weight: 40, save: albumSave, run: album },
+  { name: 'album-cas', weight: 20, save: albumSave, run: albumCas, alone: true, speed: 1 },
+  { name: 'album-vzhlad', manual: true, weight: 40, save: portSave, run: albumVzhlad },
   { name: 'letisko-mesta', short: true, weight: 120, save: placesSave, run: letiskoMesta },
   { name: 'globus', weight: 55, save: globeSave, run: globus },
   { name: 'globus-cas', weight: 5, save: globeSave, run: globusCas, alone: true },

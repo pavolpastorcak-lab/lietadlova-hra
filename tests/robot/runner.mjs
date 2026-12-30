@@ -54,7 +54,7 @@ async function runScenario(sc, opt) {
     if (!opt.url) server = await startServer(ROOT, sc.server && { ...sc.server });
     await browser.start();
     game = await openGame(browser, {
-      url: opt.url || server.url, own: !opt.url, seed: opt.seed, speed: opt.speed, save: sc.save, season: sc.season, sw: sc.sw, query: sc.query, store: sc.store, block: sc.block,
+      url: opt.url || server.url, own: !opt.url, seed: opt.seed, speed: sc.speed || opt.speed, save: sc.save, season: sc.season, sw: sc.sw, query: sc.query, store: sc.store, block: sc.block,
     });
     game.short = !!sc.short;   // krátke lety (playFlight.mjs)
     const ctx = {

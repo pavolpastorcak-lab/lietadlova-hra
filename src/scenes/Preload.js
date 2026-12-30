@@ -12,6 +12,7 @@ import * as arrival from '../systems/arrival.js';
 import * as rest3d from '../systems/rest3d.js';
 import * as clear from '../systems/clear.js';
 import * as flight3d from '../systems/flight3d.js';
+import * as album3d from '../systems/album3d.js';
 import { queuePlaneSprites, queueSprites } from '../systems/sprites.js';
 
 // Načíta JSON dáta, overí ich a načíta save (predvolené hodnoty berie z dát).
@@ -33,6 +34,7 @@ export default class Preload extends Phaser.Scene {
     rest3d.queueLoad(this);
     clear.queueLoad(this);
     flight3d.queueLoad(this);
+    album3d.queueLoad(this);
   }
 
   create() {
@@ -44,6 +46,7 @@ export default class Preload extends Phaser.Scene {
     rest3d.collect(this);
     clear.collect(this);
     flight3d.collect(this);
+    album3d.collect(this);
     save.load({
       planes: data.get('planes'),
       flights: data.get('flights'),
@@ -65,6 +68,7 @@ export default class Preload extends Phaser.Scene {
       await rest3d.load(this);
       await clear.load(this);
       await flight3d.load(this);
+      await album3d.load(this);
       this.scene.start(...startTarget());
     };
     this.span = [0.1, 0.6];

@@ -166,7 +166,10 @@ export const backupSave = save5({
 export async function zaloha(game, ctx) {
   await waitScene(game, 'Map');
   await withDir(game, async (dir) => {
+    // Záloha nesie aj album.
+    await game.run((R) => { R.mods.save.get().album.visits = { lon: 2, par: 6 }; R.mods.save.save(); });
     const mine = await stored(game);
+    ctx.check(JSON.parse(mine).album.visits.par === 6, 'v zálohovanom save je album');
     const checks = () => game.run(() => JSON.parse(localStorage.getItem('lietadla.stats')).checks);
     await game.run(() => localStorage.setItem('lietadla.stats', JSON.stringify({ version: 1, since: '2026-01-01', days: {}, total: { flights: 0, sec: 0 }, checks: 7 })));
     await openPage(game);

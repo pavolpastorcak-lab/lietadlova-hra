@@ -182,11 +182,11 @@ const old = { saveVersion: 5, coins: 1234, planes: { zelene: { capacity: 2, rang
   activePlane: 'modre', owned: ['zelene', 'modre'], unlocked: ['bts', 'lon', 'par'], location: 'par', fuel: 1375, bestStars: { 'bts-lon': 7, 'lon-par': 4 } };
 const waiting = { version: 1, from: 'par', to: 'lon', plane: 'modre', capacity: 8, done: ['checkin', 'bags'], smiles: 8 };
 start(old, { [pending.KEY]: JSON.stringify(waiting) });
-assert.deepEqual(disk(), { ...old, saveVersion: 6, trip: null, due: null });
+assert.deepEqual(disk(), { ...old, saveVersion: 7, trip: null, due: null, album: { visits: {} } });
 assert.deepEqual(pending.read(), waiting, 'rozrobené odbavenie bez trasy platí ďalej');
 assert.deepEqual([trip.current(), trip.due(), store.has(`${KEY}.bak`)], [null, null, false]);
 const restored = backup.read(JSON.stringify({ app: 'lietadla', backupVersion: 1, save: old, extra: {} }), all);
-assert.deepEqual(restored.save, { ...old, saveVersion: 6, trip: null, due: null });
+assert.deepEqual(restored.save, { ...old, saveVersion: 7, trip: null, due: null, album: { visits: {} } });
 
 // 9) Rozrobené odbavenie s trasou.
 start(far());

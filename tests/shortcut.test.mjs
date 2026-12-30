@@ -135,6 +135,6 @@ assert.equal(disk().trip, null);
 start(stop({ coins: 40 }));
 const restored = backup.read(backup.create().text, all);
 assert.ok(restored.ok);
-assert.deepEqual([restored.save.trip.route, restored.save.saveVersion], [WAY, 6]);
+assert.deepEqual([restored.save.trip.route, restored.save.saveVersion], [WAY, 7]);
 
 console.log(`OK: skrátené trasy, ${checked} dvojíc × lietadlo × stupeň proti hrubej sile, ${shortened.size} skrátených`);

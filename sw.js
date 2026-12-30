@@ -1,7 +1,7 @@
 // Service worker: offline-first. Všetky cesty relatívne k umiestneniu sw.js (podpriečinok na GitHub Pages).
 // CACHE_VERSION zvýš pri KAŽDEJ zmene cachovaného súboru. Nový asset doplň do PRECACHE.
 
-const CACHE_VERSION = 'v88';
+const CACHE_VERSION = 'v89';
 const CACHE_NAME = `lietadla-${CACHE_VERSION}`;
 
 const PRECACHE = [
@@ -20,8 +20,8 @@ const PRECACHE = [
   './src/systems/stats.js',
   './src/systems/rest.js',
   './src/systems/pending.js',
-  './src/systems/trip.js', './src/systems/tripData.js',
-  './src/systems/audio.js',
+  './src/systems/trip.js', './src/systems/tripData.js', './src/systems/album.js', './src/systems/albumData.js', './src/three/souvenirs/shape.js', './src/three/souvenirs/materials.js', './src/three/souvenirs/math.js', './src/three/souvenirs/stock.js', './src/three/souvenirs/shelves.js',
+  './src/systems/album3d.js', './src/ui/albumMarks.js', './src/ui/albumButton.js', './src/scenes/Album.js', './src/scenes/payout/souvenir.js', './src/systems/audio.js',
   './src/systems/voiceLocal.js',
   './src/systems/economy.js',
   './src/systems/routes.js',
@@ -183,7 +183,7 @@ const PRECACHE = [
   './data/flights.json',
   './data/economy.json',
   './data/voice.json',
-  './data/sprites.json',
+  './data/sprites.json', './data/souvenirs.json', './data/souvenirs/models-a.json', './data/souvenirs/models-b.json', './data/port/album.json',
   './data/puzzles.json',
   './data/parent.json',
   './data/flags.json',

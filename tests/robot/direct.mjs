@@ -80,6 +80,8 @@ async function directBreaks(game, ctx) {
   await waitScene(game, 'Map');
   await game.pause(800);
   check(same(await state(game), reopened), 'zavretie pri výplate: mince ani let sa nezdvojili');
+  const { visits } = reopened.save.album;
+  check(visits.lon === 1 && visits.bts === 1, `album: každý z dvoch letov zarátaný raz (${JSON.stringify(visits)})`);
 }
 
 // H2: strata grafiky na 3D vlajkách a výplate pokračuje plochou obrazovkou a nič nepridá ani neuberie.

@@ -140,6 +140,8 @@ export async function cesta1(game, ctx) {
   await drive(game, ctx, { to: 'Port' });
   await atPort(game);
   ctx.check((await button(game)).state === null, 'po ceste je letisko ako predtým, bez tlačidla');
+  const { visits } = (await disk(game)).album;
+  ctx.check(visits.ath === 1 && visits.cai === 1, `album: zastávka aj cieľ po jednej návšteve (${JSON.stringify(visits)})`);
 }
 
 export const twoSave = save5({ coins: 200, fuel: 2600, planes: { zelene: { capacity: 0, range: 5, engine: 0 } } });

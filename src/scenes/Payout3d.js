@@ -13,6 +13,7 @@ import { createCoins, frame } from '../ui/hudParts.js';
 import { hudText } from '../ui/arrivalText.js';
 import { createCard } from '../ui/payoutCard.js';
 import * as rules from './payout/rules.js';
+import { createShow } from './payout/souvenir.js';
 import { borrow, drawn, frameStep, planeIndex, resized, reveal } from './arrival/borrow.js';
 import { inBox } from '../three/boarding/math.js';
 import * as math from '../three/arrival/math.js';
@@ -32,10 +33,11 @@ export default class Payout3d extends Phaser.Scene {
     this.before = result.before;
     this.pay = result.pay;
     this.leg = result.leg;
+    this.souvenir = result.souvenir;   // návšteva mesta { city, n } alebo null
     this.list = rules.piles(result.pay);
     this.sum = rules.tally(result.before, this.list);
     this.taken = new Set();
-    this.coins = this.counter = this.card = this.trimmed = null;
+    this.coins = this.counter = this.card = this.trimmed = this.show = null;
     this.numbers = new Map();
     audio.preload(['sfx_coins', 'pay_time']);
     borrow(this, {
@@ -44,6 +46,8 @@ export default class Payout3d extends Phaser.Scene {
         this.coins?.dispose();
         this.counter?.node.remove();
         this.card?.remove();
+        this.show?.dispose();
+        this.show = null;
         this.numbers.forEach((n) => n.remove());
         this.coins = this.counter = null;
       },
@@ -72,6 +76,7 @@ export default class Payout3d extends Phaser.Scene {
     }
     this.counter = createCoins(this.layer.root, data.get('icons'));
     this.counter.set(this.sum.shown);
+    this.show = createShow(this, this.souvenir);   // pred meraním: do rozpočtu sa ráta aj suvenír
     this.aim();
     this.stage.run((dt) => this.animate(dt));
     await compiled(world.renderer, world.scene, world.rig.cam);
@@ -79,7 +84,11 @@ export default class Payout3d extends Phaser.Scene {
     this.animate(0);
     this.trimmed = this.stage.trim();
     reveal(this);
-    if (this.card) { this.card.spin(); audio.play('pay_time'); }
+    // Hlas o lete počká, kým zaznie meno suveníru (jeden kanál hlasu). Ak sú vtedy už mince pozbierané,
+    // scéna len čaká na odchod a veta by zaznela useknutá, preto sa nepustí.
+    const talk = this.card ? () => audio.play('pay_time') : null;
+    this.card?.spin();
+    if (this.show) this.show.start(() => { if (this.taken.size < this.list.length) talk?.(); }); else talk?.();
     if (!this.list.length) this.finish();
   }
 
@@ -97,6 +106,7 @@ export default class Payout3d extends Phaser.Scene {
     }
     this.counter.place();
     this.card?.place();
+    this.show?.place();
     // Kam mince letia: ikona mince v počítadle, o kus bližšie ku kamere než kôpky.
     this.target = math.atScreen(this.shot, c.x + c.coinX, c.y + c.h / 2, this.shot.dist * this.cfg.coins.depth, w, h);
   }
@@ -106,12 +116,14 @@ export default class Payout3d extends Phaser.Scene {
     this.clock = (this.clock || 0) + dt;
     const up = [0, 1, 0];
     this.coins.update(dt, this.clock, this.target, up);
+    this.show?.update();
   }
 
   tap(pt) {
     if (!this.live) return;
     const p = this.list.find((q) => !this.taken.has(q.id) && inBox(this.zones.get(q.id), pt.x, pt.y));
     if (p) this.take(p);
+    else if (this.taken.size === this.list.length) this.show?.skip();
   }
 
   // Mince letia po jednej, zvyšok sumy sa pripočíta číslom; súčet = p.amount presne.
@@ -131,7 +143,11 @@ export default class Payout3d extends Phaser.Scene {
     });
   }
 
-  finish() { this.time.delayedCall(rules.NEXT_MS, () => fx.leave(this, rules.nextScene, undefined)); }
+  // Mince sú doma; so suveníru sa odíde, až keď doletí do albumu.
+  finish() {
+    const go = () => fx.leave(this, rules.nextScene, undefined);
+    this.time.delayedCall(rules.NEXT_MS, () => (this.show ? this.show.whenDone(go) : go()));
+  }
 
   /** Plochá výplata so zvyškom: už zapísané mince sa nezapisujú znova. */
   bail() {
@@ -141,7 +157,7 @@ export default class Payout3d extends Phaser.Scene {
     if (fx.resume(this)) return;
     const gone = (id) => (this.taken.has(id) ? this.pay[id] : 0);
     const pay = { ...this.pay, base: this.pay.base - gone('base'), tip: this.pay.tip - gone('tip') };
-    const result = { before: this.before + gone('base') + gone('tip'), pay };
+    const result = { before: this.before + gone('base') + gone('tip'), pay, souvenir: this.souvenir };
     this.scene.start('Payout', { ...this.args, carry: { only2d: true, result } });
   }
 
@@ -156,6 +172,7 @@ export default class Payout3d extends Phaser.Scene {
       day: { pos: this.world.day.pos, look: lookOf(this.world.day.pos) },
       drawn: drawn(this.world), trimmed: this.trimmed, plane: this.P.id,
       card: this.card && { ...this.card.info, box: this.card.box() },
+      show: this.show?.state() || null,
     };
   }
 

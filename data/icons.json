@@ -13,6 +13,15 @@
   },
   "counter": { "x": 1070, "y": 35, "w": 200, "h": 70, "coinX": 34, "coinR": 24, "pad": 20, "fontSize": 38 },
   "icons": {
+    "album": { "size": [100, 100], "layers": [
+      ["circle", "$bg", 50, 50, 48], ["ring", "$edge", 50, 50, 46.5, 4],
+      ["rrect", "$orangeDark", 14, 49, 72, 7, 3], ["rrect", "$orangeDark", 14, 78, 72, 7, 3],
+      ["poly", "$gold", [38, 21, 62, 21, 59, 34, 54, 39, 46, 39, 41, 34]], ["rect", "$goldDark", 47.5, 39, 5, 5], ["rrect", "$goldDark", 41, 43, 18, 6, 2],
+      ["poly", "$blue", [19, 49, 25, 35, 27, 25, 29, 35, 35, 49, 31, 49, 27, 42, 23, 49]],
+      ["circle", "$coral", 73, 36, 8], ["rect", "$coralDark", 69, 43, 8, 6],
+      ["poly", "$teal", [21, 78, 27, 61, 39, 61, 45, 78]], ["circle", "$green", 59, 70, 8], ["rrect", "$orange", 70, 60, 9, 18, 3]
+    ] },
+
     "airport": { "size": [100, 100], "layers": [
       ["circle", "$bg", 50, 50, 48], ["ring", "$edge", 50, 50, 46.5, 4],
       ["rrect", "$grayDark", 14, 71, 72, 11, 5],
