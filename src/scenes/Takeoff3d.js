@@ -110,6 +110,7 @@ export default class Takeoff3d extends Phaser.Scene {
     if (weather.at(from) === 'rain') this.rain ||= audio.loop('sfx_rain');
     world.last = 0;
     this.draw(0);
+    this.stage.trim(data.get('port/builds')?.budget?.triangles - cfg.budget.reserve);   // rezerva na dym a vrtuľu
     fx.openCurtain(this);
     voiceLocal.playStation(this, this.rules.hintVoice, from);
   }

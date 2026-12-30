@@ -4,10 +4,13 @@
   "firstPrice": 120,
   "bonus": { "perBuilding": 1, "max": 10 },
   "items": [
-    { "id": "bridge", "shelf": "stred", "at": "bridge", "forms": 1 },
-    { "id": "lot2", "shelf": "zapad", "at": "lot2", "forms": 1, "bonusReady": [1, 2, 3] },
-    { "id": "lights", "shelf": "juh", "at": "lights", "forms": 1 },
-    { "id": "fire", "shelf": "sever", "forms": 1 }
+    { "id": "bridge", "shelf": "stred", "at": "bridge", "forms": 3 },
+    { "id": "lot2", "shelf": "zapad", "at": "lot2", "forms": 3, "bonusReady": [1, 2, 3] },
+    { "id": "lights", "shelf": "juh", "at": "lights", "forms": 3 },
+    { "id": "fire", "shelf": "sever", "forms": 3 },
+    { "id": "cafe", "shelf": "pust", "forms": 3 },
+    { "id": "lookout", "shelf": "azia", "forms": 3 },
+    { "id": "radar", "shelf": "arabia", "forms": 3 }
   ],
   "sizes": { "big": [16, 12], "small": [8, 8] },
   "spots": [
@@ -18,18 +21,18 @@
     { "id": "b2", "x": -76, "z": -44, "size": "big" },
     { "id": "b3", "x": 20, "z": -64, "size": "big" },
     { "id": "b4", "x": -88, "z": -10, "size": "big" },
-    { "id": "b5", "x": -96, "z": 10, "size": "big" },
+    { "id": "b5", "x": -108, "z": -4, "size": "big" },
     { "id": "s1", "x": -64, "z": -41, "size": "small" },
     { "id": "s2", "x": -83, "z": -20, "size": "small" },
     { "id": "s3", "x": -54, "z": -65, "size": "small" },
     { "id": "s4", "x": -91, "z": 0, "size": "small" },
     { "id": "s5", "x": -88, "z": -46, "size": "small" },
-    { "id": "s6", "x": -91, "z": 22, "size": "small" },
+    { "id": "s6", "x": -92, "z": 22, "size": "small" },
     { "id": "s7", "x": -105, "z": -20, "size": "small" },
     { "id": "s8", "x": -110, "z": 11, "size": "small" },
     { "id": "s9", "x": -109, "z": -62, "size": "small" },
     { "id": "s10", "x": 74, "z": -10, "size": "small" },
-    { "id": "s11", "x": 88, "z": 2, "size": "small" },
+    { "id": "s11", "x": 90, "z": -1, "size": "small" },
     { "id": "s12", "x": 76, "z": -64, "size": "small" },
     { "id": "s13", "x": 98, "z": -27, "size": "small" },
     { "id": "s14", "x": 98, "z": -62, "size": "small" }
@@ -38,7 +41,7 @@
     "decorScale": 2.4,
     "parked": [["small", 0, 0], ["small", 1, 2], ["small", 3, 3], ["small", 5, 1], ["small", 6, 6], ["small", 8, 4]]
   },
-  "limits": { "tris": { "bridge": 700, "lot2": 2800, "lights": 300, "fire": 900, "decor": 200 } },
+  "limits": { "tris": { "bridge": 770, "lot2": 2740, "lights": 440, "fire": 880, "cafe": 660, "lookout": 450, "radar": 540, "decor": 200 } },
   "scenes": {
     "boarding": { "hide": ["bridge"] },
     "apron": { "hide": ["bridge"] },

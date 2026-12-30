@@ -108,7 +108,8 @@ assert.deepEqual(builds.offers(s, three).map((o) => [o.id, o.have, o.price]), [[
 assert.equal(builds.upgrade(s, three, 'fire'), false, 'nekúpená sa nevylepšuje');
 assert.equal(builds.buy(s, three, 'fire', 'b1'), true);
 assert.deepEqual([s.coins, builds.price(s, three, 'fire'), builds.price(s, three, 'lights')], [9880, 1000, 300]);
-assert.equal(builds.upgrade(s, cfg, 'fire'), false, 'model má len prvú podobu');
+const one = { ...cfg, items: cfg.items.map((i) => ({ ...i, forms: 1 })) };
+assert.equal(builds.upgrade(s, one, 'fire'), false, 'model má len prvú podobu');
 assert.equal(builds.upgrade(s, three, 'fire'), true);
 assert.equal(builds.upgrade(s, three, 'fire'), true);
 assert.equal(builds.upgrade(s, three, 'fire'), false, 'tri podoby sú strop');

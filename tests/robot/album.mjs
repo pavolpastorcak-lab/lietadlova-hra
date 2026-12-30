@@ -38,14 +38,15 @@ async function tapButton(game) {
 }
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 /** Dlh do mesta `to` a návrat na letisko → výplata. Úroveň pilota je ďaleko od ďalšej, kým patch nepovie inak. */
+const start = (game, to, patch = {}) => game.run((R, a) => {
+  const s = R.mods.save.get();
+  Object.assign(s, { pilot: { level: 10, step: 0 } }, a.patch, { location: a.to, due: { from: a.to === 'lon' ? 'bts' : 'lon', to: a.to, passengers: 6, smiles: 4, stars: 2 } });
+  R.mods.save.save();
+  if (R.played) R.played.length = 0;
+  R.scene().scene.start('Port');
+}, { to, patch });
 async function owe(game, to, patch = {}) {
-  await game.run((R, a) => {
-    const s = R.mods.save.get();
-    Object.assign(s, { pilot: { level: 10, step: 0 } }, a.patch, { location: a.to, due: { from: a.to === 'lon' ? 'bts' : 'lon', to: a.to, passengers: 6, smiles: 4, stars: 2 } });
-    R.mods.save.save();
-    if (R.played) R.played.length = 0;
-    R.scene().scene.start('Port');
-  }, { to, patch });
+  await start(game, to, patch);
   await ready(game, 'Payout3d');
   return state(game);
 }
@@ -232,7 +233,7 @@ export async function album(game, ctx) {
   await payouts(game, ctx.check);
   await windows(game, ctx.check);
   await panels(game, ctx.check);
-  await celebrations(game, ctx.check, { owe, takeAll, gone, state });
+  await celebrations(game, ctx.check, { owe, start, takeAll, gone, state });
 }
 
 // Skutočný čas (rýchlosť 1×): výplata bez suveníru (Bratislava) a s najdlhším predstavením (zaplnená polička).

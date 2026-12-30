@@ -15,7 +15,7 @@ const SPOT = { shelf: [318, 214], build: [962, 214] };   // stredy v herných px
 function building(scene, kit, shelf) {
   const cfg = data.get('port/builds');
   const offer = cfg && builds.offers(save.get(), cfg).find((o) => o.shelf === shelf);
-  return offer ? { id: offer.id, picture: kit.pictures.buildingPicture(scene.world, cfg, offer.id, 130, 92, false) } : null;
+  return offer ? { id: offer.id, picture: kit.pictures.buildingPicture(scene.world, cfg, offer.id, 130, 92, false, offer.have + 1) } : null;
 }
 
 /** cfg = album3d.config(), out = album.outcome(...) so shelf. Bez 3D častí vráti null. */

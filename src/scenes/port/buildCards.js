@@ -15,7 +15,7 @@ export function createCards({ world, cfg, kit, icons }) {
   const building = (id) => cfg.items.find((i) => i.id === id);
 
   // ---------- obrázky ----------
-  const picture = (id, w, h, locked) => once(`b:${id}:${w}:${locked}`, () => kit.pictures.buildingPicture(world, cfg, id, w, h, locked));
+  const picture = (id, w, h, locked, tier = 1) => once(`b:${id}:${w}:${locked}:${tier}`, () => kit.pictures.buildingPicture(world, cfg, id, w, h, locked, tier));
   const decorPic = (id) => once(`d:${id}`, () => kit.pictures.decorPicture(data.get('decor/models')?.[id], 92, 66));
   const cities = (id) => data.get('souvenirs')?.collections.find((c) => c.id === building(id).shelf)?.cities || [];
   const tierOf = (city) => album.cityTier(save.get().album, city, album.tiersOf(data.get('souvenirs'), city));
@@ -38,14 +38,15 @@ export function createCards({ world, cfg, kit, icons }) {
       return data.get('economy').pilot.decor.filter((id) => stock[id]).map((id) => (
         { tab, id, kind: 'decor', count: stock[id], selected: selected === id, picture: decorPic(id) }));
     }
+    const offers = builds.offers(s, cfg);
     return cfg.items.map(({ id }) => {
       const price = builds.price(s, cfg, id), got = s.build.got[id];
       let kind = 'locked';
       if (got) kind = on.some((p) => p.id === id) ? 'standing' : 'stock';
       else if (s.build.open[id] >= 1) kind = s.coins >= price ? 'buy' : 'short';
-      const locked = kind === 'locked';
-      return { tab, id, kind, price, have: s.coins, selected: selected === id,
-        picture: picture(id, 104, locked || kind === 'short' ? 58 : 76, locked), souvenirs: locked ? souvenirs(id, 24) : [] };
+      const locked = kind === 'locked', up = kind === 'standing' && offers.some((o) => o.id === id);
+      return { tab, id, kind, up, price, have: s.coins, selected: selected === id, souvenirs: locked ? souvenirs(id, 24) : [],
+        picture: picture(id, 104, locked || kind === 'short' || (up && s.coins < price) ? 58 : 76, locked, got || 1) };
     });
   }
 

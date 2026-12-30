@@ -29,7 +29,7 @@ const frustumOf = (cam) => {
 export class BuildLayer {
   /** cfg = data/port/builds.json, decor = data/decor/models.json, list() = builds.placed(...); city nastavuje port3d. */
   constructor(w, cfg, decor, list) {
-    Object.assign(this, { w, cfg, decor, list, city: null, pal: null, base: null, out: null, key: '', lit: false, made: new Map(), shown: [] });
+    Object.assign(this, { w, cfg, decor, list, city: null, pal: null, base: null, out: null, key: '', lampKey: '', lamps: null, made: new Map(), shown: [] });
   }
 
   /**
@@ -81,7 +81,7 @@ export class BuildLayer {
       const s = this.cfg.look.decorScale;
       geo = buildDecor(recipe).geometry.scale(s, s, s).translate(spot.x, 0, spot.z);
     } else {
-      const list = buildingModel(id, { L: this.w.layout, pal: this.pal, look: this.cfg.look });
+      const list = buildingModel(id, { L: this.w.layout, pal: this.pal, look: this.cfg.look, tier });
       if (!list) return null;
       geo = merge(list);
       for (const g of list) g.dispose();
@@ -106,12 +106,14 @@ export class BuildLayer {
   }
 
   glow(on) {
-    const extra = on.flatMap((p) => lampsOf(p.id, this.w.layout, this.w.pal));
-    if (!!extra.length === this.lit) return;
-    const made = new Lights(this.w.lightList.concat(extra)), mesh = this.w.lights.mesh;
+    const extra = on.flatMap((p) => lampsOf(p.id, this.w.layout, this.w.pal, p.tier));
+    const key = extra.map((l) => `${l.x}:${l.y}:${l.z}`).join('|'), mesh = this.w.lights.mesh;
+    if (key === this.lampKey && (!key || mesh.geometry === this.lamps)) return;   // iná podoba = iné body
+    const made = new Lights(this.w.lightList.concat(extra));
     mesh.geometry.dispose();
     mesh.geometry = made.mesh.geometry;
     made.mesh.material.dispose();
-    this.lit = !!extra.length;
+    this.lampKey = key;
+    this.lamps = mesh.geometry;
   }
 }

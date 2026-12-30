@@ -46,6 +46,7 @@ const SHAPE = {
 const SHOT = { yaw: N, pitch: N, len: N, x: N, y: N, ahead: N };
 const HAND = { x: N, y: N, width: N, tilt: N, look: N, dist: N, drop: N };   // knipel alebo barany
 const TAKEOFF = {
+  budget: { reserve: N },
   run: { x0: N, vmax: N, tau: N, creep: N, creepTo: N, xLimit: N, brake: N, dist: N, vLift: N, rotateSec: N, noseUp: N, shake: N, roll: N },
   climb: { sec: N, height: N, pitch: N, cloudAt: N, gearAt: N, gearSec: N },
   camera: { up: N, toLiftSec: N, start: SHOT, liftoff: SHOT, end: SHOT },

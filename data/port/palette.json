@@ -35,6 +35,7 @@
   "metalDark": "#5b6574",
   "dark": "#343c49",
   "wood": "#a9744f",
+  "rim": ["#d98a3d", "#d5e2f2", "#ffc928"],
   "lamp": "#fff2c4",
 
   "trunk": "#96684a",

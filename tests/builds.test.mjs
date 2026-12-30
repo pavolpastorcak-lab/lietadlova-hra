@@ -217,11 +217,44 @@ const { buildingModel, lampsOf } = await import('../src/three/build/models.js');
 const { buildDecor } = await import('../src/three/souvenirs/shape.js');
 const ctx = { L: json('port/layout'), pal: json('port/palette'), look: cfg.look };
 const tris = (g) => g.attributes.position.count / 3;
+// Každá podoba: strop trojuholníkov, pôdorys a obrys iný než predošlá (výšková mapa po 2 × 2 jednotkách).
+const outline = (list) => {
+  const map = new Map();
+  for (const g of list) {
+    const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const cell = `${Math.floor(p.getX(i) / 2)},${Math.floor(p.getZ(i) / 2)}`;
+      map.set(cell, Math.max(map.get(cell) || 0, p.getY(i)));
+    }
+  }
+  return map;
+};
+const changed = (a, b) => [...new Set([...a.keys(), ...b.keys()])].filter((k) => Math.abs((a.get(k) || 0) - (b.get(k) || 0)) >= 1.5).length;
+const room = (it) => {
+  if (!it.at) return { x0: -8, x1: 8, z0: -6, z1: 6 };
+  const p = cfg.spots.find((q) => q.id === it.at), more = { lot2: 3.5, bridge: 2 }[it.id] ?? 0.8;   // parkovisko má vjazd od cesty, strecha mosta presahuje hore
+  return { x0: p.x - p.w / 2 - more, x1: p.x + p.w / 2 + more, z0: p.z - p.d / 2 - more, z1: p.z + p.d / 2 + more };
+};
 for (const it of cfg.items) {
-  const n = buildingModel(it.id, ctx).reduce((sum, g) => sum + tris(g), 0);
-  console.log(`${it.id}: ${n} trojuholníkov (strop ${cfg.limits.tris[it.id]})`);
-  assert.ok(n > 0 && n <= cfg.limits.tris[it.id], it.id);
+  assert.equal(it.forms, cfg.price.length, it.id);
+  let before = null;
+  const counts = [];
+  for (let tier = 1; tier <= it.forms; tier++) {
+    const list = buildingModel(it.id, { ...ctx, tier }), n = list.reduce((sum, g) => sum + tris(g), 0), a = room(it);
+    assert.ok(n > 0 && n <= cfg.limits.tris[it.id], `${it.id} ${tier}: ${n}`);
+    counts.push(n);
+    for (const g of list) {
+      g.computeBoundingBox();
+      const { min, max } = g.boundingBox;
+      assert.ok(min.x >= a.x0 - 0.01 && max.x <= a.x1 + 0.01 && min.z >= a.z0 - 0.01 && max.z <= a.z1 + 0.01, `${it.id} ${tier} presahuje miesto`);
+    }
+    const now = outline(list);
+    if (before) assert.ok(changed(before, now) >= 4, `${it.id} ${tier}: obrys ako predošlá podoba (${changed(before, now)})`);
+    before = now;
+  }
+  console.log(`${it.id}: ${counts.join(' / ')} trojuholníkov (strop ${cfg.limits.tris[it.id]})`);
 }
+assert.ok(cfg.items.reduce((sum, i) => sum + cfg.limits.tris[i.id], 0) <= 6600, 'stropy stavieb spolu');
 const recipes = json('decor/models');
 for (const id of data.get('economy').pilot.decor) assert.ok(buildDecor(recipes[id]).triangles <= cfg.limits.tris.decor, id);
 assert.equal(lampsOf('lights', ctx.L, ctx.pal).length, ctx.L.approach.count * 5);

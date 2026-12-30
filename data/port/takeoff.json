@@ -11,6 +11,7 @@
     "closeSec": 0.35, "openSec": 0.45, "puffs": 14, "maxSec": 8,
     "clear": "#f2f7ff", "dusk": "#f4cdb0", "rain": "#aeb6c6", "snow": "#d9e0ea", "night": "#5c69a0", "light": "#ffffff"
   },
+  "budget": { "reserve": 300 },
   "handoff": { "yaw": 14, "dist": 0.8, "ms": 700 },
   "lever": {
     "x": 1160, "top": 230, "bottom": 620, "hit": 180,

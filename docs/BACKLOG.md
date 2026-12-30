@@ -1871,7 +1871,7 @@ Ostatné zvuky existujú (`sfx_engine`, `sfx_wind`, `sfx_touchdown`, `st_brake`,
 - Zmeny architekta: zvislý šev v strede krajiny sa musí odstrániť; krajina zozadu ide okolo stredu trasy (začne o polovicu dráhy skôr), aby na krátkej trase nebolo vidno cieľ a potom zas stred; prst, ktorý syn po návrate stále drží, má lietadlo riadiť hneď, ak to ide cez dnešné `dragStart` bez zmeny pravidiel a bez skoku.
 - Porucha `rear` vypne len medzihru. Robot: scenár `let3d-zozadu`, ostatné ju preskočia. K tomu oprava testu `vaha` (pod záťažou zmešká krátke fázy `puff` a `pan`).
 
-## Balík 5: suveníry a stavanie (schválil Paľo 2026-12-30)
+## [x] Balík 5: suveníry a stavanie (schválil Paľo 2026-12-30)
 **Spoločné pre T4 a S1 až S4**
 - **Rozhodol Paľo:** suveníry po mestách v troch stupňoch, 7 zbierok, úroveň pilota za lety, stavanie len v Bratislave, stavbu odomkne zbierka a postaví sa za mince, veľké stavby dajú malý bonus k výplate, ozdoby sú na radosť. Strop 500 kreditov, len hlasy a zvuky.
 - **Syn hrá testovaciu verziu a po dokončení balíka začne hru odznova.** Starý postup sa preto spätne neodmeňuje: album aj úroveň začnú od nuly. Starý save sa napriek tomu musí načítať bez straty mincí, lietadiel, vylepšení a rozletenej cesty, aj zo zálohy (`systems/backup.js`).
@@ -1946,7 +1946,8 @@ Do S3b (architekt, po kontrole S3a):
 **Snímky:** prázdne miesta, rozostavané, plné letisko cez deň, v noci a v snehu, police, obe krajné okná.
 **Hotovo:** `PRECACHE` a `CACHE_VERSION` +1, súbory do 300 riadkov, PROGRESS, ARCHITECTURE, BACKLOG `[x]`, jeden commit, celý robot raz na pozadí s pevným limitom. Bez pushu, `docs/STATE.md` nemeniť.
 
-## [ ] S4: Zvyšné stavby, oslava zbierky a tempo (balík 5, Sonnet)
+## [x] S4: Zvyšné stavby, oslava zbierky a tempo (balík 5, Sonnet)
+**Výsledok (30. 12.):** S4a (v93, tempo, oslava poličky) a S4b (v94, 7 stavieb v 3 podobách). Novú hru od začiatku po prvú stavbu robot neprešiel (tempo stráži Node test). Podrobnosti v PROGRESS.
 - Zvyšné stavby a ich tri podoby, rozpočet letiska s úplne plným letiskom vo všetkých scénach, ktoré ho kreslia.
 - Hotová zbierka: krátka oslava pri výplate (polica albumu sa rozsvieti, ukáže sa stavba, ktorú odomkla) a cesta rovno k stavaniu, keď je syn v Bratislave.
 - Doladiť ceny a prahy podľa testu tempa: prvá stavba do 15 letov, ďalšia odmena asi raz za 5 až 8 letov, všetko asi po 480 letoch, žiadna medzera dlhšia ako 12 letov bez novej veci.

@@ -86,6 +86,30 @@ export async function stavba(game, ctx) {
   ctx.check(!s.open && s.clouds === before.clouds && !s.locked && !s.busy, 'fajka zavrie stavanie a vráti letisko');
   await badge(game, ctx.check);
   await home(game, ctx.check);
+  await upgrade(game, ctx.check);
+}
+
+// Vylepšenie stojacej stavby: ťuk ju zdvihne, veľké tlačidlo so šípkou strhne cenu raz a ostane na mieste.
+async function upgrade(game, check) {
+  await game.run((R) => {
+    Object.assign(R.mods.save.get(), { coins: 1200, location: 'bts', build: { open: { bridge: 2 }, got: { bridge: 1 }, spots: { bridge: 'bridge' } } });
+    R.mods.save.save();
+    R.scene().scene.start('Port');
+  });
+  await atPort(game);
+  await until(game, (R) => !!R.scene().construction, null, 'kladivko pred vylepšením');
+  await open(game);
+  await game.tapElement(card('bridge'));
+  await game.pause(900);
+  const up = await centre(game, '#port .build .big button[data-big="up"]');
+  await tapAt(game, up);
+  await tapAt(game, up);
+  await game.pause(1500);
+  const saved = await stored(game);
+  check(saved.coins === 200 && saved.build.got.bridge === 2 && saved.build.spots.bridge === 'bridge' && (await state(game)).shown === 1,
+    `vylepšenie mosta: dvojitý ťuk strhol cenu raz (mince ${saved.coins}, podoba ${saved.build.got.bridge})`);
+  await game.tapElement('#port .hammer');
+  await game.pause(400);
 }
 
 // Odznak na kladivku: len keď sa dá niečo postaviť a sú na to mince.
@@ -117,4 +141,6 @@ async function home(game, check) {
   check(fresh === 'Port' && await game.run(() => !!document.querySelector('#port .hammer .ready')), `let domov s novou stavbou na dosah: ${fresh} s odznakom`);
   const poor = await land(0, { open: { bridge: 1, lot2: 1 }, got: { lot2: 1 }, spots: { lot2: 'lot2' } });
   check(poor !== 'Port', `let domov bez mincí na stavbu: ${poor}`);
+  const only = await land(1200, { open: { bridge: 2 }, got: { bridge: 1 }, spots: { bridge: 'bridge' } });
+  check(only !== 'Port', `let domov, keď sa dá len vylepšiť: ${only}`);
 }

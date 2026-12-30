@@ -43,7 +43,7 @@ export const TRAY_PX = 144;   // koľko dole zaberá polica (pre pohľad zhora)
 
 let styled = false;
 
-/** icons = data/icons.json, on = { hammer(), tab(id), card(card), more(), price(), box(), field(x, y) } */
+/** icons = data/icons.json, on = { hammer(), tab(id), card(card), more(), price(), up(), box(), field(x, y) } */
 export function createBuildTray(root, icons, on) {
   if (!styled) { add(document.head, 'style', { textContent: CSS }); styled = true; }
   const { style } = icons;
@@ -79,22 +79,25 @@ export function createBuildTray(root, icons, on) {
     });
   }
 
+  // Pruh „koľko z ceny už mám“.
+  function lack(node, have, price) {
+    const row = add(node, 'div', { className: 'row' }, { height: '14px' });
+    add(add(row, 'div', { className: 'bar' }), 'i', {}, { width: `${Math.round((100 * have) / price)}%` });
+    num(row, have, 14);
+  }
+
   function card(c) {
     const node = add(tray, 'button', { type: 'button', className: c.selected ? 'on' : '' }, { ...face(), width: `${CARD[c.tab]}px` });
     Object.assign(node.dataset, { id: c.id, kind: c.kind });
     node.appendChild(c.picture);
     const row = add(node, 'div', { className: 'row' });
     if (c.kind === 'locked') c.souvenirs.forEach((s) => row.appendChild(s));
-    if (c.kind === 'buy' || c.kind === 'short') {
+    if (c.up) addIcon(row, icons, 'up', 22);
+    if (c.kind === 'buy' || c.kind === 'short' || c.up) {
       addIcon(row, icons, 'coin', 24);
       num(row, c.price, 23);
     }
-    if (c.kind === 'short') {
-      const have = add(node, 'div', { className: 'row' }, { height: '14px' });
-      const bar = add(have, 'div', { className: 'bar' });
-      add(bar, 'i', {}, { width: `${Math.round((100 * c.have) / c.price)}%` });
-      num(have, c.have, 14);
-    }
+    if (c.kind === 'short' || (c.up && c.have < c.price)) lack(node, c.have, c.price);
     if (c.kind === 'stock') addIcon(row, icons, 'box', 30);
     if (c.kind === 'standing') addIcon(node, icons, 'check', 30).classList.add('mark');
     if (c.kind === 'decor') num(add(node, 'span', { className: 'count' }, { textAlign: 'center' }), c.count, 18);
@@ -102,7 +105,21 @@ export function createBuildTray(root, icons, on) {
     return node;
   }
 
-  /** v = { tab, cards, page, big: null | { kind: 'price', price } | { kind: 'box', picture }, panel: null | { picture, souvenirs } } */
+  // Veľké tlačidlo „vylepšiť“ vedľa krabice: šípka hore, minca a cena; bez dosť mincí aj pruh.
+  function upgrade(up, armed) {
+    const node = add(big, 'button', { type: 'button', ariaLabel: 'Vylepšiť' }, { ...face(), background: '#ffd94a', borderColor: '#b36b00', marginLeft: '22px' });
+    node.dataset.big = 'up';
+    addIcon(node, icons, 'up', 64);
+    const column = add(node, 'div', {}, { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' });
+    const row = add(column, 'div', { className: 'row' }, { height: '52px', gap: '10px' });
+    addIcon(row, icons, 'coin', 48);
+    num(row, up.price, 46);
+    if (up.have < up.price) lack(column, up.have, up.price);
+    addIcon(node, icons, 'hammer', 60);
+    onTap(node, () => on.up(), armed);
+  }
+
+  /** v = { tab, cards, page, big: null | { kind: 'price', price } | { kind: 'box', up }, panel: null | { picture, souvenirs } } */
   function render(v) {
     if (!layer) return;
     tray.replaceChildren();
@@ -140,7 +157,9 @@ export function createBuildTray(root, icons, on) {
         addIcon(node, icons, 'hammer', 64);   // nie fajka: tá vľavo znamená „hotovo, zavri“
       } else addIcon(node, icons, 'box', 76);
       const shown = performance.now();   // dvojitý ťuk na miesto ani na vec nesmie hneď stlačiť toto
-      onTap(node, () => (price ? on.price() : on.box()), () => performance.now() - shown >= armMs);
+      const armed = () => performance.now() - shown >= armMs;
+      onTap(node, () => (price ? on.price() : on.box()), armed);
+      if (v.big.up) upgrade(v.big.up, armed);
     }
     if (v.panel) {
       veil = add(layer, 'div', { className: 'veil' });
@@ -184,6 +203,9 @@ export function createBuildTray(root, icons, on) {
         pins[i].classList.toggle('on', !!p.on);
         Object.assign(pins[i].style, { left: `${p.at[0]}px`, top: `${p.at[1]}px` });   // nie transform: ten by scale v animácii posunul
       });
+    },
+    shakeUp() {
+      big?.querySelector('[data-big="up"]')?.animate([0, -9, 9, -6, 6, 0].map((x) => ({ transform: `translateX(${x}px)` })), 420);
     },
     /** Zatrasie kartou veci (na ňu chýbajú mince). */
     shake(id) {

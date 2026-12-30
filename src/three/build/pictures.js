@@ -8,11 +8,11 @@ const LOCKED = ['#596274', '#7d8798', '#b7bec9'], MISSING = '#9aa3b2';
 const TIERS = ['bronze', 'silver', 'gold'];
 const done = (geos, canvas) => { geos.forEach((g) => g.dispose()); return canvas; };
 
-/** Stavba; locked = sivá podoba (v troch odtieňoch, aby sa dala spoznať). */
-export function buildingPicture(w, cfg, id, width, height, locked) {
-  const pal = w.place?.pal || w.pal, list = buildingModel(id, { L: w.layout, pal, look: cfg.look });
+/** Stavba v podobe tier (1 až 3); locked = sivá (v troch odtieňoch, aby sa dala spoznať). */
+export function buildingPicture(w, cfg, id, width, height, locked, tier = 1) {
+  const pal = w.place?.pal || w.pal, list = buildingModel(id, { L: w.layout, pal, look: cfg.look, tier });
   if (!list) return document.createElement('canvas');
-  const dots = locked ? [] : lampsOf(id, w.layout, pal).map((l) => ({ x: l.x, y: l.y, z: l.z, color: '#ffc928' }));
+  const dots = locked ? [] : lampsOf(id, w.layout, pal, tier).map((l) => ({ x: l.x, y: l.y, z: l.z, color: '#ffc928' }));
   return done(list, paintModel(list, width, height, { shades: locked ? LOCKED : null, dots, yaw: id === 'lights' ? -62 : -35 }));
 }
 

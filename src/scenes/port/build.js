@@ -9,7 +9,7 @@ import * as builds from '../../systems/builds.js';
 import { createBuildTray, TRAY_PX } from '../../ui/buildTray.js';
 import { createCards } from './buildCards.js';
 
-const VOICES = ['st_build_open', 'st_build_place', 'st_build_coins', 'st_build_done', 'alb_missing'];
+const VOICES = ['st_build_open', 'st_build_place', 'st_build_coins', 'st_build_done', 'st_build_up', 'alb_missing'];
 
 /** kit = port3d.kit() → { stage, pictures, view }. Vráti null, keď sa v tomto meste nestavia. */
 export function createBuildMode({ scene, world, overlay, kit }) {
@@ -25,8 +25,15 @@ export function createBuildMode({ scene, world, overlay, kit }) {
   const placed = () => builds.placed(save.get(), cfg);
   const cards = () => shelf.cards(tab, sel?.id);
 
+  // Ďalšia podoba stojacej stavby, keď je za ňu plná polička: { price, have }, inak null.
+  const upOf = (id) => {
+    const s = save.get(), o = builds.offers(s, cfg).find((x) => x.id === id && x.have);
+    return o ? { price: o.price, have: s.coins } : null;
+  };
+
   function render() {
-    const big = preview ? { kind: 'price', price: builds.price(save.get(), cfg, sel.id) } : sel?.from !== undefined ? { kind: 'box' } : null;
+    const big = preview ? { kind: 'price', price: builds.price(save.get(), cfg, sel.id) }
+      : sel?.from !== undefined ? { kind: 'box', up: upOf(sel.id) } : null;
     tray.render({ tab, page, cards: cards(), big, panel: shelf.panel(panel) });
   }
 
@@ -73,7 +80,8 @@ export function createBuildMode({ scene, world, overlay, kit }) {
     sel = { id: entry.id, from: entry.spot.id };
     tab = entry.decor ? 'decor' : 'build';
     stage.hold(entry, 'lift');
-    audio.play('st_build_place');
+    const up = upOf(entry.id);
+    audio.play(up && up.have >= up.price ? 'st_build_up' : 'st_build_place');
     render();
   }
 
@@ -149,6 +157,15 @@ export function createBuildMode({ scene, world, overlay, kit }) {
       overlay.setCoins(s.coins);
       audio.play('sfx_coins');
       arrive(spot.id, true);
+    },
+    up() {
+      if (sel?.from === undefined) return;
+      const s = save.get(), { id, from } = sel;
+      if (!builds.upgrade(s, cfg, id)) { tray.shakeUp(); audio.play('st_build_coins'); return; }
+      save.save();   // jeden zápis: mince aj podoba
+      overlay.setCoins(s.coins);
+      audio.play('sfx_coins');
+      arrive(from, true);
     },
     box() {
       if (sel?.from === undefined) return;

@@ -5,7 +5,8 @@ Doplnok k `docs/ARCHITECTURE.md` (tá má 300 riadkov). Nové časti o 3D letisk
 ## Stavanie na letisku (S3)
 
 Stav: S3a (dáta, pravidlá, save 9, vrstva stavieb, 4 stavby), S3b (kladivko, police, kúpa a presun, bonus vo výplate) a
-S4a (prahy po poličkách, save 10, ceny a vylepšenie, oslava poličky, odznak na kladivku).
+S4a (prahy po poličkách, save 10, ceny a vylepšenie, oslava poličky, odznak na kladivku), S4b (7 stavieb, tri podoby,
+tlačidlo vylepšenia).
 
 - **Dáta:** `data/port/builds.json`: mesto (`bts`), ceny podľa poradia stavby, bonus, veci (`shelf` = zbierka, ktorá
   stavbu odomyká, `at` = pevné miesto), miesta (`spots`), veľkosti, `look`, stropy trojuholníkov, čo sa v ktorom zábere
@@ -19,7 +20,7 @@ S4a (prahy po poličkách, save 10, ceny a vylepšenie, oslava poličky, odznak 
 - **Tempo (S4a):** prahy má každá polička vlastné (`souvenirs.json` → `collections[].tiers`), `album.cityTier` = vyšší zo
   zapamätaného (`save.album.kept`) a vypočítaného stupňa, takže vyššie prahy nič nezoberú (migrácia 9 → 10 zapamätá
   stupne podľa 1/3/6). Cena: prvá stavba v hre `firstPrice`, potom `price[0]`; podoba N stojí `price[N-1]`, najviac
-  `items[].forms` podôb (v S4a 1; `builds.upgrade` je hotové, tlačidlo príde v S4b). Parkovisko má bonus po podobách len
+  `items[].forms` podôb (dnes 3). Parkovisko má bonus po podobách len
   pripravený (`bonusReady`; premenovaním na `bonus` začne platiť). Stráži `tests/tempo.test.mjs` (tri typy hráča,
   skutočné pravidlá) a `tests/kept.test.mjs`.
 - **Oslava poličky (S4a):** `scenes/payout/shelfPanel.js`: keď polička stúpne, po bokoch suveníru tabuľka poličky (pri
@@ -36,15 +37,23 @@ S4a (prahy po poličkách, save 10, ceny a vylepšenie, oslava poličky, odznak 
   Mince sa strhnú až ťukom na cenu; po položení sa `view.quietMs` neberú ťuky.
 - **Bonus vo výplate:** `economy.buildBonus()`: za každú postavenú stavbu `bonus.perBuilding` (najviac `bonus.max`),
   `items[].bonus` = iný bonus podľa podoby (zatiaľ ho nemá žiadna). Je súčasťou prepitného (`pay.build`), pri jeho kôpke je „+N“.
+- **Podoby (S4b):** `ctx.tier` 1 až 3 (`buildingModel`, `lampsOf`, `buildingPicture`); lem podložky berie farbu
+  `palette.json` → `rim`. Modely most, parkovisko, svetlá, hasiči v `models.js`, kaviareň (pust), vyhliadka (azia) a
+  radar (arabia) v `modelsNew.js`, spoločné diely `parts.js`. Zdvih stojacej stavby s ponukou ukáže vedľa krabice
+  tlačidlo so šípkou a cenou (hlas `st_build_up`, keď sú mince). `tests/builds.test.mjs` stráži pre každú podobu strop,
+  pôdorys a zmenu obrysu oproti predošlej; stropy stavieb spolu najviac 6 600.
 - **Obraz:** `three/build/models.js` (modely), `layer.js` (vrstva `world.built`), `budget.js` (poistka). Postavené sa
   spojí do geometrie `things`, takže nepribúda žiadne vykreslenie; prekladá sa len pri zmene zoznamu, mesta, počasia
   alebo záberu. Svetlá pred dráhou pridávajú body do svetiel letiska (`world.lightList`). V cudzom meste sa nekreslí nič.
   Chyba vo vrstve nezhodí letisko, ostane bez stavieb.
 - **Zábery:** nástup, hádanka a svitanie nekreslia most (stál by cez bránu). Nástup a prestávka majú pevnú kameru,
-  preto `show({ scene, cameras })` vynechá aj stavby mimo záberu. Vzlet, pristátie a výplata kreslia všetko; keby S4
-  potrebovala vo vzlete ubrať, stačí mu zavolať `show` s jeho kamerami.
+  preto `show({ scene, cameras })` vynechá aj stavby mimo záberu. Vzlet, pristátie a výplata kreslia všetko. Vzlet
+  za oponou skryje mraky, keď by prvá snímka presiahla `builds.json` → `budget.triangles` mínus `takeoff.json` →
+  `budget.reserve` (`takeoff/stage.js` `trim`, rezerva na dym a vrtuľu); po vzlete ich vráti.
 - **Poistka rozpočtu:** kamera letiska je voľná, preto `budget.tidy` spočíta všetko viditeľné a pri prekročení
   `budget.triangles` skryje najprv druhé háje (`extraTrees`), potom mraky. Rozhoduje raz pri vstupe na letisko (za
   oponou), pri odchode `release`. `world.applyQuality` rozhodnutie rešpektuje.
+- **Rezerva lietadiel:** `tests/flightClear.test.mjs` preletí s každým lietadlom všetky dráhy z kódu hry nad každou stavbou
+  a ozdobou na každom mieste, kde môže stáť. Nová stavba, miesto alebo zmena dráhy ním musí prejsť.
 - **Testy:** `tests/builds.test.mjs` (pravidlá, save, záloha, tempo, stropy trojuholníkov modelov),
   `tests/buildView.test.mjs` (miesta a krúžky v štyroch oknách), robot `stavba` (`tests/robot/build.mjs`).

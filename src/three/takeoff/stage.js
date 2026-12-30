@@ -45,6 +45,13 @@ export function createStage(world, cfg, runway, index) {
       place(run, 0, 0);
       world.beforeRender = () => aim(run);
     },
+    /** Za oponou: keď je na letisku toľko postavené, že by snímka presiahla limit trojuholníkov, skryje mraky. */
+    trim(limit) {
+      if (!(limit > 0)) return;
+      world.step(0);
+      world.step(0);   // prvá snímka kreslí aj tiene
+      if (world.renderer.info.render.triangles > limit) world.clouds.visible = false;
+    },
     /** Pixel okna pred nosom lietadla (odtiaľ vyrastie oblak). */
     ahead(run) { if (!pose) aim(run); return toWindow(pose, [run.x + nose() + 3, ground + run.y + 2, runway.z]); },
     /** Obrys lietadla v pixeloch okna (pre robota: je celé vidno a mimo páky). */
@@ -66,6 +73,7 @@ export function createStage(world, cfg, runway, index) {
       hero.calm = false;
       hero.show(index);
       world.extraTrees.visible = !world.lite;
+      world.clouds.visible = world.place?.clouds !== false;
       hero.update(0);
       world.shadows();
     },

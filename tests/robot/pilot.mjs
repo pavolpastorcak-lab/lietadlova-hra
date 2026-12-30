@@ -1,7 +1,7 @@
 // Úroveň pilota (S2), kontroly volané zo scenárov: odznak na letisku (letisko), oslava vo výplate (album)
 // a miesto odznaku a ikony albumu vo výplate (album, tri okná a malé 1024×600).
 import { atPort } from './pending.mjs';
-import { until } from './drive.mjs';
+import { stepUntil, timed, until } from './drive.mjs';
 
 const UP = { level: 10, step: 7 };   // ďalší let = úroveň 11 (na odznaku 12) a ozdoba kvetináč
 const WINDOWS = [[1024, 900], [1600, 720], [1024, 600], [1280, 800]];
@@ -66,10 +66,20 @@ export async function payoutPlaces(game, check, label) {
   check(!bad.length, `${label}: ${bad.length ? [...new Set(bad)].join(', ') : 'odznak a ikona albumu mimo mincí a ostatných prvkov'}`);
 }
 
-/** h = pomocníci scenára album: owe (dlh a výplata), takeAll, gone (odchod zo scény), state. */
+// Oslava úrovne pri stojacich hodinách (vnútri `timed`): ťuky a stav sú v presnom hernom čase, záťaž ich neposunie.
+const celebrating = (game, wait) => stepUntil(game, wait, (R) => {
+  const s = R.scene(), st = s?.sys.settings.key === 'Payout3d' && s.robotState();
+  return !!st && st.ready && st.show?.level?.ms > 0;
+}, null, 'oslava úrovne', 60000);
+// Posunie hodiny, kým oslava nemá aspoň `ms`.
+const age = async (game, wait, h, ms) => {
+  const now = (await h.state(game)).show.level.ms;
+  if (now < ms) await wait(ms - now);
+};
+
+/** h = pomocníci scenára album: owe (dlh a výplata), start (to isté bez čakania), takeAll, gone (odchod zo scény), state. */
 export async function celebrations(game, check, h) {
   const stored = () => game.run((R) => JSON.parse(JSON.stringify({ pilot: R.mods.save.get().pilot, decor: R.mods.save.get().decor, due: R.mods.save.get().due })));
-  const level = (ms) => until(game, (R, t) => { const s = R.scene(); return s?.sys.settings.key === 'Payout3d' && (s.robotState().show?.level?.ms || 0) >= t; }, ms, 'oslava úrovne', 20000);
   const rest = () => game.run(() => document.querySelectorAll('.confetti, .albumDock').length);
   const played = () => game.run((R) => [...R.played]);
 
@@ -77,11 +87,14 @@ export async function celebrations(game, check, h) {
   let s = await h.owe(game, 'ast', { pilot: UP, album: { visits: {} }, decor: {} });
   check(s.show?.level?.number === 12 && s.badge.number === 11 && s.badge.part === 1 && !s.show.said.includes('alb_new'),
     `úroveň v tomto lete: odznak ešte ${s.badge.number} s plným krúžkom, pri suveníre zaznie ${s.show?.said.join(', ')}`);
-  await level(300);
-  s = await h.state(game);
-  check(s.show.done === false && s.badge.number === 12 && s.show.level.said[0] === 'lvl_up' && s.show.level.decor === 'kvetinac' && s.drawn.calls <= 22
-    && !(await played()).includes('pay_time') && await rest() === 2,
-    `oslava: odznak ${s.badge.number}, ${s.show.level.decor}, konfety a ikona albumu, ${s.drawn.calls} vykreslení, ${s.drawn.triangles} trojuholníkov`);
+  await timed(game, async (wait) => {
+    await celebrating(game, wait);
+    await age(game, wait, h, 300);
+    s = await h.state(game);
+    check(s.show.done === false && s.badge.number === 12 && s.show.level.said[0] === 'lvl_up' && s.show.level.decor === 'kvetinac' && s.drawn.calls <= 22
+      && !(await played()).includes('pay_time') && await rest() === 2,
+      `oslava: odznak ${s.badge.number}, ${s.show.level.decor}, konfety a ikona albumu, ${s.drawn.calls} vykreslení, ${s.drawn.triangles} trojuholníkov`);
+  });
   await until(game, (R) => R.played.includes('pay_time'), null, 'veta o karte letu po oslave', 20000);
   s = await h.state(game);
   check(s.show.done && !(await played()).includes('alb_new'), 'veta o karte letu zaznela až po oslave');
@@ -93,17 +106,27 @@ export async function celebrations(game, check, h) {
 
   // Let domov (bez suveníru): ozdoba je v rozpočte, ťuk ju pošle až po sekunde.
   const tales = async () => (await played()).filter((k) => k === 'pay_time').length;
-  s = await h.owe(game, 'bts', { pilot: UP, decor: {} });
-  check(!!s.show?.level && s.show.tier === undefined && s.drawn.calls <= 22, `let domov: len úroveň, ${s.drawn.calls} vykreslení`);
-  await h.takeAll(game, s);
-  await level(200);
-  await game.tap(1100, 500);
-  const early = (await h.state(game)).show.level;
-  await level(1100);
-  s = await h.state(game);
-  check(s.drawn.calls <= 22 && !early.flying, `počas oslavy ${s.drawn.calls} vykreslení, ťuk pred 1 s nič neurobil`);
-  await game.tap(1100, 500);
-  check((await h.state(game)).show?.level.flying !== false, 'ťuk po sekunde poslal ozdobu do albumu');
+  await timed(game, async (wait) => {
+    await h.start(game, 'bts', { pilot: UP, decor: {} });
+    await celebrating(game, wait);
+    s = await h.state(game);
+    check(!!s.show?.level && s.show.tier === undefined && s.drawn.calls <= 22, `let domov: len úroveň, ${s.drawn.calls} vykreslení`);
+    for (const p of s.piles) {
+      await game.tap(p.x, p.y);
+      await wait(50);
+    }
+    await age(game, wait, h, 200);
+    await game.tap(1100, 500);
+    await wait(100);
+    const early = (await h.state(game)).show.level;
+    await age(game, wait, h, 1100);
+    s = await h.state(game);
+    check(s.drawn.calls <= 22 && early.ms < 1000 && !early.flying && !s.show.level.flying,
+      `počas oslavy ${s.drawn.calls} vykreslení, ťuk po ${Math.round(early.ms)} ms nič neurobil`);
+    await game.tap(1100, 500);
+    await wait(100);
+    check((await h.state(game)).show?.level.flying === true, 'ťuk po sekunde poslal ozdobu do albumu');
+  });
   await h.gone(game, 'Payout3d');
   check(await tales() === 0, 'mince pozbierané pred koncom oslavy: veta o karte letu nezaznie useknutá');
 
@@ -117,9 +140,12 @@ export async function celebrations(game, check, h) {
   await game.run(async (R) => { await R.listen(); });
 
   // Domček uprostred oslavy.
-  s = await h.owe(game, 'bts', { pilot: UP, decor: {} });
-  await level(300);
-  await game.tap(70, 70);
+  await timed(game, async (wait) => {
+    await h.start(game, 'bts', { pilot: UP, decor: {} });
+    await celebrating(game, wait);
+    await age(game, wait, h, 300);
+    await game.tap(70, 70);
+  });
   await atPort(game);
   now = await stored();
   check(now.pilot.level === 11 && now.decor.kvetinac === 1 && await rest() === 0, 'domček počas oslavy: úroveň aj ozdoba ostali, na letisku nič nevisí');

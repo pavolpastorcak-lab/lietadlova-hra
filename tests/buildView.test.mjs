@@ -29,7 +29,7 @@ for (const [W, H] of [[1024, 600], [1024, 900], [1280, 800], [1600, 720], [1920,
   });
   // Veľká postavená vec vedľa malého voľného miesta: celý krúžok patrí miestu, stred veci ju zdvihne.
   const ring = Math.round(Math.max(V.pinMin, Math.min(V.pin, closest(cfg.spots.filter((s) => s.size === 'small').map((s) => at[s.id])) - 4))) / 2;
-  for (const [b, s] of [['b1', 's1'], ['b2', 's5'], ['b4', 's2'], ['b4', 's4'], ['b5', 's4']]) {
+  for (const [b, s] of [['b1', 's1'], ['b2', 's5'], ['b4', 's2'], ['b4', 's4'], ['b5', 's4'], ['b5', 's7'], ['b5', 's8']]) {
     const spot = (id) => cfg.spots.find((p) => p.id === id);
     const free = [{ id: s, at: at[s], free: true }], things = [{ id: b, at: at[b], poly: outline(cam, W, H, footprint(cfg, spot(b))) }];
     for (let a = 0; a < 16; a++) {

@@ -178,6 +178,11 @@
       ["line", "$shine", 5, "M17 43A34 34 0 0 1 40 18"]
     ] },
 
+    "up": { "size": [100, 100], "layers": [
+      ["circle", "$greenDark", 50, 50, 46], ["circle", "$green", 50, 50, 40],
+      ["shape", "$white", "$white", 4, "M50 20L76 48H62V76H38V48H24Z"]
+    ] },
+
     "hammer": { "size": [100, 100], "layers": [
       ["at", 50, 52, 40, 1, [
         ["shape", "$orange", "$orangeDark", 3, "M-7-14H7V38Q7 45 0 45Q-7 45-7 38Z"],

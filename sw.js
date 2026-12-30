@@ -1,7 +1,7 @@
 // Service worker: offline-first. Všetky cesty relatívne k umiestneniu sw.js (podpriečinok na GitHub Pages).
 // CACHE_VERSION zvýš pri KAŽDEJ zmene cachovaného súboru. Nový asset doplň do PRECACHE.
 
-const CACHE_VERSION = 'v93';
+const CACHE_VERSION = 'v94';
 const CACHE_NAME = `lietadla-${CACHE_VERSION}`;
 
 const PRECACHE = [
@@ -194,7 +194,7 @@ const PRECACHE = [
   './src/three/cars.js', './src/three/day.js', './src/three/fx.js', './src/three/geo.js',
   './src/three/ground.js', './src/three/hero.js', './src/three/input.js', './src/three/material.js',
   './src/three/nature.js', './src/three/parking.js', './src/three/path.js', './src/three/perf.js',
-  './src/three/plane.js', './src/three/play.js', './src/three/build/models.js', './src/three/build/layer.js', './src/three/build/budget.js', './src/three/build/view.js', './src/three/build/stage.js', './src/three/build/pictures.js', './src/three/scenery.js', './src/three/terrain.js',
+  './src/three/plane.js', './src/three/play.js', './src/three/build/models.js', './src/three/build/modelsNew.js', './src/three/build/parts.js', './src/three/build/layer.js', './src/three/build/budget.js', './src/three/build/view.js', './src/three/build/stage.js', './src/three/build/pictures.js', './src/three/scenery.js', './src/three/terrain.js',
   './src/three/three.js', './src/three/util.js', './src/three/world.js', './src/three/compiled.js',
   './src/three/flag.js', './src/three/flora.js', './src/three/homes.js', './src/three/precip.js',
   './src/scenes/Port.js', './src/systems/port3d.js', './src/systems/portData.js', './src/systems/placeData.js', './src/systems/places.js',
