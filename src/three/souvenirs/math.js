@@ -10,6 +10,7 @@ export function check(cfg, souvenirs) {
   nums(cfg.sheet, 'sheet', ['top', 'row', 'unit', 'foot', 'mark', 'flag']);
   nums(cfg.sheet.detail, 'sheet.detail', ['x', 'y', 'unit', 'spinSec', 'drag', 'marks']);
   nums(cfg.button, 'button', ['size', 'margin', 'armMs']);
+  nums(cfg.sheet.decor, 'sheet.decor', ['x', 'y', 'w', 'h', 'cols', 'unit', 'foot', 'radius']);
   nums(cfg.payout, 'payout', ['x', 'y', 'size', 'depth', 'popMs', 'spinSec', 'minMs', 'maxMs', 'flyMs']);
   need(souvenirs?.tiers?.length === 3, 'tiers');
   need(Array.isArray(souvenirs.collections), 'collections');
@@ -28,6 +29,15 @@ export function layout(cfg, souvenirs) {
     cities.forEach((city, k) => cells.push({ city, shelf: id, x: shelf.x + k * w, y: shelf.y, w, h }));
   }));
   return { shelves, cells };
+}
+
+/** Polička ozdôb (S2): vonkajší rám a bunky v poradí ids, herné px. Rám je ako pri poličkách o 8 px širší z oboch strán. */
+export function decorLayout(cfg, ids) {
+  const D = cfg.sheet.decor, rows = Math.max(1, Math.ceil(ids.length / D.cols)), w = D.w / D.cols, h = D.h / rows;
+  return {
+    box: { x: D.x - 8, y: D.y, w: D.w + 16, h: D.h },
+    cells: ids.map((id, i) => ({ id, x: D.x + (i % D.cols) * w, y: D.y + Math.floor(i / D.cols) * h, w, h })),
+  };
 }
 
 /** Je bod v obdĺžniku { x, y, w, h }? */

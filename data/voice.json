@@ -27,6 +27,7 @@
   "quiz_flag": {"file":"voice/sk/quiz_flag.mp3","text":"Ktorá vlajka sem patrí?"},
   "alb_new": {"file":"voice/sk/alb_new.wav","text":"Máš nový suvenír!"}, "alb_silver": {"file":"voice/sk/alb_silver.wav","text":"Teraz máš strieborný suvenír!"}, "alb_gold": {"file":"voice/sk/alb_gold.wav","text":"Teraz máš zlatý suvenír!"},
   "alb_shelf": {"file":"voice/sk/alb_shelf.wav","text":"Celá polička je plná!"}, "alb_open": {"file":"voice/sk/alb_open.wav","text":"Toto sú tvoje suveníry."}, "alb_missing": {"file":"voice/sk/alb_missing.wav","text":"Toto ešte nemáme. Musíme tam doletieť."},
+  "lvl_up": {"file":"voice/sk/lvl_up.wav","text":"Si ešte lepší pilot!"}, "deco_open": {"file":"voice/sk/deco_open.wav","text":"Toto sú tvoje ozdoby na letisko."},
   "sou_ber": {"file":"voice/sk/sou_ber.wav","text":"Brandenburská brána z Berlína."}, "sou_zur": {"file":"voice/sk/sou_zur.wav","text":"Kravský zvonec zo Zürichu."}, "sou_ams": {"file":"voice/sk/sou_ams.wav","text":"Veterný mlyn z Amsterdamu."},
   "sou_par": {"file":"voice/sk/sou_par.wav","text":"Eiffelova veža z Paríža."}, "sou_rim": {"file":"voice/sk/sou_rim.wav","text":"Koloseum z Ríma."}, "sou_ath": {"file":"voice/sk/sou_ath.wav","text":"Chrám so stĺpmi z Atén."},
   "sou_ist": {"file":"voice/sk/sou_ist.wav","text":"Mešita s kupolou z Istanbulu."}, "sou_tun": {"file":"voice/sk/sou_tun.wav","text":"Modré dvere z Tunisu."}, "sou_lon": {"file":"voice/sk/sou_lon.wav","text":"Big Ben z Londýna."},

@@ -5,6 +5,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { drive, readSave, until, waitScene } from './drive.mjs';
 import { holdCoins } from './parent.mjs';
+import { badgeAirport, badgeHidden } from './pilot.mjs';
 import { planePoint } from './play.mjs';
 import { hangarSpots } from './shop.mjs';
 import { save5 } from './saves.mjs';
@@ -132,6 +133,7 @@ export async function letisko(game, ctx) {
   ctx.log(`  plná kvalita: ${first.info.calls} vykreslení, ${first.info.triangles} trojuholníkov`);
   check(first.info.triangles < 62553 && first.info.calls < 32, 'menej trojuholníkov aj vykreslení ako prototyp (62 553 / 32)');
 
+  await badgeAirport(game, check);
   await voices(game, ctx);
   await gestures(game, ctx);
   await buildings(game, ctx);
@@ -158,6 +160,7 @@ export async function letisko(game, ctx) {
   let idle = 0;
   for (let i = 0; i < 10; i++) {
     await toMap(game);
+    if (!i) await badgeHidden(game, check);
     const f = await game.run((R) => R.airportDraws);
     await game.pause(500);
     idle += await game.run((R) => R.airportDraws) - f;

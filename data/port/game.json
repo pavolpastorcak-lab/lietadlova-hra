@@ -8,6 +8,14 @@
   "voice": { "key": "st_home", "idleMs": 12000, "repeats": 2 },
   "hud": {
     "turn": { "size": 112 },
+    "badge": {
+      "size": 112, "margin": 18, "x": 146, "y": 14, "ringMs": 700,
+      "colors": { "edge": "#1f3a66", "bg": "#fffaf0", "track": "#ccd8ea", "ring": "#1f86f0", "ink": "#14305c", "wing": "#8fc4ff", "shadow": "#00000059" }
+    },
+    "levelUp": {
+      "popMs": 450, "skipMs": 1000, "minMs": 1600, "maxMs": 3000, "flyMs": 600,
+      "confetti": { "n": 46, "ms": 2400, "colors": ["#1f86f0", "#ff5a5a", "#ffc928", "#3fbf5f", "#a463e8", "#ff8a3d"] }
+    },
     "trip": {
       "x": 640, "y": 712, "size": 132, "pulse": 1.05, "pulseMs": 700, "armMs": 700,
       "flag": { "w": 112, "dx": 132 }, "bar": { "w": 34, "h": 116, "dx": -100 },

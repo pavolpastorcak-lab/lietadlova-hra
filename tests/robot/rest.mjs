@@ -32,7 +32,8 @@ export const restStore = { 'lietadla.settings': { version: 1, rest: { after: 1, 
 export async function prestavka(game, ctx) {
   await waitScene(game, 'Map');
   await game.run((R) => R.listen());
-  const began = await pageNow(game);
+  // Začiatok merania = od kedy ráta hra (nie prvá mapa: pomalý štart by zjedol toleranciu).
+  const began = await game.run(async () => (await import(new URL('./src/systems/stats.js', location.href).href)).startedAt());
   ctx.to = 'lon';
   await drive(game, ctx, { to: 'Boarding' });   // halu preskočí rozrobený záznam (store), skúšajú ju iné scenáre
   const before = ctx.entries.Boarding.save;

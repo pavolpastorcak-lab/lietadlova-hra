@@ -80,6 +80,8 @@ async function directBreaks(game, ctx) {
   await waitScene(game, 'Map');
   await game.pause(800);
   check(same(await state(game), reopened), 'zavretie pri výplate: mince ani let sa nezdvojili');
+  const { pilot, decor } = reopened.save;
+  check(pilot.level === 1 && pilot.step === 0 && decor.balony === 1, `dva lety = prvá úroveň a jedna ozdoba, raz (${JSON.stringify({ pilot, decor })})`);
   const { visits } = reopened.save.album;
   check(visits.lon === 1 && visits.bts === 1, `album: každý z dvoch letov zarátaný raz (${JSON.stringify(visits)})`);
 }

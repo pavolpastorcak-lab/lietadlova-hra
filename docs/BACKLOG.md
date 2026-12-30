@@ -1919,7 +1919,8 @@ Plán najprv architektovi (mení dáta aj save).
 **Snímky:** všetkých 25 suvenírov v troch stupňoch, album prázdny, rozrobený a plný, výplata so suvenírom cez deň a v noci, obe krajné okná.
 **Hotovo:** `PRECACHE` a `CACHE_VERSION` +1, súbory do 300 riadkov, PROGRESS, ARCHITECTURE, BACKLOG `[x]`, jeden commit, celý robot raz na pozadí s pevným limitom. Bez pushu, `docs/STATE.md` nemeniť.
 
-## [ ] S2: Úroveň pilota (balík 5, Sonnet)
+## [x] S2: Úroveň pilota (balík 5, Sonnet)
+**Výsledok (30. 12.):** prahy 2 až 8 letov (po 475 letoch úroveň 63, nie asi 40; rozhodol architekt: medzera najviac 8), save 8. Podrobnosti v PROGRESS.
 Plán najprv architektovi.
 - **Úroveň rastie za dokončené lety,** nie za mince. Prahy v `data/` sa postupne predlžujú (prvá úroveň po 2 letoch, neskôr asi po 8), spolu asi 40 úrovní na 480 letov.
 - **Obraz:** odznak s číslom a krúžkom postupu na 3D letisku a pri výplate. Nová úroveň: krátka oslava (konfety, hlas, najviac 3 s, dá sa preťuknúť) a ozdoba na letisko, ktorú si syn vyzdvihne do zásoby. Ozdoby sa ukladajú do save už teraz, umiestni ich S3; v S2 sa ukážu v zásobe v albume.

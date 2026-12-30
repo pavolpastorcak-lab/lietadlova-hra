@@ -16,6 +16,7 @@ import { renderFlag } from '../ui/flagPaint.js';
 import { dots, sparkles, stars } from '../ui/albumMarks.js';
 import { albumView } from '../three/souvenirs/shelves.js';
 import { hit } from '../three/souvenirs/math.js';
+import { decorCount } from '../ui/decorCount.js';
 import { compiled } from '../three/compiled.js';
 import { MIN_FRAME } from '../three/perf.js';
 
@@ -29,6 +30,7 @@ export default class Album extends Phaser.Scene {
   create() {
     this.live = this.gone = this.busy = false;
     this.view = this.marks = this.shake = this.leaving = this.next = null;
+    this.asking = this.telling = false;
     this.said = [];
     const { world, overlay } = port3d.get();
     Object.assign(this, { world, overlay });
@@ -77,7 +79,9 @@ export default class Album extends Phaser.Scene {
     this.tiers = {};
     for (const c of S.collections) for (const city of c.cities) this.tiers[city] = album.tier(album.count(owned, city), S.tiers);
     this.lit = Object.fromEntries(S.collections.map((c) => [c.id, album.shelfTier(owned, c.cities, S.tiers)]));
-    const view = albumView({ cfg: cfg.album, souvenirs: S, models: cfg.models }, this.tiers, this.lit);
+    const stock = save.get().decor;
+    this.decor = data.get('economy').pilot.decor.filter((id) => cfg.decor[id]).map((id) => ({ id, n: stock[id] || 0, recipe: cfg.decor[id] }));
+    const view = albumView({ cfg: cfg.album, souvenirs: S, models: cfg.models }, this.tiers, this.lit, this.decor);
     this.view = view;
     this.world.perf.low = Infinity;   // ?fps=1 od tejto chvíle meria album
     this.touch.on('tap', (pt) => this.tap(pt));
@@ -136,6 +140,12 @@ export default class Album extends Phaser.Scene {
       flag(cell.city, tier ? mid - 30 : mid, y, S.flag);
       if (tier) stars(root, tier, ...css(mid + 24, y), 20 * f.k);
     }
+    // Koľko kusov ozdoby má (od dvoch).
+    this.view.garden?.cells.forEach((cell, i) => {
+      if (this.decor[i].n < 2) return;
+      const low = cell.y + cell.h >= this.view.garden.box.y + this.view.garden.box.h;   // spodný rad vyššie, nech sa nedotýka okraja
+      decorCount(root, this.decor[i].n, ...css(cell.x + cell.w / 2, cell.y + cell.h - (low ? 20 : 13)), f.k);
+    });
   }
 
   tap(pt) {
@@ -148,7 +158,14 @@ export default class Album extends Phaser.Scene {
       return;
     }
     const cell = this.view.cells.find((c) => hit(c, pt.x, pt.y));
-    if (!cell) return;
+    if (!cell) {
+      // Celá polička ozdôb je jeden ťuk: povie, čo to je (hlas sa neprekrýva).
+      if (!this.view.garden || !hit(this.view.garden.box, pt.x, pt.y) || this.telling) return;
+      this.telling = true;
+      audio.play('sfx_star');
+      this.say('deco_open').then(() => { this.telling = false; });
+      return;
+    }
     const tier = this.tiers[cell.city];
     if (tier) {
       this.yaw = this.cfg.album.view.yaw * (Math.PI / 180);
@@ -209,6 +226,8 @@ export default class Album extends Phaser.Scene {
       ready: true, busy: this.busy, open: this.view.open, yaw: this.yaw, said: [...this.said], shaking: this.shake?.city || null,
       cells: this.view.cells.map((c) => ({ city: c.city, tier: this.tiers[c.city], x: c.x + c.w / 2, y: c.y + c.h / 2, w: c.w, h: c.h })),
       lit: this.lit, tops: this.view.boardTops(),
+      shelves: this.view.shelves.map((s) => ({ id: s.id, x: s.x - 8, y: s.y, w: s.w + 16, h: s.h })),
+      decor: this.view.garden && { box: this.view.garden.box, cells: this.view.garden.cells.map((c, i) => ({ id: c.id, n: this.decor[i].n })) },
       drawn: { calls: this.drawn.calls, triangles: this.drawn.triangles, geometries: mem.geometries, textures: mem.textures },
     };
   }

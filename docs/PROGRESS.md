@@ -233,6 +233,17 @@
   - NEOTESTOVANÉ: tablet (plynulosť: pri výmene krajiny pod bielym oblakom sa na PC obraz zastaví na 50 až 170 ms, na tablete to bude viac; či syn hviezdy stíha), hlas v hre nikto nepočul, aktualizácia zo staršej verzie na zverejnenej adrese.
   - Kontrola architekta: celý robot na `168c364` 87/88 za 520 s (`--seed=43`), padli dve kontroly `let3d-zozadu` po návrate. Chyba testu: `game.move` sa vráti skôr, než hra dotyk dostane, a pod záťažou medzihra medzitým skončila so starým prstom. Test teraz stav návratu aj prevzatie starým letom zapisuje v stránke a porovnáva presne; hodiny medzihry počkajú na prst. Hra sa nemenila (v87). `let3d-zozadu` prešiel 3× sám, 3× spolu s piatimi scenármi (rôzne semienka) a raz s príkazmi spomalenými o 150 až 300 ms. Celý robot sa po tejto oprave neopakoval.
 
+- **Úloha S2: Úroveň pilota** (balík 5, 2026-12-30, `CACHE_VERSION` v90, `SAVE_VERSION` 8, nezverejnené)
+  - Úroveň rastie za dokončený let (aj domov), nie za mince. Prvá po 2 letoch, medzery 2 až 8 letov. Odznak s číslom (začína 1) a krúžkom postupu je na 3D letisku vľavo hore a vo výplate vedľa domčeka.
+  - Nová úroveň: vo výplate po suveníre odznak naskočí, padajú konfety, zaznie „Si ešte lepší pilot!" a vyskočí ozdoba, ktorá odletí do albumu (najviac 3 s, po 1 s ju ťuk pošle hneď; spolu so suvenírom najviac 8 s).
+  - 12 ozdôb v pevnom poradí, dajú sa získať viackrát; v albume majú vpravo dole vlastnú trávnatú poličku (nezískaná je tieň, od dvoch kusov „×3"). Umiestni ich S3.
+  - Rozhodnuté pri programovaní: pri úrovni v tom istom lete sa vynechá „Máš nový suvenír!" (strieborný a zlatý zaznejú) a veta o karte letu príde až po oslave; vo výplate sa ikona albumu pri malom okne alebo veľkých kôpkach zmenší, aby nezakrývala mince (zo 112 px na 84 až 96 px pri najväčších sumách 84 + 17).
+  - Starý save (aj zo zálohy) dostane úroveň 0 a žiadne ozdoby, nič iné sa nemení.
+  - Robot: `prestavka` meria čas od začiatku počítadla (predtým občas padala, limit sa nemenil).
+  - Hlasy `lvl_up` (verzia A) a `deco_open` (verzia B) vybral Paľo (`docs/AUDIO.md` dávka 23).
+  - OTESTOVANÉ: všetkých 42 `tests/*.test.mjs` a `proto3d` testov; celý robot pred vložením hlasov 89/91 za 484,5 s (strop 500 s): `offline` čakal na nahrávky, v `album` bola chyba v novej kontrole. S hlasmi `offline`, `album`, `album-cas`, `priamy-zem` a `letisko` 5/5; celý robot z commitu pustí architekt. Namerané: letisko 21 vykreslení a 56 799 trojuholníkov (odznak je HTML), výplata s ozdobou 21 až 22 vykreslení (mraky sa vtedy schovajú ako pri smaltovom suveníre), album 4 až 5 vykreslení a 14 767 trojuholníkov, najdlhšie čakanie vo výplate navyše 5,4 s aj s hlasom (strieborný suvenír a nová úroveň, strop 8 s).
+  - NEOTESTOVANÉ: tablet (čitateľnosť odznaku a ozdôb, či oslava nie je dlhá), hlasy `lvl_up` a `deco_open` v hre nikto nepočul uchom, aktualizácia zo staršej verzie na zverejnenej adrese.
+
 ## Ďalšie nápady syna (nerealizované)
 - **v1.5:** počasie počas letu, mraky sa menia z malých bielych na tmavo sivé búrkové (napr. let do Londýna, kde prší).
 

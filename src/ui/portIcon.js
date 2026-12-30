@@ -52,7 +52,7 @@ export function createPortIcon(parent, cfg) {
     el, hide,
     get box() { return box; },
     /** Hrot šípky na bod tip; avoid = obdĺžnik lietadla, ktorý nesmie zakryť (inak sa posunie hore alebo vedľa),
-     *  keep = ďalší obdĺžnik (tlačidlo albumu). */
+     *  keep = ďalšie obdĺžniky (tlačidlo albumu, odznak pilota). */
     place(tip, avoid, keep) {
       const W = innerWidth, H = innerHeight;
       if (tip.x < 0 || tip.x > W || tip.y < 0 || tip.y > H) { hide(); return; }   // terminál je mimo obrazovky
@@ -62,8 +62,11 @@ export function createPortIcon(parent, cfg) {
         spots.push([cx, avoid.y0 - GAP]);
         [avoid.x0 - GAP - half, avoid.x1 + GAP + half].sort((a, b) => Math.abs(a - cx) - Math.abs(b - cx)).forEach((x) => spots.push([x, cy]));
       }
+      const kept = [].concat(keep).filter(Boolean);
+      // Keby vyšla len na tlačidlo alebo odznak, uhne vedľa neho alebo pod neho.
+      kept.forEach((k) => spots.push([clamp(k.x1 + GAP + half, half, W - half), cy], [cx, clamp(k.y1 + GAP + top, top, H)]));
       const clear = (b, x, y) => !b || x + half <= b.x0 || x - half >= b.x1 || y <= b.y0 || y - top >= b.y1;
-      const free = (x, y) => clear(avoid, x, y) && clear(keep, x, y);
+      const free = (x, y) => clear(avoid, x, y) && kept.every((k) => clear(k, x, y));
       const spot = spots.find(([x, y]) => x >= half && x <= W - half && y >= top && y <= H && free(x, y));
       if (!spot) { hide(); return; }
       const [x, y] = spot;

@@ -1,7 +1,6 @@
 // Predstavenie suveníru vo výplate (S1): figúrka vyskočí nad kôpkami, točí sa, zaznie jej meno a odletí do albumu.
 // Odchod zo scény počká na meno (aspoň minMs, najviac maxMs), po minMs ho ťuk mimo kôpok preskočí.
 // Čísla: data/port/album.json → payout. Bez 3D alebo s chybou nie je (mince a zápis návštevy idú ďalej).
-import * as data from '../../systems/data.js';
 import * as save from '../../systems/save.js';
 import * as audio from '../../systems/audio.js';
 import * as album from '../../systems/album.js';
@@ -10,7 +9,7 @@ import * as THREE from '../../three/three.js';
 import { basis } from '../../three/boarding/math.js';
 import { atScreen } from '../../three/arrival/math.js';
 import { figure } from '../../three/souvenirs/stock.js';
-import { add, addIcon, frame, rim } from '../../ui/hudParts.js';
+import { frame } from '../../ui/hudParts.js';
 import { dots, sparkles, stars } from '../../ui/albumMarks.js';
 
 const UP_VOICE = [null, 'alb_new', 'alb_silver', 'alb_gold'];
@@ -19,23 +18,25 @@ const WIDE = 1.2;     // šírka figúrky pri otáčaní; nízke sa zmenšia pod
 const ease = (u) => u * u * (3 - 2 * u);
 const popped = (u) => 1 + 2.70158 * (u - 1) ** 3 + 1.70158 * (u - 1) ** 2;   // prestrelí a usadí sa
 
-/** got = { city, n } z trip.settle. Vráti predstavenie alebo null. Figúrku pridá do sveta hneď (kvôli shaderom a meraniu). */
-export function createShow(scene, got) {
+/** got = { city, n } z trip.settle. Vráti predstavenie alebo null. Figúrku pridá do sveta hneď (kvôli shaderom a meraniu).
+ *  dock = ikona albumu (dock.js); followed = po ňom ide oslava úrovne: kratšie (bez „nový suvenír“) a po odlete mlčí. */
+export function createShow(scene, got, dock, followed) {
   if (!got || !album3d.ready()) return null;
   try {
     const cfg = album3d.config(), out = album.outcome(save.get().album, got, cfg.souvenirs);
     if (!out || !cfg.models[got.city]) return null;
-    return show(scene, cfg, out, figure(cfg.album, cfg.models[got.city], out.tier));
+    return show(scene, cfg, out, figure(cfg.album, cfg.models[got.city], out.tier), dock, followed);
   } catch (error) {
     console.error('[album] predstavenie suveníru zlyhalo', error);
     return null;
   }
 }
 
-function show(scene, cfg, out, fig) {
+function show(scene, cfg, out, fig, dock, followed) {
   const P = cfg.album.payout, view = cfg.album.view, rad = Math.PI / 180;
   // Pri zaplnenej poličke zaznie namiesto „nový suvenír“ jej veta: tri by sa do maxMs nezmestili.
-  const name = `sou_${out.city}`, keys = out.shelf ? [name, 'alb_shelf'] : [UP_VOICE[out.up], name].filter(Boolean);
+  const up = followed && out.up === 1 ? null : UP_VOICE[out.up];
+  const name = `sou_${out.city}`, keys = out.shelf ? [name, 'alb_shelf'] : [up, name].filter(Boolean);
   audio.preload(keys);
   // poloha a mierka → naklonenie k divákovi → otáčanie → figúrka so stredom v počiatku
   const pivot = new THREE.Group(), tilt = new THREE.Group(), spin = new THREE.Group();
@@ -47,15 +48,9 @@ function show(scene, cfg, out, fig) {
   scene.world.scene.add(pivot);
 
   const marks = [], said = [];
-  let from = null, flyAt = null, spoken = false, done = false, gone = false, waiting = null, icon = null;
+  let from = null, flyAt = null, spoken = false, done = false, gone = false, waiting = null;
   const elapsed = () => (from === null ? 0 : scene.time.now - from);
   const flight = () => (flyAt === null ? 0 : Math.min(1, (scene.time.now - flyAt) / P.flyMs));
-
-  // Miesto ikony albumu vľavo dole v herných px (tam, kde je na letisku tlačidlo).
-  const home = () => {
-    const f = frame(), B = cfg.album.button;
-    return { x: (B.margin + B.size / 2 - f.x) / f.k, y: (innerHeight - B.margin - B.size / 2 - f.y) / f.k };
-  };
 
   const clearMarks = () => { marks.splice(0).forEach((m) => m.remove()); };
 
@@ -72,19 +67,10 @@ function show(scene, cfg, out, fig) {
     }
   };
 
-  const drawIcon = () => {
-    icon?.remove();
-    const B = cfg.album.button, icons = data.get('icons');
-    icon = add(scene.layer.root, 'div', {}, { ...rim(icons.style), position: 'absolute', left: `${B.margin}px`, bottom: `${B.margin}px`,
-      width: `${B.size}px`, height: `${B.size}px`, boxSizing: 'border-box', borderStyle: 'solid', borderRadius: '50%',
-      display: 'flex', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none' });
-    addIcon(icon, icons, 'album', Math.round(B.size * 0.7));
-  };
-
   // Figúrka na svojom mieste: pred kamerou, čelom k nej; mierka podľa výšky v herných px.
   const pose = () => {
     const shot = scene.shot, w = innerWidth, h = innerHeight, depth = shot.dist * P.depth, u = ease(flight()), t = elapsed();
-    const to = home();
+    const to = dock.at();
     const x = P.x + (to.x - P.x) * u, y = P.y + (to.y - P.y) * u - Math.sin(Math.PI * u) * 90;
     pivot.position.set(...atScreen(shot, x, y, depth, w, h));
     pivot.quaternion.copy(scene.world.rig.cam.quaternion);
@@ -97,7 +83,7 @@ function show(scene, cfg, out, fig) {
   const finished = () => {
     done = true;
     pivot.visible = false;
-    icon?.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.25)' }, { transform: 'scale(1)' }], 220);
+    dock.bump();
     const fn = waiting;
     waiting = null;
     if (fn) scene.time.delayedCall(0, fn);
@@ -115,10 +101,10 @@ function show(scene, cfg, out, fig) {
     async start(after) {
       from = scene.time.now;
       drawMarks();
-      drawIcon();
+      dock.show();
       audio.play('sfx_star');
       for (const key of keys) {
-        if (gone) return;
+        if (gone || (followed && flyAt !== null)) return;
         said.push(key);
         await audio.play(key);
       }
@@ -134,7 +120,7 @@ function show(scene, cfg, out, fig) {
     },
     /** Po zmene okna. */
     place() {
-      if (from !== null) { drawIcon(); drawMarks(); }
+      if (from !== null) drawMarks();
       if (!done) pose();
     },
     /** Ťuk mimo kôpok: po minMs sa nečaká na koniec mena. */
@@ -144,7 +130,6 @@ function show(scene, cfg, out, fig) {
     dispose() {
       gone = true;
       clearMarks();
-      icon?.remove();
       scene.world.scene.remove(pivot);
       fig.dispose();
     },

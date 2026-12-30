@@ -84,6 +84,15 @@ function shine(geo, from) {
   }
 }
 
+/** Ozdoba letiska (data/decor/models.json): rovnaké diely, ale v metroch, pätou na y = 0, bez podstavca a kovu;
+ *  každý diel má prirodzenú farbu "e". Vráti { geometry, triangles }. */
+export function buildDecor(recipe) {
+  const geo = new Geo();
+  recipe.parts.forEach((part) => put(geo, part, part.e));
+  const triangles = geo.triangles;
+  return { geometry: geo.build(), triangles };
+}
+
 /** recipe = { parts: […] }; look = { shades: [3 sivé], pedestal: diely }. allMetal = smalt sa preleje do kovu.
  *  Vráti { metal, enamel (alebo null), triangles }. Geometrie uvoľní volajúci. */
 export function buildSouvenir(recipe, look, { allMetal = false } = {}) {

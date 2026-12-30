@@ -9,6 +9,8 @@ import * as album3d from '../systems/album3d.js';
 import * as fx from '../ui/fx.js';
 import * as trip from '../systems/trip.js';
 import { albumButtonBox, hideAlbumButton, showAlbumButton } from '../ui/albumButton.js';
+import { badgeBox, hideBadge, showBadge } from '../ui/pilotBadge.js';
+import * as pilot from '../systems/pilot.js';
 import { openTrip } from './port/trip.js';
 import { resume as resumeFlight, waiting } from './airport/departure.js';
 
@@ -67,6 +69,7 @@ export default class Port extends Phaser.Scene {
       this.trip?.close();
       this.trip = null;
       hideAlbumButton();
+      hideBadge();
       overlay.root.removeEventListener('pointerdown', touched);
       this.game.events.off('visible', resume);
       world.tapPlane = world.tapHouse = world.iconHit = null;
@@ -91,6 +94,7 @@ export default class Port extends Phaser.Scene {
     this.frame(this.time.now);
     this.trip = openTrip({ scene: this, overlay: this.overlay, leave: () => this.leave() });
     if (album3d.ready()) showAlbumButton(this.overlay.root, data.get('icons'), album3d.config().album.button, () => this.openAlbum());
+    showBadge(this.overlay.root, this.cfg.hud.badge, pilot.badge(save.get().pilot, data.get('economy').pilot));
     if (this.trip) audio.play(this.trip.voice);
     this.openCurtain();
   }
@@ -168,7 +172,7 @@ export default class Port extends Phaser.Scene {
   placeIcon() {
     const { icon } = this.overlay;
     const spot = this.rec && !this.zooming && this.world.play.iconSpot(this.cfg.hud.pending.anchor);
-    if (spot) icon.place(spot.tip, spot.avoid, albumButtonBox()); else icon.hide();
+    if (spot) icon.place(spot.tip, spot.avoid, [albumButtonBox(), badgeBox()]); else icon.hide();
   }
 
   /** Kde je na obrazovke lietadlo (testovací robot); null, kým sa naň nedá ťuknúť. */

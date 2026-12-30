@@ -6,6 +6,7 @@
 import * as save from './save.js';
 import { KEY as PENDING_KEY } from './pending.js';   // rozrobený let: nezálohuje sa, obnova ho zmaže
 import { saneAlbum } from './albumData.js';
+import { sanePilot, saneDecor } from './pilotData.js';
 
 export const APP = 'lietadla';
 export const BACKUP_VERSION = 1;
@@ -49,7 +50,8 @@ function sane(s) {
     && (s.owned === undefined || Array.isArray(s.owned))
     && (s.bestStars === undefined || (isObj(s.bestStars) && Object.values(s.bestStars).every(count)))
     && (s.fuel === undefined || s.fuel === null || count(s.fuel))
-    && (s.album === undefined || saneAlbum(s.album));
+    && (s.album === undefined || saneAlbum(s.album))
+    && (s.pilot === undefined || sanePilot(s.pilot)) && (s.decor === undefined || saneDecor(s.decor));
 }
 
 // Overí obsah súboru. data = { planes, economy, destinations }. Nič nezapisuje.

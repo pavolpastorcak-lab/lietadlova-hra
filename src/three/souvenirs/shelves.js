@@ -4,14 +4,17 @@
 import * as THREE from '../three.js';
 import { Geo } from '../geo.js';
 import { buildSouvenir } from './shape.js';
-import { layout } from './math.js';
+import { decorLayout, layout } from './math.js';
+import { decorGeometry } from './decor.js';
+import { decorShelf } from './lawn.js';
 import { figure, materials, merge } from './stock.js';
 
 const FOV = 10, RAD = Math.PI / 180, BASE = -0.09;
 const Z = { shelf: -120, veil: 150, detail: 320 };
 
-/** data = { cfg (album.json), souvenirs, models }, tiers = { mesto: 0–3 }, lit = { polica: 0–3 } */
-export function albumView({ cfg, souvenirs, models }, tiers, lit) {
+/** data = { cfg (album.json), souvenirs, models }, tiers = { mesto: 0–3 }, lit = { polica: 0–3 },
+ *  decor = [{ id, n, recipe }] v poradí získavania (polička ozdôb; prázdne = nie je) */
+export function albumView({ cfg, souvenirs, models }, tiers, lit, decor = []) {
   const S = cfg.sheet, C = S.colors, { shelves, cells } = layout(cfg, souvenirs), mats = materials(cfg);
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(C.back);
@@ -33,6 +36,8 @@ export function albumView({ cfg, souvenirs, models }, tiers, lit) {
     quad(s.x - 8, s.y + S.foot, s.w + 16, 12, C.board, Z.shelf + 2);
     quad(s.x - 8, s.y + S.foot + 12, s.w + 16, 3, C.edge, Z.shelf + 2);
   }
+  const garden = decorLayout(cfg, decor.map((d) => d.id));
+  if (decor.length) decorShelf(boards, S.decor, garden.box, Z.shelf);
   const basic = (options) => { const m = new THREE.MeshBasicMaterial({ fog: false, ...options }); own.push(m); return m; };
   const add = (geometry, material, z = 0) => {
     const mesh = new THREE.Mesh(geometry, material);
@@ -58,6 +63,13 @@ export function albumView({ cfg, souvenirs, models }, tiers, lit) {
       if (b.enamel) groups.enamel.push({ city: cell.city, geometry: b.enamel, matrix });
     } else groups.missing.push({ city: cell.city, geometry: b.metal, matrix });
   }
+  // Ozdoby: získané v prirodzených farbách (k smaltu), nezískané ako tieň, takže polička nestojí vykreslenie navyše.
+  const tilt = new THREE.Quaternion().setFromEuler(new THREE.Euler(cfg.view.tilt * RAD, cfg.view.yaw * RAD, 0, 'XYZ'));
+  decor.forEach((d, i) => {
+    const cell = garden.cells[i], U = S.decor.unit;
+    groups[d.n > 0 ? 'enamel' : 'missing'].push({ city: `deco:${d.id}`, geometry: decorGeometry(d.recipe).geometry,
+      matrix: new THREE.Matrix4().compose(new THREE.Vector3(cell.x + cell.w / 2, -(cell.y + S.decor.foot), 0), tilt, new THREE.Vector3(U, U, U)) });
+  });
   const material = {
     bronze: mats.metal[0], silver: mats.metal[1], gold: mats.metal[2], enamel: mats.enamel, missing: basic({ color: C.missing }),
   };
@@ -96,7 +108,7 @@ export function albumView({ cfg, souvenirs, models }, tiers, lit) {
   };
 
   return {
-    scene, camera, cells, shelves,
+    scene, camera, cells, shelves, garden: decor.length ? garden : null,
     get open() { return big?.city || null; },
     /** Okno w×h CSS px, f = mierka a roh hernej plochy (ui/hudParts.frame). */
     aim(w, h, f) {

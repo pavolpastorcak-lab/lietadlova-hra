@@ -2,10 +2,11 @@
 // Poškodený save sa nemaže: odloží sa do lietadla.save.bak a hra začne odznova.
 import { cleanTrip, cleanDue } from './tripData.js';
 import { cleanAlbum } from './albumData.js';
+import { cleanPilot, cleanDecor } from './pilotData.js';
 
 export const KEY = 'lietadla.save';
 const BAK = KEY + '.bak';
-export const SAVE_VERSION = 7;
+export const SAVE_VERSION = 8;
 
 // migrations[n] prevedie save z verzie n na n+1.
 // 1 → 2: poloha lietadla (`location`), lety idú z miesta pristátia.
@@ -14,6 +15,7 @@ export const SAVE_VERSION = 7;
 // 4 → 5: aktívne lietadlo (`activePlane`) a vlastnené lietadlá (`owned`).
 // 5 → 6: rozletená cesta so zastávkami (`trip`) a odlietaný nevyplatený úsek (`due`), pozri trip.js.
 // 6 → 7: album suvenírov (`album`), začína prázdny.
+// 7 → 8: úroveň pilota (`pilot`) a získané ozdoby (`decor`), začínajú od nuly.
 const migrations = [null, (s) => ({ ...s, location: 'bts' }), (s) => {
   const planes = {};
   Object.entries(s.planes || {}).forEach(([id, p]) => {
@@ -22,7 +24,7 @@ const migrations = [null, (s) => ({ ...s, location: 'bts' }), (s) => {
   return { ...s, planes };
 }, (s) => ({ ...s, fuel: null }),
 (s) => ({ ...s, activePlane: 'zelene', owned: ['zelene'] }), (s) => ({ ...s, trip: null, due: null }),
-(s) => ({ ...s, album: { visits: {} } })];
+(s) => ({ ...s, album: { visits: {} } }), (s) => ({ ...s, pilot: { level: 0, step: 0 }, decor: {} })];
 
 let state = null;
 
@@ -43,6 +45,8 @@ function defaults(data) {
     trip: null,
     due: null,
     album: { visits: {} },
+    pilot: { level: 0, step: 0 },
+    decor: {},
   };
 }
 
@@ -81,6 +85,8 @@ export function normalize(s, data) {
   out.trip = cleanTrip(out.trip, out, data);   // pokazený záznam cesty sa zahodí, zvyšok postupu ostane
   out.due = cleanDue(out.due, out, data);
   out.album = cleanAlbum(out.album);
+  out.pilot = cleanPilot(out.pilot);
+  out.decor = cleanDecor(out.decor);
   return out;
 }
 

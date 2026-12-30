@@ -130,6 +130,29 @@ export function numberPoint(coins, cfg) {
   return [mean(0), Math.max(...coins.map((p) => p[1])) + cfg.coins.radius + cfg.text.numberGap, mean(2)];
 }
 
+/** Obdĺžniky mincí na obrazovke v CSS px (kým ležia na kôpke). */
+export function coinBoxes(shot, coins, cfg, w, h) {
+  const r = cfg.coins.radius, { right } = dirs(cfg.camera.yaw);
+  return coins.map(([x, y, z]) => {
+    const p = [[x + right[0] * r, y, z + right[1] * r], [x - right[0] * r, y, z - right[1] * r], [x, y + r, z], [x, y - r, z]]
+      .map((q) => project(shot, q, w, h));
+    const xs = p.map((q) => q.x), ys = p.map((q) => q.y);
+    return { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) };
+  });
+}
+
+/** Ikona albumu vľavo dole: B = { size, margin }, coins = obdĺžniky mincí. Najväčšia veľkosť (najviac B.size), pri ktorej
+ *  kruh nechá od mincí (kruhov vpísaných do obdĺžnikov) medzeru; keď sa nezmestí ani najmenšia, ostane najmenšia v rohu. */
+export function dockSpot(B, coins, h, gap = 6) {
+  const free = (size, margin) => {
+    const r = size / 2, cx = margin + r, cy = h - margin - r;
+    return coins.every((c) => Math.hypot((c.x0 + c.x1) / 2 - cx, (c.y0 + c.y1) / 2 - cy) >= r + Math.max(c.x1 - c.x0, c.y1 - c.y0) / 2 + gap);
+  };
+  for (const size of [B.size, 96, 84, 72, 64].filter((s) => s <= B.size))
+    for (const margin of [B.margin, 8]) if (free(size, margin)) return { size, margin };
+  return { size: Math.min(B.size, 64), margin: 8 };
+}
+
 /** Plocha na ťuk kôpky v herných px: mince aj číslo, aspoň hitW × hitH. */
 export function pileZone(shot, coins, cfg, w, h) {
   const r = cfg.coins.radius, { right } = dirs(cfg.camera.yaw);

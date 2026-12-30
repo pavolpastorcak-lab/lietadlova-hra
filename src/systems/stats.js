@@ -122,11 +122,12 @@ export function show(now) {
 }
 
 // Zapne meranie v prehliadači. beat(now) sa volá, kým sa hrá (prestávka z toho vie, kedy sa nehralo).
-let started = false;
+let started = null;                       // čas, od ktorého sa ráta (robot podľa neho meria hranie)
+export const startedAt = () => started;
 export function start(beat) {
-  if (started) return;
-  started = true;
+  if (started !== null) return;
   const now = Date.now();
+  started = now;
   if (document.hidden) hidden = true; else last = now;
   written = now;
   const run = () => { const t = Date.now(); if (tick(t) && beat) beat(t); };

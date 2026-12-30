@@ -24,16 +24,16 @@ function direct({ from, to, passengers = 0, smiles = 0, stars = 0, quizFirstTry 
 function settle(due, { to, quizFirstTry = false }) {
   const paid = trip.settle(quizFirstTry && !!due && to === due.to);
   return { pay: paid ? paid.pay : { base: 0, tip: 0, total: 0 }, flown: !!paid, leg: paid ? { from: paid.from, to: paid.to } : null,
-    souvenir: paid ? paid.souvenir : null };
+    souvenir: paid ? paid.souvenir : null, pilot: paid ? paid.pilot : null };
 }
 
 /** Vstup do výplaty: vyplatí a vráti { before (počítadlo pred tým), pay, leg (odletený úsek alebo null),
- *  souvenir (návšteva { city, n } alebo null) }. Volá sa práve raz. */
+ *  souvenir (návšteva { city, n } alebo null), pilot (postup úrovne alebo null) }. Volá sa práve raz. */
 export function enter(args) {
   const before = save.get().coins, due = trip.due(), a = args || {};
-  const { pay, flown, leg, souvenir = null } = due || trip.isFlight(a) ? settle(due, a) : direct(a);
+  const { pay, flown, leg, souvenir = null, pilot = null } = due || trip.isFlight(a) ? settle(due, a) : direct(a);
   if (flown) { stats.addFlight(Date.now()); rest.flight(Date.now()); }   // prehľad pre rodiča a počítadlo prestávky
-  return { before, pay, leg, souvenir };
+  return { before, pay, leg, souvenir, pilot };
 }
 
 /** Kôpky na obrazovke: cestujúci (základ) a prepitné. Nulová kôpka nie je. */

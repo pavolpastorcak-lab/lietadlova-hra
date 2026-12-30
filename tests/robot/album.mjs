@@ -4,10 +4,12 @@
 import { atPort } from './pending.mjs';
 import { until } from './drive.mjs';
 import { portSave } from './port.mjs';
+import { celebrations, payoutPlaces } from './pilot.mjs';
 
 // Plná nie je žiadna polička; arábii chýba len Sll, Londýn je jednu návštevu pred striebrom.
 const VISITS = { dxb: 1, mct: 1, lon: 2, ber: 1, par: 6 };
-export const albumSave = { ...portSave, saveVersion: 7, album: { visits: VISITS } };
+const DECOR = { balony: 3, zahon: 1 };
+export const albumSave = { ...portSave, saveVersion: 8, album: { visits: VISITS }, pilot: { level: 10, step: 0 }, decor: DECOR };
 
 const state = (game) => game.run((R) => R.scene().robotState());
 const key = (game) => game.run((R) => R.scene().sys.settings.key);
@@ -34,11 +36,11 @@ async function tapButton(game) {
   await game.tap(at.x, at.y);
 }
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
-/** Dlh do mesta `to` a návrat na letisko → výplata. */
+/** Dlh do mesta `to` a návrat na letisko → výplata. Úroveň pilota je ďaleko od ďalšej, kým patch nepovie inak. */
 async function owe(game, to, patch = {}) {
   await game.run((R, a) => {
     const s = R.mods.save.get();
-    Object.assign(s, a.patch, { location: a.to, due: { from: a.to === 'lon' ? 'bts' : 'lon', to: a.to, passengers: 6, smiles: 4, stars: 2 } });
+    Object.assign(s, { pilot: { level: 10, step: 0 } }, a.patch, { location: a.to, due: { from: a.to === 'lon' ? 'bts' : 'lon', to: a.to, passengers: 6, smiles: 4, stars: 2 } });
     R.mods.save.save();
     if (R.played) R.played.length = 0;
     R.scene().scene.start('Port');
@@ -105,6 +107,28 @@ async function inside(game, check) {
   check(JSON.stringify(await visits(game)) === JSON.stringify(VISITS), 'album nič v save nezmenil');
 }
 
+// Polička ozdôb: v zákryte s policami, ukazuje zásobu a na ťuk povie, čo to je (raz).
+async function garden(game, check) {
+  await game.run(async (R) => { await R.listen(); });
+  await sleep(900);
+  await tapButton(game);
+  await ready(game, 'Album');
+  await game.pause(600);
+  let s = await state(game);
+  const shelf = (id) => s.shelves.find((q) => q.id === id), d = s.decor.box, up = shelf('arabia'), low = shelf('azia');
+  check(d.x === up.x && d.w === up.w && d.y - (up.y + up.h) === up.y - (shelf('pust').y + shelf('pust').h) && d.y + d.h === low.y + low.h,
+    `polička ozdôb je v zákryte: x ${d.x}–${d.x + d.w}, y ${d.y}–${d.y + d.h}`);
+  check(s.decor.cells.length === 12 && s.decor.cells[0].n === 3 && s.decor.cells[1].n === 1 && s.decor.cells[2].n === 0
+    && await game.run(() => [...document.querySelectorAll('.decorCount')].map((n) => n.textContent).join()) === '×3' && s.drawn.calls <= 20,
+    `ozdoby: ${s.decor.cells.length} druhov, počet len pri dvoch a viac, ${s.drawn.calls} vykreslení, ${s.drawn.triangles} trojuholníkov`);
+  await game.tap(d.x + d.w / 2, d.y + d.h / 2);
+  await game.tap(d.x + 30, d.y + 30);
+  s = await state(game);
+  check(!s.open && s.said.filter((k) => k === 'deco_open').length === 1, `ťuk na poličku ozdôb: hlas raz (${s.said.join(', ')})`);
+  await game.tap(70, 70);
+  await atPort(game);
+}
+
 const played = (game, k) => game.run((R, x) => R.played.includes(x), k);
 
 async function payouts(game, check) {
@@ -144,12 +168,13 @@ async function payouts(game, check) {
 
 // Suvenír nesmie zakryť kôpky, kartu letu ani domček: najnižšia (Rím), najvyššia (Dubaj) figúrka, tri okná.
 async function windows(game, check) {
-  for (const [w, h] of [[1280, 800], [1024, 900], [1600, 720]]) {
+  for (const [w, h] of [[1280, 800], [1024, 900], [1600, 720], [1024, 600]]) {
     await game.viewport(w, h);
     await game.pause(300);
     for (const to of ['rim', 'dxb']) {
       const s = await owe(game, to), over = s.show ? covered(s) : ['chýba predstavenie'];
       check(!over.length, `výplata ${to} ${w}×${h}: ${over.length ? `zakrýva ${over.join(', ')}` : `nezakrýva kôpky, kartu ani domček (šírka ${Math.round(s.show.box.w)})`}`);
+      await payoutPlaces(game, check, `výplata ${to} ${w}×${h}`);
       await game.tap(70, 70);
       await atPort(game);
     }
@@ -161,8 +186,10 @@ export async function album(game, ctx) {
   await atPort(game);
   await button(game, ctx.check);
   await inside(game, ctx.check);
+  await garden(game, ctx.check);
   await payouts(game, ctx.check);
   await windows(game, ctx.check);
+  await celebrations(game, ctx.check, { owe, takeAll, gone, state });
 }
 
 // Skutočný čas (rýchlosť 1×): výplata bez suveníru (Bratislava) a s najdlhším predstavením (zaplnená polička).
@@ -181,11 +208,16 @@ export async function albumCas(game, ctx) {
   };
   const plain = await time('bts');
   const shelf = await time('sll');
+  const spoken = await game.run((R) => [...R.played]);
   // Bez preskočenia a v skutočnom čase hlasy suveníru dohrajú ešte pred odchodom; mince sú vtedy už pozbierané.
-  const heard = await game.run((R) => [...R.played]);
+  const heard = spoken;
   ctx.check(heard.includes('alb_shelf') && !heard.includes('pay_time'), `mince pozbierané počas mena: veta o karte letu nezaznie useknutá (${heard.filter((k) => !k.startsWith('sfx_')).join(', ')})`);
   const extra = (shelf.ms - plain.ms) / 1000;
   ctx.check(!plain.show && !!shelf.show && extra <= 5.3, `výplata bez suveníru ${(plain.ms / 1000).toFixed(1)} s, so zaplnenou poličkou ${(shelf.ms / 1000).toFixed(1)} s: o ${extra.toFixed(1)} s dlhšie (najviac 5)`);
+  // Najdlhšie čakanie: strieborný suvenír a po ňom nová úroveň.
+  const both = await time('ast', { pilot: { level: 10, step: 7 }, album: { visits: { ast: 2 } } });
+  const all = (both.ms - plain.ms) / 1000;
+  ctx.check(both.show?.tier === 2 && both.show.level?.number === 12 && all <= 8.3, `strieborný suvenír a úroveň: o ${all.toFixed(1)} s dlhšie (najviac 8)`);
 }
 const atPortOrHangar = async (game) => {
   await until(game, (R) => ['Port', 'Hangar3d', 'Hangar'].includes(R.scene().sys.settings.key), null, 'po výplate', 20000);
