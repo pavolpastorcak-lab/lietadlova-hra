@@ -133,25 +133,26 @@ async function main() {
 
   const results = [];
   let next = 0;
-  const worker = async () => {
-    while (next < list.length && !stopping) {
-      const sc = list[next++];
-      note('start', { name: sc.name });
-      let r = await runScenario(sc, opt);
-      if (r.outage && !stopping) {   // jediné opakovanie: nový prehliadač aj server, rovnaký seed
-        const first = r;
-        console.log(`\n[výpadok] ${sc.name}: ${first.failure} → opakujem`);
-        r = await runScenario(sc, opt);
-        r = { ...r, retried: true, hung: r.hung || first.hung, sec: r.sec + first.sec, lines: [...first.lines, '  --- opakovanie ---', ...r.lines] };
-      }
-      if (stopping) return;
-      results.push(r);
-      note('end', { name: sc.name, ok: r.ok, sec: r.sec });
-      console.log(`\n[${status(r)}] ${r.name} (${r.sec.toFixed(1)} s)`);
-      if (!r.ok || r.retried || opt.only || opt.verbose) r.lines.forEach((l) => console.log(l));
+  // alone = scenár, ktorý meria skutočný čas: beží až po ostatných a sám.
+  const queue = list.filter((s) => !s.alone);
+  const take = async (sc) => {
+    note('start', { name: sc.name });
+    let r = await runScenario(sc, opt);
+    if (r.outage && !stopping) {   // jediné opakovanie: nový prehliadač aj server, rovnaký seed
+      const first = r;
+      console.log(`\n[výpadok] ${sc.name}: ${first.failure} → opakujem`);
+      r = await runScenario(sc, opt);
+      r = { ...r, retried: true, hung: r.hung || first.hung, sec: r.sec + first.sec, lines: [...first.lines, '  --- opakovanie ---', ...r.lines] };
     }
+    if (stopping) return;
+    results.push(r);
+    note('end', { name: sc.name, ok: r.ok, sec: r.sec });
+    console.log(`\n[${status(r)}] ${r.name} (${r.sec.toFixed(1)} s)`);
+    if (!r.ok || r.retried || opt.only || opt.verbose) r.lines.forEach((l) => console.log(l));
   };
-  await Promise.all(Array.from({ length: jobs }, worker));
+  const worker = async () => { while (next < queue.length && !stopping) await take(queue[next++]); };
+  await Promise.all(Array.from({ length: Math.min(jobs, queue.length) }, worker));
+  for (const sc of list.filter((s) => s.alone)) if (!stopping) await take(sc);
   if (stopping) return;   // prerušenie: upratanie a kód 1 rieši abort()
 
   results.sort((a, b) => names.indexOf(a.name) - names.indexOf(b.name));

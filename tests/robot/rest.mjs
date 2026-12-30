@@ -139,6 +139,21 @@ export async function prestavka(game, ctx) {
   ctx.check((await stored(game, 'lietadla.rest')).rest === null, 'aj druhú skončí podržanie');
 }
 
+// Záznam hodín letiska pre správu o páde: koľko ukazujú pri čítaní a či ich medzitým niekto preskočil.
+const watchClock = (game) => game.run(async () => {
+  const { world } = (await import(new URL('./src/systems/port3d.js', location.href).href)).get();
+  const day = world.day, seen = window.__hodiny = { day, jumps: [] };
+  let t = day.t;
+  Object.defineProperty(day, 't', {
+    configurable: true, enumerable: true, get: () => t,
+    set: (v) => { if (Math.abs(v - t) > 1) seen.jumps.push(`${t.toFixed(1)}→${v.toFixed(1)}`); t = v; },
+  });
+});
+const clockTrace = (game) => game.run(async () => {
+  const { world } = (await import(new URL('./src/systems/port3d.js', location.href).href)).get(), seen = window.__hodiny;
+  return `hodiny letiska ${world.day.t.toFixed(1)} s${world.day === seen.day ? '' : ' (iné letisko ako pri zázname)'}, skoky: ${seen.jumps.join(' ') || 'žiadne'}`;
+});
+
 // Vymyslený prehľad a bežiaca 10-minútová prestávka (pripravia sa v úložisku pred štartom hry). Sú to gettery: openGame si
 // ich prečíta až pri spustení scenára, inak by z prestávky pri celom behu ubehlo niekoľko minút ešte pred scenárom.
 const day = (back) => {
@@ -190,10 +205,12 @@ export async function prestavkaRodic(game, ctx) {
   await holdCoins(game, 1000);
   await game.pause(800);
   ctx.check(await scene(game) === 'Rest3d', 'podržanie 1 s prestávku neskončí');
+  await watchClock(game);
   await holdCoins(game);
   await waitScene(game, 'Map');
   ctx.check((await stored(game, 'lietadla.rest')).rest === null, 'podržanie 3 s na mieste mincí ju skončí');
   const evening = await port(game);
+  ctx.log(`  ${await clockTrace(game)}`);
   ctx.check(evening.phase === 1 && !evening.hold,   // hodnoty v správe: občasný pád pri celom behu nemá známu príčinu
     `po ukončení v noci je na letisku večer a hodiny bežia (jas ${evening.phase}, hodiny stoja: ${evening.hold}, kvalita ${evening.step + 1})`);
 

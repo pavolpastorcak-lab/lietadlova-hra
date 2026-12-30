@@ -1897,7 +1897,8 @@ Ostatné zvuky existujú (`sfx_engine`, `sfx_wind`, `sfx_touchdown`, `st_brake`,
 
 **Nemení sa:** pravidlá letu, `flight-v70.json`, save, texty a výber čísel. **Hotovo:** `PRECACHE` a `CACHE_VERSION` v88, súbory do 300 riadkov, PROGRESS, AUDIO.md, BACKLOG `[x]`, jeden commit, bez pushu.
 
-## [ ] T4: Rýchlejší robot 2 (balík 5, Sonnet)
+## [x] T4: Rýchlejší robot 2 (balík 5, Sonnet)
+**Výsledok (30. 12.):** celý beh 446 s pri 7 naraz (predtým 511 s pri 6); cieľ 420 s nesplnený, architekt prijal do 460 s. Podrobnosti v PROGRESS.
 **Odkiaľ:** celý beh trvá 470 až 520 s z cieľa 540 s a balík 5 pridá kontroly. Hra sa nemení (`CACHE_VERSION` ostáva v87). Plán najprv architektovi: kde sa čas míňa (zmerať, nie hádať) a čo ho skráti.
 - Najdlhšie scenáre 30. 12.: `letisko-mesta` 111 s, `cesta-2` 105, `priamy-zem` 98, `cesta-1` 83, `aktualizacia` 83, `pristatie3d-strata` 80, `cesta-nula` 72, `letisko` 68, `globus` 67.
 - **Cieľ:** do 420 s na tomto PC pri 6 naraz, **bez vypustenia kontrol a bez zmäkčenia limitov**. Zoznam kontrol pred a po musí sedieť (vzor T3 v PROGRESS), každá zrušená len ak ju iná preukázateľne robí.

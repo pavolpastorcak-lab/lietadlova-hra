@@ -1,6 +1,6 @@
 // Trasa a potvrdenie na glóbuse (G2). globus-trasa: výber, zrušenie, prepnutie, dvojťuk, skryté mesto, tankovanie,
 // kútik; globus-trasa-navrat: rozrobené odbavenie, prestávka, strata 3D. Vzhľad a rozpočet: globeRouteLook.mjs.
-import { drive, readSave, timedTaps, until, waitScene } from './drive.mjs';
+import { drive, readSave, timed, timedTaps, until, waitScene } from './drive.mjs';
 import { PLAYERS, mapPin } from './play.mjs';
 import { chosen, confirmFlight, freeSpot, globeStep, selectStep, turnGlobe } from './globeHands.mjs';
 import { closePage, holdCoins, exists } from './parent.mjs';
@@ -42,9 +42,11 @@ export async function globusTrasa(game, ctx) {
 
   // Výber: hlas, oblúk, tlačidlo najprv bledé, potom pripravené. Nikam sa neletí a nič sa nezapíše.
   let pin = await mapPin(game, 'ber');
-  await game.tap(pin.x, pin.y);
-  await game.pause(200);
-  const fresh = await chosen(game);
+  const fresh = await timed(game, async (wait) => {   // bledé tlačidlo trvá 0,7 s: presne 200 ms herného času po ťuku
+    await game.tap(pin.x, pin.y);
+    await wait(200);
+    return chosen(game);
+  });
   await game.pause(1300);
   let c = await chosen(game);
   check(fresh.id === 'ber' && fresh.shown && !fresh.ready && c.ready && await line(game), `ťuk vybral ${c.id}: oblúk sa kreslí, tlačidlo je najprv bledé (${!fresh.ready}) a potom pripravené (${c.ready})`);

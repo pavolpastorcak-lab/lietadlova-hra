@@ -1,6 +1,6 @@
 // Hranie letu v 3D (L1): celá cesta s výplatou, dlaň, poloha obrazu, skrytie hry, domov uprostred,
 // desať letov a pamäť, strata grafiky a chyba v kreslení uprostred letu, pokazené dáta. Vzhľad a rozpočet: flight3dLook.mjs.
-import { checkFlight, drive, readSave, waitScene } from './drive.mjs';
+import { checkFlight, drive, readSave, timed, waitScene } from './drive.mjs';
 import { flightMistake } from './chaosFlight.mjs';
 import { inFlight, startFlight } from './flight3dLook.mjs';
 import * as light from './light3d.mjs';
@@ -14,6 +14,7 @@ export const brokenFlight = { rewrite: (name, body) => (name === '/data/port/fli
 // Najväčšia odchýlka obrazu lietadla a vecí pri ňom od pravidiel (herné px), zmeraná skutočnou kamerou.
 const offset = (game) => game.run((R) => {
   const s = R.scene(), v = s.view, c = v.camera, win = v.win, p = v.plane.root.position.clone();
+  if (v.shake || v.turb?.env > 0) return 0;   // otras mohol prísť až po predošlom čítaní: overí sa v tom istom kroku ako meranie
   const off = (q, x, y) => { q.project(c); return Math.hypot((q.x * win.w) / 2 / win.k - (x - 640), (-q.y * win.h) / 2 / win.k - (y - 400)); };
   c.updateMatrixWorld();
   let worst = off(p, s.plane.x, s.plane.y);
@@ -75,15 +76,17 @@ export async function let3dLet(game, ctx) {
 
   // Náraz: smutná tvár a zvuk, hviezdy neubudnú.
   const stars = (await hud(game)).stars;
-  await game.run((R) => {
-    const s = R.scene(), r = s.rules, item = { kind: 'cloud', x: r.plane.x + 90, y: r.plane.y, dx: 0, hit: { w: 150, h: 90 } };
-    r.invuln = 0;
-    r.items.push(item);
-    s.view.react({ type: 'spawn', item });
+  const { hit, shaken } = await timed(game, async (wait) => {   // otras trvá 250 ms: čítame presne 120 ms po náraze
+    await game.run((R) => {
+      const s = R.scene(), r = s.rules, item = { kind: 'cloud', x: r.plane.x + 90, y: r.plane.y, dx: 0, hit: { w: 150, h: 90 } };
+      r.invuln = 0;
+      r.items.push(item);
+      s.view.react({ type: 'spawn', item });
+    });
+    await wait(120);
+    return { hit: await hud(game), shaken: await shake(game) };
   });
-  await game.pause(120);
-  const hit = await hud(game);
-  check(hit.sad >= 1 && hit.stars >= stars && await shake(game) > 0, `náraz: smutných tvárí ${hit.sad}, hviezdy ${stars} → ${hit.stars}, obraz sa zatrasie`);
+  check(hit.sad >= 1 && hit.stars >= stars && shaken > 0, `náraz: smutných tvárí ${hit.sad}, hviezdy ${stars} → ${hit.stars}, obraz sa zatrasie`);
 
   let worst = 0, looks = 0, badHud = 0;
   const seen = light.watch(game);

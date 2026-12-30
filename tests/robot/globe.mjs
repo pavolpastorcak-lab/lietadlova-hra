@@ -111,10 +111,22 @@ async function lost(game, ctx, cfg) {
   ctx.check(!r.bad.length, `po obnovení grafiky sa glóbus otvorí a kreslí${r.bad.length ? ` (nie: ${r.bad.join(', ')})` : ''}`);
 }
 
-export async function globus(game, ctx) {
+// Časy otvorenia sú v skutočnom čase, preto tento scenár beží na konci sám (alone): pri šiestich prehliadačoch naraz
+// ich naťahuje záťaž, nie hra.
+export async function globusCas(game, ctx) {
   const { check, log } = ctx;
   await waitScene(game, 'Port');
   await timeOpens(game);
+  await waitScene(game, 'Map');
+  await game.pause(1500);
+  await reopen(game);
+  const opens = await game.run((R) => R.opens);
+  log(`  glóbus: prvé postavenie ${opens[0]} ms, ďalšie otvorenie ${opens[1]} ms (skutočný čas, bez opony)`);
+  check(opens[0] <= 1000 && opens[1] <= 300, `prvé postavenie do 1 s (${opens[0]} ms), otvorenie do 300 ms (${opens[1]} ms)`);
+}
+
+export async function globus(game, ctx) {
+  const { check, log } = ctx;
   await waitScene(game, 'Map');
   await game.run((R) => R.listen());
   await game.pause(1500);
@@ -248,11 +260,8 @@ export async function globus(game, ctx) {
   await resized(game, ctx, cfg);
   check(await game.run(() => getComputedStyle(document.querySelector('#globe .touch')).touchAction === 'none'), 'prehliadač na glóbuse sám nepribližuje ani neposúva stránku');
 
-  // Tlačidlo letiska a druhé otvorenie.
+  // Tlačidlo letiska a druhé otvorenie (časy oboch otvorení meria globus-cas).
   await reopen(game);
-  const opens = await game.run((R) => R.opens);
-  log(`  glóbus: prvé postavenie ${opens[0]} ms, ďalšie otvorenie ${opens[1]} ms (skutočný čas, bez opony)`);
-  check(opens[0] <= 1000 && opens[1] <= 300, `prvé postavenie do 1 s (${opens[0]} ms), otvorenie do 300 ms (${opens[1]} ms)`);
 
   await lost(game, ctx, cfg);
 

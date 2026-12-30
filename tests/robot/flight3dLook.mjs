@@ -3,7 +3,7 @@
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { timed, waitScene } from './drive.mjs';
+import { stepUntil, timed, waitScene } from './drive.mjs';
 import { turbulencie } from './flight3dTurb.mjs';
 import { cost } from './hall.mjs';
 import { LIMIT } from './places.mjs';
@@ -160,21 +160,24 @@ async function details(game, scene, measure, R) {
 export async function takeOver(game, { check }) {
   await startFlight(game, {});
   await game.run((R) => R.scene().view.lookRear());
-  const taken = await game.run(async (R) => {
-    const v = R.scene().view, from = { ...v.shot }, s = R.scene(), curtain = s.overlay.curtain, seen = { dark: 0 };
-    s.overlay.curtain = (a, c) => { seen.dark = Math.max(seen.dark, a); curtain.call(s.overlay, a, c); };
-    R.seen = seen; R.undo = () => { s.overlay.curtain = curtain; };
-    s.live = false;
-    s.scene.start('Flight3d', { from: 'bts', to: 'zur', passengers: 4, smiles: 2, handoff: { shot: from } });
-    return from;
-  });
-  await inFlight(game);
   const look = () => game.run((R) => { const s = R.scene(); return { shot: { ...s.view.shot }, x: s.plane.x, y: s.plane.y, items: s.items.length, args: 'handoff' in s.args, dark: R.seen.dark, turn: !!s.view.turn }; });
-  const first = await look();
-  await game.pause(350);
-  const mid = await look();
-  await game.pause(1200);
-  const last = await look();
+  // Otočka trvá 0,8 s herného času (0,2 s skutočného): pri voľne bežiacich hodinách ju záťaž preskočí.
+  const { taken, first, mid, last } = await timed(game, async (wait) => {
+    const taken = await game.run(async (R) => {
+      const v = R.scene().view, from = { ...v.shot }, s = R.scene(), curtain = s.overlay.curtain, seen = { dark: 0 };
+      s.overlay.curtain = (a, c) => { seen.dark = Math.max(seen.dark, a); curtain.call(s.overlay, a, c); };
+      R.seen = seen; R.undo = () => { s.overlay.curtain = curtain; };
+      s.live = false;
+      s.scene.start('Flight3d', { from: 'bts', to: 'zur', passengers: 4, smiles: 2, handoff: { shot: from } });
+      return from;
+    });
+    await stepUntil(game, wait, (R) => { const s = R.scene(); return s?.sys.settings.key === 'Flight3d' && !!s.live; }, null, '3D let s prevzatým záberom', 120000);
+    const first = await look();
+    await wait(350);
+    const mid = await look();
+    await wait(1200);
+    return { taken, first, mid, last: await look() };
+  });
   await game.run((R) => R.undo());
   check(first.dark === 0 && last.dark === 0 && !first.args, 'prevzatie záberu: bez opony');
   check(first.shot.yaw > taken.yaw * 0.9 && mid.shot.yaw < first.shot.yaw && mid.shot.yaw > 0 && last.shot.yaw === 0 && !last.turn, `záber sa otočí nabok: ${[first, mid, last].map((s) => Math.round((s.shot.yaw * 180) / Math.PI)).join('° → ')}°`);

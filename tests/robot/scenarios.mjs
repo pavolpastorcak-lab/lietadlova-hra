@@ -19,7 +19,7 @@ import { prestavka, prestavkaRodic, restStore, parentStore, parentSave } from '.
 import { pendingStore, rozrobene, rozrobeneBez3d } from './pending.mjs';
 import { rozrobeneZahod } from './pendingIcon.mjs';
 import { OLD_SAVES, save5 } from './saves.mjs';
-import { globeSave, globus } from './globe.mjs';
+import { globeSave, globus, globusCas } from './globe.mjs';
 import { brokenServer, globusChyba, globusBezHranic } from './globeBroken.mjs';
 import { globusHranice } from './globeBorders.mjs';
 import { globusTrasa, globusTrasaNavrat } from './globeRoute.mjs';
@@ -125,6 +125,7 @@ export const SCENARIOS = [
   { name: 'letisko', weight: 70, save: portSave, run: letisko },
   { name: 'letisko-mesta', short: true, weight: 120, save: placesSave, run: letiskoMesta },
   { name: 'globus', weight: 55, save: globeSave, run: globus },
+  { name: 'globus-cas', weight: 5, save: globeSave, run: globusCas, alone: true },
   { name: 'globus-hranice', weight: 30, save: globeSave, run: globusHranice },
   { name: 'globus-trasa', weight: 45, save: globeSave, run: globusTrasa },
   { name: 'globus-trasa-navrat', weight: 35, save: home, store: restStore, run: globusTrasaNavrat },

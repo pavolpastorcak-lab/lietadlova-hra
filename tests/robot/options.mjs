@@ -1,6 +1,6 @@
 // Voľby robota; číta ich strážca (run.mjs) aj samotný beh (runner.mjs).
 export const DEFAULT_SPEED = 4;
-export const DEFAULT_JOBS = 6;
+export const DEFAULT_JOBS = 7;
 export const DEFAULT_LIMIT_MIN = 10;   // celý beh pri predvolenej --speed a aspoň LIMIT_JOBS naraz
 const LIMIT_JOBS = 4;
 const MAX_LIMIT_MIN = 1440;

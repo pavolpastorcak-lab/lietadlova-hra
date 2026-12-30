@@ -163,9 +163,11 @@ export async function pristatie3dOblet(game, ctx) {
   const a = await state(game);
   await game.pause(2500);
   const b = await state(game);
-  await game.run((R) => { R.show(); });
-  await game.pause(150);
-  const c = await state(game);
+  const c = await timed(game, async (wait) => {   // presne 150 ms po návrate: inak záťaž nechá lietadlo doletieť ďalej
+    await game.run((R) => { R.show(); });
+    await wait(150);
+    return state(game);
+  });
   check(b.x === a.x && c.x - b.x < 6, `skrytá hra stojí (x ${a.x.toFixed(1)} → ${b.x.toFixed(1)} → ${c.x.toFixed(1)})`);
   await timed(game, async (wait) => {   // zmena okna trvá skutočný čas: so stojacimi hodinami lietadlo medzitým nedoletí k dráhe
     await game.viewport(1024, 900);
