@@ -11,6 +11,7 @@ import { atScreen } from '../../three/arrival/math.js';
 import { figure } from '../../three/souvenirs/stock.js';
 import { frame } from '../../ui/hudParts.js';
 import { dots, sparkles, stars } from '../../ui/albumMarks.js';
+import { createShelfPanel } from './shelfPanel.js';
 
 const UP_VOICE = [null, 'alb_new', 'alb_silver', 'alb_gold'];
 const BASE = -0.09;   // spodok podstavca v jednotkách figúrky
@@ -34,10 +35,13 @@ export function createShow(scene, got, dock, followed) {
 
 function show(scene, cfg, out, fig, dock, followed) {
   const P = cfg.album.payout, view = cfg.album.view, rad = Math.PI / 180;
-  // Pri zaplnenej poličke zaznie namiesto „nový suvenír“ jej veta: tri by sa do maxMs nezmestili.
+  // Keď polička stúpne o stupeň, zaznie namiesto vety o suveníri jej veta: tri by sa do maxMs nezmestili.
   const up = followed && out.up === 1 ? null : UP_VOICE[out.up];
   const name = `sou_${out.city}`, keys = out.shelf ? [name, 'alb_shelf'] : [up, name].filter(Boolean);
   audio.preload(keys);
+  let panel = null;
+  try { panel = out.shelf ? createShelfPanel(scene, cfg, out) : null; } catch (error) { console.error('[album] tabuľka poličky zlyhala', error); }
+  const minMs = panel ? P.shelfMinMs ?? P.minMs : P.minMs;   // tabuľku treba stihnúť vidieť
   // poloha a mierka → naklonenie k divákovi → otáčanie → figúrka so stredom v počiatku
   const pivot = new THREE.Group(), tilt = new THREE.Group(), spin = new THREE.Group();
   tilt.rotation.x = view.tilt * rad;
@@ -59,7 +63,7 @@ function show(scene, cfg, out, fig, dock, followed) {
     if (from === null || flyAt !== null) return;
     const f = frame(), css = (x, y) => [f.x + x * f.k, f.y + y * f.k], low = P.y + P.size / 2;
     marks.push(stars(scene.layer.root, out.tier, ...css(P.x, low + 24), 40 * f.k));
-    const next = album.dots(out.n, cfg.souvenirs.tiers);
+    const next = album.dots(out.n, album.tiersOf(cfg.souvenirs, out.city), out.tier);
     if (next) marks.push(dots(scene.layer.root, next.have, next.need, ...css(P.x, low + 64), 22 * f.k));
     if (out.tier === 3) {
       const [x, y] = css(P.x - P.size / 2, P.y - P.size / 2);
@@ -93,6 +97,7 @@ function show(scene, cfg, out, fig, dock, followed) {
     if (flyAt !== null || from === null) return;
     flyAt = scene.time.now;
     clearMarks();
+    panel?.remove();
   };
 
   return {
@@ -101,11 +106,13 @@ function show(scene, cfg, out, fig, dock, followed) {
     async start(after) {
       from = scene.time.now;
       drawMarks();
+      panel?.show();
       dock.show();
       audio.play('sfx_star');
       for (const key of keys) {
         if (gone || (followed && flyAt !== null)) return;
         said.push(key);
+        if (key === 'alb_shelf') panel?.light();
         await audio.play(key);
       }
       spoken = true;
@@ -114,29 +121,31 @@ function show(scene, cfg, out, fig, dock, followed) {
     update() {
       if (done) return;
       const t = elapsed();
-      if (from !== null && ((spoken && t >= P.minMs) || t >= P.maxMs - P.flyMs)) fly();
+      if (from !== null && ((spoken && t >= minMs) || t >= P.maxMs - P.flyMs)) fly();
       pose();
       if (flight() >= 1) finished();
     },
     /** Po zmene okna. */
     place() {
       if (from !== null) drawMarks();
+      if (flyAt === null) panel?.place();
       if (!done) pose();
     },
-    /** Ťuk mimo kôpok: po minMs sa nečaká na koniec mena. */
-    skip() { if (elapsed() >= P.minMs) fly(); },
+    /** Ťuk mimo kôpok: po minMs (s tabuľkou poličky shelfMinMs) sa nečaká na koniec hlasov. */
+    skip() { if (elapsed() >= minMs) fly(); },
     /** fn zavolá, keď figúrka doletí (hneď, ak už doletela). */
     whenDone(fn) { if (done) fn(); else waiting = fn; },
     dispose() {
       gone = true;
       clearMarks();
+      panel?.remove();
       scene.world.scene.remove(pivot);
       fig.dispose();
     },
     /** Pre robota: stupeň, čo zaznelo a kde je figúrka aj so značkami (herné px). */
     state: () => ({
       city: out.city, tier: out.tier, up: out.up, shelf: out.shelf, said: [...said], ms: elapsed(), flying: flyAt !== null, done,
-      box: { x: P.x - P.size / 2, y: P.y - P.size / 2, w: P.size, h: P.size + 80 },
+      panel: panel?.state() || null, box: { x: P.x - P.size / 2, y: P.y - P.size / 2, w: P.size, h: P.size + 80 },
     }),
   };
 }

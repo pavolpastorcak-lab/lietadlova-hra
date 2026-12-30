@@ -20,7 +20,7 @@ const [data, save, trip, backup, economy, routes, builds, check] = await Promise
 const json = (path) => JSON.parse(readFileSync(new URL(`../data/${path}.json`, import.meta.url)));
 data.collect({ cache: { json: { get: (key) => json(key) } } });
 const all = Object.fromEntries(['planes', 'flights', 'economy', 'destinations'].map((k) => [k, data.get(k)]));
-const cfg = data.get('port/builds'), album = data.get('souvenirs'), price = cfg.price[0];
+const cfg = data.get('port/builds'), album = data.get('souvenirs'), price = cfg.price[0], first = cfg.firstPrice;
 
 const KEY = save.KEY;
 const start = (state) => {
@@ -48,7 +48,7 @@ assert.deepEqual([count('big'), count('small')], [5, 14]);
 for (const it of cfg.items) assert.ok(cfg.spots.some((p) => builds.fits(cfg, it.id, p)), `${it.id} nemá miesto`);
 
 // 1b) Chýbajúci aj nečitateľný súbor: hra beží ďalej bez stavieb alebo bez ozdôb a save ostane, aký bol.
-const owned = { ...save5({ coins: 500 }), saveVersion: 9, album: { visits: full('juh') }, decor: { lampa: 1 },
+const owned = { ...save5({ coins: 500 }), saveVersion: 10, album: { visits: full('juh') }, decor: { lampa: 1 },
   build: { open: { lights: 1 }, got: { lights: 1 }, spots: { lights: 'lights' } } };
 for (const key of ['port/builds', 'souvenirs', 'decor/models']) {
   for (const broken of [undefined, '{"items": [', '[null]']) {
@@ -72,20 +72,20 @@ const more = { ...album, collections: album.collections.map((c) => (c.id === 'st
 assert.equal(builds.sync(s, cfg, more), false);
 assert.deepEqual(s.build.open, { bridge: 1 }, 'pridané mesto stavbu nezoberie');
 assert.equal(builds.sync(s, undefined, album) || builds.sync(s, cfg, undefined), false, 'bez dát ticho');
-s.album = { visits: full('stred', 3) };
+s.album = { visits: full('stred', 3) };   // striebro stredu od 3 návštev
 builds.sync(s, cfg, album);
 assert.deepEqual(s.build.open, { bridge: 2 }, 'striebro sa zapíše');
 
 // 3) Kúpa: bez mincí, zamknutá ani na zlé miesto nič nezmení; druhá kúpa tej istej neprejde.
-s.coins = price - 1;
+s.coins = first - 1;   // prvá stavba v hre je lacnejšia
 const before = JSON.stringify(s);
 assert.equal(builds.buy(s, cfg, 'bridge', 'bridge'), false);
 s.coins = price * 3;
 for (const [id, where] of [['lot2', 'lot2'], ['bridge', 'b1'], ['bridge', 'x'], ['balony', 's1']]) assert.equal(builds.buy(s, cfg, id, where), false, `${id} na ${where}`);
-assert.equal(JSON.stringify({ ...s, coins: price - 1 }), before);
+assert.equal(JSON.stringify({ ...s, coins: first - 1 }), before);
 assert.equal(builds.buy(s, cfg, 'bridge', 'bridge'), true);
 assert.equal(builds.buy(s, cfg, 'bridge', 'bridge'), false);
-assert.deepEqual([s.coins, s.build.got, s.build.spots], [price * 2, { bridge: 1 }, { bridge: 'bridge' }]);
+assert.deepEqual([s.coins, s.build.got, s.build.spots], [price * 3 - first, { bridge: 1 }, { bridge: 'bridge' }]);
 
 // 4) Presun, vrátenie do zásoby a ozdoby (len toľko kusov, koľko má).
 s.build.open.fire = 1;
@@ -116,19 +116,19 @@ s.build.got.bridge = 1;
 
 // 5) Neznáme miesto a vec: sú v zásobe, zo save sa nemažú. Pokazené hodnoty vypadnú.
 const odd = { open: { bridge: 1, hrad: 1 }, got: { bridge: 1, fire: 1 }, spots: { b99: 'fire', bridge: 'bridge', s4: 'ufo' } };
-s = start({ ...save5(), saveVersion: 9, build: odd });
+s = start({ ...save5(), saveVersion: 10, build: odd });
 assert.deepEqual(s.build, odd);
 assert.deepEqual([builds.placed(s, cfg).map((p) => p.id), builds.stock(s, cfg).buildings], [['bridge'], ['fire']]);
 assert.equal(builds.put(s, cfg, 'fire', 'b1'), true);
 assert.deepEqual(Object.values(s.build.spots).filter((v) => v === 'fire'), ['fire'], 'starý záznam miesta zmizne');
-s = start({ ...save5(), saveVersion: 9, build: { open: { bridge: 'x', lot2: 2 }, got: 7, spots: { b1: 5 } } });
+s = start({ ...save5(), saveVersion: 10, build: { open: { bridge: 'x', lot2: 2 }, got: 7, spots: { b1: 5 } } });
 assert.deepEqual(s.build, { open: { lot2: 2 }, got: {}, spots: {} });
 
 // 6) Migrácia 8 → 9 a záloha.
 const v8 = { ...save5({ coins: 90, location: 'ath', fuel: 800 }), saveVersion: 8, album: { visits: full('juh') }, pilot: { level: 2, step: 1 }, decor: { lampa: 1 } };
 s = start(v8);
-assert.deepEqual([disk().saveVersion, disk().build, disk().coins, disk().album, disk().decor],
-  [9, { open: {}, got: {}, spots: {} }, 90, v8.album, v8.decor]);
+assert.deepEqual([disk().saveVersion, disk().build, disk().coins, disk().album.visits, disk().decor],
+  [10, { open: {}, got: {}, spots: {} }, 90, v8.album.visits, v8.decor]);
 assert.equal(builds.sync(s, cfg, album), true, 'plná polička zo starého save stavbu odomkne');
 assert.deepEqual(s.build.open, { lights: 1 });
 const file = (x) => JSON.stringify({ app: 'lietadla', backupVersion: 1, save: x, extra: {} });
@@ -141,7 +141,7 @@ for (const bad of [null, [], {}, { open: {}, got: {} }, { open: { a: 0 }, got: {
 // 7) Výplata odomkne stavbu tým istým zápisom ako suvenír.
 const visits = full('stred');
 delete visits[cities('stred')[0]];
-s = start({ ...save5({ location: cities('stred')[0] }), saveVersion: 9, album: { visits }, due: { from: 'bts', to: cities('stred')[0], passengers: 4, smiles: 0, stars: 0 } });
+s = start({ ...save5({ location: cities('stred')[0] }), saveVersion: 10, album: { visits }, due: { from: 'bts', to: cities('stred')[0], passengers: 4, smiles: 0, stars: 0 } });
 assert.ok(s.due, 'dlh sa načítal');
 trip.settle();
 assert.deepEqual([writes, disk().build.open], [1, { bridge: 1 }]);
@@ -149,10 +149,10 @@ assert.deepEqual([writes, disk().build.open], [1, { bridge: 1 }]);
 // 7b) Bonus za stavby vo výplate: v tip aj v total, na priamom lete aj na každom úseku cesty práve raz.
 const standing = { open: { bridge: 1, lights: 1 }, got: { bridge: 1, lights: 1 }, spots: { bridge: 'bridge', lights: 'lights' } };
 const plain = economy.payout(4, 0, 0);
-start({ ...save5(), saveVersion: 9, build: standing });
+start({ ...save5(), saveVersion: 10, build: standing });
 assert.deepEqual(economy.payout(4, 0, 0), { base: plain.base, tip: 2, total: plain.base + 2, build: 2 });
 const direct = () => {
-  s = start({ ...save5({ coins: 10 }), saveVersion: 9, build: standing });
+  s = start({ ...save5({ coins: 10 }), saveVersion: 10, build: standing });
   assert.equal(trip.land({ from: 'bts', to: 'ber', passengers: 4, smiles: 1, stars: 2 }), true);
   const paid = trip.settle();
   assert.equal(paid.pay.build, 2);
@@ -161,7 +161,7 @@ const direct = () => {
   assert.equal(disk().coins, 10 + paid.pay.total);
 };
 direct();
-s = start({ ...save5({ coins: 0 }), saveVersion: 9, build: standing, trip: { route: ['bts', 'ber', 'lon'], at: 0, plane: 'zelene', passengers: 4, smiles: 0 } });
+s = start({ ...save5({ coins: 0 }), saveVersion: 10, build: standing, trip: { route: ['bts', 'ber', 'lon'], at: 0, plane: 'zelene', passengers: 4, smiles: 0 } });
 assert.ok(s.trip, 'cesta sa načítala');
 let sum = 0;
 for (const [from, to] of [['bts', 'ber'], ['ber', 'lon']]) {
@@ -171,11 +171,11 @@ for (const [from, to] of [['bts', 'ber'], ['ber', 'lon']]) {
   sum += paid.pay.total;
 }
 assert.equal(disk().coins, sum);
-start({ ...save5(), saveVersion: 9, build: { ...standing, spots: {} } });
+start({ ...save5(), saveVersion: 10, build: { ...standing, spots: {} } });
 assert.equal(economy.payout(4, 0, 0).build, 0, 'stavba v zásobe nedáva nič');
 
 // 7c) Kúpa a prerušenie: jeden zápis, po znovuotvorení hry jedna zrážka, druhá kúpa neprejde.
-s = start({ ...save5({ coins: price + 40 }), saveVersion: 9, build: { open: { fire: 1 }, got: {}, spots: {} } });
+s = start({ ...save5({ coins: first + 40 }), saveVersion: 10, build: { open: { fire: 1 }, got: {}, spots: {} } });
 assert.equal(builds.buy(s, cfg, 'fire', 'b1'), true);
 save.save();
 assert.equal(writes, 1);
@@ -188,7 +188,7 @@ assert.equal(s.coins, price * 2);
 
 // 8) Po kúpe bez mincí a bez paliva je vždy kam letieť.
 for (const location of all.destinations.map((d) => d.id)) {
-  start({ ...save5({ coins: 0, location, fuel: 0 }), saveVersion: 9 });
+  start({ ...save5({ coins: 0, location, fuel: 0 }), saveVersion: 10 });
   assert.ok(trip.options(economy.activePlane()).some((o, i) => o.state === 'open' && all.destinations[i].id !== location), `uviazol v ${location}`);
 }
 
@@ -196,7 +196,7 @@ for (const location of all.destinations.map((d) => d.id)) {
 // prvú stavbu do 15 letov.
 s = start();
 let flights = 0;
-while (s.coins < price && flights < 40) {
+while (s.coins < first && flights < 40) {
   const plane = economy.activePlane(), options = trip.options(plane);
   const to = all.destinations.filter((d, i) => d.id !== s.location && options[i].state === 'open' && options[i].route.length === 2);
   assert.ok(to.length, `niet kam z ${s.location}`);

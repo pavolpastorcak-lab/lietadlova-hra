@@ -77,8 +77,8 @@ export default class Album extends Phaser.Scene {
   async open(visit) {
     const cfg = this.cfg = album3d.config(), S = cfg.souvenirs, owned = save.get().album;
     this.tiers = {};
-    for (const c of S.collections) for (const city of c.cities) this.tiers[city] = album.tier(album.count(owned, city), S.tiers);
-    this.lit = Object.fromEntries(S.collections.map((c) => [c.id, album.shelfTier(owned, c.cities, S.tiers)]));
+    for (const c of S.collections) for (const city of c.cities) this.tiers[city] = album.cityTier(owned, city, album.tiersOf(S, city));
+    this.lit = Object.fromEntries(S.collections.map((c) => [c.id, album.shelfTier(owned, c.cities, c.tiers || S.tiers)]));
     const stock = save.get().decor;
     this.decor = data.get('economy').pilot.decor.filter((id) => cfg.decor[id]).map((id) => ({ id, n: stock[id] || 0, recipe: cfg.decor[id] }));
     const view = albumView({ cfg: cfg.album, souvenirs: S, models: cfg.models }, this.tiers, this.lit, this.decor);
@@ -125,7 +125,7 @@ export default class Album extends Phaser.Scene {
       root.appendChild(picture);
     };
     if (city) {
-      const D = S.detail, tier = this.tiers[city], next = album.dots(album.count(save.get().album, city), this.cfg.souvenirs.tiers);
+      const D = S.detail, tier = this.tiers[city], next = album.dots(album.count(save.get().album, city), album.tiersOf(this.cfg.souvenirs, city), tier);
       flag(city, D.x - 130, D.marks, 100);
       stars(root, tier, ...css(D.x + 20, D.marks), 54 * f.k);
       if (next) dots(root, next.have, next.need, ...css(D.x + 20, D.marks + 56), 26 * f.k);

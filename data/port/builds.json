@@ -1,12 +1,13 @@
 {
   "city": "bts",
-  "price": [300, 1500, 3000],
+  "price": [300, 1000, 2000],
+  "firstPrice": 120,
   "bonus": { "perBuilding": 1, "max": 10 },
   "items": [
-    { "id": "bridge", "shelf": "stred", "at": "bridge" },
-    { "id": "lot2", "shelf": "zapad", "at": "lot2" },
-    { "id": "lights", "shelf": "juh", "at": "lights" },
-    { "id": "fire", "shelf": "sever" }
+    { "id": "bridge", "shelf": "stred", "at": "bridge", "forms": 1 },
+    { "id": "lot2", "shelf": "zapad", "at": "lot2", "forms": 1, "bonusReady": [1, 2, 3] },
+    { "id": "lights", "shelf": "juh", "at": "lights", "forms": 1 },
+    { "id": "fire", "shelf": "sever", "forms": 1 }
   ],
   "sizes": { "big": [16, 12], "small": [8, 8] },
   "spots": [

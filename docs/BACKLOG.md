@@ -1957,3 +1957,6 @@ Do S3b (architekt, po kontrole S3a):
 - **Suveníry do zbierky** (namiesto albumu pohľadníc): originálny suvenír ako odmena za vzdialenú destináciu. Neskôr, treba kresby alebo Magnific.
 - **Želania cestujúcich:** zatiaľ nie. Ak by každý zo 6 cestujúcich chcel inam, rozhodovanie je pre 6-ročného ťažké; systém treba najprv doladiť (napr. jedno spoločné želanie na let).
 - **Pilot máva:** zamietnuté.
+- **Nové druhy odmien** (po S4): nové druhy ozdôb pribúdajú len do 75. letu a 14 malých miest je plných asi po 91. lete.
+  Ďalší kus známej ozdoby sa rátal v tempe ako nová vec; čo by dávalo nové veci neskôr, treba vymyslieť.
+- **Bonus parkoviska 1/2/3 podľa podoby:** pripravený v `data/port/builds.json` (`bonusReady`), čaká na potvrdenie Paľa.

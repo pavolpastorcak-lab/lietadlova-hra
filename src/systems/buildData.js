@@ -19,6 +19,7 @@ export function checkBuilds(store, errors) {
   if (!cfg) return;   // chýbajúci súbor už hlási data.collect
   if (!(store.destinations || []).some((d) => d.id === cfg.city)) bad('neznáme mesto "city"');
   if (!Array.isArray(cfg.price) || !cfg.price.every((n) => Number.isInteger(n) && n > 0)) bad('"price" má byť zoznam cien');
+  if (cfg.firstPrice !== undefined && !(Number.isInteger(cfg.firstPrice) && cfg.firstPrice > 0)) bad('"firstPrice" má byť cena');
   if (!(cfg.bonus?.perBuilding >= 0) || !(cfg.bonus?.max >= 0)) bad('chýba bonus.perBuilding alebo bonus.max');
   const spots = Array.isArray(cfg.spots) ? cfg.spots : [], items = Array.isArray(cfg.items) ? cfg.items : [];
   if (!spots.length || !items.length) bad('chýba "spots" alebo "items"');
@@ -32,5 +33,6 @@ export function checkBuilds(store, errors) {
     if (store.souvenirs && !shelves.includes(it.shelf)) bad(`vec ${it.id}: neznáma polička "${it.shelf}"`);
     if (it.at && !spots.some((s) => s.id === it.at)) bad(`vec ${it.id}: neznáme miesto "${it.at}"`);
     if (!(cfg.limits?.tris?.[it.id] > 0)) bad(`vec ${it.id}: chýba strop trojuholníkov`);
+    if (it.forms !== undefined && !(Number.isInteger(it.forms) && it.forms >= 0 && it.forms <= cfg.price?.length)) bad(`vec ${it.id}: "forms"`);
   });
 }

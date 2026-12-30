@@ -25,5 +25,5 @@
       "lawn": "#c4e59b", "edge": "#7fb24e", "dash": "#ffffff", "radius": 34 }
   },
   "button": { "size": 112, "margin": 18, "armMs": 700 },
-  "payout": { "x": 640, "y": 322, "size": 270, "depth": 0.5, "popMs": 450, "spinSec": 3.5, "minMs": 2000, "maxMs": 5000, "flyMs": 600 }
+  "payout": { "x": 640, "y": 322, "size": 270, "depth": 0.5, "popMs": 450, "spinSec": 3.5, "minMs": 2000, "shelfMinMs": 3500, "maxMs": 5000, "flyMs": 600 }
 }

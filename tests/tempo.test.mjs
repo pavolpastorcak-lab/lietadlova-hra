@@ -1,0 +1,148 @@
+// Tempo celej zbierky (S4): prahy a ceny z dát, lety odohrané skutočnými pravidlami (trip, album, builds, economy),
+// vymyslený je len hráč. Počíta s tým, čo pribudne v S4b: 7 stavieb po 3 podoby. Spustenie: node tests/tempo.test.mjs
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+let store = new Map();
+globalThis.localStorage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) };
+globalThis.location = { search: '' };
+console.warn = () => {};
+const load = (m) => import(`../src/systems/${m}.js`);
+const [data, save, economy, routes, trip, album, builds] = await Promise.all(['data', 'save', 'economy', 'routes', 'trip', 'album', 'builds'].map(load));
+const json = (path) => JSON.parse(readFileSync(new URL(`../data/${path}.json`, import.meta.url)));
+data.collect({ cache: { json: { get: (key) => json(key) } } });
+const all = Object.fromEntries(['planes', 'flights', 'economy', 'destinations'].map((k) => [k, data.get(k)]));
+const cfg = data.get('port/builds'), sou = data.get('souvenirs');
+// S4b: tri nové stavby a po 3 podoby na všetkých.
+for (const [id, shelf] of [['cafe', 'pust'], ['lookout', 'azia'], ['radar', 'arabia']]) {
+  if (!cfg.items.some((i) => i.id === id)) cfg.items.push({ id, shelf });
+}
+cfg.items.forEach((i) => { i.forms = 3; });
+const WANT = { shelves: sou.collections.length * 3, forms: cfg.items.length * 3, planes: all.planes.length - 1 };
+
+const FLIGHTS = 640, SEEN = 480, RESERVE = 40;
+const rng = (seed) => () => {
+  seed = (seed + 0x6D2B79F5) | 0;
+  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+// Koľko hviezdičiek chytí, koľko úsmevov nazbiera a ako často trafí vlajku na prvý pokus.
+const PLAYERS = {
+  slaby: { stars: () => 1, smiles: () => 1, quiz: 0 },
+  bezny: { stars: (most, r) => Math.round(most * (0.4 + r() * 0.2)), smiles: (p, r) => Math.round(p * (1 + r() * 0.4)), quiz: 0.6 },
+  dobry: { stars: (most, r) => Math.round(most * (0.75 + r() * 0.2)), smiles: (p) => Math.round(p * 1.8), quiz: 0.9 },
+};
+
+// Čo sa dá kúpiť: vylepšenia lietadla, ďalšie lietadlo, stavby a ich vyššie podoby.
+function options() {
+  const s = save.get(), plane = economy.activePlane(), out = [];
+  for (const kind of ['capacity', 'range', 'engine']) {
+    const i = economy.upgradeInfo(plane, kind);
+    if (!i.maxed) out.push({ type: 'up', cost: i.cost, buy: () => economy.buyUpgrade(plane, kind) });
+  }
+  const next = all.planes.find((x) => !s.owned.includes(x.id));
+  if (next) out.push({ type: 'plane', cost: next.cost, buy: () => economy.buyPlane(next.id) });
+  for (const o of builds.offers(s, cfg)) {
+    const spot = () => cfg.spots.find((p) => builds.fits(cfg, o.id, p) && builds.free(s, cfg, p.id)).id;
+    out.push({ type: 'build', cost: o.price, buy: () => { const ok = o.have ? builds.upgrade(s, cfg, o.id) : builds.buy(s, cfg, o.id, spot()); save.save(); return ok; } });
+  }
+  return out;
+}
+
+// Šetrí na najlacnejšiu stavbu (kúpi ju len doma); popri tom berie len výrazne lacné vylepšenia a lietadlo.
+function shop(ev) {
+  for (;;) {
+    const s = save.get(), atHome = s.location === cfg.city, list = options().sort((a, b) => a.cost - b.cost);
+    const building = list.find((o) => o.type === 'build'), rest = list.filter((o) => o.type !== 'build');
+    let pick = rest[0];
+    if (building) {
+      pick = atHome && s.coins >= building.cost + RESERVE ? building
+        : rest.find((o) => o.cost <= building.cost * 0.4 || (o.type === 'plane' && o.cost <= building.cost * 1.2));
+    }
+    if (!pick || s.coins < pick.cost + RESERVE) return;
+    assert.ok(pick.buy(), pick.type);
+    (pick.type === 'build' ? ev.builds : pick.type === 'plane' ? ev.planes : ev.ups).push(ev.flights);
+  }
+}
+
+// Ďalší úsek: dokončí cestu; inak domov, keď má na stavbu, väčšinou tam, kde bol najmenej, občas kamkoľvek.
+function depart(r, ev) {
+  const s = save.get(), plane = economy.activePlane();
+  if (trip.step()) {
+    if (trip.step().state === 'fuel') economy.refuel(plane, trip.need());
+    const leg = trip.leg();
+    if (leg) return leg;
+    trip.drop();
+  }
+  const opts = trip.options(plane);
+  const list = all.destinations.map((d, i) => ({ id: d.id, ...opts[i] })).filter((x) => x.id !== s.location && x.route
+    && (x.state === 'open' || (x.state === 'needFuel' && s.coins >= economy.fuelInfo(plane).coinsToFill)));
+  const can = builds.offers(s, cfg).some((o) => s.coins >= o.price + RESERVE);
+  let to = can && s.location !== cfg.city && r() < 0.6 ? list.find((x) => x.id === cfg.city) : null;
+  if (!to && r() < 0.75) {
+    const seen = (x) => (x.id === cfg.city ? 999 : album.count(s.album, x.id));
+    const min = Math.min(...list.map(seen));
+    let least = list.filter((x) => seen(x) === min);
+    const legs = Math.min(...least.map((x) => x.route.length));
+    least = least.filter((x) => x.route.length === legs);
+    to = least[Math.floor(r() * least.length)];
+  }
+  to ??= list[Math.floor(r() * list.length)];
+  if (to.state === 'needFuel') economy.refuel(plane);
+  const passengers = plane.capacity[s.planes[plane.id].capacity].value;
+  return trip.depart({ from: s.location, to: to.route[1], passengers, smiles: 0, ...(to.route.length > 2 ? { route: to.route } : {}) });
+}
+
+function play(player, seed) {
+  const r = rng(seed);
+  store = new Map();
+  save.lockWrites(false);
+  save.load(all);
+  const ev = { flights: 0, builds: [], planes: [], ups: [], shelves: {}, levels: [] };
+  while (ev.flights < FLIGHTS) {
+    const leg = depart(r, ev);
+    const f = routes.flight(leg.from, leg.to, economy.engineValue(economy.activePlane()));
+    const spawned = Math.floor(f.durationSec / f.stars.every), most = spawned + Math.floor(spawned / 3) * 2;
+    assert.ok(trip.land({ ...leg, smiles: player.smiles(leg.passengers, r), stars: player.stars(most, r) }), `${leg.from} → ${leg.to}`);
+    const got = trip.settle(r() < player.quiz);
+    ev.flights += 1;
+    for (let l = got.pilot.from.level; l < got.pilot.level; l++) ev.levels.push(ev.flights);
+    for (const c of sou.collections) {
+      for (let k = 1; k <= album.shelfTier(save.get().album, c.cities, c.tiers || sou.tiers); k++) ev.shelves[`${c.id}${k}`] ??= ev.flights;
+    }
+    shop(ev);
+  }
+  return ev;
+}
+
+// Najdlhší úsek bez novej veci do SEEN letov (po poslednej veci sa neráta: už nie je čo).
+function gap(list) {
+  const at = [...new Set(list)].filter((x) => x <= SEEN).sort((a, b) => a - b);
+  return Math.max(...at.map((x, i) => x - (at[i - 1] || 0)));
+}
+function measure(ev) {
+  const shelves = Object.values(ev.shelves), big = [...ev.builds, ...shelves, ...ev.planes];
+  const done = ev.builds.length >= WANT.forms && shelves.length >= WANT.shelves && ev.planes.length >= WANT.planes;
+  return { first: ev.builds[0] ?? Infinity, half: ev.builds[Math.floor(WANT.forms / 2)] ?? Infinity,
+    all: done ? Math.max(...big) : Infinity, big: gap(big), any: gap([...big, ...ev.ups, ...ev.levels]) };
+}
+const median = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
+
+const table = {};
+console.log('hráč  | 1. stavba | polovica stavieb | všetko | najdlhšie čakanie na veľkú vec | aj s úrovňami');
+for (const [name, player] of Object.entries(PLAYERS)) {
+  const runs = [1, 2, 3, 4, 5, 6, 7].map((seed) => measure(play(player, seed)));
+  const row = table[name] = Object.fromEntries(Object.keys(runs[0]).map((k) => [k, median(runs.map((x) => x[k]))]));
+  console.log([name, row.first, row.half, row.all === Infinity ? `nad ${FLIGHTS}` : row.all, row.big, row.any].join(' | '));
+}
+
+// Hranice. Slabý (1 hviezdička a 1 úsmev) smie zberať dlhšie, bežný má všetko okolo 480 letov.
+for (const [name, row] of Object.entries(table)) {
+  assert.ok(row.first <= 15, `${name}: prvá stavba po ${row.first} letoch`);
+  assert.ok(row.any <= 12, `${name}: ${row.any} letov bez novej veci`);
+  assert.ok(row.big <= 65, `${name}: ${row.big} letov bez veľkej veci`);
+}
+assert.ok(table.bezny.all >= 420 && table.bezny.all <= 560, `bežný hráč má všetko po ${table.bezny.all} letoch`);
+assert.ok(table.dobry.all >= 380, `dobrý hráč má všetko už po ${table.dobry.all} letoch`);
+console.log('tempo: OK');

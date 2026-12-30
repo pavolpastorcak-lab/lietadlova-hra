@@ -52,14 +52,14 @@ export async function stavba(game, ctx) {
   await tapAt(game, price);
   await game.pause(1500);
   saved = await stored(game);
-  ctx.check(saved.coins === 400 && saved.build.spots.bridge === 'bridge', `dvojitý ťuk kúpil práve raz (mince ${saved.coins})`);
+  ctx.check(saved.coins === 580 && saved.build.spots.bridge === 'bridge', `dvojitý ťuk kúpil práve raz (mince ${saved.coins})`);
   await choose(game, 'fire');
   // Strata grafiky s otvoreným náhľadom: hra ide na mapu a po obnovení sa na to isté letisko dá vrátiť.
   await game.run((R) => { R.ext = R.scene().world.renderer.getContext().getExtension('WEBGL_lose_context'); R.ext.loseContext(); });
   await waitScene(game, 'Map');
   const gone = await game.run(() => ({ tray: !!document.querySelector('#port .build, #port .hammer'), mode: !!document.querySelector('#port.building') }));
   saved = await stored(game);
-  ctx.check(!gone.tray && !gone.mode && saved.coins === 400 && !saved.build.spots.b1, 'strata grafiky uprostred: police preč, hasiči nekúpení');
+  ctx.check(!gone.tray && !gone.mode && saved.coins === 580 && !saved.build.spots.b1, 'strata grafiky uprostred: police preč, hasiči nekúpení');
   await game.run((R) => R.ext.restoreContext());
   await until(game, (R) => R.scene().children.list.some((o) => o.texture && o.texture.key.startsWith('ic_airport_') && o.visible), null, 'tlačidlo letiska po obnovení grafiky');
   const b = await game.run((R) => { const c = R.mods.data.get('port/game').mapButton; return { x: c.x, y: c.y }; });
@@ -79,9 +79,42 @@ export async function stavba(game, ctx) {
   await game.tapElement('#port .build .big button');
   await game.pause(900);
   saved = await stored(game);
-  ctx.check(!saved.build.spots.bridge && saved.build.got.bridge && saved.coins === 400, 'krabica vráti stavbu do zásoby zadarmo');
+  ctx.check(!saved.build.spots.bridge && saved.build.got.bridge && saved.coins === 580, 'krabica vráti stavbu do zásoby zadarmo');
   await game.tapElement('#port .hammer');
   await game.pause(400);
   s = await state(game);
   ctx.check(!s.open && s.clouds === before.clouds && !s.locked && !s.busy, 'fajka zavrie stavanie a vráti letisko');
+  await badge(game, ctx.check);
+  await home(game, ctx.check);
+}
+
+// Odznak na kladivku: len keď sa dá niečo postaviť a sú na to mince.
+async function badge(game, check) {
+  const at = async (coins) => {
+    await game.run((R, n) => { R.mods.save.get().coins = n; }, coins);
+    await game.pause(300);
+    return game.run(() => !!document.querySelector('#port .hammer .ready > *'));
+  };
+  const few = await at(10), many = await at(700);
+  check(!few && many, `odznak na kladivku: pri 10 minciach ${few ? 'svieti' : 'nie je'}, pri 700 ${many ? 'svieti' : 'chýba'}`);
+}
+
+// Po lete domov: na letisko, keď je na dosah nová stavba a sú na ňu mince, inak do hangára ako doteraz.
+async function home(game, check) {
+  const land = async (coins, build) => {
+    await game.run((R, a) => {
+      Object.assign(R.mods.save.get(), { coins: a.coins, build: a.build, location: 'bts', due: { from: 'lon', to: 'bts', passengers: 2, smiles: 0, stars: 0 } });
+      R.mods.save.save();
+      R.scene().scene.start('Port');
+    }, { coins, build });
+    await until(game, (R) => R.scene()?.sys.settings.key === 'Payout3d' && !!R.scene().robotState().ready, null, 'výplata doma', 20000);
+    for (const p of (await game.run((R) => R.scene().robotState())).piles) await game.tap(p.x, p.y);
+    await until(game, (R) => ['Port', 'Hangar3d', 'Hangar'].includes(R.scene()?.sys.settings.key), null, 'po výplate doma', 20000);
+    await game.pause(900);
+    return game.run((R) => R.scene().sys.settings.key);
+  };
+  const fresh = await land(500, { open: { bridge: 1 }, got: {}, spots: {} });
+  check(fresh === 'Port' && await game.run(() => !!document.querySelector('#port .hammer .ready')), `let domov s novou stavbou na dosah: ${fresh} s odznakom`);
+  const poor = await land(0, { open: { bridge: 1, lot2: 1 }, got: { lot2: 1 }, spots: { lot2: 'lot2' } });
+  check(poor !== 'Port', `let domov bez mincí na stavbu: ${poor}`);
 }

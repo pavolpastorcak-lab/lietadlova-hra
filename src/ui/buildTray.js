@@ -6,6 +6,8 @@ import { add, addIcon, onTap, rim } from './hudParts.js';
 const CSS = `
 #port.building > button:not(.hammer), #port.building > .trip, #port.building > .pilot, #port.building > .waiting { display: none !important; }
 #port .hammer { z-index: 3; left: 148px; right: auto; bottom: 18px; }
+#port .hammer .ready { position: absolute; right: -12px; top: -12px; width: 52px; height: 52px; border-radius: 50%; box-sizing: border-box;
+  display: flex; align-items: center; justify-content: center; background: #ffd94a; border: 5px solid #e8590c; animation: buildPin 1s ease-in-out infinite; }
 #port .build { position: absolute; inset: 0; z-index: 2; touch-action: none; }
 #port .build button { position: relative; right: auto; bottom: auto; flex: none; border-radius: 20px; flex-direction: column; gap: 3px; }
 #port .build .tray { position: absolute; left: 276px; right: 12px; bottom: 14px; display: flex; gap: 8px; pointer-events: none; }
@@ -52,7 +54,13 @@ export function createBuildTray(root, icons, on) {
     { ...face(), width: '112px', height: '112px' });
   let since = 0, armMs = 700;
   onTap(hammer, () => on.hammer(), () => performance.now() - since >= armMs);
-  const face2 = (name) => { hammer.replaceChildren(); addIcon(hammer, icons, name, 74); };
+  // Odznak s domčekom na kladivku: dá sa niečo postaviť a sú na to mince.
+  let ready = false, shown = '';
+  const badge = () => {
+    hammer.querySelector('.ready')?.remove();
+    if (ready && shown === 'hammer') addIcon(add(hammer, 'span', { className: 'ready' }), icons, 'house', 32);
+  };
+  const face2 = (name) => { shown = name; hammer.replaceChildren(); addIcon(hammer, icons, name, 74); badge(); };
   face2('hammer');
 
   let layer = null, tray = null, big = null, veil = null, pins = [];
@@ -146,6 +154,7 @@ export function createBuildTray(root, icons, on) {
   return {
     hammer,
     set armMs(ms) { armMs = ms; },
+    mark(on) { ready = !!on; badge(); },
     get isOpen() { return !!layer; },
     open() {
       root.classList.add('building');

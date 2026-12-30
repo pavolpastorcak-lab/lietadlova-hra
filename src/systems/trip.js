@@ -110,14 +110,14 @@ export function land({ from, to, trip: onTrip, passengers, smiles = 0, stars = 0
 export const due = () => save.get().due;
 
 /** Vyplatí úsek: mince, rekord, návšteva mesta (album), let do úrovne pilota, stavby za plné poličky aj zmazanie dlhu jedným zápisom.
- *  Vráti { from, to, stars, pay, souvenir: { city, n }, pilot (pozri pilot.flight) } alebo null (už vyplatené). */
+ *  Vráti { from, to, stars, pay, souvenir: { city, n, was }, pilot (pozri pilot.flight) } alebo null (už vyplatené). */
 export function settle(quizFirstTry = false) {
   const s = save.get(), d = s.due;
   if (!d) return null;
   const f = routes.flight(d.from, d.to), key = `${f.from}-${f.to}`;
   const pay = economy.payout(d.passengers, d.smiles, d.stars, f.payMult, quizFirstTry);
   if (d.stars > (s.bestStars[key] || 0)) s.bestStars[key] = d.stars;
-  const souvenir = album.visit(s, d.to);
+  const souvenir = album.visit(s, d.to, data.get('souvenirs'));
   const level = pilot.flight(s, data.get('economy').pilot);
   builds.sync(s, data.get('port/builds'), data.get('souvenirs'));   // plná polička odomkne stavbu
   s.due = null;

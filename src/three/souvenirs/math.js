@@ -13,6 +13,8 @@ export function check(cfg, souvenirs) {
   nums(cfg.sheet.decor, 'sheet.decor', ['x', 'y', 'w', 'h', 'cols', 'unit', 'foot', 'radius']);
   nums(cfg.payout, 'payout', ['x', 'y', 'size', 'depth', 'popMs', 'spinSec', 'minMs', 'maxMs', 'flyMs']);
   need(souvenirs?.tiers?.length === 3, 'tiers');
+  // prahy poličky: tri rastúce počty návštev od 1
+  need((souvenirs?.collections || []).every((c) => !c.tiers || (c.tiers.length === 3 && c.tiers[0] === 1 && c.tiers[1] > 1 && c.tiers[2] > c.tiers[1])), 'collections[].tiers');
   need(Array.isArray(souvenirs.collections), 'collections');
   const placed = cfg.sheet.columns.flatMap((c) => c.shelves);
   souvenirs.collections.forEach((c) => need(Array.isArray(c.cities) && placed.includes(c.id), `polica pre ${c.id}`));

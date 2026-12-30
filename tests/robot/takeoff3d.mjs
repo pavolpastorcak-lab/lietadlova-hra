@@ -139,10 +139,15 @@ export async function vzlet3dPlyn(game, ctx) {
   });
   await game.pause(3000);
   check(await key(game) === 'Takeoff3d' && !!(await left(game)).cloud, 'skrytá hra pod oblakom počká');
-  await show();
-  await inFlight(game);
-  await until(game, () => !document.getElementById('cloudWipe'), null, 'oblak sa rozostúpil');
-  { const e = await game.run((R) => R.scene().elapsed); check(e < 1.5, `let začína od začiatku trate (${e.toFixed(2)} s)`); }
+  // Meria sa herný čas: hodiny stoja a posúva ich len `wait`, takže vyťažený počítač let neposunie dopredu.
+  // Chybu (let beží pod oblakom alebo po návrate preskočí skrytý čas) by to stále chytilo.
+  await timed(game, async (wait) => {
+    await show();
+    await stepUntil(game, wait, (R) => { const s = R.scene(); return s?.sys.settings.key === 'Flight3d' && !!s.live && !document.getElementById('cloudWipe'); },
+      null, 'let po oblaku', 60000);
+    const e = await game.run((R) => R.scene().elapsed);
+    check(e < 1.5, `let začína od začiatku trate (${e.toFixed(2)} s)`);
+  });
   await goHome(game);
 
   // Zmena okna uprostred rozbehu: záber aj páka sa prepočítajú.

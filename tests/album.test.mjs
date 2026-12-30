@@ -80,8 +80,13 @@ assert.deepEqual([0, 1, 2, 3, 5, 6].map((n) => album.dots(n, P)),
 const sever = { visits: { sto: 7, fin: 3 } };
 assert.equal(album.shelfTier(sever, ['sto', 'fin', 'mos'], P), 0);
 assert.equal(album.shelfTier({ visits: { ...sever.visits, mos: 1 } }, ['sto', 'fin', 'mos'], P), 1);
-const rules = { tiers: P, collections: cfg.collections };
-const after = (before, city) => { const s = { album: { visits: { ...before } } }; return album.outcome(s.album, album.visit(s, city), rules); };
+const rules = { tiers: P, collections: cfg.collections.map(({ tiers, ...c }) => c) };   // bez vlastných prahov poličiek
+const after = (before, city) => {
+  const s = { album: { visits: { ...before } } }, out = album.outcome(s.album, album.visit(s, city, rules), rules);
+  if (!out) return null;
+  const { row, home, ...rest } = out;
+  return rest;
+};
 assert.deepEqual(after({}, 'lon'), { city: 'lon', n: 1, tier: 1, up: 1, shelf: false });
 assert.deepEqual(after({ lon: 1 }, 'lon'), { city: 'lon', n: 2, tier: 1, up: 0, shelf: false });
 assert.deepEqual(after({ lon: 2 }, 'lon'), { city: 'lon', n: 3, tier: 2, up: 2, shelf: false });
@@ -92,25 +97,25 @@ assert.equal(after({}, 'bts'), null, 'Bratislava nemá suvenír, lebo nie je v z
 // visit prežije chýbajúci aj pokazený album.
 for (const bad of [undefined, null, 3, [], {}, { visits: null }, { visits: { lon: 'x', par: 2 } }]) {
   const s = { album: bad };
-  assert.deepEqual(album.visit(s, 'lon'), { city: 'lon', n: 1 }, JSON.stringify(bad));
+  assert.deepEqual(album.visit(s, 'lon', rules), { city: 'lon', n: 1, was: 0 }, JSON.stringify(bad));
 }
 
 // 3) Pripísanie práve raz: priamy let.
 const home = save5({ coins: 500, fuel: 2600, planes: { zelene: { capacity: 1, range: 5, engine: 0 } } });
 start(home);
-assert.deepEqual(disk().album, { visits: {} });
+assert.deepEqual(disk().album, { visits: {}, kept: {} });
 const flight = { from: 'bts', to: 'lon', passengers: 6, smiles: 3, stars: 4 };
 assert.equal(trip.land(flight), true);
 assert.deepEqual(visits(), {}, 'pristátie ešte nepripisuje');
 reload();   // hra zavretá pred výplatou
 writes = 0;
 const paid = trip.settle();
-assert.deepEqual([paid.souvenir, visits(), writes, disk().due], [{ city: 'lon', n: 1 }, { lon: 1 }, 1, null], 'mince aj album jedným zápisom');
+assert.deepEqual([paid.souvenir, visits(), writes, disk().due], [{ city: 'lon', n: 1, was: 0 }, { lon: 1 }, 1, null], 'mince aj album jedným zápisom');
 reload();
 assert.deepEqual([trip.settle(), trip.land(flight), visits()], [null, false, { lon: 1 }]);
 // Domov do Bratislavy sa zaráta (suvenír nemá podľa dát).
 trip.land({ ...flight, from: 'lon', to: 'bts' });
-assert.deepEqual(trip.settle().souvenir, { city: 'bts', n: 1 });
+assert.deepEqual(trip.settle().souvenir, { city: 'bts', n: 1, was: undefined });
 
 // 4) Cesta so zastávkami: každý úsek pripíše svoje mesto.
 start(home);
@@ -132,7 +137,7 @@ const old = { ...save5({ coins: 90, location: 'ath', fuel: 800 }), saveVersion: 
 start(old);
 const kept = (s) => ({ v: s.saveVersion, coins: s.coins, at: s.location, fuel: s.fuel, way: s.trip, due: s.due, album: s.album,
   zelene: s.planes.zelene, owned: s.owned, unlocked: s.unlocked, stars: s.bestStars });
-assert.deepEqual(kept(disk()), kept({ ...old, saveVersion: 9, album: { visits: {} } }));
+assert.deepEqual(kept(disk()), kept({ ...old, saveVersion: 10, album: { visits: {}, kept: {} } }));
 trip.settle();
 assert.deepEqual([visits(), disk().trip, disk().coins > 90], [{ ath: 1 }, trip6, true]);
 
@@ -141,7 +146,7 @@ for (const [raw, good] of [
   [{ visits: { lon: 2, par: 0, ber: -1, rim: 1.5, ath: '3', xxx: 4 } }, { lon: 2, xxx: 4 }],
   [null, {}], ['x', {}], [[1], {}], [{ visits: [3] }, {}], [{}, {}],
 ]) {
-  assert.deepEqual(cleanAlbum(raw), { visits: good }, JSON.stringify(raw));
+  assert.deepEqual(cleanAlbum(raw), { visits: good, kept: {} }, JSON.stringify(raw));
   start({ ...old, saveVersion: 7, due: null, album: raw });
   assert.deepEqual([visits(), disk().coins, disk().trip, store.has(`${KEY}.bak`)], [good, 90, trip6, false], JSON.stringify(raw));
 }
@@ -151,7 +156,8 @@ const file = (s) => JSON.stringify({ app: 'lietadla', backupVersion: 1, save: s,
 const full = { ...old, saveVersion: 7, due: null, album: { visits: { lon: 6, fin: 1 } } };
 start(full);
 const made = backup.create().text;
-assert.deepEqual(JSON.parse(made).save.album, full.album);
+const stored = { ...full.album, kept: { lon: 3, fin: 1 } };   // migrácia zapamätá stupne podľa prahov 1/3/6
+assert.deepEqual(JSON.parse(made).save.album, stored);
 start(home);
 assert.equal(backup.restore(backup.read(made, all)), true);
 reload();
@@ -159,11 +165,11 @@ assert.deepEqual(visits(), full.album.visits);
 assert.equal(backup.undo(), true);
 reload();
 assert.deepEqual(visits(), {});
-assert.deepEqual(backup.read(file(old), all).save.album, { visits: {} }, 'záloha v6 nemá album');
+assert.deepEqual(backup.read(file(old), all).save.album, { visits: {}, kept: {} }, 'záloha v6 nemá album');
 for (const bad of [null, [], { visits: [] }, { visits: { lon: 'x' } }, { visits: { lon: -1 } }, {}]) {
   assert.deepEqual(backup.read(file({ ...full, album: bad }), all), { ok: false, error: 'damaged' }, JSON.stringify(bad));
 }
-assert.deepEqual(backup.read(file({ ...full, saveVersion: 10 }), all), { ok: false, error: 'newer' });
+assert.deepEqual(backup.read(file({ ...full, saveVersion: 11 }), all), { ok: false, error: 'newer' });
 
 // 8) Vlajky a rozloženie albumu: každé mesto má vlajku a bunku dosť veľkú pre prst, nič sa neprekrýva.
 const flags = json('flags').flags;

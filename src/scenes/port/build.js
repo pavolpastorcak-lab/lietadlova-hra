@@ -6,12 +6,8 @@ import * as data from '../../systems/data.js';
 import * as save from '../../systems/save.js';
 import * as audio from '../../systems/audio.js';
 import * as builds from '../../systems/builds.js';
-import * as album from '../../systems/album.js';
-import * as album3d from '../../systems/album3d.js';
-import * as pilot from '../../systems/pilot.js';
 import { createBuildTray, TRAY_PX } from '../../ui/buildTray.js';
-import { createBadge } from '../../ui/pilotBadge.js';
-import { add, addIcon } from '../../ui/hudParts.js';
+import { createCards } from './buildCards.js';
 
 const VOICES = ['st_build_open', 'st_build_place', 'st_build_coins', 'st_build_done', 'alb_missing'];
 
@@ -22,66 +18,16 @@ export function createBuildMode({ scene, world, overlay, kit }) {
   const icons = data.get('icons'), V = cfg.view;
   const stage = kit.stage.createStage(world, cfg);
   let open = false, tab = 'build', page = 0, sel = null, preview = null, panel = null, show = null, quiet = 0, size = '';
-  const cache = new Map();
+  const shelf = createCards({ world, cfg, kit, icons });
 
   const building = (id) => cfg.items.find((i) => i.id === id);
   const spotOf = (id) => builds.spot(cfg, id);
   const placed = () => builds.placed(save.get(), cfg);
-  const once = (key, make) => cache.get(key) || cache.set(key, make()).get(key);
-
-  // ---------- obrázky ----------
-  const picture = (id, w, h, locked) => once(`b:${id}:${w}:${locked}`, () => kit.pictures.buildingPicture(world, cfg, id, w, h, locked));
-  const decorPic = (id) => once(`d:${id}`, () => kit.pictures.decorPicture(data.get('decor/models')?.[id], 92, 66));
-  const cities = (id) => data.get('souvenirs')?.collections.find((c) => c.id === building(id).shelf)?.cities || [];
-  const tierOf = (city) => album.tier(album.count(save.get().album, city), data.get('souvenirs').tiers);
-  function souvenirs(id, px) {
-    const A = album3d.config();
-    if (!A) return [];
-    return cities(id).map((city) => once(`s:${id}:${city}:${px}`, () => {
-      const node = kit.pictures.souvenirPicture(A.models[city], A.album, tierOf(city), px);
-      node.dataset.city = city;
-      node.dataset.got = tierOf(city) ? '1' : '';
-      return node;
-    }));
-  }
-
-  // ---------- čo je na policiach ----------
-  function cards() {
-    const s = save.get(), on = placed();
-    if (tab === 'decor') {
-      const stock = builds.stock(s, cfg).decor;
-      return data.get('economy').pilot.decor.filter((id) => stock[id]).map((id) => (
-        { tab, id, kind: 'decor', count: stock[id], selected: sel?.id === id, picture: decorPic(id) }));
-    }
-    return cfg.items.map(({ id }) => {
-      const price = cfg.price[0], got = s.build.got[id];
-      let kind = 'locked';
-      if (got) kind = on.some((p) => p.id === id) ? 'standing' : 'stock';
-      else if (s.build.open[id] >= 1) kind = s.coins >= price ? 'buy' : 'short';
-      const locked = kind === 'locked';
-      return { tab, id, kind, price, have: s.coins, selected: sel?.id === id,
-        picture: picture(id, 104, locked || kind === 'short' ? 58 : 76, locked), souvenirs: locked ? souvenirs(id, 24) : [] };
-    });
-  }
-
-  // Okno „toto treba zbierať“: stavba so suvenírmi, alebo pri prázdnych ozdobách lietadlo a odznak pilota.
-  function panelView() {
-    if (!panel) return null;
-    if (panel !== 'decor') return { picture: picture(panel, 250, 150, true), souvenirs: souvenirs(panel, 92) };
-    return { picture: once('p:decor', () => {
-      const box = add(document.createDocumentFragment(), 'div', {}, { display: 'flex', alignItems: 'center', gap: '22px', padding: '6px 10px' });
-      addIcon(box, icons, 'fly', 110);
-      const B = data.get('port/game').hud.badge, badge = createBadge(box, B);
-      badge.set(pilot.badge(save.get().pilot, data.get('economy').pilot));
-      badge.node.style.position = 'relative';
-      addIcon(box, icons, 'flower', 100);
-      return box;
-    }), souvenirs: [] };
-  }
+  const cards = () => shelf.cards(tab, sel?.id);
 
   function render() {
-    const big = preview ? { kind: 'price', price: cfg.price[0] } : sel?.from !== undefined ? { kind: 'box' } : null;
-    tray.render({ tab, page, cards: cards(), big, panel: panelView() });
+    const big = preview ? { kind: 'price', price: builds.price(save.get(), cfg, sel.id) } : sel?.from !== undefined ? { kind: 'box' } : null;
+    tray.render({ tab, page, cards: cards(), big, panel: shelf.panel(panel) });
   }
 
   // ---------- miesta ----------
@@ -224,11 +170,22 @@ export function createBuildMode({ scene, world, overlay, kit }) {
   });
   tray.armMs = V.armMs;
 
+  // Odznak na kladivku sa obnoví, keď sa zmenia mince (tankovanie, kúpa).
+  let seen = null;
+  const notice = () => {
+    const coins = save.get().coins;
+    if (coins === seen) return;
+    seen = coins;
+    tray.mark(builds.offers(save.get(), cfg).some((o) => coins >= o.price));
+  };
+  builds.sync(save.get(), cfg, data.get('souvenirs'));
+  notice();
+
   function enter() {
     if (open || scene.busy) return;
     open = true;
     scene.busy = true;
-    cache.clear();
+    shelf.clear();
     audio.preload(VOICES);
     builds.sync(save.get(), cfg, data.get('souvenirs'));
     overlay.icon.hide();
@@ -245,7 +202,7 @@ export function createBuildMode({ scene, world, overlay, kit }) {
     // Všetko zamknuté a žiadne ozdoby: hneď okno so stavbou, ku ktorej chýba najmenej.
     const empty = !stock && !placed().length && list.every((c) => c.kind === 'locked');
     if (empty) {
-      const share = (id) => cities(id).filter(tierOf).length / (cities(id).length || 1);
+      const share = (id) => shelf.cities(id).filter(shelf.tierOf).length / (shelf.cities(id).length || 1);
       panel = list.map((c) => c.id).sort((a, b) => share(b) - share(a))[0];
     }
     render();
@@ -262,6 +219,8 @@ export function createBuildMode({ scene, world, overlay, kit }) {
     stage.leave();
     audio.stopVoice();
     scene.busy = false;
+    seen = null;
+    notice();
   }
 
   return {
@@ -275,7 +234,7 @@ export function createBuildMode({ scene, world, overlay, kit }) {
     },
     /** dt v sekundách; volá sa pred kreslením sveta. */
     update(dt) {
-      if (!open) return;
+      if (!open) { notice(); return; }
       if (size !== `${innerWidth}x${innerHeight}`) {
         size = `${innerWidth}x${innerHeight}`;
         stage.look(TRAY_PX);

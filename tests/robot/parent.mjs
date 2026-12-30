@@ -167,7 +167,7 @@ export async function zaloha(game, ctx) {
   await waitScene(game, 'Map');
   await withDir(game, async (dir) => {
     // Záloha nesie aj album.
-    await game.run((R) => { Object.assign(R.mods.save.get(), { album: { visits: { lon: 2, par: 6 } }, pilot: { level: 5, step: 2 }, decor: { strom: 2 } }); R.mods.save.save(); });
+    await game.run((R) => { Object.assign(R.mods.save.get(), { album: { visits: { lon: 2, par: 6 }, kept: { lon: 2 } }, pilot: { level: 5, step: 2 }, decor: { strom: 2 } }); R.mods.save.save(); });
     const mine = await stored(game);
     ctx.check(JSON.parse(mine).album.visits.par === 6 && JSON.parse(mine).pilot.level === 5 && JSON.parse(mine).decor.strom === 2, 'v zálohovanom save je album, úroveň pilota aj ozdoby');
     const checks = () => game.run(() => JSON.parse(localStorage.getItem('lietadla.stats')).checks);

@@ -7,7 +7,9 @@ import * as routes from '../../systems/routes.js';
 import * as trip from '../../systems/trip.js';
 import * as stats from '../../systems/stats.js';
 import * as rest from '../../systems/rest.js';
-import { homeScene } from '../../systems/port3d.js';
+import * as builds from '../../systems/builds.js';
+import * as data from '../../systems/data.js';
+import * as port3d from '../../systems/port3d.js';
 
 export const NEXT_MS = 700;      // po poslednej kôpke
 
@@ -65,5 +67,11 @@ export function tally(before, list) {
   };
 }
 
-/** Po zozbieraní: hangár, na zastávke cesty letisko. */
-export const nextScene = () => (save.get().trip ? homeScene() : 'Hangar');
+// Doma sa dá postaviť nová stavba a sú na ňu mince (bez 3D letiska sa nestavia).
+function canBuild() {
+  const s = save.get(), cfg = data.get('port/builds');
+  return port3d.ready() && !!cfg && s.location === cfg.city && builds.offers(s, cfg).some((o) => !o.have && s.coins >= o.price);
+}
+
+/** Po zozbieraní: na zastávke cesty letisko, doma s novou stavbou na dosah tiež (ku kladivku), inak hangár. */
+export const nextScene = () => (save.get().trip ? port3d.homeScene() : canBuild() ? 'Port' : 'Hangar');

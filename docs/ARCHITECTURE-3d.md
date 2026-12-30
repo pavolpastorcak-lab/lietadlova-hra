@@ -4,7 +4,8 @@ Doplnok k `docs/ARCHITECTURE.md` (tá má 300 riadkov). Nové časti o 3D letisk
 
 ## Stavanie na letisku (S3)
 
-Stav: S3a (dáta, pravidlá, save 9, vrstva stavieb, 4 stavby) a S3b (kladivko, police, kúpa a presun, bonus vo výplate).
+Stav: S3a (dáta, pravidlá, save 9, vrstva stavieb, 4 stavby), S3b (kladivko, police, kúpa a presun, bonus vo výplate) a
+S4a (prahy po poličkách, save 10, ceny a vylepšenie, oslava poličky, odznak na kladivku).
 
 - **Dáta:** `data/port/builds.json`: mesto (`bts`), ceny podľa poradia stavby, bonus, veci (`shelf` = zbierka, ktorá
   stavbu odomyká, `at` = pevné miesto), miesta (`spots`), veľkosti, `look`, stropy trojuholníkov, čo sa v ktorom zábere
@@ -15,15 +16,26 @@ Stav: S3a (dáta, pravidlá, save 9, vrstva stavieb, 4 stavby) a S3b (kladivko, 
 - **Pravidlá:** `systems/builds.js` (bez DOM). Save 9: `build: { open: {id: stupeň}, got: {id: stupeň}, spots: {miesto: id} }`.
   `open` len rastie (`sync` po `trip.settle` v tom istom zápise a pri vstupe na letisko). Neznáme miesto alebo vec ostáva
   v save a počíta sa ako zásoba. Ukladá volajúci: každý krok režimu stavania (`buy`, `put`, `store`) je jeden zápis.
+- **Tempo (S4a):** prahy má každá polička vlastné (`souvenirs.json` → `collections[].tiers`), `album.cityTier` = vyšší zo
+  zapamätaného (`save.album.kept`) a vypočítaného stupňa, takže vyššie prahy nič nezoberú (migrácia 9 → 10 zapamätá
+  stupne podľa 1/3/6). Cena: prvá stavba v hre `firstPrice`, potom `price[0]`; podoba N stojí `price[N-1]`, najviac
+  `items[].forms` podôb (v S4a 1; `builds.upgrade` je hotové, tlačidlo príde v S4b). Parkovisko má bonus po podobách len
+  pripravený (`bonusReady`; premenovaním na `bonus` začne platiť). Stráži `tests/tempo.test.mjs` (tri typy hráča,
+  skutočné pravidlá) a `tests/kept.test.mjs`.
+- **Oslava poličky (S4a):** `scenes/payout/shelfPanel.js`: keď polička stúpne, po bokoch suveníru tabuľka poličky (pri
+  `alb_shelf` sa rozsvieti) a stavba s kladivkom a domčekom (len keď sa za ňu dá niečo postaviť). HTML, žiadne
+  vykreslenie navyše; ťuk preskočí až po `album.json` → `payout.shelfMinMs`.
+- **Cesta k stavaniu (S4a):** odznak s domčekom na kladivku, keď sú mince na niektorú ponuku (`builds.offers`). Po lete
+  domov s novou stavbou na dosah vedie `payout/rules.nextScene` na letisko namiesto hangára.
 - **Režim stavania (S3b):** `scenes/port/build.js` (riadenie, bez statického importu Three; 3D časti dáva
-  `port3d.buildKit()`), `ui/buildTray.js` (kladivko, police, krúžky miest, cena, krabica), `ui/modelPaint.js`
+  `port3d.buildKit()`), `port/buildCards.js` (karty a okno „treba zbierať“), `ui/buildTray.js` (kladivko, police, krúžky miest, cena, krabica), `ui/modelPaint.js`
   (obrázky kariet z 3D modelov na 2D plátno; zamknutá stavba v troch sivých), `three/build/stage.js` (pohľad zhora, mraky a autá skryté, hýbaná vec
   je dočasná sieť), `pictures.js`, `view.js` (bez DOM: kamera podľa okna, priemet miest, rozostup a ťuk).
   Svietia všetky voľné miesta; krúžok má `view.pinMin` až `view.pin` px podľa rozostupu. Ťuk v krúžku patrí jeho
   miestu, inak najbližšiemu miestu alebo veci do `view.tap` px (`view.target`), vybrané miesto má prstenec. Rozostup stráži `tests/buildView.test.mjs`. `close()` vráti letisko a volá sa z fajky aj pri odchode zo scény. Čísla: `builds.json` → `view`.
   Mince sa strhnú až ťukom na cenu; po položení sa `view.quietMs` neberú ťuky.
 - **Bonus vo výplate:** `economy.buildBonus()`: za každú postavenú stavbu `bonus.perBuilding` (najviac `bonus.max`),
-  `items[].bonus` = iný bonus podľa stupňa (pre S4). Je súčasťou prepitného (`pay.build`), pri jeho kôpke je „+N“.
+  `items[].bonus` = iný bonus podľa podoby (zatiaľ ho nemá žiadna). Je súčasťou prepitného (`pay.build`), pri jeho kôpke je „+N“.
 - **Obraz:** `three/build/models.js` (modely), `layer.js` (vrstva `world.built`), `budget.js` (poistka). Postavené sa
   spojí do geometrie `things`, takže nepribúda žiadne vykreslenie; prekladá sa len pri zmene zoznamu, mesta, počasia
   alebo záberu. Svetlá pred dráhou pridávajú body do svetiel letiska (`world.lightList`). V cudzom meste sa nekreslí nič.
