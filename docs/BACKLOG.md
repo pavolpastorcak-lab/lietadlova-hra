@@ -1880,7 +1880,7 @@ Ostatné zvuky existujú (`sfx_engine`, `sfx_wind`, `sfx_touchdown`, `st_brake`,
 - **Nové mestá neskôr** (Paľo sa pýtal 30. 12. 2026): každé nové mesto dostane aj suvenír. Čo raz dieťa odomklo alebo postavilo, mu nové mesto v zbierke nesmie vziať: S3 si odomknutie a postavený stupeň stavby uloží do save a nepočíta ho znova z police (Node test: pridať mesto do hotovej zbierky, stavba ostane).
 - **Vzhľad:** všetko kódom v štýle 3D letiska, žiadne obrázky. Obsah (suveníry, zbierky, stavby, ozdoby, ceny) v `data/`, nie v kóde. Bez 3D hra beží ďalej, odmeny sa pripíšu, len sa nemusia ukázať v 3D.
 - **Rozpočet letiska:** 22 vykreslení a 62 246 trojuholníkov, dnes takmer bez rezervy. Platí aj pre nástup, výplatu, vlajky a prestávku, ktoré kreslia ten istý svet.
-- Celý robot: cieľ po T4 do 420 s, nové kontroly prednostne do existujúcich scenárov.
+- Celý robot (7 naraz, meranie skutočného času so značkou `alone: true`): v89 asi 460 až 480 s, strop pre S2 až S4 500 s, nové kontroly prednostne do existujúcich scenárov.
 
 ## [x] O1: Opravy po teste balíka 4 (Paľo 2026-12-30, Sonnet, pred programovaním T4)
 **1. Pauza pred číslom stojiska.** Paľo: po „Nájdi stojisko číslo" je asi 1,5 s ticho, má to znieť plynulo.
