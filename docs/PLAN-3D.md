@@ -131,6 +131,15 @@ Paľo 2026-12-24: pred rozširovaním letiska prerobiť do 3D uvoľňovanie cest
 - **Balík 6:** nové lietadlá (starý balík 4; 3D hangár s dnešnými lietadlami je v balíku 4 ako H1).
 - **Finále:** pamiatky, riadiaca veža, zvláštne lety, skutočný deň a noc, nové destinácie.
 
+### Nápady na väčšie letisko (Paľo 2026-12-30, NESCHVÁLENÉ do balíka, ponúknuť po teste balíka 5)
+Paľo: väčší terminál alebo poschodie, nástupný rukáv, najznámejšie cudzie letiská väčšie a s rukávmi, väčšie parkovisko s vyšším parkovným, druhá runway hoci len na pohľad.
+- **Rukáv, ktorý naozaj slúži pri nástupe** (M): S3 stavia „most" len ako stojacu stavbu, pri nástupe sa skryje. Syn by ho pri nástupe pristavil k dverám namiesto schodov (pohyblivý rukáv je v `three/bridge.js`). Overiť vykreslenia a všetky typy lietadiel (malé majú nízke dvere, tým ostanú schody).
+- **Väčší terminál** (M až L): stupne na mieste dnešného, poschodie, potom krídlo. Pozor na zakrytie, ikonu a bublinu nad terminálom, bránu nástupu a trojuholníky.
+- **Veľké cudzie letiská** (M až L): iný terminál a rukávy pre 4 až 5 známych miest (návrh Londýn, Paríž, Amsterdam, Istanbul, Dubaj), ostatné ostanú. Typ letiska v `data/port/places.json`, vlastný rozpočet a robot. Až po rukáve a termináli, použije ich.
+- **Parkovisko** (S): vyššie stupne = viac áut a viac mincí za let. Podoby robí S4, výšku bonusu treba potvrdiť. Zber parkovného ťukaním na autá je starší odložený nápad.
+- **Druhá runway na pohľad** (S až M): rovná plocha je lacná, ale treba miesto bez kopcov a stromov a nesmie pliesť, na ktorú sa pristáva. Môže na nej občas vzlietnuť cudzie lietadlo (živý ruch).
+- Poradie podľa architekta: rukáv → terminál → runway → veľké cudzie letiská.
+
 ### Postup a náročnosť (Paľo 2026-12-28, ešte nie je rozvrhnuté do úloh)
 **Čo syn hrá a zvláda:** úspešne hrá **Township** (leveluje, zbiera, vylepšuje budovy, predáva), vysoké stupne Arrows a od 27. 12. skúša **Minecraft** (survival bez príšer), ktorý sa mu tiež veľmi páči. Hra preto smie mať viac vrstiev postupu, ako sa zvyčajne dáva šesťročnému.
 
