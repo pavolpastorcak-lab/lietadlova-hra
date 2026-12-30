@@ -151,6 +151,8 @@ export default class Boarding extends Phaser.Scene {
     const { x, y, z, yaw, pitch, dist } = this.shot;
     Object.assign(rig.goal, { x, y, z, yaw, pitch, dist: dist / rig.fit });
     Object.assign(rig.now, rig.goal);
+    rig.update(0);   // záber je pevný: stavby mimo neho sa nekreslia (rozpočet)
+    this.world.built?.show({ scene: 'boarding', cameras: [rig.cam] });
   }
 
   /** Plochy na dotyk v herných px. */

@@ -65,6 +65,7 @@ export class BoardingView {
     this.beacon.renderOrder = 10;
     this.beacon.position.set(cfg.gate.x, cfg.gate.h + 2, cfg.gate.z + 0.6);
     if (spot) world.flag?.set(spot);   // skutočný stožiar je mimo záberu, vlajka stojí počas nástupu pri bráne
+    world.built?.show({ scene: 'boarding' });   // most by stál cez bránu
 
     // Dvere visia na lietadle. Vrábček má na trupe len okienka, jeho dvere vidno iba tu.
     const surf = bodySurface(P), plane = world.hero.cur.g;
@@ -140,6 +141,7 @@ export class BoardingView {
     w.clouds.visible = w.place?.clouds !== false;
     w.extraTrees.visible = !w.lite;
     for (const m of Object.values(w.fleet.kinds)) m.visible = true;
+    w.built?.show();
     w.flag?.set(w.place?.flag);
     this.meshes.forEach((m) => m.removeFromParent());
     this.geos.forEach((g) => g.dispose());

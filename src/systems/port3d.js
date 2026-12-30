@@ -5,11 +5,12 @@ import * as data from './data.js';
 import * as save from './save.js';
 import * as places from './places.js';
 import * as weather from './weather.js';
+import * as builds from './builds.js';
 import { paintFlag, flagWidth, UNIT_H } from '../ui/flagPaint.js';
 
 const STEPS = 10;                 // približný počet krokov stavby (ukazovateľ načítania)
 const FLAG = { w: 384, h: 256 };  // plátno vlajky je pre všetky krajiny rovnako veľké
-let world = null, overlay = null, flagCanvas = null, built = null;
+let world = null, overlay = null, flagCanvas = null, built = null, budget = null;
 let state = 'off';                // off = nenačítané, ok, lost = grafika stratila kontext, dead = do obnovenia stránky
 let lostAt = -Infinity;
 const subs = new Set();
@@ -71,7 +72,23 @@ export const stale = (city) => ready() && keyNow(city) !== built;
 export function setPlace(city) {
   world.setPlace(placeFor(city));
   built = keyNow(city);
+  dress(city);
 }
+
+// Postavené veci (len v meste stavania), pozri three/build/layer.js.
+function dress(city) {
+  if (!world.built) return;   // bez port/builds.json sa nestavia nič
+  world.built.city = city;
+  world.built.show();
+}
+
+/** Vstup na letisko (za oponou): dnešné stavby a poistka rozpočtu; release() ju pri odchode zruší. */
+export function tidy() {
+  world.built?.show();
+  const limit = data.get('port/builds')?.budget?.triangles;
+  return limit > 0 ? budget.tidy(world, limit) : null;
+}
+export const release = () => { if (world) budget?.release(world); };
 
 function worldData(city) {
   const models = data.get('port/models');
@@ -93,7 +110,9 @@ export async function load(progress = () => {}) {
     const cfg = data.get('port/game');
     // Limit len na sťahovanie modulov, stavba potom beží po krokoch.
     const late = new Promise((_, no) => setTimeout(() => no(new Error('3D sa nenačítalo včas')), cfg.loadTimeoutMs));
-    const [{ World }, ui] = await Promise.race([Promise.all([import('../three/world.js'), import('../ui/portOverlay.js')]), late]);
+    const [{ World }, ui, { BuildLayer }, guard] = await Promise.race([Promise.all(['../three/world.js', '../ui/portOverlay.js',
+      '../three/build/layer.js', '../three/build/budget.js'].map((m) => import(m))), late]);
+    budget = guard;
     overlay = ui.createOverlay(cfg.hud, data.get('icons'), (data.get('flags') || {}).flags || {});
     flagCanvas = Object.assign(document.createElement('canvas'), { width: FLAG.w, height: FLAG.h });
     const city = save.get().location;
@@ -106,6 +125,9 @@ export async function load(progress = () => {}) {
       progress(Math.min(1, ++n / STEPS));
       await pause();
     }
+    const cfgBuild = data.get('port/builds');
+    if (cfgBuild) world.built = new BuildLayer(world, cfgBuild, data.get('decor/models'), () => builds.placed(save.get(), cfgBuild));
+    dress(city);
     await world.warm();
     progress(1);
     if (state === 'off') set('ok');

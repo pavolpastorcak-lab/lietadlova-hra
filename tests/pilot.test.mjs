@@ -90,8 +90,8 @@ const trip7 = { route: ['bts', 'ath', 'cai'], at: 1, plane: 'zelene', passengers
 const due7 = { from: 'bts', to: 'ath', passengers: 4, smiles: 2, stars: 3 };
 const old = { ...save5({ coins: 90, location: 'ath', fuel: 800 }), saveVersion: 7, trip: trip7, due: due7, album: { visits: { lon: 3 } } };
 start(old);
-const kept = ({ saveVersion, pilot: p, decor, ...rest }) => rest;
-assert.equal(disk().saveVersion, 8);
+const kept = ({ saveVersion, pilot: p, decor, build, ...rest }) => rest;
+assert.equal(disk().saveVersion, 9);
 assert.deepEqual(now(), [{ level: 0, step: 0 }, {}]);
 assert.deepEqual([disk().coins, disk().trip, disk().due, disk().album], [90, trip7, due7, old.album]);
 assert.deepEqual(kept(disk()).planes.zelene, old.planes.zelene);
@@ -127,7 +127,7 @@ assert.deepEqual([from7.pilot, from7.decor], [{ level: 0, step: 0 }, {}], 'zálo
 for (const bad of [{ pilot: null }, { pilot: { level: 'x', step: 0 } }, { pilot: { level: 1, step: -1 } }, { decor: [] }, { decor: { lampa: 0 } }]) {
   assert.deepEqual(backup.read(file({ ...full, ...bad }), all), { ok: false, error: 'damaged' }, JSON.stringify(bad));
 }
-assert.deepEqual(backup.read(file({ ...full, saveVersion: 9 }), all), { ok: false, error: 'newer' });
+assert.deepEqual(backup.read(file({ ...full, saveVersion: 10 }), all), { ok: false, error: 'newer' });
 assert.deepEqual(clean.cleanDecor({ a: 1 }), { a: 1 });
 
 // Ikona albumu vo výplate: plná veľkosť, keď je roh voľný, menšia, keď by zakryla mincu, a vždy aspoň 64 px.

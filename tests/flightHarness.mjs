@@ -78,7 +78,7 @@ export async function boot() {
   save = await imp('src/systems/save.js');
   const { warn } = console;
   console.warn = () => {};   // zoznam chýbajúcich hlasov sem nepatrí
-  const errors = data.collect({ cache: { json: { get: (k) => JSON.parse(read(`data/${k}.json`)) }, text: { get: () => read('data/port/places.json') } } });
+  const errors = data.collect({ cache: { json: { get: (k) => JSON.parse(read(`data/${k}.json`)) }, text: { get: (k) => read(`data/${k}.json`) } } });
   console.warn = warn;
   if (errors?.length) throw new Error(errors.join('\n'));
   // Pevné dáta záznamu: vo v70 mali poryvy len mestá (destinations[].wind), nie stupne podľa km (pribudli v M4,

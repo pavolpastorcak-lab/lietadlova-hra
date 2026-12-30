@@ -58,6 +58,7 @@ export function* buildScenery(w) {
     w.radar.position.set(-1.1, 23.2, 0);
     w.buildings.tower.add(w.radar);
     lights.push({ x: L.tower.x + 0.9, y: 27.4, z: L.tower.z, color: pal.lightRed, size: 5, day: 0.35, blink: 0.5 });
+    w.lightList = lights; // stavby k nim pridávajú svoje (three/build/layer.js)
     w.lights = new Lights(lights);
     scene.add(w.lights.mesh);
     scene.add(w.pools = lightPools(pools, pal));

@@ -133,6 +133,7 @@ export function createStage(world, cfg, look, index) {
       for (const to of [rig.goal, rig.now]) Object.assign(to, { x: shot.x, z: shot.z });   // dážď a sneh okolo cieľa
       aim();
       placeDiscs();
+      world.built?.show({ scene: 'rest', cameras: [cam] });   // v zábere len to, čo je vidno, a bez mosta
     },
     /** Pred kreslením každej snímky; time() = herný čas scény v ms. */
     run(time) { world.beforeRender = () => { clock = time(); aim(); pose(); }; },
@@ -199,6 +200,7 @@ export function createStage(world, cfg, look, index) {
       setClock(awake ? day.t : nightT);
       hero.update(0);
       rig.reset();
+      world.built?.show();
       world.shadows();
     },
   };

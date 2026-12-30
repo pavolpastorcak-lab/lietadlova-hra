@@ -111,7 +111,7 @@ export class World {
     this.lite = !!lite;
     this.day.sun.castShadow = !this.lite;
     if (this.lite) { this.day.sun.shadow.map?.dispose(); this.day.sun.shadow.map = null; }
-    this.extraTrees.visible = !this.lite;
+    this.extraTrees.visible = !this.lite && !this.dropped?.extra;   // poistka rozpočtu (three/build/budget.js)
     this.precip?.set(this.place?.precip, this.lite);
     this.shadows();
     this.setRatio(Number(this.q.get('ratio')) || ratio);

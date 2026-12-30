@@ -1,7 +1,7 @@
 // Service worker: offline-first. Všetky cesty relatívne k umiestneniu sw.js (podpriečinok na GitHub Pages).
 // CACHE_VERSION zvýš pri KAŽDEJ zmene cachovaného súboru. Nový asset doplň do PRECACHE.
 
-const CACHE_VERSION = 'v90';
+const CACHE_VERSION = 'v91';
 const CACHE_NAME = `lietadla-${CACHE_VERSION}`;
 
 const PRECACHE = [
@@ -20,7 +20,7 @@ const PRECACHE = [
   './src/systems/stats.js',
   './src/systems/rest.js',
   './src/systems/pending.js',
-  './src/systems/trip.js', './src/systems/tripData.js', './src/systems/album.js', './src/systems/albumData.js', './src/systems/pilot.js', './src/systems/pilotData.js', './src/three/souvenirs/shape.js', './src/three/souvenirs/materials.js', './src/three/souvenirs/math.js', './src/three/souvenirs/stock.js', './src/three/souvenirs/shelves.js', './src/three/souvenirs/decor.js', './src/three/souvenirs/lawn.js', './src/ui/decorCount.js',
+  './src/systems/trip.js', './src/systems/tripData.js', './src/systems/album.js', './src/systems/albumData.js', './src/systems/pilot.js', './src/systems/pilotData.js', './src/systems/builds.js', './src/systems/buildData.js', './src/three/souvenirs/shape.js', './src/three/souvenirs/materials.js', './src/three/souvenirs/math.js', './src/three/souvenirs/stock.js', './src/three/souvenirs/shelves.js', './src/three/souvenirs/decor.js', './src/three/souvenirs/lawn.js', './src/ui/decorCount.js',
   './src/systems/album3d.js', './src/ui/albumMarks.js', './src/ui/albumButton.js', './src/ui/pilotBadge.js', './src/scenes/Album.js', './src/scenes/payout/souvenir.js', './src/scenes/payout/queue.js', './src/scenes/payout/levelUp.js', './src/scenes/payout/dock.js', './src/ui/confetti.js', './src/systems/audio.js',
   './src/systems/voiceLocal.js',
   './src/systems/economy.js',
@@ -194,12 +194,12 @@ const PRECACHE = [
   './src/three/cars.js', './src/three/day.js', './src/three/fx.js', './src/three/geo.js',
   './src/three/ground.js', './src/three/hero.js', './src/three/input.js', './src/three/material.js',
   './src/three/nature.js', './src/three/parking.js', './src/three/path.js', './src/three/perf.js',
-  './src/three/plane.js', './src/three/play.js', './src/three/scenery.js', './src/three/terrain.js',
+  './src/three/plane.js', './src/three/play.js', './src/three/build/models.js', './src/three/build/layer.js', './src/three/build/budget.js', './src/three/scenery.js', './src/three/terrain.js',
   './src/three/three.js', './src/three/util.js', './src/three/world.js', './src/three/compiled.js',
   './src/three/flag.js', './src/three/flora.js', './src/three/homes.js', './src/three/precip.js',
   './src/scenes/Port.js', './src/systems/port3d.js', './src/systems/portData.js', './src/systems/placeData.js', './src/systems/places.js',
   './src/ui/portOverlay.js', './src/ui/portIcon.js', './src/ui/airportButton.js',
-  './data/port/game.json', './data/port/layout.json', './data/port/models.json',
+  './data/port/game.json', './data/port/builds.json', './data/port/layout.json', './data/port/models.json',
   './data/port/palette.json', './data/port/places.json', './data/port/day.json',
   // Glóbus (výber cieľa)
   './src/scenes/Globe.js', './src/systems/globe.js', './src/ui/hudParts.js',

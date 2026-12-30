@@ -204,7 +204,7 @@ export async function stareSave(game, ctx) {
     const s = await readSave(game), w = v.chcem;
     const got = { coins: s.coins, location: s.location, zelene: s.planes.zelene, fuel: s.fuel };
     const bak = await game.run(() => localStorage.getItem('lietadla.save.bak'));
-    ctx.check(same(got, w) && s.saveVersion === 8 && same(s.album, { visits: {} }) && same(s.pilot, { level: 0, step: 0 }) && same(s.decor, {}) && s.activePlane === 'zelene' && same(s.owned, ['zelene']) && bak === null,
+    ctx.check(same(got, w) && s.saveVersion === 9 && same(s.build, { open: {}, got: {}, spots: {} }) && same(s.album, { visits: {} }) && same(s.pilot, { level: 0, step: 0 }) && same(s.decor, {}) && s.activePlane === 'zelene' && same(s.owned, ['zelene']) && bak === null,
       `${v.name}: mince ${s.coins}, mesto ${s.location}, dolet ${s.planes.zelene.range}, palivo ${s.fuel}, verzia ${s.saveVersion}${bak === null ? '' : ', odložený ako poškodený'}`);
     ctx.check(s.bestStars['bts-lon'] === 5 && await coinText(game) === w.coins, `${v.name}: rekord ostal a počítadlo ukazuje ${w.coins}`);
     ctx.to = await game.run((R) => R.scene().zones.find((z) => z.state === 'open' && z.d.id !== R.mods.save.get().location).d.id);

@@ -27,7 +27,7 @@ async function restored(game, ctx, what) {
     return {
       hero: h.state === 'stand' && !h.calm && h.engine == null && Math.hypot(h.pos.x - k.home.x, h.pos.z - k.home.z) < 0.01 && Math.abs(h.yaw - Math.PI) < 0.01 && h.pitch === 0 && h.bank === 0 && h.gearK === 1,
       camera: w.beforeRender == null && !cam.view?.enabled && !w.locked,
-      trees: w.extraTrees.visible === !w.lite,
+      trees: w.extraTrees.visible === (!w.lite && !w.dropped?.extra),   // s Albatrosom ich skryje poistka rozpočtu
     };
   });
   const l = { ...await left(game), canvas: '' };   // na letisku je plátno Phaseru skryté správne

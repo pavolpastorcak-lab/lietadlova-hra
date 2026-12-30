@@ -9,6 +9,7 @@ import * as economy from './economy.js';
 import * as routes from './routes.js';
 import * as album from './album.js';
 import * as pilot from './pilot.js';
+import * as builds from './builds.js';
 import { cleanDue } from './tripData.js';
 
 const planeOf = (id) => data.get('planes').find((p) => p.id === id);
@@ -108,7 +109,7 @@ export function land({ from, to, trip: onTrip, passengers, smiles = 0, stars = 0
 /** Odlietaný a nevyplatený let (úsek) alebo null. Kým existuje, nový let sa nezačne: vstupy hry ho najprv vyplatia. */
 export const due = () => save.get().due;
 
-/** Vyplatí úsek: mince, rekord, návšteva mesta (album), let do úrovne pilota aj zmazanie dlhu jedným zápisom.
+/** Vyplatí úsek: mince, rekord, návšteva mesta (album), let do úrovne pilota, stavby za plné poličky aj zmazanie dlhu jedným zápisom.
  *  Vráti { from, to, stars, pay, souvenir: { city, n }, pilot (pozri pilot.flight) } alebo null (už vyplatené). */
 export function settle(quizFirstTry = false) {
   const s = save.get(), d = s.due;
@@ -118,6 +119,7 @@ export function settle(quizFirstTry = false) {
   if (d.stars > (s.bestStars[key] || 0)) s.bestStars[key] = d.stars;
   const souvenir = album.visit(s, d.to);
   const level = pilot.flight(s, data.get('economy').pilot);
+  builds.sync(s, data.get('port/builds'), data.get('souvenirs'));   // plná polička odomkne stavbu
   s.due = null;
   save.addCoins(pay.total);   // zapíše celý save
   return { ...d, pay, souvenir, pilot: level };

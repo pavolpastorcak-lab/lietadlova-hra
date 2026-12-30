@@ -182,7 +182,7 @@ const old = { saveVersion: 5, coins: 1234, planes: { zelene: { capacity: 2, rang
   activePlane: 'modre', owned: ['zelene', 'modre'], unlocked: ['bts', 'lon', 'par'], location: 'par', fuel: 1375, bestStars: { 'bts-lon': 7, 'lon-par': 4 } };
 const waiting = { version: 1, from: 'par', to: 'lon', plane: 'modre', capacity: 8, done: ['checkin', 'bags'], smiles: 8 };
 start(old, { [pending.KEY]: JSON.stringify(waiting) });
-const added = { saveVersion: 8, trip: null, due: null, album: { visits: {} }, pilot: { level: 0, step: 0 }, decor: {} };
+const added = { saveVersion: 9, trip: null, due: null, album: { visits: {} }, pilot: { level: 0, step: 0 }, decor: {}, build: { open: {}, got: {}, spots: {} } };
 assert.deepEqual(disk(), { ...old, ...added });
 assert.deepEqual(pending.read(), waiting, 'rozrobené odbavenie bez trasy platí ďalej');
 assert.deepEqual([trip.current(), trip.due(), store.has(`${KEY}.bak`)], [null, null, false]);

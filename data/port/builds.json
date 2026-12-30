@@ -1,0 +1,47 @@
+{
+  "city": "bts",
+  "price": [300, 1500, 3000],
+  "bonus": { "perBuilding": 1, "max": 10 },
+  "items": [
+    { "id": "bridge", "shelf": "stred", "at": "bridge" },
+    { "id": "lot2", "shelf": "zapad", "at": "lot2" },
+    { "id": "lights", "shelf": "juh", "at": "lights" },
+    { "id": "fire", "shelf": "sever" }
+  ],
+  "sizes": { "big": [16, 12], "small": [8, 8] },
+  "spots": [
+    { "id": "bridge", "x": -19, "z": -19, "w": 10, "d": 14 },
+    { "id": "lot2", "x": -62, "z": 1, "w": 32, "d": 22 },
+    { "id": "lights", "x": -110, "z": 46, "w": 38, "d": 12 },
+    { "id": "b1", "x": -52, "z": -44, "size": "big" },
+    { "id": "b2", "x": -76, "z": -44, "size": "big" },
+    { "id": "b3", "x": 20, "z": -64, "size": "big" },
+    { "id": "b4", "x": -88, "z": -10, "size": "big" },
+    { "id": "b5", "x": -96, "z": 10, "size": "big" },
+    { "id": "s1", "x": -64, "z": -41, "size": "small" },
+    { "id": "s2", "x": -83, "z": -20, "size": "small" },
+    { "id": "s3", "x": -54, "z": -65, "size": "small" },
+    { "id": "s4", "x": -91, "z": 0, "size": "small" },
+    { "id": "s5", "x": -88, "z": -46, "size": "small" },
+    { "id": "s6", "x": -91, "z": 22, "size": "small" },
+    { "id": "s7", "x": -105, "z": -20, "size": "small" },
+    { "id": "s8", "x": -110, "z": 11, "size": "small" },
+    { "id": "s9", "x": -109, "z": -62, "size": "small" },
+    { "id": "s10", "x": 74, "z": -10, "size": "small" },
+    { "id": "s11", "x": 88, "z": 2, "size": "small" },
+    { "id": "s12", "x": 76, "z": -64, "size": "small" },
+    { "id": "s13", "x": 98, "z": -27, "size": "small" },
+    { "id": "s14", "x": 98, "z": -62, "size": "small" }
+  ],
+  "look": {
+    "decorScale": 2.4,
+    "parked": [["small", 0, 0], ["small", 1, 2], ["small", 3, 3], ["small", 5, 1], ["small", 6, 6], ["small", 8, 4]]
+  },
+  "limits": { "tris": { "bridge": 700, "lot2": 2800, "lights": 300, "fire": 900, "decor": 200 } },
+  "scenes": {
+    "boarding": { "hide": ["bridge"] },
+    "apron": { "hide": ["bridge"] },
+    "rest": { "hide": ["bridge"] }
+  },
+  "budget": { "triangles": 62246 }
+}

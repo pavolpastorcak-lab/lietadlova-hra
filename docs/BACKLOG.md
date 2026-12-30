@@ -1929,7 +1929,12 @@ Plán najprv architektovi.
 **Hotovo:** `PRECACHE` a `CACHE_VERSION` +1, súbory do 300 riadkov, PROGRESS, ARCHITECTURE, BACKLOG `[x]`, jeden commit, celý robot raz na pozadí s pevným limitom. Bez pushu, `docs/STATE.md` nemeniť.
 
 ## [ ] S3: Stavanie na letisku (balík 5, Sonnet)
-Plán najprv architektovi. Najťažšia úloha balíka.
+Plán najprv architektovi. Najťažšia úloha balíka. Rozdelená na S3a (v91, základ a 4 stavby: naprogramované, pozri PROGRESS) a S3b (v92, kladivko, police, bonus, hlasy).
+
+Do S3b (architekt, po kontrole S3a):
+- Kúpa, ktorá počas návštevy prekročí strop asi o 900 trojuholníkov, je v poriadku, vyrovná sa pri ďalšom vstupe.
+- Skrytie mrakov poistkou sa ešte nikdy nespustilo: overiť ho umelým znížením stropu, aj návrat.
+- Slabý hráč (1 hviezdička, 1 úsmev) má prvú stavbu až po 27 letoch. Ceny a prahy ladí S4, v S3b ich nemeniť.
 **Čo syn uvidí**
 1. V Bratislave na 3D letisku tlačidlo s kladivkom. Po ťuku sa ukážu voľné miesta (čiarkovaný obrys) a dole police so stavbami a ozdobami, ktoré má. Zamknutá stavba ukazuje, ktorú zbierku treba.
 2. Vyberie vec, ťukne na miesto, vec tam radostne vyrastie. Stavba stojí mince (veľké tlačidlo s cenou, ako v hangári), ozdoba nič.

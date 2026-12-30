@@ -1,6 +1,7 @@
 // Načítanie a validácia JSON dát z data/. Obsah hry je len tu, nie v kóde.
 import { validateLevel } from '../scenes/apron/board.js';
 import { checkPort } from './portData.js';
+import { checkBuilds } from './buildData.js';
 import { checkPlaces } from './placeData.js';
 import { checkFlagData } from './flagData.js';
 import { checkIconData } from './iconData.js';
@@ -30,18 +31,19 @@ const CRUISE_DEFAULTS = { rateMin: 0.85, rateMax: 1.25, vxForMax: 500, smoothMs:
 const store = {};
 const warnedLang = new Set();
 
-// Letiská miest sa čítajú ako text: pokazený súbor nesmie zhodiť hru (letisko bude mierne a bez vlajky).
+// Čítajú sa ako text: chýbajúci ani pokazený súbor nesmie zhodiť hru (letisko bude mierne a bez vlajky, resp. bez stavieb).
 const PLACES = 'port/places';
+const SOFT = [PLACES, 'port/builds', 'souvenirs', 'decor/models'];
 
 export function queueLoad(scene) {
   KEYS.forEach((k) => scene.load.json(k, `./data/${k}.json`));
-  scene.load.text(PLACES, `./data/${PLACES}.json`);
+  SOFT.forEach((k) => scene.load.text(k, `./data/${k}.json`));
 }
 
-function readPlaces(scene) {
+function readSoft(scene, key) {
   try {
-    const text = scene.cache.text && scene.cache.text.get(PLACES);
-    return text ? JSON.parse(text) : scene.cache.json.get(PLACES) || null;   // Node testy majú len json
+    const text = scene.cache.text && scene.cache.text.get(key);
+    return text ? JSON.parse(text) : scene.cache.json.get(key) || null;   // Node testy majú len json
   } catch {
     return null;
   }
@@ -196,7 +198,7 @@ export function collect(scene) {
   KEYS.forEach((k) => { store[k] = scene.cache.json.get(k); });
   const errors = [];
   KEYS.forEach((k) => { if (store[k] == null) errors.push(`${k}.json sa nenačítal`); });
-  store[PLACES] = readPlaces(scene);
+  SOFT.forEach((k) => { store[k] = readSoft(scene, k); if (store[k] == null) console.warn(`[data] ${k}.json sa nenačítal`); });
   checkPlaces(store, errors);
   checkItems('destinations', store.destinations, REQUIRED.destinations, errors);
   checkItems('planes', store.planes, REQUIRED.planes, errors);
@@ -248,6 +250,7 @@ export function collect(scene) {
   }
   checkPuzzles(store.puzzles, store.flights, errors);
   checkPort(store, errors);
+  try { checkBuilds(store, errors); } catch { errors.push('port/builds: nečitateľná štruktúra'); }
   checkFlagData(store, errors);
   checkIconData(store, errors);
   checkMaps(store.destinations, store.sprites, errors);

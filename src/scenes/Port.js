@@ -8,6 +8,7 @@ import * as globe from '../systems/globe.js';
 import * as album3d from '../systems/album3d.js';
 import * as fx from '../ui/fx.js';
 import * as trip from '../systems/trip.js';
+import * as builds from '../systems/builds.js';
 import { albumButtonBox, hideAlbumButton, showAlbumButton } from '../ui/albumButton.js';
 import { badgeBox, hideBadge, showBadge } from '../ui/pilotBadge.js';
 import * as pilot from '../systems/pilot.js';
@@ -29,6 +30,7 @@ export default class Port extends Phaser.Scene {
     if (rest.check(Date.now())) { this.scene.start('Rest'); return; }
     if (trip.due()) { this.scene.start('Payout', {}); return; }   // odlietaný úsek cesty sa najprv vyplatí
     const rec = waiting();   // neplatný rozrobený let sa tu zahodí
+    if (builds.sync(save.get(), data.get('port/builds'), data.get('souvenirs'))) save.save();   // stavby za plné poličky
     if (!port3d.ready()) { this.scene.start('Map'); return; }
     const { world, overlay } = port3d.get();
     const cfg = this.cfg = data.get('port/game');
@@ -76,6 +78,7 @@ export default class Port extends Phaser.Scene {
       this.world = null;
       world.play.input.reset();
       overlay.hide();
+      port3d.release();
       this.game.canvas.style.visibility = '';
       audio.stopVoice();
     });
@@ -91,6 +94,7 @@ export default class Port extends Phaser.Scene {
   open() {
     this.building = false;
     this.world.wake();   // po stavbe neposkočí čas a kvalita sa neznižuje
+    try { this.trimmed = port3d.tidy(); } catch (error) { console.warn('[stavby] poistka rozpočtu', error); }
     this.frame(this.time.now);
     this.trip = openTrip({ scene: this, overlay: this.overlay, leave: () => this.leave() });
     if (album3d.ready()) showAlbumButton(this.overlay.root, data.get('icons'), album3d.config().album.button, () => this.openAlbum());

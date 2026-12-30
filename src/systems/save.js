@@ -3,10 +3,11 @@
 import { cleanTrip, cleanDue } from './tripData.js';
 import { cleanAlbum } from './albumData.js';
 import { cleanPilot, cleanDecor } from './pilotData.js';
+import { cleanBuild } from './buildData.js';
 
 export const KEY = 'lietadla.save';
 const BAK = KEY + '.bak';
-export const SAVE_VERSION = 8;
+export const SAVE_VERSION = 9;
 
 // migrations[n] prevedie save z verzie n na n+1.
 // 1 → 2: poloha lietadla (`location`), lety idú z miesta pristátia.
@@ -16,6 +17,7 @@ export const SAVE_VERSION = 8;
 // 5 → 6: rozletená cesta so zastávkami (`trip`) a odlietaný nevyplatený úsek (`due`), pozri trip.js.
 // 6 → 7: album suvenírov (`album`), začína prázdny.
 // 7 → 8: úroveň pilota (`pilot`) a získané ozdoby (`decor`), začínajú od nuly.
+// 8 → 9: stavby na letisku (`build`), začínajú prázdne.
 const migrations = [null, (s) => ({ ...s, location: 'bts' }), (s) => {
   const planes = {};
   Object.entries(s.planes || {}).forEach(([id, p]) => {
@@ -24,7 +26,8 @@ const migrations = [null, (s) => ({ ...s, location: 'bts' }), (s) => {
   return { ...s, planes };
 }, (s) => ({ ...s, fuel: null }),
 (s) => ({ ...s, activePlane: 'zelene', owned: ['zelene'] }), (s) => ({ ...s, trip: null, due: null }),
-(s) => ({ ...s, album: { visits: {} } }), (s) => ({ ...s, pilot: { level: 0, step: 0 }, decor: {} })];
+(s) => ({ ...s, album: { visits: {} } }), (s) => ({ ...s, pilot: { level: 0, step: 0 }, decor: {} }),
+(s) => ({ ...s, build: cleanBuild() })];
 
 let state = null;
 
@@ -47,6 +50,7 @@ function defaults(data) {
     album: { visits: {} },
     pilot: { level: 0, step: 0 },
     decor: {},
+    build: cleanBuild(),
   };
 }
 
@@ -87,6 +91,7 @@ export function normalize(s, data) {
   out.album = cleanAlbum(out.album);
   out.pilot = cleanPilot(out.pilot);
   out.decor = cleanDecor(out.decor);
+  out.build = cleanBuild(out.build);
   return out;
 }
 

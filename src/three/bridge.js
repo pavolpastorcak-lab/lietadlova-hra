@@ -4,9 +4,9 @@ import { Geo } from './geo.js';
 import { worldMat } from './material.js';
 import { easeInOut, lerp } from './util.js';
 
-const FLOOR = 3.3; const SEC = 6.4;
+export const FLOOR = 3.3; export const SEC = 6.4;
 
-function fixedGeo(L, pal) {
+export function fixedGeo(L, pal) {
   const g = new Geo(); const wall = L.terminal.z + L.terminal.depth / 2; const d = L.bridge.z - wall;
   g.box(2.6, 2.7, d + 1, pal.wall, { y: FLOOR + 1.35, z: -d / 2 });
   g.box(2.66, 0.9, d + 0.4, pal.glass, { y: FLOOR + 1.6, z: -d / 2, glow: 0.85 });
@@ -22,8 +22,8 @@ function tube(g, w, h, pal, color) {
   g.box(w + 0.06, h * 0.34, SEC - 1, pal.glass, { y: h * 0.12, z: SEC / 2, glow: 0.85 });
   g.box(w + 0.1, 0.24, SEC, pal.roof, { y: h / 2, z: SEC / 2 });
 }
-function innerGeo(pal) { const g = new Geo(); tube(g, 2, 2.2, pal, pal.wallShade); return g; }
-function outerGeo(pal) {
+export function innerGeo(pal) { const g = new Geo(); tube(g, 2, 2.2, pal, pal.wallShade); return g; }
+export function outerGeo(pal) {
   const g = new Geo();
   tube(g, 2.5, 2.6, pal, pal.wall);
   g.box(2.56, 0.5, SEC, pal.accent, { y: -0.95, z: SEC / 2 });

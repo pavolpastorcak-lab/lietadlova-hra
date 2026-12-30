@@ -132,7 +132,7 @@ const old = { ...save5({ coins: 90, location: 'ath', fuel: 800 }), saveVersion: 
 start(old);
 const kept = (s) => ({ v: s.saveVersion, coins: s.coins, at: s.location, fuel: s.fuel, way: s.trip, due: s.due, album: s.album,
   zelene: s.planes.zelene, owned: s.owned, unlocked: s.unlocked, stars: s.bestStars });
-assert.deepEqual(kept(disk()), kept({ ...old, saveVersion: 8, album: { visits: {} } }));
+assert.deepEqual(kept(disk()), kept({ ...old, saveVersion: 9, album: { visits: {} } }));
 trip.settle();
 assert.deepEqual([visits(), disk().trip, disk().coins > 90], [{ ath: 1 }, trip6, true]);
 
@@ -163,7 +163,7 @@ assert.deepEqual(backup.read(file(old), all).save.album, { visits: {} }, 'záloh
 for (const bad of [null, [], { visits: [] }, { visits: { lon: 'x' } }, { visits: { lon: -1 } }, {}]) {
   assert.deepEqual(backup.read(file({ ...full, album: bad }), all), { ok: false, error: 'damaged' }, JSON.stringify(bad));
 }
-assert.deepEqual(backup.read(file({ ...full, saveVersion: 9 }), all), { ok: false, error: 'newer' });
+assert.deepEqual(backup.read(file({ ...full, saveVersion: 10 }), all), { ok: false, error: 'newer' });
 
 // 8) Vlajky a rozloženie albumu: každé mesto má vlajku a bunku dosť veľkú pre prst, nič sa neprekrýva.
 const flags = json('flags').flags;

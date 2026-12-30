@@ -24,7 +24,7 @@ async function restored(game, ctx, what) {
     return {
       hero: h.state === 'stand' && !h.calm && h.engine == null && Math.hypot(h.pos.x - k.home.x, h.pos.z - k.home.z) < 0.01 && h.pitch === 0 && h.bank === 0 && h.gearK === 1,
       camera: w.beforeRender == null && !cam.view?.enabled && !w.locked,
-      parts: w.extraTrees.visible === !w.lite && w.radar.visible && w.pools.visible && w.lights.mesh.visible && kinds.every((m) => m.visible) && !w.day.hold,
+      parts: w.extraTrees.visible === (!w.lite && !w.dropped?.extra) && w.radar.visible && w.pools.visible && w.lights.mesh.visible && kinds.every((m) => m.visible) && !w.day.hold,
       layers: !document.getElementById('steer') && !document.getElementById('gauges') && !document.getElementById('throttle') && !document.getElementById('cloudWipe') && !document.getElementById('standDigits') && document.getElementById('hall').style.display === 'none',
     };
   });

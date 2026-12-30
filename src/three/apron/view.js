@@ -26,6 +26,7 @@ export class ApronView {
     this.ring.frustumCulled = false;
     this.ring.renderOrder = 10;
     this.ring.visible = false;
+    world.built?.show({ scene: 'apron' });   // most by stál cez bránu
   }
 
   add(geo, material) {
@@ -132,6 +133,7 @@ export class ApronView {
     w.clouds.visible = w.place?.clouds !== false;
     w.extraTrees.visible = !w.lite;
     for (const m of Object.values(w.fleet.kinds)) m.visible = true;
+    w.built?.show();
     this.meshes.forEach((m) => { m.removeFromParent(); m.geometry.dispose(); });
     this.meshes = [];
   }
