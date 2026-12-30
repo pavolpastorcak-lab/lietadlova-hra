@@ -1877,6 +1877,7 @@ Ostatné zvuky existujú (`sfx_engine`, `sfx_wind`, `sfx_touchdown`, `st_brake`,
 - **Syn hrá testovaciu verziu a po dokončení balíka začne hru odznova.** Starý postup sa preto spätne neodmeňuje: album aj úroveň začnú od nuly. Starý save sa napriek tomu musí načítať bez straty mincí, lietadiel, vylepšení a rozletenej cesty, aj zo zálohy (`systems/backup.js`).
 - **Tempo:** 5 až 8 letov za deň, jedna úroveň alebo hotová zbierka asi raz za hranie, všetko asi po 480 letoch. Čísla v `data/`, stráži ich Node test, ktorý odohrá stovky letov.
 - **Nikdy:** časovače, čakanie, energia, denné tresty, náhodné balíčky, strata získaného, písmená a zaujímavosti o krajinách (zamietnuté), text okrem čísel a názvov miest.
+- **Nové mestá neskôr** (Paľo sa pýtal 30. 12. 2026): každé nové mesto dostane aj suvenír. Čo raz dieťa odomklo alebo postavilo, mu nové mesto v zbierke nesmie vziať: S3 si odomknutie a postavený stupeň stavby uloží do save a nepočíta ho znova z police (Node test: pridať mesto do hotovej zbierky, stavba ostane).
 - **Vzhľad:** všetko kódom v štýle 3D letiska, žiadne obrázky. Obsah (suveníry, zbierky, stavby, ozdoby, ceny) v `data/`, nie v kóde. Bez 3D hra beží ďalej, odmeny sa pripíšu, len sa nemusia ukázať v 3D.
 - **Rozpočet letiska:** 22 vykreslení a 62 246 trojuholníkov, dnes takmer bez rezervy. Platí aj pre nástup, výplatu, vlajky a prestávku, ktoré kreslia ten istý svet.
 - Celý robot: cieľ po T4 do 420 s, nové kontroly prednostne do existujúcich scenárov.
@@ -1906,7 +1907,7 @@ Ostatné zvuky existujú (`sfx_engine`, `sfx_wind`, `sfx_touchdown`, `st_brake`,
 - Doteraz občas padali pre záťaž: `prestavka-rodic`, `globus`, `let3d-strata`, `vzlet3d-plyn`, `aktualizacia`. Čo sa dá, previesť na herný čas (`timed`, `stepUntil`), ako `vaha`.
 - **Overenie:** dva celé behy (semienka 11 a 43), oba bez pádu alebo s vysvetlením. PROGRESS, ARCHITECTURE časť 7, BACKLOG `[x]`, jeden commit, bez pushu.
 
-## [ ] S1: Suveníry a album (balík 5, Sonnet)
+## [x] S1: Suveníry a album (balík 5, Sonnet)
 Plán najprv architektovi (mení dáta aj save).
 **Čo syn uvidí**
 1. Po pristátí v cudzom meste (po vlajke, pri výplate) dostane suvenír mesta: prvá návšteva bronzový, potom strieborný a zlatý. Suvenír sa zatočí, zaznie jeho názov a odletí do albumu. Pri ďalších návštevách sa naplní bodka k ďalšiemu stupňu, takže každý let niečo dá. Mince sa pritom dajú zbierať hneď.
