@@ -1865,6 +1865,12 @@ Ostatné zvuky existujú (`sfx_engine`, `sfx_wind`, `sfx_touchdown`, `st_brake`,
 
 **Hotovo:** `PRECACHE` a `CACHE_VERSION` +1, súbory do 300 riadkov, PROGRESS, ARCHITECTURE, jeden commit, celý robot raz (`--limit=12`, na pozadí, do 540 s). Bez pushu, `docs/STATE.md` nemeniť.
 
+**Plán schválený architektom 30. 12. (session M5, základ v86):** celé znenie v odpovedi session, tu len rozhodnutia.
+- Raz za let, v najbližšej pokojnej chvíli k 50 % trasy (42 až 56 %), mimo varovania aj poryvu, do konca letu aspoň 12 s. Oblak, 12 s zozadu, oblak; `rules.step()` zatiaľ stojí, dážď a sneh padajú ďalej, po návrate 1,8 s nezraniteľnosť.
+- Nový záber `rear.shot` (yaw 90, pitch 8, dist 85), `camera.rear` ostáva. Presne 8 hviezd v oblúkoch, pri zbere 130 px, dosah ±220 × ±120 px, výplata najviac o 8 mincí za úsek viac.
+- Zmeny architekta: zvislý šev v strede krajiny sa musí odstrániť; krajina zozadu ide okolo stredu trasy (začne o polovicu dráhy skôr), aby na krátkej trase nebolo vidno cieľ a potom zas stred; prst, ktorý syn po návrate stále drží, má lietadlo riadiť hneď, ak to ide cez dnešné `dragStart` bez zmeny pravidiel a bez skoku.
+- Porucha `rear` vypne len medzihru. Robot: scenár `let3d-zozadu`, ostatné ju preskočia. K tomu oprava testu `vaha` (pod záťažou zmešká krátke fázy `puff` a `pan`).
+
 ## Odložené nápady
 - **Suveníry do zbierky** (namiesto albumu pohľadníc): originálny suvenír ako odmena za vzdialenú destináciu. Neskôr, treba kresby alebo Magnific.
 - **Želania cestujúcich:** zatiaľ nie. Ak by každý zo 6 cestujúcich chcel inam, rozhodovanie je pre 6-ročného ťažké; systém treba najprv doladiť (napr. jedno spoločné želanie na let).
