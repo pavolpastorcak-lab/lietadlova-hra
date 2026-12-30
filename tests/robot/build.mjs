@@ -1,0 +1,87 @@
+// Stavanie na letisku (S3): kladivko → karta → miesto → cena → stojí; nič sa nestrhne pred ťukom na cenu, dvojitý
+// ťuk kúpi raz, strata grafiky uprostred vráti letisko a po obnovení stránky stavba stojí.
+import { until, waitScene } from './drive.mjs';
+import { save5 } from './saves.mjs';
+
+export const buildSave = save5({ saveVersion: 9, coins: 700, decor: { balony: 1 },
+  build: { open: { bridge: 1, fire: 1 }, got: {}, spots: {} } });
+
+const atPort = async (game) => { await waitScene(game, 'Port'); await game.pause(900); };
+const card = (id) => `#port .build button[data-id="${id}"]`;
+const stored = (game) => game.run(() => JSON.parse(localStorage.getItem('lietadla.save')));
+const state = (game) => game.run((R) => {
+  const s = R.scene(), w = s.world;
+  return { ...(s.construction?.state() || {}), clouds: w.clouds.visible, locked: !!w.locked, busy: !!s.busy,
+    cars: Object.values(w.fleet.kinds).map((m) => m.visible).join(''), shown: w.built.shown.length,
+    meshes: w.scene.children.filter((m) => m.material === w.meshes.things.material).length };
+});
+// Bod v CSS px → herné súradnice, v ktorých ťuká robot.
+async function tapAt(game, [x, y]) {
+  const r = await game.run((R) => { const r = R.game.canvas.getBoundingClientRect(); return { l: r.left, t: r.top, w: r.width, h: r.height }; });
+  await game.tap(((x - r.l) * 1280) / r.w, ((y - r.t) * 800) / r.h);
+}
+const centre = (game, selector) => game.run((R, sel) => {
+  const r = document.querySelector(sel).getBoundingClientRect();
+  return [r.left + r.width / 2, r.top + r.height / 2];
+}, selector);
+async function open(game) {
+  await game.tapElement('#port .hammer');
+  await game.pause(900);
+}
+// Vyber kartu a ťukni na prvé svietiace miesto.
+async function choose(game, id) {
+  await game.tapElement(card(id));
+  await game.pause(200);
+  const { pins } = await state(game);
+  await tapAt(game, pins[0].at);
+  await game.pause(900);   // cenové tlačidlo sa dá ťuknúť až po chvíli
+}
+
+export async function stavba(game, ctx) {
+  await atPort(game);
+  const before = await state(game);
+  await open(game);
+  let s = await state(game);
+  ctx.check(s.open && s.busy && s.locked && !s.clouds && !s.cars.includes('true'), 'kladivko otvorí stavanie bez mrakov a áut');
+  await choose(game, 'bridge');
+  s = await state(game);
+  let saved = await stored(game);
+  ctx.check(s.preview === 'bridge' && saved.coins === 700 && !Object.keys(saved.build.spots).length, 'náhľad s cenou, zatiaľ nič nestrhnuté');
+  const price = await centre(game, '#port .build .big button');
+  await tapAt(game, price);
+  await tapAt(game, price);
+  await game.pause(1500);
+  saved = await stored(game);
+  ctx.check(saved.coins === 400 && saved.build.spots.bridge === 'bridge', `dvojitý ťuk kúpil práve raz (mince ${saved.coins})`);
+  await choose(game, 'fire');
+  // Strata grafiky s otvoreným náhľadom: hra ide na mapu a po obnovení sa na to isté letisko dá vrátiť.
+  await game.run((R) => { R.ext = R.scene().world.renderer.getContext().getExtension('WEBGL_lose_context'); R.ext.loseContext(); });
+  await waitScene(game, 'Map');
+  const gone = await game.run(() => ({ tray: !!document.querySelector('#port .build, #port .hammer'), mode: !!document.querySelector('#port.building') }));
+  saved = await stored(game);
+  ctx.check(!gone.tray && !gone.mode && saved.coins === 400 && !saved.build.spots.b1, 'strata grafiky uprostred: police preč, hasiči nekúpení');
+  await game.run((R) => R.ext.restoreContext());
+  await until(game, (R) => R.scene().children.list.some((o) => o.texture && o.texture.key.startsWith('ic_airport_') && o.visible), null, 'tlačidlo letiska po obnovení grafiky');
+  const b = await game.run((R) => { const c = R.mods.data.get('port/game').mapButton; return { x: c.x, y: c.y }; });
+  await game.tap(b.x, b.y);
+  await atPort(game);
+  s = await state(game);
+  ctx.check(!s.open && !s.locked && !s.busy && s.clouds === before.clouds && s.cars === before.cars && s.meshes === before.meshes && s.shown === 1,
+    `po obnovení grafiky letisko ako pred tým, bez dočasnej siete (${s.meshes}/${before.meshes})`);
+  await game.goto({});
+  await atPort(game);
+  await until(game, (R) => !!R.scene().construction, null, 'kladivko po obnovení');
+  s = await state(game);
+  ctx.check(!s.open && s.clouds === before.clouds && s.cars === before.cars && !s.locked && s.shown === 1, 'po obnovení letisko ako pred tým a most stojí');
+  await open(game);
+  await game.tapElement(card('bridge'));   // postavené sa zdvihne
+  await game.pause(900);   // tlačidlo krabice sa dá ťuknúť až po chvíli
+  await game.tapElement('#port .build .big button');
+  await game.pause(900);
+  saved = await stored(game);
+  ctx.check(!saved.build.spots.bridge && saved.build.got.bridge && saved.coins === 400, 'krabica vráti stavbu do zásoby zadarmo');
+  await game.tapElement('#port .hammer');
+  await game.pause(400);
+  s = await state(game);
+  ctx.check(!s.open && s.clouds === before.clouds && !s.locked && !s.busy, 'fajka zavrie stavanie a vráti letisko');
+}

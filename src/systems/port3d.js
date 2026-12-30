@@ -10,7 +10,7 @@ import { paintFlag, flagWidth, UNIT_H } from '../ui/flagPaint.js';
 
 const STEPS = 10;                 // približný počet krokov stavby (ukazovateľ načítania)
 const FLAG = { w: 384, h: 256 };  // plátno vlajky je pre všetky krajiny rovnako veľké
-let world = null, overlay = null, flagCanvas = null, built = null, budget = null;
+let world = null, overlay = null, flagCanvas = null, built = null, budget = null, kit = null;
 let state = 'off';                // off = nenačítané, ok, lost = grafika stratila kontext, dead = do obnovenia stránky
 let lostAt = -Infinity;
 const subs = new Set();
@@ -18,6 +18,8 @@ const subs = new Set();
 export const ready = () => state === 'ok';
 export const homeScene = () => (ready() ? 'Port' : 'Map');
 export const get = () => ({ world, overlay, state });
+/** 3D časti režimu stavania (scenes/port/build.js ich nesmie načítať staticky: hra musí nabehnúť aj bez 3D). */
+export const buildKit = () => kit;
 
 /** Zmena stavu (ok/lost/dead). Vráti funkciu na odhlásenie. */
 export function onChange(fn) { subs.add(fn); return () => subs.delete(fn); }
@@ -110,9 +112,11 @@ export async function load(progress = () => {}) {
     const cfg = data.get('port/game');
     // Limit len na sťahovanie modulov, stavba potom beží po krokoch.
     const late = new Promise((_, no) => setTimeout(() => no(new Error('3D sa nenačítalo včas')), cfg.loadTimeoutMs));
-    const [{ World }, ui, { BuildLayer }, guard] = await Promise.race([Promise.all(['../three/world.js', '../ui/portOverlay.js',
-      '../three/build/layer.js', '../three/build/budget.js'].map((m) => import(m))), late]);
+    const [{ World }, ui, { BuildLayer }, guard, stage, pictures, view] = await Promise.race([Promise.all(['../three/world.js',
+      '../ui/portOverlay.js', '../three/build/layer.js', '../three/build/budget.js', '../three/build/stage.js',
+      '../three/build/pictures.js', '../three/build/view.js'].map((m) => import(m))), late]);
     budget = guard;
+    kit = { stage, pictures, view };
     overlay = ui.createOverlay(cfg.hud, data.get('icons'), (data.get('flags') || {}).flags || {});
     flagCanvas = Object.assign(document.createElement('canvas'), { width: FLAG.w, height: FLAG.h });
     const city = save.get().location;

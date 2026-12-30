@@ -1928,8 +1928,8 @@ Plán najprv architektovi.
 - **Tempo:** Node test odohrá 600 letov rozumným hráčom (dnešné ceny, dolet a mestá) a vypíše, po koľkých letoch príde každá úroveň, stupeň zbierky a lietadlo; hranice stráži.
 **Hotovo:** `PRECACHE` a `CACHE_VERSION` +1, súbory do 300 riadkov, PROGRESS, ARCHITECTURE, BACKLOG `[x]`, jeden commit, celý robot raz na pozadí s pevným limitom. Bez pushu, `docs/STATE.md` nemeniť.
 
-## [ ] S3: Stavanie na letisku (balík 5, Sonnet)
-Plán najprv architektovi. Najťažšia úloha balíka. Rozdelená na S3a (v91, základ a 4 stavby: naprogramované, pozri PROGRESS) a S3b (v92, kladivko, police, bonus, hlasy).
+## [x] S3: Stavanie na letisku (balík 5, Sonnet)
+Plán najprv architektovi. Najťažšia úloha balíka. Rozdelená na S3a (v91, základ a 4 stavby) a S3b (v92, kladivko, police, bonus, hlasy): hotové obe, pozri PROGRESS.
 
 Do S3b (architekt, po kontrole S3a):
 - Kúpa, ktorá počas návštevy prekročí strop asi o 900 trojuholníkov, je v poriadku, vyrovná sa pri ďalšom vstupe.

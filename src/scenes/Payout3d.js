@@ -10,7 +10,7 @@ import { lookOf } from '../systems/skyClock.js';
 import * as daytime from '../ui/daytime.js';
 import * as fx from '../ui/fx.js';
 import { createCoins, frame } from '../ui/hudParts.js';
-import { hudText } from '../ui/arrivalText.js';
+import { bonusChip, hudText } from '../ui/arrivalText.js';
 import { createCard } from '../ui/payoutCard.js';
 import { createBadge } from '../ui/pilotBadge.js';
 import * as pilot from '../systems/pilot.js';
@@ -40,7 +40,7 @@ export default class Payout3d extends Phaser.Scene {
     this.list = rules.piles(result.pay);
     this.sum = rules.tally(result.before, this.list);
     this.taken = new Set();
-    this.coins = this.counter = this.card = this.badge = this.trimmed = this.show = null;
+    this.coins = this.counter = this.card = this.badge = this.trimmed = this.show = this.chip = null;
     this.numbers = new Map();
     audio.preload(['sfx_coins', 'pay_time']);
     borrow(this, {
@@ -53,7 +53,8 @@ export default class Payout3d extends Phaser.Scene {
         this.show?.dispose();
         this.show = null;
         this.numbers.forEach((n) => n.remove());
-        this.coins = this.counter = null;
+        this.chip?.remove();
+        this.coins = this.counter = this.chip = null;
       },
     });
     this.touch.on('tap', (pt) => this.tap(pt));
@@ -78,6 +79,8 @@ export default class Payout3d extends Phaser.Scene {
       this.coins.add(p.id, spots);
       this.numbers.set(p.id, hudText(this.layer.root, String(p.amount), { size: t.number, color: t.color, stroke: t.stroke, strokeW: t.strokeW }));
     }
+    // Bonus za stavby je v kôpke prepitného: nad jej číslom domček a „+N“.
+    if (this.pay.build > 0 && this.numbers.has('tip')) this.chip = bonusChip(this.layer.root, data.get('icons'), this.pay.build);
     this.counter = createCoins(this.layer.root, data.get('icons'));
     this.counter.set(this.sum.shown);
     this.badge = createBadge(this.layer.root, data.get('port/game').hud.badge);   // stav pred letom, po otvorení sa posunie
@@ -113,7 +116,9 @@ export default class Payout3d extends Phaser.Scene {
     for (const [id, spots] of this.spots) {
       this.zones.set(id, math.pileZone(this.shot, spots, this.cfg, w, h));
       const at = math.project(this.shot, math.numberPoint(spots, this.cfg), w, h);
-      this.numbers.get(id)?.place((at.x - f.x) / f.k, (at.y - f.y) / f.k - this.cfg.text.number / 2);
+      const x = (at.x - f.x) / f.k, y = (at.y - f.y) / f.k - this.cfg.text.number / 2;
+      this.numbers.get(id)?.place(x, y);
+      if (id === 'tip') this.chip?.place(x, y - this.cfg.text.number * 1.15);   // nad číslom, pod ním sú mince
     }
     this.counter.place();
     this.card?.place();
@@ -145,6 +150,7 @@ export default class Payout3d extends Phaser.Scene {
     audio.play('sfx_coins');
     this.numbers.get(p.id)?.remove();
     this.numbers.delete(p.id);
+    if (p.id === 'tip') { this.chip?.remove(); this.chip = null; }
     let landed = 0;
     this.coins.take(p.id, total, C, () => {
       this.counter.set(this.sum.add(rules.part(p.amount, landed, total)));

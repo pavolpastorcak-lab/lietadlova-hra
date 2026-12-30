@@ -232,14 +232,14 @@ assert.deepEqual(trip.due(), owed);
 assert.equal(trip.land(down), false);
 assert.equal(store.get(KEY), landedDisk, 'druhé pristátie toho istého letu nič nezmenilo');
 writes = 0;
-assert.deepEqual(trip.settle(true).pay, { base: 36, tip: 17, total: 53 });
+assert.deepEqual(trip.settle(true).pay, { base: 36, tip: 17, total: 53, build: 0 });
 assert.deepEqual([writes, disk().coins, disk().due, disk().bestStars['bts-lon']], [1, 113, null, 3]);
 assert.equal(trip.settle(true), null);
 reload();
 writes = 0;
 assert.equal(trip.land(down), false, 'po výplate ten istý let dlh znova nezaloží');
 assert.equal(writes, 0);
-assert.deepEqual(economy.payout(4, 0, 0, routes.flight('bts', 'zur').payMult), { base: 20, tip: 0, total: 20 });
+assert.deepEqual(economy.payout(4, 0, 0, routes.flight('bts', 'zur').payMult), { base: 20, tip: 0, total: 20, build: 0 });
 // Let, ktorý nesedí s polohou alebo by po načítaní o dlh prišiel, a skúška z URL: nezapíše sa nič a nespadne to.
 for (const bad of [{ ...down, from: 'par' }, { ...down, to: 'bts' }, { ...down, to: 'xxx' }, { ...down, to: undefined }, { ...down, from: undefined },
   { ...down, passengers: undefined }, { ...down, passengers: 999 }, { ...down, smiles: 1e6 }, { ...down, stars: 1e6 }, {}]) {

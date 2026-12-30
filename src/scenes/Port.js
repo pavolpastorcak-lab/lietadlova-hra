@@ -13,6 +13,7 @@ import { albumButtonBox, hideAlbumButton, showAlbumButton } from '../ui/albumBut
 import { badgeBox, hideBadge, showBadge } from '../ui/pilotBadge.js';
 import * as pilot from '../systems/pilot.js';
 import { openTrip } from './port/trip.js';
+import { createBuildMode } from './port/build.js';
 import { resume as resumeFlight, waiting } from './airport/departure.js';
 
 // Domov: 3D letisko (src/three) pod vlastným plátnom. Ťuk na lietadlo → glóbus (bez neho mapa), na hangár → Hangar,
@@ -42,6 +43,7 @@ export default class Port extends Phaser.Scene {
     this.zooming = false;
     this.rec = rec;
     this.trip = null;
+    this.construction = null;   // režim stavania (kladivko), len v meste stavania
     this.idle = 0;
     this.said = 0;
     world.hero.show(Math.max(0, data.get('planes').indexOf(economy.activePlane())));
@@ -70,6 +72,8 @@ export default class Port extends Phaser.Scene {
       off();
       this.trip?.close();
       this.trip = null;
+      try { this.construction?.remove(); } catch (error) { console.warn('[stavby] upratanie', error); }   // pred port3d.release
+      this.construction = null;
       hideAlbumButton();
       hideBadge();
       overlay.root.removeEventListener('pointerdown', touched);
@@ -99,6 +103,9 @@ export default class Port extends Phaser.Scene {
     this.trip = openTrip({ scene: this, overlay: this.overlay, leave: () => this.leave() });
     if (album3d.ready()) showAlbumButton(this.overlay.root, data.get('icons'), album3d.config().album.button, () => this.openAlbum());
     showBadge(this.overlay.root, this.cfg.hud.badge, pilot.badge(save.get().pilot, data.get('economy').pilot));
+    try {
+      this.construction = createBuildMode({ scene: this, world: this.world, overlay: this.overlay, kit: port3d.buildKit() });
+    } catch (error) { console.warn('[stavby] bez stavania', error); }
     if (this.trip) audio.play(this.trip.voice);
     this.openCurtain();
   }
@@ -175,8 +182,8 @@ export default class Port extends Phaser.Scene {
   // Ikona cestujúcich nad terminálom; počas približovania k lietadlu je skrytá.
   placeIcon() {
     const { icon } = this.overlay;
-    const spot = this.rec && !this.zooming && this.world.play.iconSpot(this.cfg.hud.pending.anchor);
-    if (spot) icon.place(spot.tip, spot.avoid, [albumButtonBox(), badgeBox()]); else icon.hide();
+    const spot = this.rec && !this.zooming && !this.construction?.active && this.world.play.iconSpot(this.cfg.hud.pending.anchor);
+    if (spot) icon.place(spot.tip, spot.avoid, [albumButtonBox(), badgeBox(), this.construction?.box()]); else icon.hide();
   }
 
   /** Kde je na obrazovke lietadlo (testovací robot); null, kým sa naň nedá ťuknúť. */
@@ -198,6 +205,10 @@ export default class Port extends Phaser.Scene {
 
   update(time, delta) {
     if (!this.world || this.building || !port3d.ready()) return;
+    try { this.construction?.update(Math.min(0.05, delta / 1000)); } catch (error) {
+      console.warn('[stavby] režim stavania zlyhal', error);
+      this.construction.close();
+    }
     this.frame(time);
     const v = this.cfg.voice;
     if (this.busy || this.rec || this.said >= v.repeats) return;

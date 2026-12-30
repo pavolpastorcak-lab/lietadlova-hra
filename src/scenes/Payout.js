@@ -5,7 +5,7 @@ import * as audio from '../systems/audio.js';
 import * as fx from '../ui/fx.js';
 import { coinFly } from '../ui/fx-particles.js';
 import { makeCoin, addCoinCounter } from '../ui/coins.js';
-import { textStyle } from '../ui/icons.js';
+import { addIcon, textStyle } from '../ui/icons.js';
 import * as rules from './payout/rules.js';
 import * as arrival from '../systems/arrival.js';
 import * as port3d from '../systems/port3d.js';
@@ -47,6 +47,9 @@ export default class Payout extends Phaser.Scene {
         c.add(makeCoin(this, (i % 3 - 1) * 46 + (i % 2) * 10, 40 - Math.floor(i / 3) * 30, 36));
       }
       c.add(this.add.text(0, 110, String(p.amount), textStyle(64)).setOrigin(0.5));
+      if (p.id === 'tip' && pay.build > 0) {   // bonus za stavby: domček a „+N“
+        c.add([addIcon(this, 'house', -34, 176, { w: 48 }), this.add.text(30, 176, `+${pay.build}`, textStyle(44)).setOrigin(0.5)]);
+      }
       this.tweens.add({ targets: c, scale: 1.08, duration: 600, yoyo: true, repeat: -1 });
       let taken = false;
       input.onTapIn(input.hitZone(x, y + 40, 260, 300), () => {

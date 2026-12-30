@@ -43,5 +43,7 @@
     "apron": { "hide": ["bridge"] },
     "rest": { "hide": ["bridge"] }
   },
-  "budget": { "triangles": 62246 }
+  "budget": { "triangles": 62246 },
+  "view": { "pitch": 1.05, "top": 92, "side": 50, "edge": 6, "pin": 96, "pinMin": 60, "tap": 60, "growMs": 700, "armMs": 700, "quietMs": 600,
+    "show": { "items": ["lights"], "dist": 58, "pitch": 0.62, "ms": 2600 } }
 }

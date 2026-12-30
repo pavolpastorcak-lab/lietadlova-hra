@@ -292,5 +292,7 @@
   "st_security_fi": {"file":"voice/fi/st_security.mp3","text":"Mikä ei kuulu lentokoneeseen? Laita se koriin."},
   "st_gate_fi": {"file":"voice/fi/st_gate.mp3","text":"Avaa portti."},
   "st_boarding_fi": {"file":"voice/fi/st_boarding.mp3","text":"Vedä portaat koneen luo."},
-  "st_takeoff_fi": {"file":"voice/fi/st_takeoff.mp3","text":"Vedä vipu ylös."}
+  "st_takeoff_fi": {"file":"voice/fi/st_takeoff.mp3","text":"Vedä vipu ylös."},
+  "st_build_open": {"file":"voice/sk/st_build_open.wav","text":"Poďme stavať!"}, "st_build_place": {"file":"voice/sk/st_build_place.wav","text":"Ťukni, kam to dáš."},
+  "st_build_coins": {"file":"voice/sk/st_build_coins.wav","text":"Ešte nazbieraj mince."}, "st_build_done": {"file":"voice/sk/st_build_done.wav","text":"Hurá, stojí to!"}
 }

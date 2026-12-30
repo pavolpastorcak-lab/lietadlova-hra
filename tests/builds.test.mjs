@@ -93,9 +93,9 @@ s.coins = price;
 assert.equal(builds.buy(s, cfg, 'fire', 'b1'), true);
 assert.equal(builds.put(s, cfg, 'fire', 'b2', 'b1'), true);
 assert.deepEqual(builds.placed(s, cfg).map((p) => [p.id, p.spot.id]), [['bridge', 'bridge'], ['fire', 'b2']]);
-assert.equal(builds.bonus(s, cfg), 2 * cfg.bonus.perBuilding);
+assert.equal(economy.buildBonus(s, cfg), 2 * cfg.bonus.perBuilding);
 assert.equal(builds.store(s, cfg, 'b2'), true);
-assert.deepEqual([builds.stock(s, cfg).buildings, builds.bonus(s, cfg)], [['fire'], cfg.bonus.perBuilding]);
+assert.deepEqual([builds.stock(s, cfg).buildings, economy.buildBonus(s, cfg)], [['fire'], cfg.bonus.perBuilding]);
 assert.equal(builds.put(s, cfg, 'fire', 'b3'), true);
 assert.equal(builds.put(s, cfg, 'fire', 'b4'), false, 'stavba je len jedna');
 s.decor = { balony: 2 };
@@ -104,9 +104,15 @@ assert.equal(builds.put(s, cfg, 'balony', 'b1', 's1'), false, 'ozdoba nepatrí n
 assert.equal(builds.put(s, cfg, 'balony', 's2', 's1'), false, 'obsadené');
 assert.equal(builds.put(s, cfg, 'balony', 's3', 's1'), true);
 assert.deepEqual(builds.stock(s, cfg).decor, {});
-assert.equal(builds.bonus(s, cfg), 2 * cfg.bonus.perBuilding, 'ozdoby bonus nedávajú');
-assert.equal(builds.bonus(s, { ...cfg, bonus: { perBuilding: 9, max: 10 } }), 10);
-assert.equal(builds.bonus(s, undefined), 0);
+assert.equal(economy.buildBonus(s, cfg), 2 * cfg.bonus.perBuilding, 'ozdoby bonus nedávajú');
+assert.equal(economy.buildBonus(s, { ...cfg, bonus: { perBuilding: 9, max: 10 } }), 10);
+assert.equal(economy.buildBonus(s, null), 0);
+// Iný bonus podľa stupňa len zmenou dát (S4); stavba bez vlastného zoznamu má perBuilding.
+const tiered = { ...cfg, items: cfg.items.map((i) => (i.id === 'bridge' ? { ...i, bonus: [1, 2, 3] } : i)) };
+s.build.got.bridge = 3;
+assert.equal(economy.buildBonus(s, tiered), 3 + cfg.bonus.perBuilding);
+assert.equal(economy.buildBonus(s, cfg), 2 * cfg.bonus.perBuilding);
+s.build.got.bridge = 1;
 
 // 5) Neznáme miesto a vec: sú v zásobe, zo save sa nemažú. Pokazené hodnoty vypadnú.
 const odd = { open: { bridge: 1, hrad: 1 }, got: { bridge: 1, fire: 1 }, spots: { b99: 'fire', bridge: 'bridge', s4: 'ufo' } };
@@ -139,6 +145,46 @@ s = start({ ...save5({ location: cities('stred')[0] }), saveVersion: 9, album: {
 assert.ok(s.due, 'dlh sa načítal');
 trip.settle();
 assert.deepEqual([writes, disk().build.open], [1, { bridge: 1 }]);
+
+// 7b) Bonus za stavby vo výplate: v tip aj v total, na priamom lete aj na každom úseku cesty práve raz.
+const standing = { open: { bridge: 1, lights: 1 }, got: { bridge: 1, lights: 1 }, spots: { bridge: 'bridge', lights: 'lights' } };
+const plain = economy.payout(4, 0, 0);
+start({ ...save5(), saveVersion: 9, build: standing });
+assert.deepEqual(economy.payout(4, 0, 0), { base: plain.base, tip: 2, total: plain.base + 2, build: 2 });
+const direct = () => {
+  s = start({ ...save5({ coins: 10 }), saveVersion: 9, build: standing });
+  assert.equal(trip.land({ from: 'bts', to: 'ber', passengers: 4, smiles: 1, stars: 2 }), true);
+  const paid = trip.settle();
+  assert.equal(paid.pay.build, 2);
+  assert.equal(disk().coins, 10 + paid.pay.total);
+  assert.equal(trip.settle(), null, 'druhé vyplatenie nič nedá');
+  assert.equal(disk().coins, 10 + paid.pay.total);
+};
+direct();
+s = start({ ...save5({ coins: 0 }), saveVersion: 9, build: standing, trip: { route: ['bts', 'ber', 'lon'], at: 0, plane: 'zelene', passengers: 4, smiles: 0 } });
+assert.ok(s.trip, 'cesta sa načítala');
+let sum = 0;
+for (const [from, to] of [['bts', 'ber'], ['ber', 'lon']]) {
+  assert.equal(trip.land({ from, to, trip: true, passengers: 4, smiles: 0, stars: 0 }), true);
+  const paid = trip.settle();
+  assert.equal(paid.pay.build, 2, `úsek ${from}-${to}`);
+  sum += paid.pay.total;
+}
+assert.equal(disk().coins, sum);
+start({ ...save5(), saveVersion: 9, build: { ...standing, spots: {} } });
+assert.equal(economy.payout(4, 0, 0).build, 0, 'stavba v zásobe nedáva nič');
+
+// 7c) Kúpa a prerušenie: jeden zápis, po znovuotvorení hry jedna zrážka, druhá kúpa neprejde.
+s = start({ ...save5({ coins: price + 40 }), saveVersion: 9, build: { open: { fire: 1 }, got: {}, spots: {} } });
+assert.equal(builds.buy(s, cfg, 'fire', 'b1'), true);
+save.save();
+assert.equal(writes, 1);
+const kept = disk();
+s = start(kept);
+assert.deepEqual([s.coins, s.build.got, s.build.spots], [40, { fire: 1 }, { b1: 'fire' }]);
+s.coins = price * 2;
+assert.equal(builds.buy(s, cfg, 'fire', 'b2'), false, 'druhá kúpa tej istej');
+assert.equal(s.coins, price * 2);
 
 // 8) Po kúpe bez mincí a bez paliva je vždy kam letieť.
 for (const location of all.destinations.map((d) => d.id)) {

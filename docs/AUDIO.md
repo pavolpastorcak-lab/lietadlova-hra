@@ -149,6 +149,8 @@ Súbory sú `.wav` (nie mp3), názov `sou_<mesto>.wav` a `alb_*.wav`.
 | `alb_new`, `alb_silver`, `alb_gold` | Máš nový suvenír! · Teraz máš strieborný suvenír! · Teraz máš zlatý suvenír! |
 | `alb_shelf`, `alb_open`, `alb_missing` | Celá polička je plná! · Toto sú tvoje suveníry. · Toto ešte nemáme. Musíme tam doletieť. |
 | `lvl_up`, `deco_open` (S2, úroveň pilota) | Si ešte lepší pilot! · Toto sú tvoje ozdoby na letisko. |
+| `st_build_open`, `st_build_place` (S3, stavanie) | Poďme stavať! · Ťukni, kam to dáš. |
+| `st_build_coins`, `st_build_done` (S3, stavanie) | Ešte nazbieraj mince. · Hurá, stojí to! |
 
 ### Pokyny v miestnom jazyku (R4a)
 Keď lietadlo štartuje zo zahraničia (`save.location` mimo Bratislavy), pokyny staníc zaznejú najprv po slovensky a po pauze 400 ms (`airport.json` → `localVoicePauseMs`) v jazyku mesta (`destinations.json` → `lang`). Kľúč `<pokyn>_<lang>` (napr. `st_checkin_fr`), súbor `voice/<lang>/<pokyn>.mp3`. Bez súboru zaznie len slovenská veta. Nápoveda po nečinnosti je len slovenská. Jazyky: en (Londýn, Dublin), de (Berlín, Zürich), fr (Paríž), it (Rím), es (Madrid), pt (Lisabon), nl (Amsterdam), sv (Štokholm), el (Atény), tr (Istanbul), fi (Helsinki).
@@ -294,3 +296,4 @@ Všetky kľúče z `data/voice.json` majú súbor. Hlasové zástupky sú TTS, k
 - **O1 (2026-12-30, nič negenerované, 0 kreditov):** `st_stand` a `num_1` až `num_9` orezané a uložené ako WAV 24 kHz mono namiesto mp3. Po „Nájdi stojisko číslo“ bolo asi 1,5 s ticha (`st_stand` mal 2,96 s, reč končila v 1,45 s); teraz je medzera pred číslom 0,12 až 0,16 s v 3D a 0,18 až 0,22 s v 2D (vypočítané zo súborov, uchom nepočuté). Nové mp3 nahrávky s tichom: `node tools/trim.mjs kľúč …` (mp3 zmaže) a prepísať kľúč v `data/voice.json`. Koniec reči stráži `tests/stand.test.mjs`.
 - **Dávka 22 (2026-12-30, balík 5):** 36 hlasov, 210 kreditov, Katarína, `eleven_v4`, veselšie verzie B so značkou `[happy, excited]` alebo `[warm, cheerful]`; vybral Paľo uchom, originály v `assets-raw/voice-b5/`. V hre je 31 z nich (`sou_*`, `alb_*`, S1), WAV 24 kHz mono, reč RMS 0,14, špička najviac 0,90.
 - **Dávka 23 (2026-12-30, balík 5, S2):** 4 hlasy, 30 kreditov, `eleven_v4`, originály v `assets-raw/voice-b5-s2/`; vybral Paľo (`lvl_up` verzia A, `deco_open` verzia B). V hre `lvl_up.wav` a `deco_open.wav`, WAV 24 kHz mono.
+- **Dávka 24 (2026-12-30, balík 5, S3):** 4 hlasy `st_build_*` pre stavanie, `eleven_v4`, 42 kreditov spolu s dvoma nepoužitými vetami, originály v `assets-raw/voice-b5-s3/`, vybral Paľo. V hre WAV. Zamknutá karta hrá `alb_missing`, presun `st_build_place`.

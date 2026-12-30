@@ -2,16 +2,31 @@
 import * as data from './data.js';
 import * as save from './save.js';
 import * as routes from './routes.js';
+import * as builds from './builds.js';
+
+// Mince navyše za stojace stavby (S3): stavba dá items[].bonus[stupeň − 1], bez neho bonus.perBuilding, spolu
+// najviac bonus.max (data/port/builds.json). Ozdoby nič. Bez dát stavieb 0, takže funguje aj bez 3D.
+export function buildBonus(s = save.get(), cfg = data.get('port/builds')) {
+  const per = cfg?.bonus?.perBuilding, max = cfg?.bonus?.max;
+  if (!(max >= 0)) return 0;
+  const sum = builds.placed(s, cfg).filter((p) => !p.decor).reduce((n, p) => {
+    const own = cfg.items.find((i) => i.id === p.id).bonus?.[p.tier - 1];
+    return n + (own >= 0 ? own : per >= 0 ? per : 0);
+  }, 0);
+  return Math.min(max, sum);
+}
 
 // Základ sa vypláca vždy; hviezdičky a smajlíky dávajú len prepitné.
 // quizFirstTry = správna vlajka na prvý pokus: bonus quiz.tipFirstTry ide do prepitného (nenásobí sa mult).
 // mult = payMult trasy (chýba = 1): násobí len základ, nie prepitné; zaokrúhľuje sa nahor.
+// build = bonus za stavby: je už v tip aj v total, zvlášť len pre štítok vo výplate.
 export function payout(passengers, smiles, stars, mult = 1, quizFirstTry = false) {
   const e = data.get('economy');
   const base = Math.ceil(passengers * e.basePerPassenger * (mult || 1) - 1e-9);
   const bonus = quizFirstTry && e.quiz ? e.quiz.tipFirstTry : 0;
-  const tip = stars * e.tipPerStar + smiles * e.tipPerSmile + bonus;
-  return { base, tip, total: base + tip };
+  const build = buildBonus();
+  const tip = stars * e.tipPerStar + smiles * e.tipPerSmile + bonus + build;
+  return { base, tip, total: base + tip, build };
 }
 
 // Aktívne lietadlo podľa save (neznáme id = prvé lietadlo z planes.json).

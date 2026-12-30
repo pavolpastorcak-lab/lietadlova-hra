@@ -13,6 +13,7 @@ import { aktualizacia, updateServer } from './update.mjs';
 import { vlajky } from './flags.mjs';
 import { ikony, ikonySave, ikonyServer } from './icons.mjs';
 import { letisko, bez3d, portSave } from './port.mjs';
+import { buildSave, stavba } from './build.mjs';
 import { albumVzhlad } from './albumLook.mjs';
 import { album, albumCas, albumSave } from './album.mjs';
 import { letiskoMesta, placesSave } from './places.mjs';
@@ -126,6 +127,7 @@ export const SCENARIOS = [
   { name: 'vlajky', weight: 20, save: home, block: ['*vendor/three/*'], run: vlajky },   // špendlíky plochej mapy
   { name: 'ikony', ...old2d, weight: 40, save: ikonySave, server: ikonyServer, run: ikony },   // snímka z letu až po 60 krokoch: let celý
   { name: 'letisko', weight: 70, save: portSave, run: letisko },
+  { name: 'stavba', short: true, weight: 14, save: buildSave, run: stavba },
   { name: 'album', weight: 40, save: albumSave, run: album },
   { name: 'album-cas', weight: 20, save: albumSave, run: albumCas, alone: true, speed: 1 },
   { name: 'album-vzhlad', manual: true, weight: 40, save: portSave, run: albumVzhlad },

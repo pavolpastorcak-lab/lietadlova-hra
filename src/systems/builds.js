@@ -98,10 +98,3 @@ export function store(s, cfg, spotId) {
   delete state(s).spots[spotId];
   return true;
 }
-
-/** Mince navyše za každú stojacu stavbu (vo výplate ich pripočíta S3b). Bez dát 0. */
-export function bonus(s, cfg) {
-  const per = cfg?.bonus?.perBuilding, max = cfg?.bonus?.max;
-  if (!(per >= 0) || !(max >= 0)) return 0;
-  return Math.min(max, per * placed(s, cfg).filter((p) => !p.decor).length);
-}

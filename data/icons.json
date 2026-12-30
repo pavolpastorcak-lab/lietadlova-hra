@@ -176,6 +176,42 @@
         ["line", "$grayDark", 5, "M13 0H18Q22 0 22 4V13Q22 18 26 18Q30 18 30 13V-8L22-17"]
       ]],
       ["line", "$shine", 5, "M17 43A34 34 0 0 1 40 18"]
+    ] },
+
+    "hammer": { "size": [100, 100], "layers": [
+      ["at", 50, 52, 40, 1, [
+        ["shape", "$orange", "$orangeDark", 3, "M-7-14H7V38Q7 45 0 45Q-7 45-7 38Z"],
+        ["shape", "$gray", "$grayDark", 3, "M-32-34Q-32-40-26-40H18Q30-40 36-28L18-26V-14H-26Q-32-14-32-20Z"],
+        ["rrect", "$grayLight", -28, -36, 40, 7, 3]
+      ]]
+    ] },
+
+    "check": { "size": [100, 100], "layers": [
+      ["circle", "$greenDark", 50, 50, 46], ["circle", "$green", 50, 50, 40],
+      ["line", "$white", 13, "M27 52L43 68L74 35"]
+    ] },
+
+    "box": { "size": [100, 100], "layers": [
+      ["shape", "$orangeDark", "$orangeDark", 2, "M20 54H80L76 62H24Z"],
+      ["shape", "$gold", "$orangeDark", 3, "M20 58H80V92H20Z"],
+      ["shape", "$goldLight", "$orangeDark", 3, "M20 58L6 44L30 40L40 58Z"],
+      ["shape", "$goldLight", "$orangeDark", 3, "M80 58L94 44L70 40L60 58Z"],
+      ["shape", "$blue", "$white", 3, "M41 4H59V26H72L50 50L28 26H41Z"]
+    ] },
+
+    "house": { "size": [100, 100], "layers": [
+      ["shape", "$goldLight", "$line", 3, "M20 46H80V88H20Z"],
+      ["shape", "$coral", "$coralDark", 4, "M8 50L50 12L92 50Z"],
+      ["rrect", "$blue", 40, 62, 20, 26, 3],
+      ["rrect", "$sky", 26, 56, 11, 11, 2], ["rrect", "$sky", 63, 56, 11, 11, 2]
+    ] },
+
+    "flower": { "size": [100, 100], "layers": [
+      ["line", "$greenDark", 7, "M50 52V94"],
+      ["shape", "$green", "$greenDark", 2, "M50 80Q30 82 24 66Q44 62 50 80Z"],
+      ["circle", "$coral", 50, 18, 15], ["circle", "$coral", 72, 34, 15], ["circle", "$coral", 64, 58, 15],
+      ["circle", "$coral", 36, 58, 15], ["circle", "$coral", 28, 34, 15],
+      ["circle", "$gold", 50, 40, 15], ["circle", "$goldLight", 46, 36, 6]
     ] }
   }
 }

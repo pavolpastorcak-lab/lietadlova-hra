@@ -178,7 +178,7 @@ export async function letisko(game, ctx) {
   check(idle === 0, `na glóbuse sa letisko nekreslí (snímok navyše: ${idle})`);
   check(await game.run(() => document.querySelectorAll('#port').length === 1 && document.querySelectorAll('#globe').length === 1
     && [...document.querySelectorAll('canvas')].filter((c) => !c.closest('.icon, #globe, #hangar')).length === 2
-    && [...document.querySelectorAll('.icon canvas')].filter((c) => !c.closest('#globe, #hangar, .trip')).length === 3   // otočiť, minca a album
+    && [...document.querySelectorAll('.icon canvas')].filter((c) => !c.closest('#globe, #hangar, .trip')).length === 4   // otočiť, minca, album a kladivko
     && document.querySelectorAll('#port .trip canvas').length === 2   // tlačidlo cesty: nádrž a lietadlo, vlajka len počas cesty
     && document.querySelectorAll('#globe .mark').length === 26
     && document.querySelectorAll('#hangar').length === 1 && getComputedStyle(document.querySelector('#hangar')).display === 'none'),

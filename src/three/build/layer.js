@@ -34,14 +34,14 @@ export class BuildLayer {
 
   /**
    * scene = kľúč cfg.scenes (čo sa v zábere nekreslí), cameras = vynechať aj veci mimo týchto záberov
-   * (kamera sa v zábere nesmie hýbať tak, aby sa vynechaná vec objavila), skip = ďalšie vynechané id.
+   * (kamera sa v zábere nesmie hýbať tak, aby sa vynechaná vec objavila), skip = miesta, ktoré sa teraz nekreslia.
    */
   show({ scene, cameras, skip = [] } = {}) {
     try {
       this.fresh();
       const on = this.city === this.cfg.city ? this.list() : [];
-      const hide = new Set([...(this.cfg.scenes[scene]?.hide || []), ...skip]);
-      const kept = on.filter((p) => !hide.has(p.id));
+      const hide = new Set(this.cfg.scenes[scene]?.hide);
+      const kept = on.filter((p) => !hide.has(p.id) && !skip.includes(p.spot.id));
       let parts = kept.map((p) => this.part(p)).filter(Boolean);
       if (cameras) {
         const views = cameras.map(frustumOf);
