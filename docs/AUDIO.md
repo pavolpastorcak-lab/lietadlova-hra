@@ -35,7 +35,7 @@ Každý riadok = jeden mp3 súbor. **Názov súboru musí byť presne ako v tabu
 | `st_trip_go.mp3` | Letíme ďalej. (letisko zastávky po natankovaní) |
 | `st_takeoff.mp3` | Potiahni páku hore. |
 | `st_brake.mp3` | Potiahni páku dole. |
-| `st_stand.mp3` | Nájdi stojisko číslo. |
+| `st_stand.wav` | Nájdi stojisko číslo. |
 | `st_land_steer.mp3` | Drž lietadlo v strede dráhy. (3D pristátie L3: keď sa oblak rozostúpi na 1. pokus) |
 | `st_land_flaps.mp3` | Vysuň klapky. (3D pristátie L3: keď sa rozsvieti tlačidlo klapiek) |
 | `st_land_gear.mp3` | Vysuň kolesá. (3D pristátie L3: keď sa rozsvieti tlačidlo kolies, Vrábček ich má pevné) |
@@ -43,7 +43,7 @@ Každý riadok = jeden mp3 súbor. **Názov súboru musí byť presne ako v tabu
 | `st_land_noflaps.mp3` | Zabudli sme na klapky. Skúsime to znova. (3D pristátie L6: oblet bez klapiek) |
 | `st_land_nogear.mp3` | Zabudli sme na kolesá. Skúsime to znova. (3D pristátie L6: oblet bez kolies, klapky boli vonku) |
 | `st_land_great.mp3` | Krásne pristátie! (3D pristátie L3: po dosadnutí na 1. pokus, potom `st_brake`) |
-| `num_1.mp3` až `num_9.mp3` | Jeden. Dva. Tri. Štyri. Päť. Šesť. Sedem. Osem. Deväť. (každé číslo zvlášť) |
+| `num_1.wav` až `num_9.wav` | Jeden. Dva. Tri. Štyri. Päť. Šesť. Sedem. Osem. Deväť. (každé číslo zvlášť) |
 | `num_10.wav` až `num_99.wav` | Desať. až Deväťdesiatdeväť. (celé číslo naraz; 3D stojisko do 99, M1). `49` a `80` až `89` sú vyrobené nanovo kvôli výslovnosti. |
 | `pay_time.mp3` | Pozri, ako dlho a ako rýchlo si letel. (karta vo 3D výplate, M3) |
 | `fly_turb.mp3` | Pozor, turbulencie! Drž lietadlo pevne. (3D let, raz za let pri varovaní pred prvým poryvom, M4) |
@@ -253,7 +253,7 @@ Postup: 5 letov za sebou (aj zo zahraničia). Pri každom lete má log ukázať 
 Všetky kľúče z `data/voice.json` majú súbor. Hlasové zástupky sú TTS, kým ich Paľo nenahradí vlastnými nahrávkami (rovnaký názov súboru, potom zvýšiť `CACHE_VERSION`).
 - **Hlas:** Magnific → Voiceover, hlas „Katarína Horváthová" (ElevenLabs), model `eleven_v3`, rýchlosť 0,9, stabilita 0,5. Ďalšie hlasy generuj s tým istým nastavením.
 - **Zvuky:** Magnific → Sound effects: `bump` (1 s), `engine` (slučka 2 s), `takeoff` (2 s), `touchdown` (2 s, potom zostrihať na 0,5 s).
-- **Na vypočutie:** čísla `num_1`–`num_9` sú jednoslovné a model pri nich občas pridá ticho alebo ruch (dĺžky 0,7 až 3,9 s). Ktoré neznejú čisto, treba vygenerovať znova alebo nahrať.
+- **Na vypočutie:** čísla `num_1`–`num_9` sú jednoslovné a model pri nich občas pridá ticho alebo ruch (dĺžky 0,7 až 3,9 s). Ktoré neznejú čisto, treba vygenerovať znova alebo nahrať. V O1 (2026-12-30) je ticho aj lupnutie na konci orezané (dĺžky 0,4 až 0,8 s).
 - **Dávka 2 (2026-11-10):** `st_checkin.mp3` nahradený Paľovou novou verziou (model `eleven_v4`, znie prirodzenejšie; **ďalšie hlasy generuj modelom `eleven_v4`**, hlas a ostatné nastavenie rovnaké). Nové zvuky v `assets/audio/sfx/`: `cruise` (slučka, motory v lete), `star`, `coins`, `upgrade` (pneumatický uťahovák), `airport` (slučka, šum haly), `belt` (slučka, pás), `gate`. Do hry ich zapojí úloha 4c.
 - **Dávka 3 (2026-11-11):** `st_security.mp3` (hlas, `eleven_v4`) a `sfx/bin.mp3` (vec padne do koša, 1 s). Zapojí úloha 5b.
 - **Dávka 4 (2026-11-11):** `st_apron.mp3` (hlas, `eleven_v4`), `sfx/drive.mp3` (rozjazd vozidla, 1 s), `sfx/honk.mp3` (zatrúbenie pri zablokovanom vozidle, 1 s). Zapojí úloha 6c.
@@ -274,3 +274,4 @@ Všetky kľúče z `data/voice.json` majú súbor. Hlasové zástupky sú TTS, k
 - **Dávka 19 (2026-12-29, balík 3):** `st_land_noflaps`, `st_land_nogear` (Katarína, `eleven_v4`, 16 kreditov) pre L6. Hlasitosť sedí so `st_land_again`. Uchom nepočuté.
 - **Dávka 20 (2026-12-29, balík 3):** `sfx/touchdown.mp3` nahradený `sfx/touchdown.wav` (0,47 s, 32 kHz mono, WAV, lebo na PC nie je nástroj na mp3; hra ho číta rovnako). Paľo povedal, že zvuk z dávky 18 je čudný (skoro čistý tón, píšťalka), odmietol štyri verzie poskladané kódom (búchanie) a z piatich zostrihaných z Magnificu vybral uchom „vyššie a čistejšie". Spolu 65 kreditov aj s nepoužitými pokusmi. Zadanie, ktoré vyšlo: „Airplane tires chirp at landing: one short rubber tire screech on dry asphalt runway, quick skid squeal that fades fast". **Poučenie:** slová thump, thud a touchdown dajú dunenie; zvuk vyberá Paľo uchom z viacerých verzií, meranie a spektrogram len vyradia zlé (tenká rovná čiara = píšťalka, stĺp pod 400 Hz = úder).
 - **Dávka 21 (2026-12-29, balík 4):** `num_10.wav` až `num_99.wav` (Katarína, 238 kreditov; celé čísla vybral Paľo) pre M1. Do hry ich kopíruje `node tools/nums.mjs` z `assets-raw/num/` (originály nemení) a vyrovná hlasitosť reči na `num_1` až `num_9`, špička najviac 0,95. WAV 24 kHz mono, spolu asi 4,8 MB. **`num_49` a `num_80` až `num_89` sú vyrobené nanovo kvôli výslovnosti** (Paľo si čísla vypočul; vyrobil architekt, `tools/nums.mjs` potom pustený znova). V hre ich nikto nepočul.
+- **O1 (2026-12-30, nič negenerované, 0 kreditov):** `st_stand` a `num_1` až `num_9` orezané a uložené ako WAV 24 kHz mono namiesto mp3. Po „Nájdi stojisko číslo“ bolo asi 1,5 s ticha (`st_stand` mal 2,96 s, reč končila v 1,45 s); teraz je medzera pred číslom 0,12 až 0,16 s v 3D a 0,18 až 0,22 s v 2D (vypočítané zo súborov, uchom nepočuté). Nové mp3 nahrávky s tichom: `node tools/trim.mjs kľúč …` (mp3 zmaže) a prepísať kľúč v `data/voice.json`. Koniec reči stráži `tests/stand.test.mjs`.

@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { digitsOf, pickNumber, pickTiles } from '../src/scenes/touchdown/rules.js';
+import { readWav, speechBounds } from '../tools/speech.mjs';
 
 const root = new URL('../', import.meta.url);
 const json = (f) => JSON.parse(readFileSync(new URL(`data/${f}.json`, root), 'utf8'));
@@ -40,4 +41,26 @@ for (let n = 1; n <= 99; n++) {
   const v = voice[`num_${n}`];
   assert.ok(v && /\.$/.test(v.text) && existsSync(new URL(`assets/audio/${v.file}`, root)), `num_${n}: záznam vo voice.json aj súbor`);
 }
-console.log(`stand.test.mjs OK (jednociferné ${(100 * ones / N).toFixed(1)} %)`);
+
+// Veta a číslo majú znieť plynulo (O1): za rečou v súbore najviac 0,15 s, medzera medzi vetou a číslom 0,1 až 0,25 s.
+const bounds = (key) => {
+  const { samples, rate } = readWav(readFileSync(new URL(`assets/audio/${voice[key].file}`, root)));
+  return { ...speechBounds(samples, rate), samples };
+};
+const landing = json('airport').landing, lead = bounds(landing.standVoice), gaps = [], gaps2d = [];
+assert.ok(lead.sec - lead.end <= 0.15, `veta: za rečou ${(lead.sec - lead.end).toFixed(2)} s`);
+assert.ok(lead.sec <= landing.numberDelaySec, `2D: číslo nepreruší vetu (${lead.sec.toFixed(2)} s, číslo po ${landing.numberDelaySec} s)`);
+for (let n = 1; n <= 99; n++) {
+  const num = bounds(`num_${n}`), gap = lead.sec - lead.end + num.start, gap2d = landing.numberDelaySec - lead.end + num.start;
+  assert.ok(num.sec - num.end <= 0.15, `num_${n}: za slovom ${(num.sec - num.end).toFixed(2)} s`);
+  assert.ok(gap >= 0.1 && gap <= 0.25, `num_${n}: medzera po vete ${gap.toFixed(2)} s`);
+  assert.ok(gap2d >= 0.1 && gap2d <= 0.25, `num_${n}: medzera po vete v 2D ${gap2d.toFixed(2)} s`);
+  gaps.push(gap); gaps2d.push(gap2d);
+}
+// Orezané nahrávky začínajú a končia v tichu (bez lupnutia).
+for (const key of [landing.standVoice, ...Array.from({ length: 9 }, (_, i) => `num_${i + 1}`)]) {
+  const { samples } = bounds(key);
+  assert.ok(Math.max(Math.abs(samples[0]), ...samples.slice(-24).map(Math.abs)) < 0.01, `${key}: tichý začiatok a koniec`);
+}
+const span = (list) => `${Math.min(...list).toFixed(2)} až ${Math.max(...list).toFixed(2)} s`;
+console.log(`stand.test.mjs OK (jednociferné ${(100 * ones / N).toFixed(1)} %, medzera ${span(gaps)}, v 2D ${span(gaps2d)})`);

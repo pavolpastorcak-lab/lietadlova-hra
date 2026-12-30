@@ -10,7 +10,7 @@ export class FlightPlane {
   constructor(scene, cfg, pal, u) {
     Object.assign(this, { cfg: cfg.plane, u, sets: new Map(), lift: { value: 0 } });
     const mat = this.mat = patch(new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 45, specular: pal.gloss, fog: false, transparent: true }), u);
-    // Lietadlo je hlavný hrdina: kúsok vlastného svetla, aby v noci, v daždi ani v snehu nezaniklo.
+    // Lietadlo je hlavný hrdina: cez deň kúsok vlastného svetla, aby v daždi ani v snehu nezaniklo (v noci ho uberá shade).
     const base = mat.onBeforeCompile;
     mat.onBeforeCompile = (s) => {
       base(s);
@@ -48,7 +48,7 @@ export class FlightPlane {
     group.add(body);
     group.rotation.y = Math.PI / 2;   // nos na +x
     group.scale.setScalar(k);
-    return { group, props, lamps: lamps.mesh };
+    return { group, props, lamps: lamps.mesh, grow: lamps.grow };
   }
 
   reset() { this.roll = 0; this.open = 0; this.lastY = null; this.tilt.position.y = this.tilt.rotation.z = 0; }
@@ -68,7 +68,14 @@ export class FlightPlane {
     this.tilt.position.y = o.shake.bob;      // len pohup: root ostáva tam, kde je lietadlo pre pravidlá (berie ho stopa)
     for (const m of this.now.props) m.rotation.z += c.propSpin * dt;
     this.mat.opacity = o.alpha;
-    this.lift.value = c.lift[0] + (c.lift[1] - c.lift[0]) * (1 - o.light);
+    this.shade(o.light);
+  }
+
+  /** Jas podľa oblohy: čím menej svetla, tým viac vlastného; v noci ho takmer niet (farbí ho modré svetlo oblohy) a svetlá sú väčšie. */
+  shade(light) {
+    const c = this.cfg, night = this.u.night.value, day = c.lift[0] + (c.lift[1] - c.lift[0]) * (1 - light);
+    this.lift.value = day + (c.night.lift - day) * night;
+    this.now.grow.value = 1 + (c.night.lamps - 1) * night;
   }
 
   /** Pohľad zozadu (medzihra): poloha vo svete a náklon do zatáčky (kladný = pravé krídlo dole). */
@@ -81,17 +88,18 @@ export class FlightPlane {
     this.tilt.position.y = 0.25 * Math.sin(time * 2.2);
     for (const m of this.now.props) m.rotation.z += c.propSpin * dt;
     this.mat.opacity = 1;
-    this.lift.value = c.lift[0] + (c.lift[1] - c.lift[0]) * (1 - light);
+    this.shade(light);
   }
 
-  /** Obrázok lietadla z boku do ukazovateľa trasy: plátno w × h. */
+  /** Obrázok lietadla z boku do ukazovateľa trasy (vždy denný): plátno w × h. */
   picture(renderer, w, h) {
     const scene = new THREE.Scene(), cam = new THREE.OrthographicCamera(-12.5, 12.5, 12.5 * h / w, -12.5 * h / w, 1, 200);
-    const rt = new THREE.WebGLRenderTarget(w, h, { samples: 4 }), data = new Uint8Array(w * h * 4), night = this.u.night.value;
+    const rt = new THREE.WebGLRenderTarget(w, h, { samples: 4 }), data = new Uint8Array(w * h * 4), night = this.u.night.value, lift = this.lift.value;
     const { root, tilt } = this, home = root.parent;
     scene.add(root, new THREE.DirectionalLight('#ffffff', 2.4), new THREE.HemisphereLight('#ffffff', '#c3cfae', 1.6));
     scene.children[1].position.set(-0.3, 0.8, 0.6);
     this.u.night.value = 0;
+    this.lift.value = this.cfg.lift[0];
     this.now.lamps.visible = false;   // žiara svetiel by na priehľadnom obrázku nechala štvorčeky
     root.position.set(0, 0, 0); root.rotation.z = 0; tilt.rotation.x = 0.2;
     cam.position.z = 100;
@@ -105,6 +113,7 @@ export class FlightPlane {
     renderer.setClearAlpha(old);
     rt.dispose();
     this.u.night.value = night;
+    this.lift.value = lift;
     this.now.lamps.visible = true;
     home.add(root);
     const canvas = Object.assign(document.createElement('canvas'), { width: w, height: h }), ctx = canvas.getContext('2d'), img = ctx.createImageData(w, h);

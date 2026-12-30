@@ -1881,7 +1881,7 @@ Ostatné zvuky existujú (`sfx_engine`, `sfx_wind`, `sfx_touchdown`, `st_brake`,
 - **Rozpočet letiska:** 22 vykreslení a 62 246 trojuholníkov, dnes takmer bez rezervy. Platí aj pre nástup, výplatu, vlajky a prestávku, ktoré kreslia ten istý svet.
 - Celý robot: cieľ po T4 do 420 s, nové kontroly prednostne do existujúcich scenárov.
 
-## [ ] O1: Opravy po teste balíka 4 (Paľo 2026-12-30, Sonnet, pred programovaním T4)
+## [x] O1: Opravy po teste balíka 4 (Paľo 2026-12-30, Sonnet, pred programovaním T4)
 **1. Pauza pred číslom stojiska.** Paľo: po „Nájdi stojisko číslo" je asi 1,5 s ticho, má to znieť plynulo.
 - Príčina zmeraná: číslo sa púšťa hneď po dohraní vety (`standGame.js`, `say`), ale `st_stand.mp3` má 2,96 s a reč v ňom končí asi v 1,45 s. Čísla 10 až 99 (wav) sú orezané správne. `num_1`, `2`, `3`, `6`, `7`, `8`, `9` majú za slovom 1,5 až 3 s ticha, niektoré na konci lupnutie.
 - Orezať ticho v tých istých nahrávkach (nič negenerovať, hlas ostáva), medzera medzi vetou a číslom 0,1 až 0,25 s. Slová nesmú byť useknuté, konce s krátkym stíšením.
