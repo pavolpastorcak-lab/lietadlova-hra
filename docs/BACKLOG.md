@@ -1881,6 +1881,22 @@ Ostatné zvuky existujú (`sfx_engine`, `sfx_wind`, `sfx_touchdown`, `st_brake`,
 - **Rozpočet letiska:** 22 vykreslení a 62 246 trojuholníkov, dnes takmer bez rezervy. Platí aj pre nástup, výplatu, vlajky a prestávku, ktoré kreslia ten istý svet.
 - Celý robot: cieľ po T4 do 420 s, nové kontroly prednostne do existujúcich scenárov.
 
+## [ ] O1: Opravy po teste balíka 4 (Paľo 2026-12-30, Sonnet, pred programovaním T4)
+**1. Pauza pred číslom stojiska.** Paľo: po „Nájdi stojisko číslo" je asi 1,5 s ticho, má to znieť plynulo.
+- Príčina zmeraná: číslo sa púšťa hneď po dohraní vety (`standGame.js`, `say`), ale `st_stand.mp3` má 2,96 s a reč v ňom končí asi v 1,45 s. Čísla 10 až 99 (wav) sú orezané správne. `num_1`, `2`, `3`, `6`, `7`, `8`, `9` majú za slovom 1,5 až 3 s ticha, niektoré na konci lupnutie.
+- Orezať ticho v tých istých nahrávkach (nič negenerovať, hlas ostáva), medzera medzi vetou a číslom 0,1 až 0,25 s. Slová nesmú byť useknuté, konce s krátkym stíšením.
+- Tie isté nahrávky používa aj 2D náhrada (`stands.js`, `numberDelaySec` 1,6): číslo tam nesmie prerušiť vetu a medzera má byť podobná.
+- Node test stráži, že reč vo vete a v číslach končí najviac 0,15 s pred koncom súboru (wav sa dá prečítať bez knižníc).
+
+**2. Lietadlo v nočnom lete je príliš svetlé.** Paľo: farby má ako cez deň (aj v noci po daždi); má byť nočné a majú mu svietiť svetlá na krídlach a chvoste.
+- Príčina: `three/flight/plane.js` pridáva lietadlu vlastné svetlo `lift` (`data/port/flight.json` → `plane.lift` = [0,16, 1,35]), v noci teda viac než celú jeho farbu. Svetlá (`Lights`, krídla červené a zelené, chvost blikavý, nos biely) tam sú, ale na takom svetlom trupe zaniknú.
+- Cieľ: v noci tmavšie, do modra ako lietadlo na nočnom letisku a pri nočnom vzlete a pristátí, ale stále čitateľné proti oblohe, mrakom aj zemi. Okná a svetlá na krídlach a chvoste jasne svietia, chvost bliká. Platí aj pre súmrak (prechod je plynulý) a pohľad zozadu.
+- Deň sa nesmie zmeniť. Dážď a sneh cez deň: lietadlo nesmie zaniknúť (preto `lift` vznikol), v noci v daždi a po ňom má byť nočné. Rozlíšiť teda noc od zamračeného dňa. Obrázok lietadla v ukazovateli trasy ostáva denný.
+- Prechod vzlet → let → pristátie bez skoku v jase lietadla. Bez nových vykreslení. Hodnoty v dátach.
+- Snímky pred a po, všetky tri lietadlá: deň, súmrak, noc, noc v daždi, noc po daždi, noc v snehu, dážď cez deň, nočný pohľad zozadu, posledná snímka vzletu a prvá letu v noci, posledná letu a prvá pristátia v noci.
+
+**Nemení sa:** pravidlá letu, `flight-v70.json`, save, texty a výber čísel. **Hotovo:** `PRECACHE` a `CACHE_VERSION` v88, súbory do 300 riadkov, PROGRESS, AUDIO.md, BACKLOG `[x]`, jeden commit, bez pushu.
+
 ## [ ] T4: Rýchlejší robot 2 (balík 5, Sonnet)
 **Odkiaľ:** celý beh trvá 470 až 520 s z cieľa 540 s a balík 5 pridá kontroly. Hra sa nemení (`CACHE_VERSION` ostáva v87). Plán najprv architektovi: kde sa čas míňa (zmerať, nie hádať) a čo ho skráti.
 - Najdlhšie scenáre 30. 12.: `letisko-mesta` 111 s, `cesta-2` 105, `priamy-zem` 98, `cesta-1` 83, `aktualizacia` 83, `pristatie3d-strata` 80, `cesta-nula` 72, `letisko` 68, `globus` 67.
