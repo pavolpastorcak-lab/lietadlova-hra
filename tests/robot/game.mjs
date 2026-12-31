@@ -25,8 +25,9 @@ export async function openGame(browser, { url, own = true, seed, speed, save, se
   const requests = new Map();
   let fatal = null;       // zlyhané načítanie, po ktorom scenár nemá čo robiť (netfail.mjs)
   let chooser = null;     // posledný otvorený výber súboru
+  let outage = false;     // scenár schválne kazí sieť: zlyhané načítanie ho nezastaví
   const stopOn = (u, why, type) => {
-    const f = fatal || u.includes(PROBE) ? null : loadFail(u, why, { base: url, own, type });
+    const f = fatal || outage || u.includes(PROBE) ? null : loadFail(u, why, { base: url, own, type });
     if (f) fatal = Object.assign(f, { clean: !problems.length });   // clean = predtým nebola iná chyba
   };
   const badFile = (u, why, type) => {
@@ -257,6 +258,7 @@ export async function openGame(browser, { url, own = true, seed, speed, save, se
     problems, warnings, responses, run, snap, pause, down, move, up, palm, palmUp, goto, cutNetwork,
     reloadBy, tapElement, dragSlider, downloadsTo, chooseFile,
     get touching() { return fingers.has(1); },
+    tolerate(on) { outage = on; }, send,   // send = príkaz protokolu pre zvláštne scenáre
     get fatal() { return fatal; },
     // Výnimka skôr, než sa hra vôbec rozbehla (zlý skript alebo dáta).
     get loadError() { return started ? null : problems.slice(loadFrom).find((p) => p.startsWith('výnimka:')) || null; },

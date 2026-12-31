@@ -2,6 +2,7 @@
 // season: ?season= (predvolene none, aby výsledok nezávisel od dátumu), sw: nechať service worker,
 // store: ďalšie kľúče localStorage pred štartom hry, server: nastavenia vlastného servera (server.mjs).
 // manual: true = v celom behu nejde, len cez --only= (alebo ROBOT_SHOTS=1): zábery na pozeranie.
+// byName: true = len cez --only=, ani s ROBOT_SHOTS (prechod z v66, nová hra: dlhé). limitSec = vlastný limit.
 // alone: true = beží až po ostatných sám (meria skutočný čas, záťaž by ho skreslila). speed = vlastná rýchlosť hry.
 // short: true = skrátené lety (preskočí sa prvých 90 % trasy, playFlight.mjs). Bez príznaku sa letí celé:
 // londyn, nova-hra, zahranicie-domov, cesta-1, offline, aktualizacia, hala-plna, ikony a 1. úsek cesta-2 musia ostať celé.
@@ -48,6 +49,12 @@ import { pristatie3dVzhlad } from './landing3dLook.mjs';
 import * as let3d from './flight3dPlay.mjs';
 import { let3dZozadu } from './flight3dRear.mjs';
 import { rozpocet3d } from './budget3d.mjs';
+import { oldServer } from './prechodStary.mjs';
+import * as prechod from './prechod.mjs';
+import * as stavy from './prechodStavy.mjs';
+import * as zmes from './prechodZmes.mjs';
+import * as vypadok from './prechodVypadok.mjs';
+import { novaStavba } from './novaStavba.mjs';
 
 const home = save5();
 const inLondon = save5({ location: 'lon', fuel: 1500 });
@@ -55,6 +62,9 @@ const inParis = save5({ location: 'par', fuel: 1500 });
 
 // Scenáre starého 2D odbavenia (náhrada pri chybe): dáta haly sa nenačítajú, hra to nahlási do konzoly.
 const old2d = { block: ['*data/hall/hall.json*'], expect: '[hala]' };
+
+// Prechod z v66: čistý profil, server so zverejnenou verziou, service worker zapnutý.
+const fromOld = { byName: true, save: null, sw: true, server: oldServer, limitSec: 600 };
 
 // Vzlet, let a pristátie idú v 3D. Scenáre starého 2D letu (náhrada pri chybe) si ho pýtajú parametrom.
 const flight2d = { query: { let3d: '0' } };
@@ -156,4 +166,15 @@ export const SCENARIOS = [
   { name: 'rozrobene', short: true, ...old2d, weight: 90, save: home, run: rozrobene },
   { name: 'rozrobene-zahod', ...old2d, weight: 80, save: home, run: rozrobeneZahod },
   { name: 'rozrobene-bez3d', weight: 20, save: home, block: ['*vendor/three/*'], run: rozrobeneBez3d },
+  { name: 'prechod-postup', ...fromOld, weight: 200, run: prechod.prechodPostup },
+  { name: 'prechod-cesta', ...fromOld, weight: 100, run: stavy.prechodCesta },
+  { name: 'prechod-dlh', ...fromOld, weight: 80, run: stavy.prechodDlh },
+  { name: 'prechod-rozrobene', ...fromOld, weight: 100, run: stavy.prechodRozrobene },
+  { name: 'zmes-a', ...fromOld, weight: 100, run: zmes.zmesA },
+  { name: 'zmes-b-data', ...fromOld, weight: 100, run: zmes.zmesData },
+  { name: 'zmes-b-obrazky', ...fromOld, weight: 100, run: zmes.zmesObrazky },
+  { name: 'stary-save', byName: true, weight: 150, save: null, limitSec: 600, run: zmes.staryKodNovySave },
+  { name: 'vypadok-subory', ...fromOld, weight: 100, run: vypadok.vypadokSubory },
+  { name: 'vypadok-hlasy', ...fromOld, weight: 100, run: vypadok.vypadokHlasy },
+  { name: 'nova-stavba', byName: true, weight: 100, save: null, limitSec: 1500, run: novaStavba },
 ];

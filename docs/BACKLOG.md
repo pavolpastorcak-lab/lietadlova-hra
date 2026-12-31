@@ -1954,7 +1954,7 @@ Do S3b (architekt, po kontrole S3a):
 - Prejsť novú hru od začiatku robotom aspoň po prvú stavbu.
 **Hotovo:** `PRECACHE` a `CACHE_VERSION` +1, súbory do 300 riadkov, PROGRESS, ARCHITECTURE, BACKLOG `[x]`, jeden commit, celý robot raz na pozadí s pevným limitom. Bez pushu, `docs/STATE.md` nemeniť.
 
-## [ ] O2: Prechod zo zverejnenej v66 na v94 a nová hra po prvú stavbu (po balíku 5, Sonnet)
+## [x] O2: Prechod zo zverejnenej v66 na v94 a nová hra po prvú stavbu (po balíku 5, Sonnet)
 **Prečo:** medzi v66 a v94 je 28 verzií, 3D let, album, stavanie a štyri zmeny save (6 → 10). Pred „zverejni" musí byť isté, že synovi na ostrej adrese nič nezmizne. V STATE sa táto úloha volá aj V1 (31. 12.).
 **Základ:** stará verzia je `origin/master` (3c2fe07, v66). **Lokálny `master` je v51, nepoužívať.** Starý strom rozbaliť do dočasného priečinka mimo repa (`git archive`), nie prepínať vetvu. Overiť, že ostrá adresa naozaj podáva v66 (`docs/NASADENIE.md`). Podobný prechod už robila L4 a zverejnenie v66 (PROGRESS). Scenár `aktualizacia` len premenúva značku toho istého kódu, nedokazuje nič o v66.
 
