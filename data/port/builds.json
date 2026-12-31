@@ -3,6 +3,14 @@
   "price": [300, 1000, 2000],
   "firstPrice": 120,
   "bonus": { "perBuilding": 1, "max": 11 },
+  "terminal": { "maxTris": 1516, "growMs": 1500, "cameraMs": 700, "showMs": 2400,
+    "view": { "x": 0, "y": 5, "z": -22, "dist": 92, "yaw": 0.3, "pitch": 0.36 },
+    "stages": [
+      { "badge": 6, "price": 600, "bonus": 1,
+        "shape": { "iconY": 16.4, "lift": { "west": 3.2, "hall": 3.2, "east": 0 } } },
+      { "badge": 20, "price": 2500, "bonus": 1,
+        "shape": { "iconY": 16.4, "lift": { "west": 3.2, "hall": 3.2, "east": 0 }, "wing": { "len": 14.4, "depth": 6, "h": 5 } } }
+    ] },
   "items": [
     { "id": "bridge", "shelf": "stred", "at": "bridge", "forms": 3 },
     { "id": "lot2", "shelf": "zapad", "at": "lot2", "forms": 3, "bonus": [1, 2, 3] },

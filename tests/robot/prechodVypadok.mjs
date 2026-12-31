@@ -49,7 +49,7 @@ export async function vypadokSubory(game, ctx) {
   const played = await storage(game);
   await openPort(game);
   await takeover(game);
-  ctx.check(await openPort(game) === 10, 'po obnovení siete sa inštalácia dokončila a beží nová verzia');
+  ctx.check(await openPort(game) === 11, 'po obnovení siete sa inštalácia dokončila a beží nová verzia');
   checkMigration(ctx, played, await storage(game), 'po prerušenej inštalácii');
   const v = await voiceCache(game);
   ctx.check(!v.missing.length && !v.different.length, `zvuky kompletné: ${v.total - v.missing.length} z ${v.total}`);
@@ -76,7 +76,7 @@ export async function vypadokHlasy(game, ctx) {
   const asked = listen(ctx.server.live);
   ctx.check(await openPort(game) === 6, '1. otvorenie s internetom ide ešte z v66, inštalácia sa skúša znova');
   await takeover(game);
-  ctx.check(await openPort(game) === 10, '2. otvorenie beží z novej verzie');
+  ctx.check(await openPort(game) === 11, '2. otvorenie beží z novej verzie');
   ctx.check(asked.length === lost.missing.length, `druhý pokus stiahol len chýbajúce hlasy (${asked.length} požiadaviek, chýbalo ${lost.missing.length})`);
   const v = await voiceCache(game);
   ctx.check(!v.missing.length && !v.different.length, `zvuky kompletné: ${v.total - v.missing.length} z ${v.total}`);
@@ -103,7 +103,7 @@ export async function vypadokPrva(game, ctx) {
   await settled(game, 'prvá inštalácia sa nedokončila');
   const first = await voiceCache(game);
   ctx.check((await cacheNames(game)).includes(NEW_CACHE) && first.missing.length > 0, `prvá inštalácia s výpadkom prešla s neúplnými zvukmi (chýba ${first.missing.length} z ${first.total})`);
-  ctx.check(await openPort(game) === 10, 'nová hra sa otvorí');
+  ctx.check(await openPort(game) === 11, 'nová hra sa otvorí');
   ctx.to = 'ber';
   await flight(game, ctx);
   ctx.check(true, 'aj s chýbajúcimi hlasmi sa dá odletieť celý let');
@@ -121,5 +121,5 @@ export async function vypadokPrva(game, ctx) {
   ctx.check(asked.length === first.missing.length, `doplnenie stiahlo len chýbajúce (${asked.length} požiadaviek)`);
   await goOffline(game, ctx);
   game.tolerate(true);
-  ctx.check(await openPort(game) === 10, 'hra sa potom otvorí aj bez siete');
+  ctx.check(await openPort(game) === 11, 'hra sa potom otvorí aj bez siete');
 }

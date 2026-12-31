@@ -9,7 +9,7 @@ import * as pilot from '../../systems/pilot.js';
 import { createBadge } from '../../ui/pilotBadge.js';
 import { add, addIcon } from '../../ui/hudParts.js';
 
-export function createCards({ world, cfg, kit, icons }) {
+export function createCards({ world, cfg, kit, icons, house }) {
   const cache = new Map();
   const once = (key, make) => cache.get(key) || cache.set(key, make()).get(key);
   const building = (id) => cfg.items.find((i) => i.id === id);
@@ -39,7 +39,7 @@ export function createCards({ world, cfg, kit, icons }) {
         { tab, id, kind: 'decor', count: stock[id], selected: selected === id, picture: decorPic(id) }));
     }
     const offers = builds.offers(s, cfg);
-    return cfg.items.map(({ id }) => {
+    const list = cfg.items.map(({ id }) => {
       const price = builds.price(s, cfg, id), got = s.build.got[id];
       let kind = 'locked';
       if (got) kind = on.some((p) => p.id === id) ? 'standing' : 'stock';
@@ -48,11 +48,16 @@ export function createCards({ world, cfg, kit, icons }) {
       return { tab, id, kind, up, price, have: s.coins, selected: selected === id, souvenirs: locked ? souvenirs(id, 24) : [],
         picture: picture(id, 104, locked || kind === 'short' || (up && s.coins < price) ? 58 : 76, locked, got || 1) };
     });
+    // Väčší terminál (K2) je druhý: prvé, čo dieťa uvidí, je stavba, ktorú si vie kúpiť.
+    const own = house.card(selected === 'terminal');
+    if (own) list.splice(1, 0, own);
+    return list;
   }
 
   // Okno „toto treba zbierať“: stavba so suvenírmi, alebo pri prázdnych ozdobách lietadlo a odznak pilota.
   function panel(which) {
     if (!which) return null;
+    if (which === 'terminal') return house.panel();
     if (which !== 'decor') return { picture: picture(which, 250, 150, true), souvenirs: souvenirs(which, 92) };
     return { picture: once('p:decor', () => {
       const box = add(document.createDocumentFragment(), 'div', {}, { display: 'flex', alignItems: 'center', gap: '22px', padding: '6px 10px' });
@@ -65,5 +70,5 @@ export function createCards({ world, cfg, kit, icons }) {
     }), souvenirs: [] };
   }
 
-  return { cards, panel, cities, tierOf, clear: () => cache.clear() };
+  return { cards, panel, cities, tierOf, clear: () => { cache.clear(); house.clear(); } };
 }

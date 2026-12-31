@@ -6,6 +6,7 @@ import * as save from './save.js';
 import * as places from './places.js';
 import * as weather from './weather.js';
 import * as builds from './builds.js';
+import * as terminal from './terminal.js';
 import { paintFlag, flagWidth, UNIT_H } from '../ui/flagPaint.js';
 
 const STEPS = 10;                 // približný počet krokov stavby (ukazovateľ načítania)
@@ -57,13 +58,16 @@ function dressFlag(flag, dest) {
   return { ...flag, aspect: width / FLAG.h, used: width / FLAG.w };
 }
 
-const keyNow = (city) => places.keyOf(city, weather.at(city));
+// Väčší terminál (K2) stojí len doma; jeho stupeň patrí do kľúča, aby sa letisko po zmene postavilo nanovo.
+const home = (city) => { const cfg = data.get('port/builds'); return city === cfg?.city ? cfg : null; };
+const keyNow = (city) => `${places.keyOf(city, weather.at(city))}|${home(city) ? terminal.built(save.get(), home(city)) : 0}`;
 
 /** Letisko mesta. Neznáme mesto = mierne okolie bez vlajky. */
 function placeFor(city) {
   const dest = data.destination(city);
   const place = places.spec(data.get('port/places'), data.get('port/palette'), dest, weather.at(city));
   place.flag = dressFlag(place.flag, dest);
+  if (home(city)) place.terminal = terminal.shapeOf(save.get(), home(city));
   return place;
 }
 
@@ -75,6 +79,12 @@ export function setPlace(city) {
   world.setPlace(placeFor(city));
   built = keyNow(city);
   dress(city);
+}
+
+/** Po kúpe väčšieho terminálu doma: vymení len terminál (scenes/port/buildTerminal.js). */
+export function raiseTerminal(city) {
+  world.setTerminal(home(city) ? terminal.shapeOf(save.get(), home(city)) : undefined);
+  built = keyNow(city);
 }
 
 // Postavené veci (len v meste stavania), pozri three/build/layer.js.

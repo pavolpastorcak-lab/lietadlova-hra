@@ -5,8 +5,7 @@ import { LoadFail, loadFail } from './netfail.mjs';
 import { still } from './still.mjs';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-// Chýbajúci mp3 = ticho, hra to dovoľuje. Výnimka pre st_bridge.wav (nahrávka K1 ešte nie je) zmizne po jej dodaní.
-const AUDIO_404 = /\/assets\/audio\/([^?]*\.mp3|voice\/sk\/st_bridge\.wav)(\?|$)/;
+const AUDIO_404 = /\/assets\/audio\/[^?]*\.mp3(\?|$)/;   // chýbajúci mp3 = ticho, hra to dovoľuje
 export const PROBE = 'robot-sonda-';                      // zámerne necachovaná cesta: jej zlyhanie nie je chyba
 const OFFLINE = { offline: true, latency: 0, downloadThroughput: -1, uploadThroughput: -1 };
 

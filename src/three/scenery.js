@@ -5,7 +5,8 @@ import { Geo } from './geo.js';
 import { worldMat, uniforms, Lights } from './material.js';
 import { makeTerrain } from './terrain.js';
 import { addGround } from './ground.js';
-import { terminal, tower, radar, hangar } from './buildings.js';
+import { tower, radar, hangar } from './buildings.js';
+import { terminal } from './terminal.js';
 import { addLamps, addProps } from './nature.js';
 import { addTrees } from './flora.js';
 import { addTown, addTowers } from './homes.js';
@@ -48,7 +49,7 @@ export function* buildScenery(w) {
 
   const place = (name, geo, p) => { const m = mesh(name, geo); m.position.set(p.x, 0, p.z); return m; };
   w.buildings = {
-    terminal: place('terminal', terminal(L, pal), L.terminal),
+    terminal: place('terminal', terminal(L, pal, P.terminal), L.terminal),
     tower: place('tower', tower(L, pal), L.tower),
     hangar: place('hangar', hangar(L, pal), L.hangar),
   };

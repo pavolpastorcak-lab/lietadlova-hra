@@ -3,6 +3,7 @@ import * as THREE from '../three.js';
 import { paintModel } from '../../ui/modelPaint.js';
 import { buildDecor, buildSouvenir } from '../souvenirs/shape.js';
 import { buildingModel, lampsOf } from './models.js';
+import { terminal } from '../terminal.js';
 
 const LOCKED = ['#596274', '#7d8798', '#b7bec9'], MISSING = '#9aa3b2';
 const TIERS = ['bronze', 'silver', 'gold'];
@@ -14,6 +15,13 @@ export function buildingPicture(w, cfg, id, width, height, locked, tier = 1) {
   if (!list) return document.createElement('canvas');
   const dots = locked ? [] : lampsOf(id, w.layout, pal, tier).map((l) => ({ x: l.x, y: l.y, z: l.z, color: '#ffc928' }));
   return done(list, paintModel(list, width, height, { shades: locked ? LOCKED : null, dots, yaw: id === 'lights' ? -62 : -35 }));
+}
+
+/** Väčší terminál na kartu (K2): shape = builds.json → terminal.stages[].shape; locked = sivý. */
+export function terminalPicture(w, shape, width, height, locked) {
+  const geos = [terminal(w.layout, w.place?.pal || w.pal, shape)];
+  // depth: dlhé steny haly by inak prekryli okná
+  return done(geos, paintModel(geos, width, height, { shades: locked ? LOCKED : null, yaw: -28, pitch: 30, depth: true }));
 }
 
 export function decorPicture(recipe, width, height) {

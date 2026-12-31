@@ -99,7 +99,8 @@ export function createBuildTray(root, icons, on) {
     }
     if (c.kind === 'short' || (c.up && c.have < c.price)) lack(node, c.have, c.price);
     if (c.kind === 'stock') addIcon(row, icons, 'box', 30);
-    if (c.kind === 'standing') addIcon(node, icons, 'check', 30).classList.add('mark');
+    if (c.kind === 'standing' || c.kind === 'done') addIcon(node, icons, 'check', 30).classList.add('mark');
+    if (c.corner) node.appendChild(c.corner);   // odznak, ktorý treba na zamknutý terminál (K2)
     if (c.kind === 'decor') num(add(node, 'span', { className: 'count' }, { textAlign: 'center' }), c.count, 18);
     onTap(node, () => on.card(c));
     return node;

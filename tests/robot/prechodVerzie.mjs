@@ -1,15 +1,18 @@
-// Prechod medzi dvoma verziami s rovnakým tvarom save (ručné: --only=prechod-verzie). Starý strom je commit
+// Prechod medzi dvoma verziami (ručné: --only=prechod-verzie). Starý strom je commit
 // PRECHOD_ZAKLAD (predvolene 8a3afab = testovacia v94), nový je dnešný priečinok. Save sa nahrá hraním (dnešným
-// robotom, hra oboch verzií sa ovláda rovnako), po prechode sa nesmie líšiť v ničom. Meria aj štart z cache.
+// robotom, hra oboch verzií sa ovláda rovnako), po prechode sa smie líšiť len o migráciu vymenovanú v MIGRATED. Meria aj štart z cache.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { drive, waitScene } from './drive.mjs';
 import { NEXT, button, press, refuel } from './stops.mjs';
-import { NEW_CACHE, cacheNames, diff, goOffline, oldTree, openPort, saved, settled, storage, switchToNew, takeover, voiceCache } from './prechodStary.mjs';
+import { NEW_CACHE, ROOT, cacheNames, diff, goOffline, oldTree, openPort, saved, settled, storage, switchToNew, takeover, voiceCache } from './prechodStary.mjs';
 import { played, richSave } from './prechodZmes.mjs';
 
 const BASE = process.env.PRECHOD_ZAKLAD || '8a3afab';
 const baseCache = () => `lietadla-${/CACHE_VERSION = '([^']+)'/.exec(readFileSync(join(oldTree(BASE), 'sw.js'), 'utf8'))[1]}`;
+const saveVersion = (root) => Number(/SAVE_VERSION = (\d+)/.exec(readFileSync(join(root, 'src', 'systems', 'save.js'), 'utf8'))[1]);
+// Presné rozdiely, ktoré smie urobiť migrácia medzi verziami save: musia prísť všetky a žiadne iné.
+const MIGRATED = { '10 → 11': ['lietadla.save.saveVersion: 10 → 11', 'lietadla.save.terminal: (nie je) → 0'] };
 export const baseServer = { cacheControl: 'max-age=600', get root() { return oldTree(BASE); } };
 
 // Čas od obnovenia stránky po letisko (skutočné ms). Prvé meranie je na zahriatie, do mediánu nejde.
@@ -30,7 +33,8 @@ export async function prechodVerzie(game, ctx) {
   await waitScene(game, 'Port');
   await settled(game, 'stará verzia sa nenainštalovala');
   ctx.check((await cacheNames(game)).includes(old) && old !== NEW_CACHE, `beží stará verzia z ${BASE} (cache ${old})`);
-  await richSave(game, ctx);
+  const from = saveVersion(oldTree(BASE)), to = saveVersion(ROOT);
+  await richSave(game, ctx, from);
   await openPort(game);
   const slow = await startTimes(game);
   const before = await storage(game);
@@ -44,10 +48,12 @@ export async function prechodVerzie(game, ctx) {
   const after = await storage(game);
   const names = await cacheNames(game);
   ctx.check(names.includes(NEW_CACHE) && !names.includes(old), `po prechode cache ${names.join(', ')}`);
-  const changed = played(diff(before, after));
+  const all = played(diff(before, after)), want = from === to ? [] : MIGRATED[`${from} → ${to}`];
+  ctx.check(!!want && want.every((l) => all.includes(l)), `migrácia save ${from} → ${to}: ${want?.length ? want.join('; ') : 'bez zmeny tvaru'}`);
+  const changed = all.filter((l) => !want?.includes(l));
   changed.forEach((l) => ctx.log(`    NEČAKANÝ ROZDIEL ${l}`));
   const s = saved(after);
-  ctx.check(!changed.length && !after['lietadla.save.bak'], `celý save bez zmeny (album ${Object.keys(s.album.visits).join(', ')}, úroveň ${s.pilot.level}, stavby ${Object.keys(s.build.spots).join(', ')}, cesta ${s.trip?.route.join('–')})`);
+  ctx.check(!changed.length && !after['lietadla.save.bak'], `celý save inak bez zmeny (album ${Object.keys(s.album.visits).join(', ')}, úroveň ${s.pilot.level}, stavby ${Object.keys(s.build.spots).join(', ')}, cesta ${s.trip?.route.join('–')})`);
   const v = await voiceCache(game);
   ctx.check(!v.missing.length && !v.different.length, `zvuky v ${NEW_CACHE}: ${v.total - v.missing.length} z ${v.total}, iné ${v.different.length}`);
   const fast = await startTimes(game);

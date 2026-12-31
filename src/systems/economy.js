@@ -3,9 +3,10 @@ import * as data from './data.js';
 import * as save from './save.js';
 import * as routes from './routes.js';
 import * as builds from './builds.js';
+import * as terminal from './terminal.js';
 
-// Mince navyše za stojace stavby (S3): stavba dá items[].bonus[stupeň − 1], bez neho bonus.perBuilding, spolu
-// najviac bonus.max (data/port/builds.json). Ozdoby nič. Bez dát stavieb 0, takže funguje aj bez 3D.
+// Mince navyše za stojace stavby (S3): stavba dá items[].bonus[stupeň − 1], bez neho bonus.perBuilding, k tomu
+// stupne väčšieho terminálu (terminal.stages[].bonus), spolu najviac bonus.max (data/port/builds.json). Ozdoby nič. Bez dát stavieb 0, takže funguje aj bez 3D.
 export function buildBonus(s = save.get(), cfg = data.get('port/builds')) {
   const per = cfg?.bonus?.perBuilding, max = cfg?.bonus?.max;
   if (!(max >= 0)) return 0;
@@ -13,7 +14,7 @@ export function buildBonus(s = save.get(), cfg = data.get('port/builds')) {
     const own = cfg.items.find((i) => i.id === p.id).bonus?.[p.tier - 1];
     return n + (own >= 0 ? own : per >= 0 ? per : 0);
   }, 0);
-  return Math.min(max, sum);
+  return Math.min(max, sum + terminal.bonus(s, cfg));
 }
 
 // Základ sa vypláca vždy; hviezdičky a smajlíky dávajú len prepitné.

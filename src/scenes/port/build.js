@@ -8,8 +8,10 @@ import * as audio from '../../systems/audio.js';
 import * as builds from '../../systems/builds.js';
 import { createBuildTray, TRAY_PX } from '../../ui/buildTray.js';
 import { createCards } from './buildCards.js';
+import { createTerminal, ID as HOUSE } from './buildTerminal.js';
+import * as terminal from '../../systems/terminal.js';
 
-const VOICES = ['st_build_open', 'st_build_place', 'st_build_coins', 'st_build_done', 'st_build_up', 'alb_missing'];
+const VOICES = ['st_build_open', 'st_build_place', 'st_build_coins', 'st_build_done', 'st_build_up', 'alb_missing', 'st_term_level'];
 
 /** kit = port3d.kit() → { stage, pictures, view }. Vráti null, keď sa v tomto meste nestavia. */
 export function createBuildMode({ scene, world, overlay, kit }) {
@@ -18,7 +20,8 @@ export function createBuildMode({ scene, world, overlay, kit }) {
   const icons = data.get('icons'), V = cfg.view;
   const stage = kit.stage.createStage(world, cfg);
   let open = false, tab = 'build', page = 0, sel = null, preview = null, panel = null, show = null, quiet = 0, size = '';
-  const shelf = createCards({ world, cfg, kit, icons });
+  const house = createTerminal({ scene, world, cfg, kit });   // väčší terminál (K2)
+  const shelf = createCards({ world, cfg, kit, icons, house });
 
   const building = (id) => cfg.items.find((i) => i.id === id);
   const spotOf = (id) => builds.spot(cfg, id);
@@ -32,7 +35,7 @@ export function createBuildMode({ scene, world, overlay, kit }) {
   };
 
   function render() {
-    const big = preview ? { kind: 'price', price: builds.price(save.get(), cfg, sel.id) }
+    const big = preview ? { kind: 'price', price: sel.id === HOUSE ? house.price() : builds.price(save.get(), cfg, sel.id) }
       : sel?.from !== undefined ? { kind: 'box', up: upOf(sel.id) } : null;
     tray.render({ tab, page, cards: cards(), big, panel: shelf.panel(panel) });
   }
@@ -40,7 +43,7 @@ export function createBuildMode({ scene, world, overlay, kit }) {
   // ---------- miesta ----------
   // Voľné miesta vhodné pre vybranú vec: svietia všetky, v malom okne sú krúžky menšie.
   function lit() {
-    if (!sel || show) return [];
+    if (!sel || show || sel.id === HOUSE) return [];
     const s = save.get();
     return cfg.spots.filter((p) => builds.fits(cfg, sel.id, p) && builds.free(s, cfg, p.id));
   }
@@ -55,8 +58,8 @@ export function createBuildMode({ scene, world, overlay, kit }) {
   // Krúžky; vybrané miesto (náhľad, zdvihnutá vec) má namiesto plusu hrubý prstenec.
   function pins() {
     if (panel) { tray.pins([]); return; }
-    const on = preview?.id ?? sel?.from;
-    tray.pins(stage.screen([...lit(), ...origin()], true).map((p) => ({ ...p, on: p.id === on })), ring(), !!preview);
+    const on = preview?.id ?? sel?.from, own = sel?.id === HOUSE ? [house.spot()] : [];
+    tray.pins(stage.screen([...lit(), ...origin(), ...own], true).map((p) => ({ ...p, on: p.id === on })), ring(), !!preview);
   }
 
   // ---------- kroky ----------
@@ -136,10 +139,10 @@ export function createBuildMode({ scene, world, overlay, kit }) {
     card(c) {
       if (held()) return;
       panel = null;
-      if (c.kind === 'locked') {
+      if (c.kind === 'locked' || c.kind === 'level') {
         cancel();
         panel = c.id;
-        audio.play('alb_missing');
+        audio.play(c.kind === 'level' ? 'st_term_level' : 'alb_missing');
         render();
       } else if (c.kind === 'short') {
         cancel();
@@ -147,11 +150,26 @@ export function createBuildMode({ scene, world, overlay, kit }) {
         audio.play('st_build_coins');
         overlay.root.querySelector('.coins')?.animate([{ filter: 'none' }, { filter: 'brightness(1.3) drop-shadow(0 0 14px #ffc928)' }, { filter: 'none' }], 900);
       } else if (c.kind === 'standing') lift(placed().find((p) => p.id === c.id));
-      else select({ id: c.id });
+      else if (c.kind === 'done') cancel();
+      else if (c.id === HOUSE) {   // miesto má dané: hneď veľké tlačidlo s cenou
+        cancel();
+        sel = { id: HOUSE };
+        preview = { id: HOUSE };
+        audio.play('st_build_up');
+        render();
+      } else select({ id: c.id });
     },
     price() {
       if (!preview || !sel) return;
       const s = save.get(), spot = preview;
+      if (sel.id === HOUSE) {
+        if (!house.buy()) { cancel(); return; }
+        overlay.setCoins(s.coins);
+        audio.play('sfx_coins');
+        close();
+        house.raise();
+        return;
+      }
       if (!builds.buy(s, cfg, sel.id, spot.id)) { cancel(); return; }
       save.save();   // jeden zápis: mince, stavba aj miesto
       overlay.setCoins(s.coins);
@@ -177,7 +195,8 @@ export function createBuildMode({ scene, world, overlay, kit }) {
       if (panel) { panel = null; render(); return; }
       if (stage.mode === 'grow') return;
       // Ťuk v krúžku patrí jeho miestu; mimo krúžkov najbližšiemu do V.tap px (voľné miesto alebo postavená vec).
-      const free = stage.screen([...lit(), ...origin()]).map(({ id, at }) => ({ id, at, free: true }));
+      const own = sel?.id === HOUSE ? [house.spot()] : [];   // ťuk do krúžku terminálu výber nezruší
+      const free = stage.screen([...lit(), ...origin(), ...own]).map(({ id, at }) => ({ id, at, free: true }));
       const on = placed(), things = stage.screen(on.map((p) => p.spot)).filter((t) => t.id !== sel?.from);
       const hit = kit.view.target([x, y], free, things, ring() / 2, V.tap);
       if (hit && !hit.free) lift(on.find((p) => p.spot.id === hit.id));
@@ -193,7 +212,7 @@ export function createBuildMode({ scene, world, overlay, kit }) {
     const coins = save.get().coins;
     if (coins === seen) return;
     seen = coins;
-    tray.mark(builds.offers(save.get(), cfg).some((o) => coins >= o.price));
+    tray.mark(builds.offers(save.get(), cfg).some((o) => coins >= o.price) || terminal.ready(save.get(), cfg));
   };
   builds.sync(save.get(), cfg, data.get('souvenirs'));
   notice();
@@ -214,13 +233,14 @@ export function createBuildMode({ scene, world, overlay, kit }) {
     page = 0;
     tab = 'build';
     const list = cards(), stock = Object.keys(builds.stock(save.get(), cfg).decor).length;
-    const usable = list.some((c) => c.kind !== 'locked' && c.kind !== 'short');
+    const usable = list.some((c) => !['locked', 'short', 'level', 'done'].includes(c.kind));
     if (!usable && stock) tab = 'decor';
     // Všetko zamknuté a žiadne ozdoby: hneď okno so stavbou, ku ktorej chýba najmenej.
-    const empty = !stock && !placed().length && list.every((c) => c.kind === 'locked');
+    const mine = list.filter((c) => c.id !== HOUSE);
+    const empty = !stock && !usable && !placed().length && mine.every((c) => c.kind === 'locked');
     if (empty) {
       const share = (id) => shelf.cities(id).filter(shelf.tierOf).length / (shelf.cities(id).length || 1);
-      panel = list.map((c) => c.id).sort((a, b) => share(b) - share(a))[0];
+      panel = mine.map((c) => c.id).sort((a, b) => share(b) - share(a))[0];
     }
     render();
     audio.play('st_build_open').then(() => { if (empty && open && panel) audio.play('alb_missing'); });
@@ -232,6 +252,7 @@ export function createBuildMode({ scene, world, overlay, kit }) {
     show?.remove();
     show = null;
     sel = preview = panel = null;
+    house.highlight(false);
     tray.close();
     stage.leave();
     audio.stopVoice();
@@ -243,7 +264,7 @@ export function createBuildMode({ scene, world, overlay, kit }) {
   return {
     get active() { return open; },
     close,
-    remove() { close(); tray.remove(); },
+    remove() { close(); house.stop(); tray.remove(); },
     /** Obdĺžnik kladivka (bublina nad terminálom ho nesmie zakryť). */
     box() {
       const r = tray.hammer.getBoundingClientRect();
@@ -258,6 +279,7 @@ export function createBuildMode({ scene, world, overlay, kit }) {
         render();
       }
       stage.update(dt);
+      house.highlight(sel?.id === HOUSE, dt);
       pins();
     },
     /** Pre robota: čo je otvorené a kde na obrazovke sú voľné miesta a postavené veci. */

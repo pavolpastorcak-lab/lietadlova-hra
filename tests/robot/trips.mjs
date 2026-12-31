@@ -18,7 +18,7 @@ export async function londyn(game, ctx) {
 export async function novaHra(game, ctx) {
   await waitScene(game, 'Map');
   const s = await readSave(game);
-  ctx.check(s.coins === 0 && s.location === 'bts' && s.saveVersion === 10, `nová hra: ${s.coins} mincí v "${s.location}", save verzie ${s.saveVersion}`);
+  ctx.check(s.coins === 0 && s.location === 'bts' && s.saveVersion === 11, `nová hra: ${s.coins} mincí v "${s.location}", save verzie ${s.saveVersion}`);
   // Bez zastávky (z.route má len glóbus; cesty so zastávkou hrá stops.mjs).
   ctx.to = await game.run((R) => R.scene().zones.find((z) => z.state === 'open' && z.d.id !== R.mods.save.get().location && (!z.route || z.route.length === 2)).d.id);
   await flight(game, ctx);

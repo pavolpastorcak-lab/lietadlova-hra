@@ -31,7 +31,7 @@ export async function upgrade(game, ctx, { first = openPort, second = openPort, 
   install.release();
   await takeover(game);
   const v2 = await second(game);
-  ctx.check(v2 === 10, `2. otvorenie beží z novej verzie (save ${v2}, cache ${(await cacheNames(game)).join(', ')})`);
+  ctx.check(v2 === 11, `2. otvorenie beží z novej verzie (save ${v2}, cache ${(await cacheNames(game)).join(', ')})`);
   return { before: last, after: await storage(game) };
 }
 
@@ -85,7 +85,7 @@ async function restore(game, ctx, file, path) {
   await game.tapElement('#backup-confirm');
   await exists(game, '#backup-reload');
   const now = await storage(game);
-  const want = { ...file.save, saveVersion: 10, album: { visits: {}, kept: {} }, pilot: { level: 0, step: 0 }, decor: {}, build: { open: {}, got: {}, spots: {} } };
+  const want = { ...file.save, saveVersion: 11, terminal: 0, album: { visits: {}, kept: {} }, pilot: { level: 0, step: 0 }, decor: {}, build: { open: {}, got: {}, spots: {} } };
   const changed = diff(want, saved(now));
   changed.forEach((l) => ctx.log(`    obnova, rozdiel save: ${l}`));
   ctx.check(!changed.length, 'záloha z v66 obnovená v novej verzii: celý save sedí (mince, lietadlá, miesto, rekordy + nové prázdne polia)');
@@ -100,7 +100,7 @@ async function restore(game, ctx, file, path) {
 // Bez internetu: celý let, výplata so suvenírom, album a stavba v Bratislave.
 async function offline(game, ctx) {
   await goOffline(game, ctx);
-  ctx.check(await openPort(game) === 10, 'nová verzia sa otvorí bez internetu');
+  ctx.check(await openPort(game) === 11, 'nová verzia sa otvorí bez internetu');
   await game.run((R) => R.listen());
   const to = await openPin(game);
   ctx.to = to;

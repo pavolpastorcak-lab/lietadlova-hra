@@ -16,6 +16,7 @@ import { Flag } from './flag.js';
 import { Precip } from './precip.js';
 import { Perf, MIN_FRAME } from './perf.js';
 import { compiled } from './compiled.js';
+import { terminal } from './terminal.js';
 
 /** Prekážky pre kameru: budovy letiska a rad mrakodrapov ako jeden blok, aby cez ne nepreletela. */
 export function solids(houses, place) {
@@ -81,9 +82,19 @@ export class World {
     this.dress();
   }
 
+  /** Väčší terminál po kúpe (K2): mení sa len jeho sieť a plocha na ťuk, zvyšok letiska ostáva. */
+  setTerminal(shape) {
+    const m = this.buildings.terminal;
+    m.geometry.dispose();
+    m.geometry = terminal(this.layout, this.place?.pal || this.pal, shape);
+    this.place = { ...this.place, terminal: shape };
+    this.dress();
+  }
+
   /** To, čo z miesta nie je geometria. */
   dress() {
     const p = this.place || {};
+    this.play.setTerminal(p.terminal);
     this.solids = solids(this.play.houses, p);
     this.day.setSky(p.mood, p.fog);
     this.flag?.set(p.flag);

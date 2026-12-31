@@ -87,6 +87,61 @@ export async function stavba(game, ctx) {
   await badge(game, ctx.check);
   await home(game, ctx.check);
   await upgrade(game, ctx.check);
+  await terminal(game, ctx.check);
+}
+
+// Väčší terminál (K2): druhá karta; bez úrovne ukáže odznak, potom sa kúpi raz, vyrastie a po obnovení stojí.
+async function terminal(game, check) {
+  const port = async (coins, level) => {
+    await game.run((R, a) => {
+      Object.assign(R.mods.save.get(), { coins: a.coins, location: 'bts', pilot: { level: a.level, step: 0 } });
+      R.mods.save.save();
+      R.scene().scene.start('Port');
+    }, { coins, level });
+    await atPort(game);
+    await until(game, (R) => !!R.scene().construction, null, 'kladivko pred terminálom');
+    await open(game);
+  };
+  const shown = () => game.run((R) => {
+    const cards = [...document.querySelectorAll('#port .build .tray button[data-id]')];
+    const m = R.scene().world.buildings.terminal;
+    m.geometry.computeBoundingBox();
+    return { at: cards.findIndex((c) => c.dataset.id === 'terminal'), kind: cards.find((c) => c.dataset.id === 'terminal')?.dataset.kind,
+      panel: !!document.querySelector('#port .build .panel'), top: m.geometry.boundingBox.max.y, scale: m.scale.y };
+  });
+  await port(700, 0);
+  let t = await shown();
+  check(t.at === 1 && t.kind === 'level', `terminál je druhá karta, bez úrovne zamknutá (${t.at}, ${t.kind})`);
+  await game.tapElement(card('terminal'));
+  await game.pause(300);
+  t = await shown();
+  let saved = await stored(game);
+  check(t.panel && saved.coins === 700 && !saved.terminal, 'ťuk na zamknutý terminál: okno s odznakom, nič sa nekúpi');
+  const low = t.top;
+  await port(700, 5);
+  t = await shown();
+  saved = await stored(game);
+  check(t.kind === 'buy' && !saved.terminal && saved.coins === 700, `s odznakom 6 je karta hneď pripravená a nič sa nekúpilo samo (${t.kind})`);
+  await game.tapElement(card('terminal'));
+  await game.pause(900);
+  const price = await centre(game, '#port .build .big button');
+  await tapAt(game, price);
+  await tapAt(game, price);
+  await until(game, (R) => !R.scene().busy && !R.scene().world.locked, null, 'po raste terminálu', 15000);
+  await game.pause(400);
+  t = await shown();
+  saved = await stored(game);
+  const s = await state(game);
+  check(saved.coins === 100 && saved.terminal === 1 && !s.open && s.clouds, `dvojitý ťuk postavil terminál raz a stavanie sa zavrelo (mince ${saved.coins}, stupeň ${saved.terminal})`);
+  check(t.top > low + 3 && t.scale === 1, `terminál vyrástol (výška ${low.toFixed(1)} → ${t.top.toFixed(1)})`);
+  await game.goto({});
+  await atPort(game);
+  await until(game, (R) => !!R.scene().construction, null, 'kladivko po obnovení s terminálom');
+  await open(game);
+  t = await shown();
+  check(t.top > low + 3 && t.kind === 'level', `po obnovení stojí väčší terminál a ďalší stupeň čaká na odznak (${t.kind})`);
+  await game.tapElement('#port .hammer');
+  await game.pause(400);
 }
 
 // Vylepšenie stojacej stavby: ťuk ju zdvihne, veľké tlačidlo so šípkou strhne cenu raz a ostane na mieste.

@@ -8,6 +8,7 @@ import * as trip from '../../systems/trip.js';
 import * as stats from '../../systems/stats.js';
 import * as rest from '../../systems/rest.js';
 import * as builds from '../../systems/builds.js';
+import * as terminal from '../../systems/terminal.js';
 import * as data from '../../systems/data.js';
 import * as port3d from '../../systems/port3d.js';
 
@@ -70,7 +71,7 @@ export function tally(before, list) {
 // Doma sa dá postaviť nová stavba a sú na ňu mince (bez 3D letiska sa nestavia).
 function canBuild() {
   const s = save.get(), cfg = data.get('port/builds');
-  return port3d.ready() && !!cfg && s.location === cfg.city && builds.offers(s, cfg).some((o) => !o.have && s.coins >= o.price);
+  return port3d.ready() && !!cfg && s.location === cfg.city && (builds.offers(s, cfg).some((o) => !o.have && s.coins >= o.price) || terminal.ready(s, cfg));
 }
 
 /** Po zozbieraní: na zastávke cesty letisko, doma s novou stavbou na dosah tiež (ku kladivku), inak hangár. */

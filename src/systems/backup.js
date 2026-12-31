@@ -53,7 +53,8 @@ function sane(s) {
     && (s.fuel === undefined || s.fuel === null || count(s.fuel))
     && (s.album === undefined || saneAlbum(s.album))
     && (s.pilot === undefined || sanePilot(s.pilot)) && (s.decor === undefined || saneDecor(s.decor))
-    && (s.build === undefined || saneBuild(s.build));
+    && (s.build === undefined || saneBuild(s.build))
+    && (s.terminal === undefined || (Number.isInteger(s.terminal) && s.terminal >= 0));
 }
 
 // Overí obsah súboru. data = { planes, economy, destinations }. Nič nezapisuje.

@@ -1,6 +1,6 @@
 // Rezerva lietadiel nad postavenými vecami: priblíženie s najväčším vybočením a náklonom na obe strany, vyrovnanie,
 // dojazd a rolovanie na stojisko, oblet po minutí dráhy a vzlet. Každá stavba v každej podobe na každom mieste, kde
-// môže stáť, a každá ozdoba na každom malom mieste. Dráhy sú z kódu hry, tvary zo skutočných modelov (výškové mapy,
+// môže stáť, terminál v každom stupni a každá ozdoba na každom malom mieste. Dráhy sú z kódu hry, tvary zo skutočných modelov (výškové mapy,
 // bunka 0,5). Rezerva = zvislá vzdialenosť bodu lietadla od vrchu veci pod ním.
 // Spustenie: node tests/flightClear.test.mjs
 import assert from 'node:assert/strict';
@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs';
 import * as THREE from '../src/three/three.js';
 import { makePlaneParts } from '../src/three/plane.js';
 import { buildingModel } from '../src/three/build/models.js';
+import { terminal } from '../src/three/terminal.js';
 import { buildDecor } from '../src/three/souvenirs/shape.js';
 import { createRun as landing } from '../src/three/landing/math.js';
 import { createRun as takeoff } from '../src/three/takeoff/math.js';
@@ -58,6 +59,10 @@ const k = builds.look.decorScale;
 for (const [id, recipe] of Object.entries(decor)) for (const s of small) {
   add(s.id, `${id} na ${s.id}`, [buildDecor(recipe).geometry.scale(k, k, k).translate(s.x, 0, s.z)]);
 }
+// Terminál v každom stupni (K2) na svojom mieste.
+[undefined, ...builds.terminal.stages.map((d) => d.shape)].forEach((shape, i) => {
+  add('terminal', `terminál ${i}`, [terminal(layout, pal, shape).translate(layout.terminal.x, 0, layout.terminal.z)]);
+});
 const highest = Math.max(...[...places.values()].map((p) => p.top));
 
 // Lietadlo: body povrchu vo vlastných súradniciach (podvozok vysunutý, čo je najnižšie).

@@ -1,6 +1,7 @@
 // Čo robí dotyk: rozhodne, či prst posúva alebo zbiera, a čo sa stane po ťuknutí.
 import * as THREE from './three.js';
 import { Input } from './input.js';
+import { terminalBoxes } from './terminal.js';
 
 const v = new THREE.Vector3();
 const ndc = new THREE.Vector2();
@@ -21,16 +22,17 @@ function corners(geo) {
   });
 }
 
+const b = (x, z, w2, d2, h) => new THREE.Box3(new THREE.Vector3(x - w2 / 2, 0, z - d2 / 2), new THREE.Vector3(x + w2 / 2, h, z + d2 / 2));
+
 export class Play {
   constructor(w) {
     this.w = w; this.ray = new THREE.Raycaster(); this.collecting = false;
-    const L = w.layout; const { terminal: T, tower: O, hangar: H } = L;
-    const b = (x, z, w2, d2, h) => new THREE.Box3(new THREE.Vector3(x - w2 / 2, 0, z - d2 / 2), new THREE.Vector3(x + w2 / 2, h, z + d2 / 2));
+    const L = w.layout; const { tower: O, hangar: H } = L;
     this.houses = [
-      { id: 'terminal', box: b(T.x, T.z, T.width, T.depth + 2, 11), focus: { x: T.x, y: 4, z: T.z + 6, dist: 66, pitch: 0.42 } },
       { id: 'tower', box: b(O.x, O.z, 13, 13, 28), focus: { x: O.x, y: 12, z: O.z + 2, dist: 58, pitch: 0.34 } },
       { id: 'hangar', box: b(H.x, H.z, H.width, H.depth + 3, 12), focus: { x: H.x - 26, y: 3, z: H.z + 15, dist: 86, pitch: 0.46 } },
     ];
+    this.setTerminal(w.place?.terminal);
     this.input = new Input(w.canvas, {
       begin: (x, y) => this.begin(x, y),
       collect: (a, c, d, e) => this.collect(a, c, d, e),
@@ -49,6 +51,13 @@ export class Play {
       p.project(cam);
       return { x: (p.x + 1) / 2 * innerWidth, y: (1 - p.y) / 2 * innerHeight, scale: innerHeight / (2 * d * Math.tan(cam.fov * Math.PI / 360)) };
     };
+  }
+
+  /** Plocha terminálu na ťuk podľa stupňa (K2): hlavná budova je prvá, krídlo má vlastný kváder. */
+  setTerminal(shape) {
+    const T = this.w.layout.terminal, focus = { x: T.x, y: 4, z: T.z + 6, dist: 66, pitch: 0.42 };
+    const mine = terminalBoxes(this.w.layout, shape).map((k) => ({ id: 'terminal', box: b(k.x, k.z, k.w, k.d, k.h), focus }));
+    this.houses = [...mine, ...this.houses.filter((h) => h.id !== 'terminal')];
   }
 
   aim(x, y) {

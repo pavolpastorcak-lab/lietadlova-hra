@@ -45,7 +45,7 @@ const had = { alg: 2, rak: 3, cai: 3, sto: 2, fin: 1, lon: 3, ber: 1 };
 const v9 = { ...save5({ coins: 70 }), saveVersion: 9, album: { visits }, pilot: { level: 1, step: 0 }, decor: {}, build: { open: {}, got: {}, spots: {} } };
 assert.ok(album.tier(visits.alg, tiersOf('alg')) < had.alg, 'test má význam len pri vyšších prahoch');
 let s = start(v9);
-assert.deepEqual([disk().saveVersion, disk().album.kept, disk().coins], [10, had, 70]);
+assert.deepEqual([disk().saveVersion, disk().album.kept, disk().coins], [11, had, 70]);
 assert.deepEqual(Object.keys(had).map(tierNow), Object.values(had));
 assert.equal(album.shelfTier(s.album, home('sever').cities, home('sever').tiers), 0, 'Moskva ešte chýba');
 
@@ -86,10 +86,10 @@ assert.deepEqual(olds.map((o) => o.saveVersion), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
 for (const old of olds) {
   s = start(old);
   const kept = old.saveVersion >= 7 ? { rim: 3 } : {};
-  assert.deepEqual([disk().saveVersion, disk().coins, disk().album.kept], [10, old.coins, kept], `v${old.saveVersion}`);
+  assert.deepEqual([disk().saveVersion, disk().coins, disk().album.kept], [11, old.coins, kept], `v${old.saveVersion}`);
   if (old.build) assert.deepEqual(disk().build, old.build, 'kúpené stavby a odomknutie ostávajú');
   const read = backup.read(file(old), all);
-  assert.deepEqual([read.ok, read.save.saveVersion, read.save.album.kept], [true, 10, kept], `záloha v${old.saveVersion}`);
+  assert.deepEqual([read.ok, read.save.saveVersion, read.save.album.kept], [true, 11, kept], `záloha v${old.saveVersion}`);
 }
 // Poškodený album neprekáža ani migrácii; nezmysel v zálohe sa odmietne.
 assert.deepEqual(keepOld(null), { visits: {}, kept: {} });

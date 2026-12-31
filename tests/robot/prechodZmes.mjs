@@ -36,7 +36,7 @@ async function cleanStart(game, ctx, before) {
   await game.closeApp();
   const v = await openPort(game);
   const after = await storage(game);
-  ctx.check(v === 10, `po zatvorení a otvorení beží čistá nová verzia (save ${v})`);
+  ctx.check(v === 11, `po zatvorení a otvorení beží čistá nová verzia (save ${v})`);
   checkMigration(ctx, before, after, 'po zmesi');
   await flight(game, Object.assign(ctx, { to: await openPin(game) }));
   findings(game, ctx, 'čistý štart');
@@ -125,7 +125,7 @@ async function fill(game) {
 export const played = (lines) => lines.filter((l) => !/^lietadla\.stats\.[\w.-]*sec: /.test(l));
 
 // Skutočný save hraný v bežiacom strome (od v10): lety, album, úroveň, stavba a rozletená cesta v zastávke.
-export async function richSave(game, ctx) {
+export async function richSave(game, ctx, version = 11) {
   await fill(game);
   await flight(game, Object.assign(ctx, { to: 'ber' }));
   await fill(game);
@@ -149,7 +149,7 @@ export async function richSave(game, ctx) {
   await drive(game, ctx, { to: 'Port', next: NEXT });
   await game.pause(1500);
   const V = await storage(game), v = saved(V);
-  ctx.check(v.saveVersion === 10 && !!v.trip && Object.keys(v.album.visits).length >= 3 && v.pilot.level >= 1 && v.build.spots.bridge === 'bridge',
+  ctx.check(v.saveVersion === version && !!v.trip && Object.keys(v.album.visits).length >= 3 && v.pilot.level >= 1 && v.build.spots.bridge === 'bridge',
     `save z novej verzie: album ${Object.keys(v.album.visits).join(', ')}, úroveň ${v.pilot.level}, most, cesta ${v.trip?.route.join('–')} v zastávke`);
 
   return V;
@@ -183,7 +183,7 @@ export async function staryKodNovySave(game, ctx) {
   }
   const X = await storage(game);
   toNew();
-  ctx.check(await openPort(game) === 10, 'nová verzia save po v66 znova otvorila');
+  ctx.check(await openPort(game) === 11, 'nová verzia save po v66 znova otvorila');
   const Y = await storage(game);
   const whole = diff(V, Y);
   whole.forEach((l) => ctx.log(`    V (pred v66) → po v66 a znova v novej: ${l}`));
@@ -209,5 +209,5 @@ export async function staryKodNovySave(game, ctx) {
   const end = await readSave(game);
   ctx.log(`    D nameraný dôsledok: album ${Object.keys(end.album.visits).join(', ') || 'prázdny'}, úroveň ${end.pilot.level}, stavby ${Object.keys(end.build.spots).join(', ') || 'žiadne'}, mince ${end.coins} (stará stránka mala ${saved(mine).coins}, nové okno ${saved(Y).coins})`);
   findings(game, ctx, 'stary-save');
-  ctx.check(await version(game) === 10, 'po D sa nová verzia otvorí');
+  ctx.check(await version(game) === 11, 'po D sa nová verzia otvorí');
 }

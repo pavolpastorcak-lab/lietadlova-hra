@@ -61,7 +61,7 @@ export async function prechodDlh(game, ctx) {
   await game.pause(500);
   const after = await storage(game), a = saved(after);
   const pay = await game.run((R, due) => R.mods.economy.payout(due.passengers, due.smiles, due.stars, R.mods.routes.flight(due.from, due.to).payMult, false).total, s.due);
-  ctx.check(await version(game) === 10 && a.due === null && a.coins - s.coins === pay, `dlh vyplatila nová verzia: +${a.coins - s.coins} (očakávané ${pay})`);
+  ctx.check(await version(game) === 11 && a.due === null && a.coins - s.coins === pay, `dlh vyplatila nová verzia: +${a.coins - s.coins} (očakávané ${pay})`);
   ctx.check(a.album.visits.ber === 1 && flights(after) === flights(before) + 1, `album 0 → ${a.album.visits.ber}, prehľad +${flights(after) - flights(before)} let`);
   same(ctx, s, a, ['planes', 'owned', 'activePlane', 'unlocked', 'location', 'fuel'], 'po výplate');
   diff(before, after).forEach((l) => ctx.log(`    rozdiel ${l}`));

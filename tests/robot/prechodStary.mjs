@@ -113,10 +113,11 @@ export function diff(a, b, path = '') {
   return JSON.stringify(x) === JSON.stringify(y) ? [] : [`${path}: ${show(x)} → ${show(y)}`];
 }
 
-// Jediné rozdiely, ktoré smie urobiť prechod save 6 → 10, a prečo.
+// Jediné rozdiely, ktoré smie urobiť prechod save 6 → 11, a prečo.
 const EMPTY_BUILD = { open: {}, got: {}, spots: {} };
 export const MIGRATION = {
-  'saveVersion': 'verzia save 6 → 10',
+  'saveVersion': 'verzia save 6 → 11',
+  'terminal': 'nový stupeň terminálu (K2) začína na 0',
   'album': 'nový album suvenírov (S1) začína prázdny',
   'pilot': 'nová úroveň pilota (S2) začína od nuly',
   'decor': 'nové ozdoby (S2) začínajú prázdne',
@@ -137,7 +138,7 @@ export function checkMigration(ctx, before, after, what = 'prechod') {
   }
   const s = saved(after);
   ctx.check(!unknown, `${what}: celé úložisko porovnané, ${changed.length} rozdielov, z toho neznámych ${unknown}`);
-  ctx.check(s.saveVersion === 10 && diff(s.album, { visits: {}, kept: {} }).length === 0 && diff(s.pilot, { level: 0, step: 0 }).length === 0
+  ctx.check(s.saveVersion === 11 && s.terminal === 0 && diff(s.album, { visits: {}, kept: {} }).length === 0 && diff(s.pilot, { level: 0, step: 0 }).length === 0
     && diff(s.decor, {}).length === 0 && diff(s.build, EMPTY_BUILD).length === 0,
     `${what}: save verzie ${s.saveVersion}, album, úroveň, ozdoby a stavby od nuly`);
   ctx.check(!after['lietadla.save.bak'], `${what}: žiadny poškodený save v .bak`);

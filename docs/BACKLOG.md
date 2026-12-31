@@ -1993,7 +1993,7 @@ Od prázdneho save skutočným hraním, bez vložených mincí, po kúpu a posta
 - **Parkovisko:** `bonusReady` → `bonus` (1, 2, 3), `bonus.max` podľa skutočného súčtu tak, aby K2 mohla pridať 2 mince. Test tempa musí ostať v hraniciach.
 **Snímky:** nástup rukávom, stredné a veľké, tri podoby, deň, noc, sneh, obe krajné okná, schody bez mosta, výplata s parkoviskom v tretej podobe.
 
-## [ ] K2: Väčší terminál (balík 6, Sonnet)
+## [x] K2: Väčší terminál (balík 6, Sonnet)
 **Čo syn uvidí:** v kladivku je karta terminálu. Prvý stupeň pridá poschodie, druhý presklené krídlo. Stupeň odomkne úroveň pilota (karta ukáže odznak s číslom, ktoré treba) a postaví sa za mince na mieste dnešného terminálu. Po kúpe radostne vyrastie.
 - Úrovne a ceny navrhnúť podľa testu tempa: prvý stupeň v prvých dňoch hrania po prvých stavbách, druhý ako dlhodobý cieľ. Mince sa po 150 letoch hromadia, terminál ich má zmysluplne míňať.
 - +1 minca za stupeň do výplaty rovnakou cestou ako stavby. Save + migrácia. Terminál sa nedá presunúť ani vrátiť do zásoby.

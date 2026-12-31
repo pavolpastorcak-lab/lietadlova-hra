@@ -57,3 +57,19 @@ tlačidlo vylepšenia).
   a ozdobou na každom mieste, kde môže stáť. Nová stavba, miesto alebo zmena dráhy ním musí prejsť.
 - **Testy:** `tests/builds.test.mjs` (pravidlá, save, záloha, tempo, stropy trojuholníkov modelov),
   `tests/buildView.test.mjs` (miesta a krúžky v štyroch oknách), robot `stavba` (`tests/robot/build.mjs`).
+
+## Väčší terminál (K2)
+
+- **Dáta:** `builds.json` → `terminal`: `stages[]` (`badge` = číslo na odznaku pilota, `price`, `bonus`, `shape`),
+  `view` (záber po kúpe), `growMs`, `cameraMs`, `showMs`, `maxTris`. `shape` = `{ lift: { west, hall, east }, wing:
+  { len, depth, h }, iconY }`; K4 ním dá tvar cudzím terminálom.
+- **Pravidlá:** `systems/terminal.js` (bez DOM). Save 11: `terminal` = počet postavených stupňov (migrácia 0). Stupeň
+  sa odomkne, keď `pilot.level + 1 >= badge`; nič sa nekúpi samo. Bonus pripočíta `economy.buildBonus` pod `bonus.max`.
+- **Obraz:** `three/terminal.js`: tvar z dát, bez `shape` rovnaká geometria ako predtým; `terminalBoxes` sú plochy
+  na ťuk (`play.setTerminal`). `world.setTerminal` vymení len geometriu terminálu, takže nepribúda vykreslenie.
+  Vyšší tvar má len domáce letisko (`port3d.placeFor`); ikona nad terminálom stojí na `iconY`.
+  Obrázok na karte a v okne kreslí `ui/modelPaint.js` s hĺbkou po bodoch (`depth`): poradie celých plôch pri dlhých
+  stenách haly nestačilo. Ostatné obrázky sa kreslia po starom.
+- **Stavanie:** `scenes/port/buildTerminal.js`: druhá karta v kladivku (zamknutá s odznakom, cena, pripravená,
+  hotová; fajka až keď stoja oba stupne). Po kúpe sa stavanie zavrie, kamera priletí na `view`, terminál vyrastie, iskry a hlas, kamera sa vráti.
+- **Testy:** `tests/terminal.test.mjs`, `flightClear` (všetky stupne), `tempo`, robot `stavba`.

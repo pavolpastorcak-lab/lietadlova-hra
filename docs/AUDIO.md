@@ -25,7 +25,8 @@ Každý riadok = jeden mp3 súbor. **Názov súboru musí byť presne ako v tabu
 | `st_apron.mp3` | Uvoľni cestu. Ťukni na auto, ktoré môže odísť. |
 | `st_apron_turn.mp3` | Potiahni prstom a pozri sa z druhej strany. (3D uvoľňovanie, prvé tri hádanky) |
 | `st_boarding.mp3` | Pritiahni schody k lietadlu. |
-| `st_bridge.wav` | Pristav k lietadlu rukáv. (namiesto schodov, keď stojí most; K1, nahrávka chýba) |
+| `st_bridge.wav` | Potiahni rukáv k lietadlu. (namiesto schodov, keď stojí most; K1) |
+| `st_term_level.wav` | Keď budeš lepší pilot, postavíme väčší terminál. (ťuk na zamknutý terminál v kladivku; K2) |
 | `st_gate.mp3` | Otvor bránu. |
 | `st_fuel_need.mp3` | Natankuj lietadlo. (ťuk na špendlík, na ktorý treba natankovať) |
 | `st_fuel_full.mp3` | Nádrž je plná. (ťuk na plnú nádrž) |
@@ -300,3 +301,4 @@ Všetky kľúče z `data/voice.json` majú súbor. Hlasové zástupky sú TTS, k
 - **Dávka 23 (2026-12-30, balík 5, S2):** 4 hlasy, 30 kreditov, `eleven_v4`, originály v `assets-raw/voice-b5-s2/`; vybral Paľo (`lvl_up` verzia A, `deco_open` verzia B). V hre `lvl_up.wav` a `deco_open.wav`, WAV 24 kHz mono.
 - **Dávka 24 (2026-12-30, balík 5, S3):** 4 hlasy `st_build_*` pre stavanie, `eleven_v4`, 42 kreditov spolu s dvoma nepoužitými vetami, originály v `assets-raw/voice-b5-s3/`, vybral Paľo. V hre WAV. Zamknutá karta hrá `alb_missing`, presun `st_build_place`.
 - **Dávka 25 (2026-12-30, balík 5, S4b):** hlas `st_build_up`, verzia A, originály v `assets-raw/voice-b5-s4/`. V hre WAV.
+- **Dávka 26 (2026-12-31, balík 6, K1 a K2):** `st_bridge` (verzia C) a `st_term_level` (verzia A), vybral Paľo na stránke `assets-raw/hlasy-balik6.html`. V hre WAV.
