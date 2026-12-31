@@ -17,10 +17,11 @@ const blocked = (st) => st.vehicles.filter((v) => !v.free && v.share > 0.3).sort
 const turnButton = (game) => game.tapElement('#hall > .a3turn');
 
 const warm = (game) => game.run(async () => (await import(new URL('./src/systems/clear.js', location.href).href)).warm());
-// Čo na 3D letisku stojí a koľko geometrií drží grafika.
-const leftovers = (game) => game.run(async () => {
+// Čo na 3D letisku stojí a koľko geometrií drží grafika. Cudzie lietadlo patrí zobrazenému letisku (K3), neráta sa.
+const leftovers = (game) => game.run(async (R) => {
   const { world } = (await import(new URL('./src/systems/port3d.js', location.href).href)).get();
-  return { parts: world.scene.children.length, geos: world.renderer.info.memory.geometries };
+  const own = R.scene().foreign ? 1 : 0;
+  return { parts: world.scene.children.length - own, geos: world.renderer.info.memory.geometries };
 });
 
 /** Dohrá hádanku do vzletu. */

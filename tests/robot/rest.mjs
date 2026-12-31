@@ -216,12 +216,19 @@ export async function prestavkaRodic(game, ctx) {
     `po ukončení v noci je na letisku večer a hodiny bežia (jas ${evening.phase}, hodiny stoja: ${evening.hold}, kvalita ${evening.step + 1})`);
 
   await openPage(game);
-  const text = (id) => game.run((R, i) => document.getElementById(i).textContent, id);
-  const lines = [await text('play-today'), await text('play-week'), await text('play-total'), await text('play-places')];
-  const want = ['Dnes: 3 lety, 12 min', 'Za 7 dní: 23 letov, 1 h 43 min', 'Spolu: 57 letov, 4 h 10 min', 'Navštívené miesta: 3 z 26'];
+  // Po prestávke sa čas znova ráta a pod záťažou ho pribudne viac: očakávanie vychádza zo záznamu (otvorenie stránky ho zapísalo).
+  const { lines, stats } = await game.run(() => ({
+    lines: ['play-today', 'play-week', 'play-total', 'play-places'].map((id) => document.getElementById(id).textContent),
+    stats: JSON.parse(localStorage.getItem('lietadla.stats')),
+  }));
+  const today = stats.days[day(0)]?.sec ?? 0, extra = today - 720;   // hranie od konca prestávky
+  ctx.check(extra >= 0 && stats.total.sec === 15000 + extra && stats.total.flights === 57,
+    `záznam: k nasadeným číslam pribudlo ${extra} s hrania, lety nie`);
+  const min = (sec) => { const m = Math.floor(sec / 60); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`; };
+  const want = [`Dnes: 3 lety, ${min(today)}`, `Za 7 dní: 23 letov, ${min(6200 + extra)}`, `Spolu: 57 letov, ${min(15000 + extra)}`, 'Navštívené miesta: 3 z 26'];
   ctx.check(JSON.stringify(lines) === JSON.stringify(want), `prehľad sedí: ${lines.join(' | ')}`);
   const bars = await game.run(() => [...document.querySelectorAll('#play .bar span:first-child')].map((e) => e.textContent).join(', '));
-  ctx.check(bars === '15 min, 3 min, 40 min, 8 min, 0 min, 25 min, 12 min', `stĺpce 7 dní: ${bars}`);
+  ctx.check(bars === `15 min, 3 min, 40 min, 8 min, 0 min, 25 min, ${Math.floor(today / 60)} min`, `stĺpce 7 dní: ${bars}`);
 
   const pressed = () => game.run(() => [...document.querySelectorAll('#rest button[aria-pressed=true]')].map((b) => b.id).join(' '));
   ctx.check(await pressed() === 'rest-after-3 rest-minutes-10', 'vybrané je 3 letov a 10 minút');

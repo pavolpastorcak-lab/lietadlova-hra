@@ -13,7 +13,7 @@ const state = (game) => game.run((R) => {
   const s = R.scene(), w = s.world;
   return { ...(s.construction?.state() || {}), clouds: w.clouds.visible, locked: !!w.locked, busy: !!s.busy,
     cars: Object.values(w.fleet.kinds).map((m) => m.visible).join(''), shown: w.built.shown.length,
-    meshes: w.scene.children.filter((m) => m.material === w.meshes.things.material).length };
+    meshes: w.scene.children.filter((m) => m.material === w.meshes.things.material).length, foreign: s.foreign?.state().visible };
 });
 // Bod v CSS px → herné súradnice, v ktorých ťuká robot.
 async function tapAt(game, [x, y]) {
@@ -37,12 +37,36 @@ async function choose(game, id) {
   await game.pause(900);   // cenové tlačidlo sa dá ťuknúť až po chvíli
 }
 
+// Cudzie lietadlo na druhej dráhe (K3): stojí od začiatku, zmestí sa do rozpočtu a rozbehne sa (robot nečaká na pokoj).
+async function visitor(game, check) {
+  // Pri zrýchlených hodinách by po 7 s odletelo skôr, než sa odmeria: počas scenára čaká na robota.
+  await game.run(async (R) => {
+    await R.load();
+    R.mods.data.get('port/game').foreign.waitMs = 1e9;
+    R.scene().scene.start('Port');
+  });
+  await game.pause(300);
+  await atPort(game);
+  const read = () => game.run((R) => {
+    const { foreign, world } = R.scene(), { calls, triangles } = world.renderer.info.render;
+    return { ...foreign?.state(), calls, triangles };
+  });
+  const still = await read();
+  check(still.visible && !still.flying && still.calls <= 22 && still.triangles <= 62246,
+    `cudzie lietadlo stojí na druhej dráhe (${still.calls} vykreslení, ${still.triangles} trojuholníkov)`);
+  await game.run((R) => R.scene().foreign.go());
+  await game.pause(1500);
+  const run = await read();
+  check(run.flying && run.x > still.x + 1, `a rozbieha sa (x ${Math.round(still.x)} → ${Math.round(run.x)})`);
+}
+
 export async function stavba(game, ctx) {
   await atPort(game);
+  await visitor(game, ctx.check);
   const before = await state(game);
   await open(game);
   let s = await state(game);
-  ctx.check(s.open && s.busy && s.locked && !s.clouds && !s.cars.includes('true'), 'kladivko otvorí stavanie bez mrakov a áut');
+  ctx.check(s.open && s.busy && s.locked && !s.clouds && !s.cars.includes('true') && s.foreign === false, 'kladivko otvorí stavanie bez mrakov, áut a cudzieho lietadla');
   await choose(game, 'bridge');
   s = await state(game);
   let saved = await stored(game);

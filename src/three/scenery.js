@@ -4,7 +4,7 @@ import * as THREE from './three.js';
 import { Geo } from './geo.js';
 import { worldMat, uniforms, Lights } from './material.js';
 import { makeTerrain } from './terrain.js';
-import { addGround } from './ground.js';
+import { addGround, addStrip } from './ground.js';
 import { tower, radar, hangar } from './buildings.js';
 import { terminal } from './terminal.js';
 import { addLamps, addProps } from './nature.js';
@@ -29,6 +29,7 @@ export function* buildScenery(w) {
   // Zem tieň len prijíma, veci na nej ho aj vrhajú
   const ground = makeTerrain(L, pal, P.shape);
   addGround(ground, L, pal);
+  if (P.shape?.strip) addStrip(ground, P.shape.strip, pal);
   mesh('ground', ground.build(), false);
   yield;
 
@@ -36,7 +37,7 @@ export function* buildScenery(w) {
   const things = new Geo();
   const houses = addTown(things, L, pal, P.homes);
   const extra = new Geo(); // polovica stromov zvlášť: úsporný režim ju skryje
-  addTrees(things, L, pal, houses, extra, P.trees, P.shape?.flat);
+  addTrees(things, L, pal, houses, extra, P.trees, P.shape?.flat, P.shape?.strip);
   yield;
   addLamps(things, L, pal, lights, pools);
   addProps(things, L, pal);
@@ -116,6 +117,8 @@ function lightPools(list, pal) {
     fragmentShader: 'uniform float uNight; varying vec3 vC; void main() { gl_FragColor = vec4(vC * vC * 0.5 * uNight, 1.0); }',
   }));
   m.renderOrder = 2;
+  // Cez deň pripočítavajú čiernu, teda ich nevidno: nekreslia sa. Poistka trojuholníkov ich ráta stále.
+  Object.defineProperty(m.material, 'visible', { get: () => uniforms.night.value > 0, set() {} });
   return m;
 }
 

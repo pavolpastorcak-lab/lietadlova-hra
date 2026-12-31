@@ -1,5 +1,6 @@
 // Stromy: smrek, listnáč, palma, cyprus. Rastú v hájikoch mimo letiska, pri ceste k terminálu je aleja.
 import * as THREE from './three.js';
+import { Geo } from './geo.js';
 import { heightAt, lakes } from './terrain.js';
 import { rand, pick, range, noise } from './util.js';
 
@@ -76,9 +77,12 @@ function freeFor(L, flat) {
 /**
  * extra = druhá sieť pre každý druhý strom v hájikoch (úsporný režim ju skryje; poradie náhody sa nemení).
  * cfg = trees z places.json ({count, mix, alley}); bez neho smreky a listnáče ako v Bratislave.
+ * strip = druhá dráha: stromy v jej páse sa nakreslia do zahodenej siete, takže ostatné ostanú, kde boli.
  */
-export function addTrees(g, L, pal, houses, extra = g, cfg = null, flat = null) {
+export function addTrees(g, L, pal, houses, extra = g, cfg = null, flat = null, strip = null) {
   const free = freeFor(L, flat);
+  const bin = strip && new Geo();
+  const cleared = (x, z) => strip && x > strip.x0 - 8 && x < strip.x1 + 8 && Math.abs(z - strip.z) < strip.width / 2 + 6;
   const ok = (x, z) => free(x, z) && !houses.some((h) => Math.hypot(h.x - x, h.z - z) < 7);
   const count = cfg?.count ?? 250;
   let n = 0;
@@ -89,7 +93,7 @@ export function addTrees(g, L, pal, houses, extra = g, cfg = null, flat = null) 
     const y = heightAt(x, z);
     if (y > 38 || y < -0.3) continue;
     const s = range(0.9, 1.6) * (r > 150 ? 1.35 : 1);
-    const to = n % 2 ? extra : g;
+    const to = cleared(x, z) ? bin : n % 2 ? extra : g;
     const tree = cfg?.mix ? mixed(cfg.mix) : (noise(x * 0.02, z * 0.02 + 50) > 0.5 ? pine : round);
     tree(to, x, z, s, pal);
     n++;

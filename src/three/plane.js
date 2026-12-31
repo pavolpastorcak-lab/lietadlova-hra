@@ -35,12 +35,18 @@ function surface(P, shape) {
   };
 }
 
-function body(g, P, shape) {
-  const S = 28; const ts = [];
-  for (let i = 0; i <= 9; i++) ts.push(P.nose * (1 - Math.cos((i / 9) * Math.PI / 2)));
-  const mid = 5;
+/** Jemnosť modelu: plná pre lietadlá hráča, nízka pre lietadlo v diaľke (bez okien, dverí a podvozku). */
+const DETAIL = {
+  full: { S: 28, nose: 9, mid: 5, tail: 11, lathe: 18, blades: 9 },
+  low: { S: 10, nose: 3, mid: 2, tail: 3, lathe: 7, blades: 0 },
+};
+
+function body(g, P, shape, D) {
+  const S = D.S; const ts = [];
+  for (let i = 0; i <= D.nose; i++) ts.push(P.nose * (1 - Math.cos((i / D.nose) * Math.PI / 2)));
+  const mid = D.mid;
   for (let i = 1; i < mid; i++) ts.push(lerp(P.nose, P.tail, i / mid));
-  for (let i = 0; i <= 11; i++) ts.push(lerp(P.tail, 1, i / 11));
+  for (let i = 0; i <= D.tail; i++) ts.push(lerp(P.tail, 1, i / D.tail));
   const rings = ts.map((t) => {
     const s = shape(t);
     return Array.from({ length: S }, (_, j) => {
@@ -163,16 +169,16 @@ function tail(g, P, shape) {
   return { finTop: V(0, y0 + f.height, base.z - f.sweep + f.root * 0.4) };
 }
 
-function jet(g, e, x, y, z, c, pal) {
+function jet(g, e, x, y, z, c, pal, D) {
   const k = e.len; const r = e.r;
-  const lathe = (pts, color) => g.add(new THREE.LatheGeometry(pts.map(([a, b]) => new THREE.Vector2(a, b)), 18), color, { x, y, z, rx: Math.PI / 2, smooth: true });
+  const lathe = (pts, color) => g.add(new THREE.LatheGeometry(pts.map(([a, b]) => new THREE.Vector2(a, b)), D.lathe), color, { x, y, z, rx: Math.PI / 2, smooth: true });
   lathe([[r * 0.62, -k * 0.55], [r * 0.9, -k * 0.2], [r * 1.02, k * 0.2], [r, k * 0.42]], c.engine);
   lathe([[r, k * 0.42], [r * 0.96, k * 0.49], [r * 0.86, k * 0.5], [r * 0.82, k * 0.4]], pal.planeTrim);
   lathe([[r * 0.82, k * 0.4], [r * 0.8, k * 0.18], [0.01, k * 0.18]], pal.dark);
   lathe([[0.01, -k * 0.72], [r * 0.32, -k * 0.5], [r * 0.6, -k * 0.5], [r * 0.62, -k * 0.55]], pal.metalDark);
   g.add(new THREE.ConeGeometry(r * 0.28, r * 0.6, 10), pal.trim, { x, y, z: z + k * 0.27, rx: Math.PI / 2 });
-  for (let i = 0; i < 9; i++) {
-    const a = (i / 9) * Math.PI * 2;
+  for (let i = 0; i < D.blades; i++) {
+    const a = (i / D.blades) * Math.PI * 2;
     g.box(r * 0.12, r * 0.52, 0.05, pal.metal, { x: x - Math.sin(a) * r * 0.5, y: y + Math.cos(a) * r * 0.5, z: z + k * 0.2, rz: a, ry: 0 });
   }
 }
@@ -210,13 +216,19 @@ function gearGeo(P, pal, noseZ, mainX) {
 /** Povrch trupu modelu bez stavby siete: (t, uhol, odsadenie) → bod v súradniciach lietadla (nástup, scenes/Boarding). */
 export const bodySurface = (P) => surface(P, bodyShape(P));
 
-/** Postaví lietadlo. Vráti { geo, gear, props, lights, door, noseZ, wing (rez krídla sec pre klapky), params } */
-export function makePlaneParts(P, pal) {
+/**
+ * Postaví lietadlo. Vráti { geo, gear, props, lights, door, noseZ, wing (rez krídla sec pre klapky), params }.
+ * low = zjednodušená podoba do diaľky (three/foreign.js): gear je null, okná si doplní volajúci.
+ */
+export function makePlaneParts(P, pal, low = false) {
   const g = new Geo();
+  const D = low ? DETAIL.low : DETAIL.full;
   const shape = bodyShape(P); const surf = surface(P, shape);
-  body(g, P, shape);
-  cockpit(g, P, surf, pal);
-  cabin(g, P, surf, pal);
+  body(g, P, shape, D);
+  if (!low) {
+    cockpit(g, P, surf, pal);
+    cabin(g, P, surf, pal);
+  }
   const W = wings(g, P, shape);
   const T = tail(g, P, shape);
   const props = [];
@@ -225,7 +237,7 @@ export function makePlaneParts(P, pal) {
       const u = e.at / W.half; const s = W.sec(u);
       for (const m of [1, -1]) {
         const y = s.p[1] - e.r * 1.12; const z = s.p[2] + e.len * 0.12;
-        jet(g, e, e.at * m, y, z, P.livery, pal);
+        jet(g, e, e.at * m, y, z, P.livery, pal, D);
         g.box(0.24, e.r * 1.1, e.len * 0.75, P.livery.wing, { x: e.at * m, y: s.p[1] - e.r * 0.35, z: z - e.len * 0.32 });
       }
     } else {
@@ -235,7 +247,7 @@ export function makePlaneParts(P, pal) {
     }
   }
   const noseGear = shape(P.gearFixed ? 0.16 : 0.13).z;
-  const gear = gearGeo(P, pal, noseGear, P.gearFixed ? P.radius * 1.15 : P.radius * 1.15 + 0.4);
+  const gear = low ? null : gearGeo(P, pal, noseGear, P.gearFixed ? P.radius * 1.15 : P.radius * 1.15 + 0.4);
   const tip = W.sec(1).p;
   const lights = [
     { x: tip[0], y: tip[1] + 0.2, z: tip[2] - 0.3, color: pal.lightRed, size: 2.2, day: 0.08 },

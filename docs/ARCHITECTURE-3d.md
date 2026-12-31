@@ -73,3 +73,18 @@ tlačidlo vylepšenia).
 - **Stavanie:** `scenes/port/buildTerminal.js`: druhá karta v kladivku (zamknutá s odznakom, cena, pripravená,
   hotová; fajka až keď stoja oba stupne). Po kúpe sa stavanie zavrie, kamera priletí na `view`, terminál vyrastie, iskry a hlas, kamera sa vráti.
 - **Testy:** `tests/terminal.test.mjs`, `flightClear` (všetky stupne), `tempo`, robot `stavba`.
+
+## Druhá runway na pohľad (K3)
+
+- **Dáta:** `layout.json` → `strip` (`x0, x1, z, width`); `game.json` → `foreign` (model, náter, stojisko `x`,
+  `liftX`, `endX`, `height`, `waitMs`, `rollSec`, `climbSec`).
+- **Kde:** len domáce letisko, `port3d.placeFor` pridá `place.shape.strip`. Z neho: `terrain.js` pod dráhou zrovná
+  kopce, `flora.js` stromy v páse nakreslí do zahodenej siete (ostatná krajina ostane bod po bode), `ground.js` →
+  `addStrip` značenie v sieti zeme. Trojuholníkov je spolu menej než bez dráhy.
+- **Lietadlo:** `three/foreign.js` (model `makePlaneParts(P, pal, true)` + okná a polohové svetlá cez `glow` + tri nohy,
+  jedna sieť s `glossMat`, bez tieňa; `flight()` = dráha letu). `scenes/port/foreign.js`: stojí od prvej snímky, po
+  `waitMs` pokoja raz za návštevu vzlietne, len keď je stojisko v zábere; pri stavaní ho nevidno. Pri odchode zo scény sa zahodí.
+- **Rozpočet:** `port3d.room` ukáže lietadlo, len keď sa zmestí do `budget.triangles` aj `budget.calls`
+  (`budget.draws`). Scéna ho preto vytvára až po prvej snímke, keď je skryté všetko, čo sa nekreslí. Kruhy svetla pod
+  lampami sa cez deň nekreslia (`scenery.js`, `material.visible`), vo všetkých scénach s letiskom.
+- **Testy:** `tests/strip.test.mjs`, robot `stavba` (stojí, rozbehne sa, kladivko ho skryje) a `letisko-mesta` (len doma).

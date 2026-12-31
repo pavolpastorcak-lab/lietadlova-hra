@@ -13,6 +13,15 @@ export function census(scene) {
   return sum;
 }
 
+/** Vykreslenia všetkého, čo by sa kreslilo (ako census, bez ohľadu na záber). */
+export function draws(scene) {
+  let sum = 0;
+  scene.traverseVisible((o) => {
+    if ((o.isMesh || o.isPoints || o.isLine || o.isSprite) && o.material.visible !== false && !(o.isInstancedMesh && !o.count)) sum += 1;
+  });
+  return sum;
+}
+
 /** Vráti, čo skryla. w.dropped drží rozhodnutie, aby ho zmena kvality nezrušila (world.applyQuality). */
 export function release(w) {
   if (w.dropped?.extra) w.extraTrees.visible = !w.lite;

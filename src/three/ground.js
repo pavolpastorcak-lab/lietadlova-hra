@@ -40,6 +40,24 @@ function runway(g, r, pal) {
   }
 }
 
+/**
+ * Druhá dráha za mestom (K3), len na pohľad: užšia, bez svetiel a čísel. Z diaľky ju robí dráhou hrubá os,
+ * biele krajnice a široké prahové pásy; značenie v noci jemne svieti.
+ */
+export function addStrip(g, s, pal) {
+  const hw = s.width / 2; const o = { glow: 0.35 };
+  g.rect(s.x0 - 2, s.z - hw - 1.2, s.x1 + 2, s.z + hw + 1.2, Y.base, pal.asphaltEdge);
+  g.rect(s.x0 - 1, s.z - hw, s.x1 + 1, s.z + hw, Y.top, pal.taxiway);
+  for (const k of [-1, 1]) { const z = s.z + k * (hw - 0.9); g.rect(s.x0, z - 0.4, s.x1, z + 0.4, Y.paint, pal.paint, o); }
+  for (let x = s.x0 + 22; x < s.x1 - 28; x += 15) g.rect(x, s.z - 0.7, x + 9, s.z + 0.7, Y.paint, pal.paint, o);
+  for (const [end, dir] of [[s.x0, 1], [s.x1, -1]]) {
+    for (let i = 0; i < 4; i++) {
+      const z = s.z - hw + 2.4 + i * (s.width - 4.8) / 3;
+      g.rect(Math.min(end + dir * 2, end + dir * 15), z - 0.8, Math.max(end + dir * 2, end + dir * 15), z + 0.8, Y.paint, pal.paint, o);
+    }
+  }
+}
+
 function taxiways(g, L, pal) {
   const t = L.taxiway; const hw = t.width / 2; const rz = L.runway.z - L.runway.width / 2;
   g.rect(t.x0 - hw - 0.7, t.z - hw - 0.7, t.x1 + hw + 0.7, t.z + hw + 0.7, Y.base, pal.asphaltEdge);

@@ -67,7 +67,10 @@ function placeFor(city) {
   const dest = data.destination(city);
   const place = places.spec(data.get('port/places'), data.get('port/palette'), dest, weather.at(city));
   place.flag = dressFlag(place.flag, dest);
-  if (home(city)) place.terminal = terminal.shapeOf(save.get(), home(city));
+  if (home(city)) {
+    place.terminal = terminal.shapeOf(save.get(), home(city));
+    place.shape = { ...place.shape, strip: data.get('port/layout').strip };   // druhá dráha na pohľad (K3)
+  }
   return place;
 }
 
@@ -101,6 +104,12 @@ export function tidy() {
   return limit > 0 ? budget.tidy(world, limit) : null;
 }
 export const release = () => { if (world) budget?.release(world); };
+/** Zmestí sa ešte jedna sieť (vykreslenie a trojuholníky) popri tom, čo je na letisku? Kvôli nej sa nič neskrýva. */
+export function room(triangles) {
+  const max = data.get('port/builds')?.budget || {};
+  return (!(max.triangles > 0) || budget.census(world.scene) + triangles <= max.triangles)
+    && (!(max.calls > 0) || budget.draws(world.scene) + 1 <= max.calls);
+}
 
 function worldData(city) {
   const models = data.get('port/models');
@@ -122,11 +131,11 @@ export async function load(progress = () => {}) {
     const cfg = data.get('port/game');
     // Limit len na sťahovanie modulov, stavba potom beží po krokoch.
     const late = new Promise((_, no) => setTimeout(() => no(new Error('3D sa nenačítalo včas')), cfg.loadTimeoutMs));
-    const [{ World }, ui, { BuildLayer }, guard, stage, pictures, view] = await Promise.race([Promise.all(['../three/world.js',
+    const [{ World }, ui, { BuildLayer }, guard, stage, pictures, view, foreign] = await Promise.race([Promise.all(['../three/world.js',
       '../ui/portOverlay.js', '../three/build/layer.js', '../three/build/budget.js', '../three/build/stage.js',
-      '../three/build/pictures.js', '../three/build/view.js'].map((m) => import(m))), late]);
+      '../three/build/pictures.js', '../three/build/view.js', '../three/foreign.js'].map((m) => import(m))), late]);
     budget = guard;
-    kit = { stage, pictures, view };
+    kit = { stage, pictures, view, foreign };
     overlay = ui.createOverlay(cfg.hud, data.get('icons'), (data.get('flags') || {}).flags || {});
     flagCanvas = Object.assign(document.createElement('canvas'), { width: FLAG.w, height: FLAG.h });
     const city = save.get().location;

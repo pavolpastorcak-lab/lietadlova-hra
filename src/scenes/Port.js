@@ -14,6 +14,7 @@ import { badgeBox, hideBadge, showBadge } from '../ui/pilotBadge.js';
 import * as pilot from '../systems/pilot.js';
 import { openTrip } from './port/trip.js';
 import { createBuildMode } from './port/build.js';
+import { createForeign } from './port/foreign.js';
 import { resume as resumeFlight, waiting } from './airport/departure.js';
 
 // Domov: 3D letisko (src/three) pod vlastným plátnom. Ťuk na lietadlo → glóbus (bez neho mapa), na hangár → Hangar,
@@ -44,6 +45,7 @@ export default class Port extends Phaser.Scene {
     this.rec = rec;
     this.trip = null;
     this.construction = null;   // režim stavania (kladivko), len v meste stavania
+    this.foreign = null;        // cudzie lietadlo na druhej dráhe, len doma
     this.idle = 0;
     this.said = 0;
     world.hero.show(Math.max(0, data.get('planes').indexOf(economy.activePlane())));
@@ -74,6 +76,8 @@ export default class Port extends Phaser.Scene {
       this.trip = null;
       try { this.construction?.remove(); } catch (error) { console.warn('[stavby] upratanie', error); }   // pred port3d.release
       this.construction = null;
+      this.foreign?.remove();   // ten istý svet používajú aj iné scény
+      this.foreign = null;
       hideAlbumButton();
       hideBadge();
       overlay.root.removeEventListener('pointerdown', touched);
@@ -100,6 +104,11 @@ export default class Port extends Phaser.Scene {
     this.world.wake();   // po stavbe neposkočí čas a kvalita sa neznižuje
     try { this.trimmed = port3d.tidy(); } catch (error) { console.warn('[stavby] poistka rozpočtu', error); }
     this.frame(this.time.now);
+    // Až po prvej snímke: vtedy je skryté všetko, čo sa nekreslí, a poistka ráta správne. Opona ešte stojí.
+    this.visitor(() => {
+      this.foreign = createForeign({ scene: this, world: this.world, kit: port3d.buildKit() });
+      this.foreign?.update(0);
+    });
     this.trip = openTrip({ scene: this, overlay: this.overlay, leave: () => this.leave() });
     if (album3d.ready()) showAlbumButton(this.overlay.root, data.get('icons'), album3d.config().album.button, () => this.openAlbum());
     showBadge(this.overlay.root, this.cfg.hud.badge, pilot.badge(save.get().pilot, data.get('economy').pilot));
@@ -204,12 +213,22 @@ export default class Port extends Phaser.Scene {
     }
   }
 
+  // Cudzie lietadlo je len ozdoba: keď zlyhá, zmizne a letisko beží ďalej.
+  visitor(step) {
+    try { step(); } catch (error) {
+      console.warn('[cudzie lietadlo] bez neho', error);
+      this.foreign?.remove();
+      this.foreign = null;
+    }
+  }
+
   update(time, delta) {
     if (!this.world || this.building || !port3d.ready()) return;
     try { this.construction?.update(Math.min(0.05, delta / 1000)); } catch (error) {
       console.warn('[stavby] režim stavania zlyhal', error);
       this.construction.close();
     }
+    this.visitor(() => this.foreign?.update(Math.min(50, delta)));
     this.frame(time);
     const v = this.cfg.voice;
     if (this.busy || this.rec || this.said >= v.repeats) return;

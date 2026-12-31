@@ -55,6 +55,8 @@ const state = (game) => inWorld(game, (w) => ({
   type: w.place.type, flag: w.flag.mesh.visible, rain: w.precip.mesh.visible ? w.place.precip.mode : null,
   calls: w.renderer.info.render.calls, tris: w.renderer.info.render.triangles,
 }));
+// Druhá dráha s cudzím lietadlom (K3) patrí len domácemu letisku.
+const visitor = (game) => game.run((R) => !!R.scene().foreign);
 // Postavené je presne toto mesto (kľúč mesto + počasie v port3d) a na plátne vlajky je jeho kresba.
 const built = (game, city) => game.run(async (R, c) => {
   const port3d = await import(new URL('./src/systems/port3d.js', location.href).href);
@@ -80,7 +82,7 @@ async function budget(game, ctx, name, want) {
   await inWorld(game, (w) => w.rig.reset());
   await game.pause(300);
   const fits = [home, far].every((s) => s.calls <= LIMIT.calls && s.tris <= LIMIT.tris);
-  const matches = !want || Object.entries(want).every(([k, v]) => home[k] === v);
+  const matches = (!want || Object.entries(want).every(([k, v]) => home[k] === v)) && (await visitor(game)) === name.startsWith('bts');
   ctx.check(fits && matches && home.flag, `${name}: ${home.type}, ${home.rain || 'jasno'}, vlajka ${home.flag ? 'je' : 'nie je'}; `
     + `doma ${home.calls}/${home.tris}, zďaleka ${far.calls}/${far.tris} (strop ${LIMIT.calls}/${LIMIT.tris})`);
 }

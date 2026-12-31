@@ -5,6 +5,11 @@
   "zoom": { "ms": 1000, "dist": 24, "lengthK": 1.1, "pitch": 0.34 },
   "hangarDelayMs": 700,
   "terminalDelayMs": 700,
+  "foreign": {
+    "plane": "lastovicka",
+    "livery": { "body": "#9b6ad6", "belly": "#7d4fbb", "stripe": "#ffffff", "tail": "#ff8a3d", "wing": "#e9dffa", "tip": "#ff8a3d", "engine": "#7d4fbb" },
+    "x": -60, "liftX": 0, "endX": 170, "height": 65, "waitMs": 7000, "rollSec": 5, "climbSec": 6
+  },
   "voice": { "key": "st_home", "idleMs": 12000, "repeats": 2 },
   "hud": {
     "turn": { "size": 112 },

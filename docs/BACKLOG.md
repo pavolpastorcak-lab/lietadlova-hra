@@ -2001,7 +2001,7 @@ Od prázdneho save skutočným hraním, bez vložených mincí, po kúpu a posta
 - Tvar pripraviť ako dáta, aby ho K4 použila pre cudzie letiská.
 **Snímky:** všetky stupne, deň, noc, sneh, nástup, výplata, karta zamknutá, pripravená a hotová, obe krajné okná.
 
-## [ ] K3: Druhá runway na pohľad (balík 6, Sonnet)
+## [x] K3: Druhá runway na pohľad (balík 6, Sonnet)
 **Čo syn uvidí:** v Bratislave je druhá dráha a občas z nej vzlietne cudzie lietadlo. Je tam od začiatku, nič nestojí.
 - Miesto bez kopcov, stromov a stavebných miest, nesmie si ju pomýliť s dráhou, na ktorú sa pristáva (ďalej, užšia, bez navádzacích svetiel). Vidno ju z letiska, zo vzletu aj z pristátia bez skoku.
 - Cudzie lietadlo len na letisku v pokoji, nikdy počas pristátia, vzletu, stavania ani výplaty. Bez ťuku, bez hlasného zvuku, nerušiť hlas. Rozpočet vykreslení drží aj s ním, inak sa lietadlo neukáže.

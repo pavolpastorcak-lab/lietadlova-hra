@@ -41,9 +41,8 @@ export function heightAt(x, z) {
     const side = Math.abs(z - L.runway.z);
     h *= 1 - 0.85 * smooth2(70, 25, side) * (1 - smooth(260, 380, Math.abs(x)));
   }
-  if (S.flat) { // rovina pod mrakodrapmi
-    const f2 = S.flat;
-    h *= smooth(0, 30, Math.hypot(Math.max(f2.x0 - x, x - f2.x1, 0), Math.max(f2.z0 - z, z - f2.z1, 0)));
+  for (const f2 of [S.flat, S.strip && pad(S.strip)]) { // rovina pod mrakodrapmi a pod druhou dráhou
+    if (f2) h *= smooth(0, 30, Math.hypot(Math.max(f2.x0 - x, x - f2.x1, 0), Math.max(f2.z0 - z, z - f2.z1, 0)));
   }
   for (const k of lakes()) {
     const ld = Math.hypot(x - k.x, (z - k.z) * 1.3) + noise(x * 0.08, z * 0.08) * 8;
@@ -53,6 +52,7 @@ export function heightAt(x, z) {
   if (sea > -90) h = lerp(h * (1 - smooth(-90, -12, sea) * 0.85), -4, smooth(-6, 7, sea));
   return h;
 }
+const pad = (s) => ({ x0: s.x0 - 16, x1: s.x1 + 16, z0: s.z - 20, z1: s.z + 20 });
 function smooth2(a, b, x) { return a < b ? smooth(a, b, x) : 1 - smooth(b, a, x); }
 
 export function makeTerrain(layout, pal, shape) {
