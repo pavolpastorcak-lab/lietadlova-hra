@@ -38,7 +38,7 @@ import * as rontgen from './hallXray.mjs';
 import * as rontgenViac from './hallXrayMore.mjs';
 import { halaZastavka, halaVzhlad, brokenHall, brokenXray, brokenBoarding, halaPokazena, halaBez3d } from './hallMore.mjs';
 import { cestaVzhlad, lookSave } from './stopsLook.mjs';
-import { nastupLet, nastupPlny, nastupPoruchy, zaznamV66 } from './boarding.mjs';
+import { nastupLet, nastupPlny, nastupPoruchy, nastupSchodyPlny, withBridge, zaznamV66 } from './boarding.mjs';
 import * as cesta from './apron3d.mjs';
 import * as cestaHra from './apron3dPlay.mjs';
 import { let3dVzhlad } from './flight3dLook.mjs';
@@ -72,7 +72,7 @@ const flight2d = { query: { let3d: '0' } };
 
 export const SCENARIOS = [
   { name: 'hala-let', short: true, weight: 40, save: home, run: hala.halaLet },
-  { name: 'hala-plna', weight: 45, save: hala.bigSave, season: 'xmas', run: async (g, c) => { await hala.halaPlna(g, c); await nastupPlny(g, c); await hala.doVyplaty(g, c); } },
+  { name: 'hala-plna', weight: 50, save: withBridge(hala.bigSave), season: 'xmas', run: async (g, c) => { await hala.halaPlna(g, c); await nastupPlny(g, c); await hala.doVyplaty(g, c); } },
   { name: 'hala-domov', weight: 80, save: home, run: hala.halaDomov },
   { name: 'hala-dotyk', weight: 35, save: home, query: { kvalita: '4' }, run: hala.halaDotyk },
   { name: 'hala-strata', weight: 35, save: home, run: hala.halaStrata },
@@ -105,6 +105,7 @@ export const SCENARIOS = [
   { name: 'let3d-vzhlad', weight: 40, save: home, run: let3dVzhlad },
   { name: 'rozpocet3d', manual: true, weight: 150, save: home, run: rozpocet3d },
   { name: 'nastup-let', ...flight2d, weight: 45, save: home, store: pendingStore(), run: nastupLet },
+  { name: 'nastup-schody-plny', manual: true, weight: 40, save: hala.bigSave, season: 'xmas', store: pendingStore({ capacity: 14, plane: 'cervene' }), run: nastupSchodyPlny },
   { name: 'nastup-poruchy', weight: 40, save: home, store: pendingStore(), run: nastupPoruchy },
   { name: 'nastup-pokazeny', weight: 30, save: home, server: brokenBoarding, run: halaPokazena },
   { name: 'rontgen-vzhlad', weight: 40, save: home, run: rontgen.rontgenVzhlad },

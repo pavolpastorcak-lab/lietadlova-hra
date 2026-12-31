@@ -26,9 +26,8 @@ export function lampsOf(id, L, pal, tier = 1) {
 }
 
 // Druhé rameno mosta (podoba 3): jednoduchšie než prvé, smeruje od terminálu na západ.
-function secondArm(g, pal, B) {
+function secondArm(g, pal, B, len) {
   g.at(B.x, FLOOR + 1.35, B.z, -1.45, () => {
-    const len = 7;
     g.box(2.2, 2.4, len, pal.wall, { z: len / 2 });
     g.box(2.26, 0.8, len - 1, pal.glass, { y: 0.3, z: len / 2, glow: 0.85 });
     g.box(2.3, 0.3, len, rimColor(pal, 3), { y: 1.2, z: len / 2 });
@@ -36,6 +35,24 @@ function secondArm(g, pal, B) {
     g.box(3.1, 0.35, 2.6, rimColor(pal, 3), { y: 1.6, z: len + 0.6 });
     g.box(0.4, FLOOR, 0.4, pal.metal, { y: -1.2 - FLOOR / 2, z: len - 1 });
   });
+}
+
+/**
+ * Koruna mosta podoby 2 a 3: špicatá strecha rotundy s vlajkou a lampy, v podobe 3 aj druhé rameno. Berie ju
+ * stojaci most aj rukáv pri nástupe (three/boarding/bridge.js), ktorý má kužeľ nižší a lampy ani rameno nemá.
+ */
+export function bridgeCrown(g, pal, B, tier, { cone = [3.1, 3], lamps = [-2, 8], arm = 7 } = {}) {
+  const [r, h] = cone;
+  g.cyl(r, 0.12, h, 10, rimColor(pal, tier), { x: B.x, y: FLOOR + 3.3 + h / 2, z: B.z });
+  flag(g, pal, pal.accentRed, B.x, B.z, 3.2, FLOOR + 3 + h);
+  for (const dz of lamps) {
+    g.box(0.3, 5, 0.3, pal.metalDark, { x: B.x - 7.6, y: 2.5, z: B.z + dz });
+    g.box(1, 0.7, 1, pal.lamp, { x: B.x - 7.6, y: 5.2, z: B.z + dz, glow: 2 });
+  }
+  if (tier === 3) {
+    if (arm) secondArm(g, pal, B, arm);
+    flag(g, pal, pal.accentBlue, B.x - 2.4, B.z, 3, FLOOR + 3.3);
+  }
 }
 
 // Lampy a parkovacia značka „P“.
@@ -63,16 +80,7 @@ const MODELS = {
     if (tier === 1) return list;
     // podoba 2: vysoká špicatá strecha s vlajkou a dve lampy; podoba 3: druhé rameno, zlatá strecha a vlajky
     const g = new Geo();
-    g.cyl(3.1, 0.12, 3, 10, rimColor(pal, tier), { x: B.x, y: FLOOR + 4.8, z: B.z });
-    flag(g, pal, pal.accentRed, B.x, B.z, 3.2, FLOOR + 6);
-    for (const z of [B.z - 2, B.z + 8]) {
-      g.box(0.3, 5, 0.3, pal.metalDark, { x: B.x - 7.6, y: 2.5, z });
-      g.box(1, 0.7, 1, pal.lamp, { x: B.x - 7.6, y: 5.2, z, glow: 2 });
-    }
-    if (tier === 3) {
-      secondArm(g, pal, B);
-      flag(g, pal, pal.accentBlue, B.x - 2.4, B.z, 3, FLOOR + 3.3);
-    }
+    bridgeCrown(g, pal, B, tier);
     return [...list, g.build()];
   },
   lot2({ L, pal, look, tier }) {

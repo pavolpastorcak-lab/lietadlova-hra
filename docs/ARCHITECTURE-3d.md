@@ -20,8 +20,8 @@ tlačidlo vylepšenia).
 - **Tempo (S4a):** prahy má každá polička vlastné (`souvenirs.json` → `collections[].tiers`), `album.cityTier` = vyšší zo
   zapamätaného (`save.album.kept`) a vypočítaného stupňa, takže vyššie prahy nič nezoberú (migrácia 9 → 10 zapamätá
   stupne podľa 1/3/6). Cena: prvá stavba v hre `firstPrice`, potom `price[0]`; podoba N stojí `price[N-1]`, najviac
-  `items[].forms` podôb (dnes 3). Parkovisko má bonus po podobách len
-  pripravený (`bonusReady`; premenovaním na `bonus` začne platiť). Stráži `tests/tempo.test.mjs` (tri typy hráča,
+  `items[].forms` podôb (dnes 3). Parkovisko má bonus po podobách
+  (`bonus` [1, 2, 3]). Stráži `tests/tempo.test.mjs` (tri typy hráča,
   skutočné pravidlá) a `tests/kept.test.mjs`.
 - **Oslava poličky (S4a):** `scenes/payout/shelfPanel.js`: keď polička stúpne, po bokoch suveníru tabuľka poličky (pri
   `alb_shelf` sa rozsvieti) a stavba s kladivkom a domčekom (len keď sa za ňu dá niečo postaviť). HTML, žiadne
@@ -36,7 +36,7 @@ tlačidlo vylepšenia).
   miestu, inak najbližšiemu miestu alebo veci do `view.tap` px (`view.target`), vybrané miesto má prstenec. Rozostup stráži `tests/buildView.test.mjs`. `close()` vráti letisko a volá sa z fajky aj pri odchode zo scény. Čísla: `builds.json` → `view`.
   Mince sa strhnú až ťukom na cenu; po položení sa `view.quietMs` neberú ťuky.
 - **Bonus vo výplate:** `economy.buildBonus()`: za každú postavenú stavbu `bonus.perBuilding` (najviac `bonus.max`),
-  `items[].bonus` = iný bonus podľa podoby (zatiaľ ho nemá žiadna). Je súčasťou prepitného (`pay.build`), pri jeho kôpke je „+N“.
+  `items[].bonus` = iný bonus podľa podoby (má ho parkovisko; `bonus.max` 11, dnes najviac 9). Je súčasťou prepitného (`pay.build`), pri jeho kôpke je „+N“.
 - **Podoby (S4b):** `ctx.tier` 1 až 3 (`buildingModel`, `lampsOf`, `buildingPicture`); lem podložky berie farbu
   `palette.json` → `rim`. Modely most, parkovisko, svetlá, hasiči v `models.js`, kaviareň (pust), vyhliadka (azia) a
   radar (arabia) v `modelsNew.js`, spoločné diely `parts.js`. Zdvih stojacej stavby s ponukou ukáže vedľa krabice
@@ -46,7 +46,7 @@ tlačidlo vylepšenia).
   spojí do geometrie `things`, takže nepribúda žiadne vykreslenie; prekladá sa len pri zmene zoznamu, mesta, počasia
   alebo záberu. Svetlá pred dráhou pridávajú body do svetiel letiska (`world.lightList`). V cudzom meste sa nekreslí nič.
   Chyba vo vrstve nezhodí letisko, ostane bez stavieb.
-- **Zábery:** nástup, hádanka a svitanie nekreslia most (stál by cez bránu). Nástup a prestávka majú pevnú kameru,
+- **Zábery:** nástup, hádanka a svitanie nekreslia stojaci most (stál by cez bránu; pri nástupe ho nahrádza pohyblivý rukáv, `ARCHITECTURE.md` časť 14). Nástup a prestávka majú pevnú kameru,
   preto `show({ scene, cameras })` vynechá aj stavby mimo záberu. Vzlet, pristátie a výplata kreslia všetko. Vzlet
   za oponou skryje mraky, keď by prvá snímka presiahla `builds.json` → `budget.triangles` mínus `takeoff.json` →
   `budget.reserve` (`takeoff/stage.js` `trim`, rezerva na dym a vrtuľu); po vzlete ich vráti.

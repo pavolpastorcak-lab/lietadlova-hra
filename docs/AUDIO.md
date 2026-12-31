@@ -25,6 +25,7 @@ Každý riadok = jeden mp3 súbor. **Názov súboru musí byť presne ako v tabu
 | `st_apron.mp3` | Uvoľni cestu. Ťukni na auto, ktoré môže odísť. |
 | `st_apron_turn.mp3` | Potiahni prstom a pozri sa z druhej strany. (3D uvoľňovanie, prvé tri hádanky) |
 | `st_boarding.mp3` | Pritiahni schody k lietadlu. |
+| `st_bridge.wav` | Pristav k lietadlu rukáv. (namiesto schodov, keď stojí most; K1, nahrávka chýba) |
 | `st_gate.mp3` | Otvor bránu. |
 | `st_fuel_need.mp3` | Natankuj lietadlo. (ťuk na špendlík, na ktorý treba natankovať) |
 | `st_fuel_full.mp3` | Nádrž je plná. (ťuk na plnú nádrž) |

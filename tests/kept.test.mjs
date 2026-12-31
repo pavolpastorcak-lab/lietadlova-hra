@@ -125,10 +125,16 @@ s.coins = 999;
 assert.equal(builds.upgrade(s, three, 'lights'), false, 'málo mincí');
 assert.deepEqual([s.coins, s.build.got.lights], [999, 1]);
 
-// Parkovisko má bonus 1/2/3 len pripravený (bonusReady): kým sa nepremenuje na bonus, aj tretia podoba platí 1.
+// Parkovisko od K1 zarába podľa podoby (1/2/3 mince), aj to, ktoré syn kúpil a vylepšil skôr. Save sa nemení.
 const { buildBonus } = await load('economy');
-assert.deepEqual(cfg.items.find((i) => i.id === 'lot2').bonusReady, [1, 2, 3]);
-s = start({ ...v9, build: { open: { lot2: 3 }, got: { lot2: 3 }, spots: { lot2: 'lot2' } } });
-assert.equal(buildBonus(s, three), 1);
+assert.deepEqual(cfg.items.find((i) => i.id === 'lot2').bonus, [1, 2, 3]);
+for (const [tier, coins] of [[1, 1], [2, 2], [3, 3]]) {
+  s = start({ ...v9, build: { open: { lot2: tier }, got: { lot2: tier }, spots: { lot2: 'lot2' } } });
+  assert.equal(buildBonus(s, three), coins);
+}
+
+// Strop bonusu nesmie nič orezať: dnes stavby dajú spolu najviac 9, strop 11 necháva miesto na dve mince z K2.
+const most = cfg.items.filter((i) => !i.decor).reduce((sum, i) => sum + (i.bonus?.[2] ?? cfg.bonus.perBuilding), 0);
+assert.ok(most <= cfg.bonus.max && cfg.bonus.max === 11, `stavby dajú ${most}, strop ${cfg.bonus.max}`);
 
 console.log('OK: kept — prahy po poličkách, nič sa nestratí, save 1 až 9 aj záloha, ceny a vylepšenie.');

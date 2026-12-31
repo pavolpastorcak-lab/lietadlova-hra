@@ -35,21 +35,25 @@ export function stairsGeo(st, pal) {
   return g.build();
 }
 
-/** Brána na termináli (súradnice sveta) a malý stožiar vlajky (flag = null bez vlajky). */
+/** Brána na termináli (súradnice sveta) a malý stožiar vlajky (flag = null bez vlajky). gate = null: len stožiar. */
 export function gateGeo(gate, flag, pal) {
-  const g = new Geo();
-  const { x, z, w, h, color } = gate, o = { glow: LIT }, own = { glow: 2 };   // 2 = večer svieti vlastnou farbou, nie do olivova
-  for (const s of [-1, 1]) g.box(0.6, h, 0.75, color, { x: x + s * (w / 2 - 0.3), y: GROUND + h / 2, z, ...own });
-  g.box(w, 0.7, 0.8, color, { x, y: GROUND + h - 0.35, z, ...own });
-  g.slab(w + 0.8, 0.3, 1.9, 0.08, pal.trim, { x, y: GROUND + h, z: z + 0.45, ...o });
-  g.box(w - 1.1, h - 0.6, 0.08, pal.dark, { x, y: GROUND + (h - 0.6) / 2, z: z - 0.2 });   // tmavý vnútrajšok pred sklom terminálu (z − 0,36)
-  g.box(w - 1.2, 0.05, 2.4, color, { x, y: GROUND + 0.02, z: z + 1.3, ...o });   // koberec von z brány
+  const g = new Geo(), o = { glow: LIT };
+  if (gate) door(g, gate, pal);
   if (flag) {
     g.cyl(0.55, 0.42, 0.35, 8, pal.concrete, { x: flag.x, y: GROUND + 0.15, z: flag.z });
     g.cyl(0.17, 0.12, flag.mast, 8, pal.trim, { x: flag.x, y: flag.mast / 2, z: flag.z, ...o });
     g.ball(0.3, 0, pal.coin, { x: flag.x, y: flag.mast + 0.15, z: flag.z, ...o });
   }
   return g.build();
+}
+
+function door(g, gate, pal) {
+  const { x, z, w, h, color } = gate, o = { glow: LIT }, own = { glow: 2 };   // 2 = večer svieti vlastnou farbou, nie do olivova
+  for (const s of [-1, 1]) g.box(0.6, h, 0.75, color, { x: x + s * (w / 2 - 0.3), y: GROUND + h / 2, z, ...own });
+  g.box(w, 0.7, 0.8, color, { x, y: GROUND + h - 0.35, z, ...own });
+  g.slab(w + 0.8, 0.3, 1.9, 0.08, pal.trim, { x, y: GROUND + h, z: z + 0.45, ...o });
+  g.box(w - 1.1, h - 0.6, 0.08, pal.dark, { x, y: GROUND + (h - 0.6) / 2, z: z - 0.2 });   // tmavý vnútrajšok pred sklom terminálu (z − 0,36)
+  g.box(w - 1.2, 0.05, 2.4, color, { x, y: GROUND + 0.02, z: z + 1.3, ...o });   // koberec von z brány
 }
 
 /** Roleta brány: počiatok hore, visí dole (mierka y ju vyroluje). */

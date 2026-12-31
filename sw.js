@@ -1,7 +1,7 @@
 // Service worker: offline-first. Všetky cesty relatívne k umiestneniu sw.js (podpriečinok na GitHub Pages).
 // CACHE_VERSION zvýš pri KAŽDEJ zmene cachovaného súboru. Nový asset doplň do PRECACHE.
 
-const CACHE_VERSION = 'v95';
+const CACHE_VERSION = 'v96';
 const CACHE_NAME = `lietadla-${CACHE_VERSION}`;
 
 const PRECACHE = [
@@ -168,7 +168,7 @@ const PRECACHE = [
   './data/hall/xray.json', './data/hall/items.json',
   './data/hall/weigh.json', './src/systems/weigh.js', './src/scenes/hall/weigh.js', './src/three/hall/weighMath.js', './src/three/hall/weighView.js',   // váženie (M2)
   './src/scenes/Boarding.js', './src/scenes/boarding/touch.js',
-  './src/three/boarding/math.js', './src/three/boarding/stage.js', './src/three/boarding/view.js', './data/port/boarding.json',
+  './src/three/boarding/math.js', './src/three/boarding/stage.js', './src/three/boarding/view.js', './src/three/boarding/way.js', './src/three/boarding/bridge.js', './data/port/boarding.json',
   // 3D hangár (H1)
   './src/scenes/Hangar3d.js', './src/scenes/hangar/actions.js', './src/systems/hangar3d.js', './src/ui/hangar/layer.js', './src/ui/hangar/panels.js',
   './src/three/hangar/math.js', './src/three/hangar/view.js', './src/three/hangar/room.js', './data/port/hangar.json',

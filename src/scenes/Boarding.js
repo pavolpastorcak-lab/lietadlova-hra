@@ -1,4 +1,4 @@
-// Nástup vonku na 3D letisku (D5): pritiahni schody k dverám, otvor bránu, cestujúci z haly vystúpia do lietadla.
+// Nástup vonku na 3D letisku (D5, K1): pritiahni schody alebo rukáv k dverám, otvor bránu, cestujúci nastúpia.
 // Scéna si požičia svet letiska (systems/port3d.js): kamera stojí, svet neprijíma dotyk, po odchode je ako predtým.
 // Po každej stanici sa zapíše rozrobené odbavenie. Keď nástup nemôže bežať, hrá staré letisko od tej istej stanice.
 import * as data from '../systems/data.js';
@@ -20,6 +20,8 @@ import { openRecord, departure } from './airport/departure.js';
 import { bindTouch } from './boarding/touch.js';
 import { BoardingView } from '../three/boarding/view.js';
 import * as math from '../three/boarding/math.js';
+import * as ways from '../three/boarding/way.js';
+import { bridgeParts } from '../three/boarding/bridge.js';
 import { compiled } from '../three/compiled.js';
 
 export default class Boarding extends Phaser.Scene {
@@ -62,7 +64,7 @@ export default class Boarding extends Phaser.Scene {
 
     const voices = ['boarding', 'gate'].map((id) => this.stations.find((s) => s.id === id).voice);
     audio.init(data.get('voice'));
-    audio.preload([...voices, 'sfx_gate', 'sfx_airport']);
+    audio.preload([...voices, ...(ways.ok(this.cfg) ? [this.cfg.bridge.voice] : []), 'sfx_gate', 'sfx_airport']);
     voiceLocal.preloadLocal(voices, rec.from);
     const ambient = audio.loop('sfx_airport');
 
@@ -112,15 +114,13 @@ export default class Boarding extends Phaser.Scene {
     world.hero.show(Math.max(0, data.get('planes').findIndex((p) => p.id === economy.activePlane().id)));
     world.hero.calm = true;
     const P = this.plane = world.hero.cur.P, cfg = this.cfg;
-    const door = this.door = math.doorOf(P, data.get('port/layout').stand, cfg);
-    this.st = math.stairsOf(door, cfg);
-    this.path = math.pathOf(P, door, this.st, cfg);
-    this.park = math.parkOf(P, cfg);
-    this.view = new BoardingView(world, { cfg, look: this.look, who: this.who, P, door, st: this.st });
+    const { way, parts } = this.access(world, P, math.doorOf(P, data.get('port/layout').stand, cfg));
+    this.way = way;
+    this.view = new BoardingView(world, { cfg, look: this.look, who: this.who, P, door: this.door, way, parts });
 
-    const atGate = this.stations[this.rec.done.length].id === 'gate';   // schody už stoja pri dverách
+    const atGate = this.stations[this.rec.done.length].id === 'gate';   // schody alebo rukáv už stoja pri dverách
     this.phase = atGate ? 'gate' : 'stairs';
-    this.off = { ...(atGate ? math.HOME_OFF : this.park) };
+    this.off = { ...(atGate ? math.HOME_OFF : way.park) };
     this.anim = { gate: 0, door: atGate ? 1 : 0 };
     this.clock = this.walked = this.last = 0;
     this.aim();
@@ -135,9 +135,26 @@ export default class Boarding extends Phaser.Scene {
     this.say();
   }
 
+  // Rukáv, keď ho mesto má a lietadlo naň dosiahne; inak (aj po chybe jeho stavby) schody.
+  access(world, P, door) {
+    this.door = door;
+    const s = save.get(), cfg = this.cfg;
+    try {
+      const tier = ways.tierFor({ city: s.location, plane: P.id, save: s, buildCfg: data.get('port/builds'), cfg });
+      if (tier) {
+        const layout = data.get('port/layout');
+        const way = ways.bridgeWay(P, door, cfg, layout.bridge, tier);
+        return { way, parts: bridgeParts(way, layout, world.place?.pal || world.pal) };
+      }
+    } catch (error) {
+      console.warn('[rukáv] nedá sa postaviť, idú schody', error);
+    }
+    return { way: ways.stairsWay(P, door, cfg), parts: null };
+  }
+
   say() {
     const s = this.stations[this.rec.done.length];
-    voiceLocal.playStation(this, s.voice, this.rec.from);
+    voiceLocal.playStation(this, (s.id === 'boarding' && this.way?.voice) || s.voice, this.rec.from);
   }
 
   // Pevný záber pre túto veľkosť okna: kamera letiska (three/camera.js) dostane presne tieto hodnoty.
@@ -146,8 +163,7 @@ export default class Boarding extends Phaser.Scene {
     this.size = `${w}x${h}`;
     rig.reset();
     rig.resize(w / h);
-    const points = math.shotPoints(this.plane, this.door, this.st, this.cfg);
-    this.shot = math.frameShot(points, this.cfg, rig.c.fov, w, h);
+    this.shot = math.frameShot(this.way.shot, this.cfg, rig.c.fov, w, h);
     const { x, y, z, yaw, pitch, dist } = this.shot;
     Object.assign(rig.goal, { x, y, z, yaw, pitch, dist: dist / rig.fit });
     Object.assign(rig.now, rig.goal);
@@ -157,15 +173,15 @@ export default class Boarding extends Phaser.Scene {
 
   /** Plochy na dotyk v herných px. */
   zones() {
-    const w = innerWidth, h = innerHeight, g = this.cfg.gate;
+    const w = innerWidth, h = innerHeight, way = this.way;
     return {
-      stairs: math.hitBox(this.shot, math.stairsPoints(this.st, this.off), w, h),
-      target: math.hitBox(this.shot, math.stairsPoints(this.st), w, h),
-      gate: math.hitBox(this.shot, [...math.gatePoints(g), math.gateTop(g)], w, h),
+      stairs: math.hitBox(this.shot, way.points(this.off), w, h),
+      target: math.hitBox(this.shot, way.points(math.HOME_OFF), w, h),
+      gate: math.hitBox(this.shot, way.gatePoints, w, h),
     };
   }
 
-  /** Schody sú pri dverách: dvere sa otvoria a príde na rad brána. */
+  /** Schody alebo rukáv sú pri dverách: dvere sa otvoria a príde na rad brána. */
   docked() {
     this.done('boarding');
     this.phase = 'door';
@@ -174,19 +190,19 @@ export default class Boarding extends Phaser.Scene {
 
   openGate() {
     this.phase = 'walk';
-    this.plan = math.walkPlan(this.path, this.who.people.length, this.cfg.walk);
+    this.plan = math.walkPlan(this.way.path, this.who.people.length, this.cfg.walk);
     this.walked = 0;
     audio.play('sfx_gate');
     this.tweens.add({ targets: this.anim, gate: 1, duration: this.cfg.walk.openSec * 1000, ease: 'Sine.easeOut' });
   }
 
-  // Všetci sú dnu: dvere sa zavrú, schody odídu a letí sa (hádanka alebo vzlet).
+  // Všetci sú dnu: dvere sa zavrú, schody alebo rukáv odídu a letí sa (hádanka alebo vzlet).
   leave() {
     this.phase = 'leave';
     const t = this.cfg.times;
     this.tweens.add({ targets: this.anim, door: 0, gate: 0, duration: t.doorSec * 1000 });
     this.tweens.add({
-      targets: this.off, dx: this.park.dx, dz: this.park.dz, delay: t.doorSec * 1000, duration: t.leaveSec * 1000, ease: 'Sine.easeIn',
+      targets: this.off, dx: this.way.park.dx, dz: this.way.park.dz, delay: t.doorSec * 1000, duration: t.leaveSec * 1000, ease: 'Sine.easeIn',
       onComplete: () => {
         this.done('gate');
         this.phase = 'done';
@@ -213,7 +229,7 @@ export default class Boarding extends Phaser.Scene {
     this.seek();
     const view = this.view, walking = this.phase === 'walk';
     view.trim();
-    view.stairsAt(this.off);
+    view.moveTo(this.off);
     view.set({
       ghost: this.phase === 'stairs', beacon: this.phase === 'gate',
       gate: this.anim.gate, door: this.anim.door, people: walking,
@@ -258,7 +274,7 @@ export default class Boarding extends Phaser.Scene {
     return {
       station: this.stations[this.rec.done.length]?.id || null, ready: ['stairs', 'gate'].includes(this.phase), phase: this.phase,
       seed: this.rec.seed, smiles: this.smiles, passengers: this.rec.capacity, outside: out, walked: this.walked,
-      signature: JSON.stringify(this.who), plane: this.plane.id, ...this.zones(),
+      signature: JSON.stringify(this.who), plane: this.plane.id, kind: this.way.kind, tier: this.way.tier, ...this.zones(),
       frame: frame(),
     };
   }

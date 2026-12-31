@@ -1985,7 +1985,7 @@ Od prázdneho save skutočným hraním, bez vložených mincí, po kúpu a posta
 - **Hlasy:** nová veta len keď nestačí existujúca. Text a dôvod napísať architektovi do plánu, nahrávky vyrobí on a vyberie Paľo. Úloha na ne nečaká (chýbajúci súbor = ticho).
 - **Hotovo pre každú:** `PRECACHE` a `CACHE_VERSION` +1, súbory do 300 riadkov, Node testy, celý robot raz na pozadí s limitom 12 min, ručný `prechod-verzie` z predošlej verzie na teste, PROGRESS, ARCHITECTURE, BACKLOG `[x]`, jeden commit. Bez pushu, `docs/STATE.md` nemeniť. Dlhé behy, ktoré na sebe nezávisia, púšťať naraz, ale nie popri celom robote.
 
-## [ ] K1: Nástupný rukáv naozaj slúži, parkovisko zarába (balík 6, Sonnet)
+## [x] K1: Nástupný rukáv naozaj slúži, parkovisko zarába (balík 6, Sonnet)
 **Čo syn uvidí:** keď má v Bratislave postavený most, stredné a veľké lietadlo pri nástupe nečaká na schody. Syn rovnakým ťahom prstom pristaví k dverám rukáv, cestujúci prejdú presklenou chodbou z terminálu do lietadla a rukáv sa odsunie. Vrábček má nízke dvere, ostáva mu schody. Kým most nestojí a v cudzom meste, sú schody ako dnes.
 - Dnes sa stojaci most pri nástupe, hádanke a svitaní nekreslí (`builds.json` → `scenes`), lebo stojí cez bránu. Pohyblivý rukáv s vysúvaním je v `three/bridge.js` (prototyp), nástup v `three/boarding/` a `data/port/boarding.json`.
 - Tri podoby mosta majú byť pri nástupe poznať (aspoň farbou a výbavou). Pravidlá nástupu, počty, úsmevy, rozrobené odbavenie aj zastávky sa nemenia. Pokazené dáta rukáva = schody.
@@ -2020,4 +2020,3 @@ Dve časti, plán naraz: **K4a** základ, dva typy a prvé dve mestá, **K4b** o
 - **Pilot máva:** zamietnuté.
 - **Nové druhy odmien** (po S4): nové druhy ozdôb pribúdajú len do 75. letu a 14 malých miest je plných asi po 91. lete.
   Ďalší kus známej ozdoby sa rátal v tempe ako nová vec; čo by dávalo nové veci neskôr, treba vymyslieť.
-- **Bonus parkoviska 1/2/3 podľa podoby:** pripravený v `data/port/builds.json` (`bonusReady`), čaká na potvrdenie Paľa.

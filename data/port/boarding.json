@@ -5,6 +5,15 @@
   "stairs": { "rise": 1.45, "landing": 0.9, "width": 1.8, "rail": 0.9 },
   "gate": { "x": -13.5, "z": -25.2, "w": 4.4, "h": 4.2, "color": "#2fbf71" },
   "flag": { "x": -22, "z": -24, "mast": 6, "height": 2 },
+  "bridge": {
+    "width": 2.8, "height": 3.35, "cabin": 2.6, "voice": "st_bridge", "maxTris": 1500,
+    "portal": { "w": 3.8, "h": 3.5 },
+    "cities": {},
+    "planes": {
+      "lastovicka": { "park": [-4.5, -3.5], "zone": { "dx": -9, "dz": [-6, 0.4] } },
+      "albatros": { "park": [-4.5, -3.5], "zone": { "dx": -9, "dz": [-6, 0.4] } }
+    }
+  },
   "snap": { "px": 110, "world": 2.8 },
   "times": { "dockMs": 260, "doorSec": 0.6, "leaveSec": 1.1, "afterSec": 0.4 },
   "night": 0.45,

@@ -1,4 +1,5 @@
-// Veci nástupu vo svete 3D letiska (D5): schody a ich obrys pri dverách, brána, dvere lietadla, cestujúci a tiene.
+// Veci nástupu vo svete 3D letiska (D5, K1): schody alebo rukáv a ich obrys pri dverách, brána, dvere lietadla,
+// cestujúci a tiene.
 // Pridajú sa pri vstupe a pri odchode zmiznú; čo letisko v tomto zábere netreba, sa medzitým nekreslí.
 import * as THREE from '../three.js';
 import { uniforms, worldMat } from '../material.js';
@@ -6,6 +7,9 @@ import { personParts } from '../hall/people.js';
 import { MAX, merge, crowdMaterial, setActor } from '../hall/crowd.js';
 import { bodySurface } from '../plane.js';
 import * as stage from './stage.js';
+import { armGeo } from './bridge.js';
+import { merge as joinGeo } from '../build/layer.js';
+import { poseOf } from './way.js';
 import { GROUND } from './math.js';
 
 let shared = null;   // materiály a tieňový kruh sa vytvoria raz (rovnaké programy pri každom vstupe)
@@ -36,11 +40,13 @@ function materials(night) {
 }
 
 export class BoardingView {
-  /** o = { cfg (boarding.json), look (people.json), who (systems/hallPeople), P (model lietadla), door, st } */
-  constructor(world, { cfg, look, who, P, door, st }) {
+  /** o = { cfg (boarding.json), look (people.json), who (systems/hallPeople), P (model lietadla), door,
+   *        way (way.js), parts (bridge.js → bridgeParts, pri schodoch null) } */
+  constructor(world, { cfg, look, who, P, door, way, parts }) {
     this.world = world;
     this.cfg = cfg;
-    this.st = st;
+    this.way = way;
+    this.at = '';
     this.meshes = [];
     this.geos = new Set();
     const pal = world.pal, mat = this.mat = materials(cfg.night);
@@ -52,20 +58,27 @@ export class BoardingView {
       if (own) this.geos.add(geo);
       return m;
     };
-    this.stairs = add(stage.stairsGeo(st, pal), worldMat);
-    this.ghost = add(this.stairs.geometry, mat.ghost, world.scene, false);
-    this.ghost.position.set(st.end, 0, st.z);
+    this.access = add(parts ? parts.arm : stage.stairsGeo(way.st, pal), worldMat);
+    this.access.frustumCulled = !parts;   // rameno rukáva sa prepisuje na mieste
+    this.ghost = add(parts ? parts.ghost : this.access.geometry, mat.ghost, world.scene, !!parts);
+    if (!parts) this.ghost.position.set(way.st.end, 0, way.st.z);
     this.ghost.renderOrder = 3;
     const flag = world.place?.flag;
     const spot = flag && { ...flag, ...cfg.flag };
-    add(stage.gateGeo(cfg.gate, spot, pal), worldMat);
-    this.leaf = add(stage.leafGeo(cfg.gate, pal), worldMat);
-    this.leaf.position.set(cfg.gate.x, GROUND + cfg.gate.h - 0.68, cfg.gate.z - 0.12);
+    const gate = way.gate, mast = stage.gateGeo(parts ? null : cfg.gate, spot, pal);
+    add(parts ? joinGeo([parts.base, mast]) : mast, worldMat);
+    if (parts) { parts.base.dispose(); mast.dispose(); }
+    this.leaf = add(stage.leafGeo(gate, pal), worldMat);
+    if (parts) {
+      this.leaf.position.set(gate.x, gate.y + gate.h - 0.6, gate.z);
+      this.leaf.rotation.y = gate.ry;
+      this.leaf.translateZ(0.1);
+    } else this.leaf.position.set(gate.x, GROUND + gate.h - 0.68, gate.z - 0.12);
     this.beacon = add(stage.beaconGeo(), mat.sign);
     this.beacon.renderOrder = 10;
-    this.beacon.position.set(cfg.gate.x, cfg.gate.h + 2, cfg.gate.z + 0.6);
+    this.beacon.position.set(...way.beacon);
     if (spot) world.flag?.set(spot);   // skutočný stožiar je mimo záberu, vlajka stojí počas nástupu pri bráne
-    world.built?.show({ scene: 'boarding' });   // most by stál cez bránu
+    world.built?.show({ scene: 'boarding' });   // stojaci most by stál cez bránu a rukáv
 
     // Dvere visia na lietadle. Vrábček má na trupe len okienka, jeho dvere vidno iba tu.
     const surf = bodySurface(P), plane = world.hero.cur.g;
@@ -85,16 +98,29 @@ export class BoardingView {
     world.scene.add(this.shadows);
     this.meshes.push(this.shadows);
 
-    const parts = who.people.flatMap((p, i) => personParts(p, look, true).map((x) => ({ ...x, pid: i })));
-    this.crowd = add(merge(parts), mat.crowd);
+    const bodies = who.people.flatMap((p, i) => personParts(p, look, true).map((x) => ({ ...x, pid: i })));
+    this.crowd = add(merge(bodies), mat.crowd);
     this.crowd.frustumCulled = false;   // vrcholy posúva až shader
     who.people.forEach((_, i) => this.person(i, null));
   }
 
-  stairsAt(off) {
-    const st = this.st, x = st.end + off.dx, z = st.z + off.dz, half = (st.run + st.landing) / 2;
-    this.stairs.position.set(x, 0, z);
-    this.shade(MAX, x - half, GROUND + 0.02, z, half + 0.2, st.width / 2 + 0.2);
+  /** Schody sa posunú, rukáv sa prepíše (otočí sa a vysunie). off = posun od dverí. */
+  moveTo(off) {
+    const way = this.way;
+    if (way.kind === 'stairs') {
+      const st = way.st, x = st.end + off.dx, z = st.z + off.dz, half = (st.run + st.landing) / 2;
+      this.access.position.set(x, 0, z);
+      this.shade(MAX, x - half, GROUND + 0.02, z, half + 0.2, st.width / 2 + 0.2);
+      return;
+    }
+    const key = `${off.dx},${off.dz}`;
+    if (key === this.at) return;
+    this.at = key;
+    const next = armGeo(way, off, this.world.place?.pal || this.world.pal).build(), now = this.access.geometry;
+    for (const [name, a] of Object.entries(now.attributes)) { a.array.set(next.attributes[name].array); a.needsUpdate = true; }
+    next.dispose();
+    const q = poseOf(way, off);
+    this.shade(MAX, q.x, GROUND + 0.02, q.z, 1.7, 1.2);
   }
 
   shade(i, x, y, z, rx, rz) {
@@ -116,7 +142,7 @@ export class BoardingView {
     if (ghost) this.mat.ghost.opacity = 0.55 + 0.25 * Math.sin(t * 5);
     this.beacon.visible = beacon;
     if (beacon) {
-      this.beacon.position.y = this.cfg.gate.h + 2 + 0.35 * Math.sin(t * 4.5);
+      this.beacon.position.y = this.way.beacon[1] + 0.35 * Math.sin(t * 4.5);
       this.beacon.scale.setScalar(1 + 0.08 * Math.sin(t * 9));
     }
     this.leaf.visible = gate < 0.98;

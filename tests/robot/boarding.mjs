@@ -148,30 +148,71 @@ export async function zaznamV66(game, ctx) {
   check(args.passengers === 4 && args.smiles === 7 && !!ctx.entries.Boarding, `od batožiny sa dohralo novým odbavením až po vzlet (úsmevy ${args.smiles})`);
 }
 
-/** Nadviaže na halu so 14 cestujúcimi a Vianocami: najťažší nástup sa zmestí do stropu letiska a dohrá sa. */
+// Všetky stavby stoja v najvyššej podobe: v Bratislave potom namiesto schodov slúži rukáv.
+const BUILT = ['bridge', 'lot2', 'lights', 'fire', 'cafe', 'lookout', 'radar'];
+const full = Object.fromEntries(BUILT.map((id) => [id, 3]));
+export const withBridge = (save) => ({ ...save, saveVersion: 10, album: { visits: {}, kept: {} }, decor: {},
+  build: { open: full, got: full, spots: { bridge: 'bridge', lot2: 'lot2', lights: 'lights', b1: 'fire', b2: 'cafe', b3: 'lookout', b4: 'radar' } } });
+
+/**
+ * Nástup so 14 cestujúcimi a Vianocami sa zmestí do stropu letiska: schody alebo rukáv, brána, chôdza aj hádanka
+ * hneď po nástupe. S rukávom sa naviac overí návrat z domov pred pristavením aj po ňom.
+ */
 export async function nastupPlny(game, ctx) {
   const { check } = ctx;
   let st = await inBoarding(game, 'stairs');
-  check(st.passengers === 14, `nástup: ${st.passengers} cestujúcich`);
+  const bridge = st.kind === 'bridge', what = `14 cestujúcich a sneh, ${bridge ? 'rukáv' : 'schody'}`;
+  const { smiles } = st;
+  check(st.passengers === 14, `nástup: ${st.passengers} cestujúcich, ${bridge ? `rukáv podoby ${st.tier}` : 'schody'}`);
   await game.pause(600);
-  budget(check, await cost(game), '14 cestujúcich a sneh, schody');
+  budget(check, await cost(game), `${what}, pred pristavením`);
+  await shot(game, bridge ? 'plny-rukav' : 'plny-schody');
+  const back = async (phase) => {
+    await goHome(game);
+    await tapIcon(game);
+    const next = await inBoarding(game, phase);
+    check(next.kind === 'bridge' && next.signature === st.signature, `domov a návrat: rukáv, fáza ${next.phase}, tí istí cestujúci`);
+    await game.pause(300);
+    return next;
+  };
+  if (bridge) {
+    // Šesť stavieb po 1 minci a parkovisko tretej podoby 3.
+    const extra = await game.run((R) => R.mods.economy.buildBonus());
+    check(extra === 9, `bonus za stavby do výplaty: ${extra} (parkovisko tretej podoby 3)`);
+    st = await back('stairs');
+  }
   st = await dock(game);
   await game.pause(300);
-  budget(check, await cost(game), '14 cestujúcich a sneh, brána');
-  // Všetci sú naraz vonku len necelé 2 s herného času: hodiny stoja a posúvajú sa po krokoch, aby ich záťaž neprepásla.
+  if (bridge) st = await back('gate');
+  budget(check, await cost(game), `${what}, brána`);
+  // Schodmi sú všetci naraz vonku len necelé 2 s herného času, rukávom je ich vonku naraz najviac šesť: hodiny
+  // stoja a posúvajú sa po krokoch, aby záťaž neprekĺzla.
+  const outside = bridge ? 5 : 14;
   await timed(game, async (wait) => {
     await game.tap(st.gate.x, st.gate.y);
-    st = await stepUntil(game, wait, (R) => {
+    st = await stepUntil(game, wait, (R, n) => {
       const s = R.scene(), q = s?.sys.settings.key === 'Boarding' && s.live ? s.robotState() : null;
-      return q?.outside === 14 && q;
-    }, null, 'všetci 14 naraz vonku');
-    check(st.outside === 14, `všetci sú naraz vonku (${st.outside})`);
-    budget(check, await cost(game), '14 cestujúcich a sneh, chôdza');
-    await shot(game, 'plny');
+      return q?.outside >= n && q;
+    }, outside, `${outside} cestujúcich naraz vonku`);
+    check(st.outside >= outside, `naraz vonku ${st.outside}`);
+    budget(check, await cost(game), `${what}, chôdza`);
+    await shot(game, bridge ? 'plny-rukav-chodza' : 'plny');
   });
+  await waitScene(game, 'Apron3d');
+  await inApron(game);
+  await game.pause(600);
+  const went = await game.run((R) => { const d = R.scene().sys.settings.data; return { passengers: d.passengers, smiles: d.smiles }; });
+  check(went.passengers === 14 && went.smiles === smiles, `do hádanky ide ${went.passengers} cestujúcich s ${went.smiles} úsmevmi`);
+  budget(check, await cost(game), `${what}, hádanka hneď po nástupe`);
+  await shot(game, bridge ? 'plny-rukav-hadanka' : 'plny-schody-hadanka');
   await drive(game, ctx, { to: 'Takeoff' });
-  const args = departed(ctx);
-  check(args.passengers === 14 && args.smiles === 17, `do vzletu ide ${args.passengers} cestujúcich s ${args.smiles} úsmevmi`);
+}
+
+/** Ručný scenár: veľké lietadlo, 14 ľudí a sneh bez postaveného mosta, teda pôvodnými schodmi. */
+export async function nastupSchodyPlny(game, ctx) {
+  await atPort(game);
+  await tapIcon(game);
+  await nastupPlny(game, ctx);
 }
 
 // S čím sa odchádza z nástupu (hádanka pred vzletom pridá ďalší úsmev, preto sa pozerá na jej vstup).

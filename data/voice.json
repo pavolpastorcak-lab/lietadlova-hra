@@ -23,6 +23,7 @@
   "st_home": {"file":"voice/sk/st_home.mp3","text":"Ťukni na lietadlo a poletíme."},
   "st_fuel_full": {"file":"voice/sk/st_fuel_full.mp3","text":"Nádrž je plná."},
   "st_rest": {"file":"voice/sk/st_rest.mp3","text":"Lietadielko si teraz oddýchne. Oddýchni si aj ty."},
+  "st_bridge": {"file":"voice/sk/st_bridge.wav","text":"Pristav k lietadlu rukáv."},
   "st_gate": {"file":"voice/sk/st_gate.mp3","text":"Otvor bránu."},
   "quiz_flag": {"file":"voice/sk/quiz_flag.mp3","text":"Ktorá vlajka sem patrí?"},
   "alb_new": {"file":"voice/sk/alb_new.wav","text":"Máš nový suvenír!"}, "alb_silver": {"file":"voice/sk/alb_silver.wav","text":"Teraz máš strieborný suvenír!"}, "alb_gold": {"file":"voice/sk/alb_gold.wav","text":"Teraz máš zlatý suvenír!"},

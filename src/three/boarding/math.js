@@ -185,11 +185,11 @@ export function frameShot(points, cfg, fov, w, h) {
   return { ...shot };
 }
 
-/** Bod betónu (y = 0) pod pixelom okna (sx, sy) → [x, z]. */
-export function groundAt(shot, sx, sy, w, h) {
+/** Bod vodorovnej roviny vo výške y (betón = 0) pod pixelom okna (sx, sy) → [x, z]. */
+export function groundAt(shot, sx, sy, w, h, y = 0) {
   const b = basis(shot), u = ((sx - w / 2) / (h / 2)) * b.tan, v = ((h / 2 - sy) / (h / 2)) * b.tan;
   const dir = [0, 1, 2].map((i) => -b.back[i] + b.right[i] * u + b.up[i] * v);
-  const t = -b.pos[1] / Math.min(dir[1], -0.05);
+  const t = (y - b.pos[1]) / Math.min(dir[1], -0.05);
   return [b.pos[0] + dir[0] * t, b.pos[2] + dir[2] * t];
 }
 
