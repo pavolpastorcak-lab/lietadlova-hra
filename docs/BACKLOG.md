@@ -1954,6 +1954,25 @@ Do S3b (architekt, po kontrole S3a):
 - Prejsť novú hru od začiatku robotom aspoň po prvú stavbu.
 **Hotovo:** `PRECACHE` a `CACHE_VERSION` +1, súbory do 300 riadkov, PROGRESS, ARCHITECTURE, BACKLOG `[x]`, jeden commit, celý robot raz na pozadí s pevným limitom. Bez pushu, `docs/STATE.md` nemeniť.
 
+## [ ] O2: Prechod zo zverejnenej v66 na v94 a nová hra po prvú stavbu (po balíku 5, Sonnet)
+**Prečo:** medzi v66 a v94 je 28 verzií, 3D let, album, stavanie a štyri zmeny save (6 → 10). Pred „zverejni" musí byť isté, že synovi na ostrej adrese nič nezmizne. V STATE sa táto úloha volá aj V1 (31. 12.).
+**Základ:** stará verzia je `origin/master` (3c2fe07, v66). **Lokálny `master` je v51, nepoužívať.** Starý strom rozbaliť do dočasného priečinka mimo repa (`git archive`), nie prepínať vetvu. Overiť, že ostrá adresa naozaj podáva v66 (`docs/NASADENIE.md`). Podobný prechod už robila L4 a zverejnenie v66 (PROGRESS). Scenár `aktualizacia` len premenúva značku toho istého kódu, nedokazuje nič o v66.
+
+**Časť A: prechod**
+1. Jeden server na jednej pevnej adrese aj porte, `max-age=600`, najprv podáva strom v66, potom v94. Profil prehliadača ostáva ten istý.
+2. Save vyrobiť **hraním v kóde v66**, nie rukou: nová hra s pár letmi; mince, lietadlá a vylepšenia (mince smie doplniť test, kúpa ide cez hangár v66); rozletená cesta so zastávkou; pristátý nevyplatený let (`due`); rozrobené odbavenie; záložný súbor z v66 obnovený vo v94.
+3. Po prechode: save 6 → 10, mince, lietadlá, vylepšenia, miesto, cesta aj dlh sedia, dlh sa vyplatí práve raz, album a úroveň začnú od nuly, nič sa nezamkne. Pri prvom otvorení ide v66, pri druhom v94.
+4. **Zmes verzií (najpravdepodobnejšia chyba).** Nový service worker môže prevziať cache, kým ešte beží stará stránka. Vyskúšať zámerne: (a) stránka v66, ktorá si uprostred štartu alebo hrania vypýta súbory a dostane ich z v94; (b) čo urobí `save.js` z v66, keď nájde save verzie 10 (ignoruje, spadne, alebo **prepíše prázdnym**). Prepísanie alebo strata postupu je chyba, ktorá bráni zverejneniu.
+5. Bez internetu po prechode (server zastavený): celý let, výplata so suvenírom, album, stavanie v Bratislave. Každý zvuk (mp3 aj wav) je v cache v94, stará cache hry je preč, cache `proto3d` ostala.
+6. Prerušená inštalácia (výpadok siete v polovici) nechá hrateľnú v66 a neskôr sa dokončí.
+
+**Časť B: nová hra**
+Od prázdneho save skutočným hraním, bez vložených mincí, po kúpu a postavenie prvej stavby (podľa testu tempa 9 až 13 letov). Zapísať, po koľkom lete prišlo čo (suvenír, úroveň, hotová polica, stavba), kde robot nevedel, čo ďalej, a chyby v konzole.
+
+**Ako:** scenáre len ručné cez `--only=`, mimo predvoleného behu robota (ten má 491 z 540 s), každý s vlastným pevným limitom. Bez závislostí, súbory do 300 riadkov, dlhé behy na pozadí s limitom.
+**Postup:** najprv krátky plán architektovi. Potom testy a **zoznam nájdených chýb s príčinou architektovi, hru zatiaľ nemeniť.** Opravy až po jeho súhlase.
+**Hotovo:** commit s testami (hra bez zmeny, `CACHE_VERSION` ostáva v94). Ak bude oprava hry: zvlášť commit, v95, `PRECACHE`, Node test na opravu, celý robot raz (do 540 s) a overený prechod v94 → v95 so save z v94 (syn hrá testovaciu adresu). PROGRESS, ARCHITECTURE časť 7 (ako scenáre pustiť), BACKLOG `[x]`. Bez pushu, `docs/STATE.md` nemeniť.
+
 ## Odložené nápady
 - **Suveníry do zbierky** (namiesto albumu pohľadníc): originálny suvenír ako odmena za vzdialenú destináciu. Neskôr, treba kresby alebo Magnific.
 - **Želania cestujúcich:** zatiaľ nie. Ak by každý zo 6 cestujúcich chcel inam, rozhodovanie je pre 6-ročného ťažké; systém treba najprv doladiť (napr. jedno spoločné želanie na let).
