@@ -1973,6 +1973,47 @@ Od prázdneho save skutočným hraním, bez vložených mincí, po kúpu a posta
 **Postup:** najprv krátky plán architektovi. Potom testy a **zoznam nájdených chýb s príčinou architektovi, hru zatiaľ nemeniť.** Opravy až po jeho súhlase.
 **Hotovo:** commit s testami (hra bez zmeny, `CACHE_VERSION` ostáva v94). Ak bude oprava hry: zvlášť commit, v95, `PRECACHE`, Node test na opravu, celý robot raz (do 540 s) a overený prechod v94 → v95 so save z v94 (syn hrá testovaciu adresu). PROGRESS, ARCHITECTURE časť 7 (ako scenáre pustiť), BACKLOG `[x]`. Bez pushu, `docs/STATE.md` nemeniť.
 
+## [ ] Balík 6: väčšie letisko (schválil Paľo 2026-12-31)
+**Poradie:** K1 rukáv a parkovisko → K2 väčší terminál → K3 druhá runway → K4 veľké cudzie letiská (K4a, K4b). Po jednej, plán vždy najprv architektovi.
+**Rozhodol Paľo:** strop **500 kreditov** (len hlasy a zvuky); parkovisko zarába 1, 2 a 3 mince podľa podoby; rukáv v Bratislave slúži až po postavení mosta; väčší terminál odomkne úroveň pilota a postaví sa za mince, každý stupeň dá k výplate 1 mincu; druhá runway je len na pohľad; veľké budú Londýn, Paríž, Amsterdam, Istanbul a Dubaj. Upozornenie na prázdnu nádrž nevybral, nové mestá sú stále až vo finále.
+**Spoločné pre K1 až K4**
+- Všetko kódom vo vzhľade 3D letiska, obsah, ceny a čísla v `data/`. Bez 3D beží hra ďalej.
+- **Rozpočet:** 22 vykreslení a 62 246 trojuholníkov, dnes takmer bez rezervy, platí pre všetky scény, ktoré letisko kreslia (letisko, nástup, hádanka, vzlet, pristátie, vlajky, výplata, prestávka). Strop sa nezvyšuje, čo treba, ušetriť inde. Snímky a meranie s úplne postavaným letiskom, Albatrosom a snehom.
+- **Save:** syn hrá testovaciu verziu. Nič získané sa nestratí, zmena save len s migráciou a Node testom, vrátane zálohy a prechodu z v66.
+- **Zakázané:** časovače, čakanie, tresty, texty okrem čísel a mien miest.
+- **Robot:** v95 trvá 462 s, strop 540 s. Kontroly prednostne do existujúcich scenárov.
+- **Hlasy:** nová veta len keď nestačí existujúca. Text a dôvod napísať architektovi do plánu, nahrávky vyrobí on a vyberie Paľo. Úloha na ne nečaká (chýbajúci súbor = ticho).
+- **Hotovo pre každú:** `PRECACHE` a `CACHE_VERSION` +1, súbory do 300 riadkov, Node testy, celý robot raz na pozadí s limitom 12 min, ručný `prechod-verzie` z predošlej verzie na teste, PROGRESS, ARCHITECTURE, BACKLOG `[x]`, jeden commit. Bez pushu, `docs/STATE.md` nemeniť. Dlhé behy, ktoré na sebe nezávisia, púšťať naraz, ale nie popri celom robote.
+
+## [ ] K1: Nástupný rukáv naozaj slúži, parkovisko zarába (balík 6, Sonnet)
+**Čo syn uvidí:** keď má v Bratislave postavený most, stredné a veľké lietadlo pri nástupe nečaká na schody. Syn rovnakým ťahom prstom pristaví k dverám rukáv, cestujúci prejdú presklenou chodbou z terminálu do lietadla a rukáv sa odsunie. Vrábček má nízke dvere, ostáva mu schody. Kým most nestojí a v cudzom meste, sú schody ako dnes.
+- Dnes sa stojaci most pri nástupe, hádanke a svitaní nekreslí (`builds.json` → `scenes`), lebo stojí cez bránu. Pohyblivý rukáv s vysúvaním je v `three/bridge.js` (prototyp), nástup v `three/boarding/` a `data/port/boarding.json`.
+- Tri podoby mosta majú byť pri nástupe poznať (aspoň farbou a výbavou). Pravidlá nástupu, počty, úsmevy, rozrobené odbavenie aj zastávky sa nemenia. Pokazené dáta rukáva = schody.
+- Overiť dvere všetkých lietadiel, kameru, zakrytie cestujúcich a cestu dlane na malom okne. Pripraviť tak, aby K4 vedela ten istý rukáv použiť v cudzom meste.
+- **Parkovisko:** `bonusReady` → `bonus` (1, 2, 3), `bonus.max` podľa skutočného súčtu tak, aby K2 mohla pridať 2 mince. Test tempa musí ostať v hraniciach.
+**Snímky:** nástup rukávom, stredné a veľké, tri podoby, deň, noc, sneh, obe krajné okná, schody bez mosta, výplata s parkoviskom v tretej podobe.
+
+## [ ] K2: Väčší terminál (balík 6, Sonnet)
+**Čo syn uvidí:** v kladivku je karta terminálu. Prvý stupeň pridá poschodie, druhý presklené krídlo. Stupeň odomkne úroveň pilota (karta ukáže odznak s číslom, ktoré treba) a postaví sa za mince na mieste dnešného terminálu. Po kúpe radostne vyrastie.
+- Úrovne a ceny navrhnúť podľa testu tempa: prvý stupeň v prvých dňoch hrania po prvých stavbách, druhý ako dlhodobý cieľ. Mince sa po 150 letoch hromadia, terminál ich má zmysluplne míňať.
+- +1 minca za stupeň do výplaty rovnakou cestou ako stavby. Save + migrácia. Terminál sa nedá presunúť ani vrátiť do zásoby.
+- Nesmie zakryť lietadlo, bránu, rukáv z K1, ikonu a bublinu nad terminálom, vlajku ani miesta na stavby. Ťuk na terminál funguje na celej novej ploche. `flightClear` musí prejsť.
+- Tvar pripraviť ako dáta, aby ho K4 použila pre cudzie letiská.
+**Snímky:** všetky stupne, deň, noc, sneh, nástup, výplata, karta zamknutá, pripravená a hotová, obe krajné okná.
+
+## [ ] K3: Druhá runway na pohľad (balík 6, Sonnet)
+**Čo syn uvidí:** v Bratislave je druhá dráha a občas z nej vzlietne cudzie lietadlo. Je tam od začiatku, nič nestojí.
+- Miesto bez kopcov, stromov a stavebných miest, nesmie si ju pomýliť s dráhou, na ktorú sa pristáva (ďalej, užšia, bez navádzacích svetiel). Vidno ju z letiska, zo vzletu aj z pristátia bez skoku.
+- Cudzie lietadlo len na letisku v pokoji, nikdy počas pristátia, vzletu, stavania ani výplaty. Bez ťuku, bez hlasného zvuku, nerušiť hlas. Rozpočet vykreslení drží aj s ním, inak sa lietadlo neukáže.
+**Snímky:** letisko, pohľad zhora, vzlet, priblíženie, noc, sneh.
+
+## [ ] K4: Veľké cudzie letiská (balík 6, Sonnet)
+Dve časti, plán naraz: **K4a** základ, dva typy a prvé dve mestá, **K4b** ostatné mestá a ladenie.
+- Londýn, Paríž, Amsterdam, Istanbul a Dubaj dostanú väčší terminál a rukávy, každé má byť na prvý pohľad iné (tvar strechy, farby). Ostatné mestá sa nemenia. Typ letiska v `data/port/places.json`.
+- Stredné a veľké lietadlo tu nastupuje rukávom vždy, aj keď syn doma most nemá. Vrábček schodmi.
+- Vlajka, okolie, počasie, uvoľňovanie cesty, pristátie, výplata a zastávka fungujú ako dnes. Rozpočet zvlášť pre každé z piatich.
+**Snímky:** päť miest, deň, noc a ich počasie, nástup, pristátie, výplata.
+
 ## Odložené nápady
 - **Suveníry do zbierky** (namiesto albumu pohľadníc): originálny suvenír ako odmena za vzdialenú destináciu. Neskôr, treba kresby alebo Magnific.
 - **Želania cestujúcich:** zatiaľ nie. Ak by každý zo 6 cestujúcich chcel inam, rozhodovanie je pre 6-ročného ťažké; systém treba najprv doladiť (napr. jedno spoločné želanie na let).
