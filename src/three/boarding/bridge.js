@@ -113,6 +113,9 @@ export function ghostGeo(way, pal) {
   return g.build();
 }
 
+/** Farby rukáva: paleta miesta, v cudzine s farbami jeho terminálu (K4), aby sedel so stojacim. */
+export const bridgePal = (place, base) => ({ ...(place?.pal || base), ...place?.terminal?.pal });
+
 /** Všetky siete naraz ešte pred vstupom do záberu: chyba tu = schody, nie pokazená scéna. */
 export const bridgeParts = (way, L, pal) => ({
   base: baseGeo(way, L, pal), arm: armGeo(way, way.park, pal).build(), ghost: ghostGeo(way, pal),

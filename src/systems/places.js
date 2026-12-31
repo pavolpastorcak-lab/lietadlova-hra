@@ -42,5 +42,8 @@ export function spec(cfg, pal, dest, weather) {
     mood: sky.mood || own.mood || null,
     precip: sky.precip || null,
     flag: dest && cfg && cfg.flag ? { ...cfg.flag } : null,   // neznáme mesto: bez vlajky
+    // Veľké cudzie letisko (K4): tvar terminálu (three/terminal.js, roofs.js) a dominanta za mestom (landmarks.js).
+    ...(own.terminal && { terminal: own.terminal }),
+    ...(own.landmark && { landmark: own.landmark }),
   };
 }

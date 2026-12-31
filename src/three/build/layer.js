@@ -37,6 +37,7 @@ export class BuildLayer {
    * (kamera sa v zábere nesmie hýbať tak, aby sa vynechaná vec objavila), skip = miesta, ktoré sa teraz nekreslia.
    */
   show({ scene, cameras, skip = [] } = {}) {
+    this.w.showBridge?.(!this.cfg?.scenes?.[scene]?.hide?.includes('bridge') && !skip.includes('bridge'));   // stojaci rukáv cudzieho letiska
     try {
       this.fresh();
       const on = this.city === this.cfg.city ? this.list() : [];

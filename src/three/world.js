@@ -16,14 +16,18 @@ import { Flag } from './flag.js';
 import { Precip } from './precip.js';
 import { Perf, MIN_FRAME } from './perf.js';
 import { compiled } from './compiled.js';
-import { terminal } from './terminal.js';
+import { terminalGeo, showStanding } from './standing.js';
+import { landmarkBox } from './landmarks.js';
 
-/** Prekážky pre kameru: budovy letiska a rad mrakodrapov ako jeden blok, aby cez ne nepreletela. */
+/** Prekážky pre kameru: budovy letiska, dominanta mesta a rad mrakodrapov ako jeden blok, aby cez ne nepreletela. */
 export function solids(houses, place) {
-  const T = place?.towers;
-  if (!T) return houses;
-  const max = { x: T.x1 + 2, z: T.z + 8, y: T.h[1] + (T.spire ? 14 : 0) };
-  return [...houses, { id: 'towers', box: { min: { x: T.x0 - 2, z: T.z - 16 }, max } }];
+  const T = place?.towers, M = landmarkBox(place?.landmark), out = [...houses];
+  if (M) out.push({ id: 'landmark', box: { min: { x: M.x - M.w / 2, z: M.z - M.d / 2 }, max: { x: M.x + M.w / 2, z: M.z + M.d / 2, y: M.h } } });
+  if (T) {
+    const max = { x: T.x1 + 2, z: T.z + 8, y: T.h[1] + (T.spire ? 14 : 0) };
+    out.push({ id: 'towers', box: { min: { x: T.x0 - 2, z: T.z - 16 }, max } });
+  }
+  return out.length > houses.length ? out : houses;
 }
 
 export class World {
@@ -86,10 +90,13 @@ export class World {
   setTerminal(shape) {
     const m = this.buildings.terminal;
     m.geometry.dispose();
-    m.geometry = terminal(this.layout, this.place?.pal || this.pal, shape);
+    m.geometry = terminalGeo(this.layout, this.place?.pal || this.pal, { ...this.place, terminal: shape });
     this.place = { ...this.place, terminal: shape };
     this.dress();
   }
+
+  /** Stojaci rukáv cudzieho letiska (K4): v nástupe, uvoľňovaní a prestávke sa nekreslí. */
+  showBridge(on) { if (showStanding(this.buildings.terminal, on)) this.shadows(); }
 
   /** To, čo z miesta nie je geometria. */
   dress() {

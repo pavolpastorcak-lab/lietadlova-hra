@@ -13,6 +13,10 @@ const OUT = join(dirname(fileURLToPath(import.meta.url)), 'out');
 // Domáci aj oddialený pohľad na Bratislavu pred D1b: 20 vykreslení, 56 587 trojuholníkov.
 export const LIMIT = { calls: 22, tris: Math.round(56587 * 1.1) };
 export const placesSave = save5({ coins: 50, unlocked: ['bts', 'lon', 'par'] });
+const ALBATROS = {
+  activePlane: 'cervene', owned: ['zelene', 'cervene'],
+  planes: { zelene: { capacity: 0, range: 3, engine: 0 }, cervene: { capacity: 0, range: 0, engine: 0 } },
+};
 
 const shot = async (game, name) => {
   if (!process.env.ROBOT_SHOTS) return;
@@ -211,6 +215,13 @@ export async function letiskoMesta(game, ctx) {
   check(JSON.stringify(lost) === JSON.stringify(back) && !drawn.stale && back.flag && back.rain === 'rain',
     `po obnovení grafiky stále Moskva s vlajkou a dažďom: ${JSON.stringify(back)}`);
   await shot(game, 'mos-po-obnove');
+
+  // Veľké letiská (K4) s najväčším lietadlom: vyššia strecha, dominanta a zasunutý rukáv sa zmestia do stropu.
+  for (const city of ['lon', 'dxb']) {
+    await game.goto({ stoj: '1', kvalita: '1' }, { ...placesSave, location: city, ...ALBATROS });
+    await hook(game);
+    await budget(game, ctx, `${city}-albatros`, null);
+  }
 
   // Večer: rozpočet ako cez deň.
   for (const city of ['bts', 'sll', 'dxb']) {

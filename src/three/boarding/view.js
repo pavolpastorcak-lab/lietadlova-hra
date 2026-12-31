@@ -7,7 +7,7 @@ import { personParts } from '../hall/people.js';
 import { MAX, merge, crowdMaterial, setActor } from '../hall/crowd.js';
 import { bodySurface } from '../plane.js';
 import * as stage from './stage.js';
-import { armGeo } from './bridge.js';
+import { armGeo, bridgePal } from './bridge.js';
 import { merge as joinGeo } from '../build/layer.js';
 import { poseOf } from './way.js';
 import { GROUND } from './math.js';
@@ -116,7 +116,7 @@ export class BoardingView {
     const key = `${off.dx},${off.dz}`;
     if (key === this.at) return;
     this.at = key;
-    const next = armGeo(way, off, this.world.place?.pal || this.world.pal).build(), now = this.access.geometry;
+    const next = armGeo(way, off, bridgePal(this.world.place, this.world.pal)).build(), now = this.access.geometry;
     for (const [name, a] of Object.entries(now.attributes)) { a.array.set(next.attributes[name].array); a.needsUpdate = true; }
     next.dispose();
     const q = poseOf(way, off);

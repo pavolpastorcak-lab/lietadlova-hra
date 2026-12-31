@@ -6,7 +6,8 @@ import { worldMat, uniforms, Lights } from './material.js';
 import { makeTerrain } from './terrain.js';
 import { addGround, addStrip } from './ground.js';
 import { tower, radar, hangar } from './buildings.js';
-import { terminal } from './terminal.js';
+import { terminalGeo } from './standing.js';
+import { addLandmark, landmarkFlat } from './landmarks.js';
 import { addLamps, addProps } from './nature.js';
 import { addTrees } from './flora.js';
 import { addTown, addTowers } from './homes.js';
@@ -26,8 +27,10 @@ export function* buildScenery(w) {
     return m;
   };
   reseed(); // to isté mesto vyzerá zakaždým rovnako
+  const flat = landmarkFlat(P.landmark);   // pod dominantou je rovina bez stromov
+  const shape = flat ? { ...P.shape, flat } : P.shape;
   // Zem tieň len prijíma, veci na nej ho aj vrhajú
-  const ground = makeTerrain(L, pal, P.shape);
+  const ground = makeTerrain(L, pal, shape);
   addGround(ground, L, pal);
   if (P.shape?.strip) addStrip(ground, P.shape.strip, pal);
   mesh('ground', ground.build(), false);
@@ -37,12 +40,13 @@ export function* buildScenery(w) {
   const things = new Geo();
   const houses = addTown(things, L, pal, P.homes);
   const extra = new Geo(); // polovica stromov zvlášť: úsporný režim ju skryje
-  addTrees(things, L, pal, houses, extra, P.trees, P.shape?.flat, P.shape?.strip);
+  addTrees(things, L, pal, houses, extra, P.trees, shape?.flat, P.shape?.strip);
   yield;
   addLamps(things, L, pal, lights, pools);
   addProps(things, L, pal);
   runwayLights(things, L, pal, lights);
   if (P.towers) addTowers(things, pal, P.towers);
+  addLandmark(things, P.landmark);
   if (P.flag) mast(things, P.flag, pal);
   mesh('things', things.build());
   w.extraTrees = mesh('extra', extra.build());
@@ -50,7 +54,7 @@ export function* buildScenery(w) {
 
   const place = (name, geo, p) => { const m = mesh(name, geo); m.position.set(p.x, 0, p.z); return m; };
   w.buildings = {
-    terminal: place('terminal', terminal(L, pal, P.terminal), L.terminal),
+    terminal: place('terminal', terminalGeo(L, pal, P), L.terminal),
     tower: place('tower', tower(L, pal), L.tower),
     hangar: place('hangar', hangar(L, pal), L.hangar),
   };

@@ -170,6 +170,8 @@ export async function pristatie3dVzhlad(game, ctx) {
   if (wants('okna')) {
     for (const w of [[1280, 752], [1600, 720], [1024, 900]]) await run(`okno-${w.join('x')}`, { plane: 'cervene', from: 'rim', to: 'bts' }, { window: w, phases: ['daleko', 'prah', 'cisla', 'rozsvietene', 'stojisko'], fix: [w[0] > 1300 ? 99 : 44, 2, 0] });
   }
+  // Nevyplatené pristátie z časti vyššie by po obnovení stránky ukázalo výplatu namiesto letiska (ako pri „sneh“).
+  await game.run(async () => (await import(new URL('./src/systems/trip.js', location.href).href)).settle());
   await controlsLook(game, { check, wants, shot, measure });
   if (wants('oblet')) {
     for (const [name, o] of [['velke', { plane: 'cervene', from: 'rim', to: 'bts' }], ['male-noc', { plane: 'zelene', from: 'dxb', to: 'sto' }]]) {

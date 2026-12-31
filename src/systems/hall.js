@@ -56,6 +56,7 @@ export function collect(scene) {
     const all = Object.fromEntries(Object.entries(FILES).map(([name, key]) => [name, read(key)]));
     check(all);
     cfg = all;
+    port3d.setBridges(all.boarding?.bridge?.cities);
   } catch (error) {
     console.error('[hala] vypínam, odbavenie beží na starom letisku', error);
   }

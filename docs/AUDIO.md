@@ -302,3 +302,4 @@ Všetky kľúče z `data/voice.json` majú súbor. Hlasové zástupky sú TTS, k
 - **Dávka 24 (2026-12-30, balík 5, S3):** 4 hlasy `st_build_*` pre stavanie, `eleven_v4`, 42 kreditov spolu s dvoma nepoužitými vetami, originály v `assets-raw/voice-b5-s3/`, vybral Paľo. V hre WAV. Zamknutá karta hrá `alb_missing`, presun `st_build_place`.
 - **Dávka 25 (2026-12-30, balík 5, S4b):** hlas `st_build_up`, verzia A, originály v `assets-raw/voice-b5-s4/`. V hre WAV.
 - **Dávka 26 (2026-12-31, balík 6, K1 a K2):** `st_bridge` (verzia C) a `st_term_level` (verzia A), vybral Paľo na stránke `assets-raw/hlasy-balik6.html`. V hre WAV.
+- **Čaká na výber (K4):** veta o rukáve po anglicky (Londýn: „Pull the jet bridge to the plane.“, `voice/en/st_bridge`) a po francúzsky (Paríž: „Approche la passerelle de l'avion.“, `voice/fr/st_bridge`). Kľúče `st_bridge_en`, `st_bridge_fr` pridať do `voice.json` až so súbormi; dovtedy zaznie len slovenská veta. K4b: `nl`, `tr`.

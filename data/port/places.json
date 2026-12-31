@@ -93,6 +93,22 @@
   },
 
   "cities": {
+    "lon": {
+      "trees": { "count": 226 },
+      "terminal": {
+        "roof": "arch", "lift": { "west": 3.2, "hall": 3.2, "east": 3.2 }, "iconY": 17.8,
+        "pal": { "wall": "#a84a38", "trim": "#fffaf0", "roof": "#59616e", "accent": "#ffc928" }
+      },
+      "landmark": { "kind": "clock", "x": -138, "z": -124 }
+    },
+    "par": {
+      "trees": { "count": 220 },
+      "terminal": {
+        "roof": "mansard", "lift": { "west": 3.2, "hall": 3.2, "east": 3.2 }, "iconY": 16.6,
+        "pal": { "wall": "#efe0bd", "roof": "#5d6f8a", "accent": "#2f6fb5" }
+      },
+      "landmark": { "kind": "lattice", "x": -138, "z": -126 }
+    },
     "mad": { "shape": { "sea": null }, "towers": { "x0": -108, "x1": -20, "z": -121, "n": 5, "h": [30, 46] } },
     "mos": { "towers": { "x0": -108, "x1": 14, "z": -121, "n": 8, "h": [24, 46], "spire": true } },
     "ast": { "towers": { "x0": -108, "x1": 8, "z": -121, "n": 9, "h": [24, 48] } },

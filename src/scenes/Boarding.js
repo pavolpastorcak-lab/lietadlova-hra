@@ -21,7 +21,7 @@ import { bindTouch } from './boarding/touch.js';
 import { BoardingView } from '../three/boarding/view.js';
 import * as math from '../three/boarding/math.js';
 import * as ways from '../three/boarding/way.js';
-import { bridgeParts } from '../three/boarding/bridge.js';
+import { bridgeParts, bridgePal } from '../three/boarding/bridge.js';
 import { compiled } from '../three/compiled.js';
 
 export default class Boarding extends Phaser.Scene {
@@ -65,7 +65,7 @@ export default class Boarding extends Phaser.Scene {
     const voices = ['boarding', 'gate'].map((id) => this.stations.find((s) => s.id === id).voice);
     audio.init(data.get('voice'));
     audio.preload([...voices, ...(ways.ok(this.cfg) ? [this.cfg.bridge.voice] : []), 'sfx_gate', 'sfx_airport']);
-    voiceLocal.preloadLocal(voices, rec.from);
+    voiceLocal.preloadLocal([...voices, ...(ways.ok(this.cfg) ? [this.cfg.bridge.voice] : [])], rec.from);
     const ambient = audio.loop('sfx_airport');
 
     const off = port3d.onChange((state) => { if (state !== 'ok') this.bail(); });
@@ -144,7 +144,7 @@ export default class Boarding extends Phaser.Scene {
       if (tier) {
         const layout = data.get('port/layout');
         const way = ways.bridgeWay(P, door, cfg, layout.bridge, tier);
-        return { way, parts: bridgeParts(way, layout, world.place?.pal || world.pal) };
+        return { way, parts: bridgeParts(way, layout, bridgePal(world.place, world.pal)) };
       }
     } catch (error) {
       console.warn('[rukáv] nedá sa postaviť, idú schody', error);

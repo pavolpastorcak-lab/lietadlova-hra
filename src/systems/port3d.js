@@ -15,6 +15,8 @@ let world = null, overlay = null, flagCanvas = null, built = null, budget = null
 let state = 'off';                // off = nenačítané, ok, lost = grafika stratila kontext, dead = do obnovenia stránky
 let lostAt = -Infinity;
 const subs = new Set();
+let bridges = {};                 // mestá so zasunutým rukávom: { mesto: podoba }, z boarding.json (dodá hall.js)
+export const setBridges = (cities) => { bridges = cities || {}; };
 
 export const ready = () => state === 'ok';
 export const homeScene = () => (ready() ? 'Port' : 'Map');
@@ -70,7 +72,7 @@ function placeFor(city) {
   if (home(city)) {
     place.terminal = terminal.shapeOf(save.get(), home(city));
     place.shape = { ...place.shape, strip: data.get('port/layout').strip };   // druhá dráha na pohľad (K3)
-  }
+  } else place.standing = bridges[city] || 0;   // zasunutý rukáv v cudzine (K4)
   return place;
 }
 

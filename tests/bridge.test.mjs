@@ -35,7 +35,8 @@ const built = (tier) => ({ build: { open: { bridge: 3 }, got: { bridge: tier }, 
 const tier = (o) => ways.tierFor({ city: 'bts', plane: 'albatros', save: built(2), buildCfg, cfg, ...o });
 assert.deepEqual([tier({}), tier({ save: built(1) }), tier({ save: built(3) }), tier({ plane: 'lastovicka' })], [2, 1, 3, 2]);
 assert.equal(tier({ plane: 'vrabcek' }), 0, 'Vrábček má schody');
-assert.equal(tier({ city: 'lon' }), 0, 'v cudzom meste schody');
+assert.equal(tier({ city: 'mad' }), 0, 'v bežnom cudzom meste schody');
+assert.deepEqual([tier({ city: 'lon', save: {} }), tier({ city: 'par' }), tier({ city: 'lon', plane: 'vrabcek' })], [2, 2, 0], 'veľké letisko má rukáv bez mosta doma, Vrábček schody');
 assert.equal(tier({ save: {} }), 0, 'bez mosta schody');
 assert.equal(tier({ save: { build: { open: { bridge: 1 }, got: { bridge: 1 }, spots: {} } } }), 0, 'most v zásobe: schody');
 assert.equal(tier({ buildCfg: undefined }), 0);

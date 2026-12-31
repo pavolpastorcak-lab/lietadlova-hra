@@ -58,6 +58,19 @@ tlačidlo vylepšenia).
 - **Testy:** `tests/builds.test.mjs` (pravidlá, save, záloha, tempo, stropy trojuholníkov modelov),
   `tests/buildView.test.mjs` (miesta a krúžky v štyroch oknách), robot `stavba` (`tests/robot/build.mjs`).
 
+## Veľké cudzie letiská (K4)
+
+- **Ktoré mesto:** `places.json` → `cities.<id>` má `terminal` (`roof`, `lift`, `iconY`, `pal`) a `landmark`
+  (`kind`, `x`, `z`); to isté mesto je v `boarding.json` → `bridge.cities` (podoba rukáva 1 až 3). Zhodu stráži
+  `tests/airports.test.mjs`. Zatiaľ Londýn (oblá strecha, hodinová veža) a Paríž (manzarda, priehradová veža);
+  Amsterdam, Istanbul a Dubaj sú K4b.
+- **Kód:** strechy `three/roofs.js` (nový typ = záznam v `ROOFS`), dominanty `three/landmarks.js` (`LANDMARKS`; pod
+  nimi rovina bez stromov, kamera ich obchádza cez `world.solids`). Neznámy typ = dnešný terminál bez dominanty.
+- **Stojaci rukáv:** `three/standing.js`, koniec siete terminálu (bez vykreslenia navyše). V nástupe, uvoľňovaní
+  a prestávke ho `BuildLayer.show` skryje cez `setDrawRange` (`builds.json` → `scenes`), inak by bol vidno dvakrát.
+  Mestá s rukávom odovzdá `hall.js` do `port3d.setBridges`. Ťuk na terminál nadskočí aj s rukávom.
+- **Rozpočet:** strop letiska platí aj tu; `trees.count` má Londýn 226 a Paríž 220 (s 250 by Albatros v daždi prekročil strop). Prehliadač ráta večer o 712 trojuholníkov viac než `airports.test`, test to pripočíta.
+
 ## Väčší terminál (K2)
 
 - **Dáta:** `builds.json` → `terminal`: `stages[]` (`badge` = číslo na odznaku pilota, `price`, `bonus`, `shape`),
@@ -67,7 +80,7 @@ tlačidlo vylepšenia).
   sa odomkne, keď `pilot.level + 1 >= badge`; nič sa nekúpi samo. Bonus pripočíta `economy.buildBonus` pod `bonus.max`.
 - **Obraz:** `three/terminal.js`: tvar z dát, bez `shape` rovnaká geometria ako predtým; `terminalBoxes` sú plochy
   na ťuk (`play.setTerminal`). `world.setTerminal` vymení len geometriu terminálu, takže nepribúda vykreslenie.
-  Vyšší tvar má len domáce letisko (`port3d.placeFor`); ikona nad terminálom stojí na `iconY`.
+  Stupne z hry má len domáce letisko (`port3d.placeFor`), cudzie tvar z `places.json` (K4); ikona stojí na `iconY`.
   Obrázok na karte a v okne kreslí `ui/modelPaint.js` s hĺbkou po bodoch (`depth`): poradie celých plôch pri dlhých
   stenách haly nestačilo. Ostatné obrázky sa kreslia po starom.
 - **Stavanie:** `scenes/port/buildTerminal.js`: druhá karta v kladivku (zamknutá s odznakom, cena, pripravená,

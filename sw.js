@@ -1,7 +1,7 @@
 // Service worker: offline-first. Všetky cesty relatívne k umiestneniu sw.js (podpriečinok na GitHub Pages).
 // CACHE_VERSION zvýš pri KAŽDEJ zmene cachovaného súboru. Nový asset doplň do PRECACHE.
 
-const CACHE_VERSION = 'v98';
+const CACHE_VERSION = 'v99';
 const CACHE_NAME = `lietadla-${CACHE_VERSION}`;
 
 const PRECACHE = [
@@ -139,7 +139,7 @@ const PRECACHE = [
   './data/icons.json',
   // 3D letisko (domov): Three, moduly sveta a dáta
   './vendor/three/three.module.min.js', './vendor/three/three.core.min.js',
-  './src/three/bridge.js', './src/three/buildings.js', './src/three/terminal.js', './src/three/foreign.js', './src/three/builds.js', './src/three/camera.js',
+  './src/three/bridge.js', './src/three/buildings.js', './src/three/terminal.js', './src/three/roofs.js', './src/three/landmarks.js', './src/three/standing.js', './src/three/foreign.js', './src/three/builds.js', './src/three/camera.js',
   './src/three/cars.js', './src/three/day.js', './src/three/fx.js', './src/three/geo.js',
   './src/three/ground.js', './src/three/hero.js', './src/three/input.js', './src/three/material.js',
   './src/three/nature.js', './src/three/parking.js', './src/three/path.js', './src/three/perf.js',

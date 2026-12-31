@@ -18,6 +18,7 @@ import { buildSave, stavba } from './build.mjs';
 import { albumVzhlad } from './albumLook.mjs';
 import { album, albumCas, albumSave } from './album.mjs';
 import { letiskoMesta, placesSave } from './places.mjs';
+import { letiska5, airportsSave } from './airportsLook.mjs';
 import { kutik, zaloha, backupSave } from './parent.mjs';
 import { hlasitost } from './volume.mjs';
 import { prestavka, prestavkaRodic, restStore, parentStore, parentSave } from './rest.mjs';
@@ -59,7 +60,10 @@ import { baseServer, prechodVerzie } from './prechodVerzie.mjs';
 
 const home = save5();
 const inLondon = save5({ location: 'lon', fuel: 1500 });
-const inParis = save5({ location: 'par', fuel: 1500 });
+const inParis = save5({   // veľké letisko (K4): domov Lastovičkou, teda rukávom
+  location: 'par', fuel: 2000, activePlane: 'modre', owned: ['zelene', 'modre'],
+  planes: { zelene: { capacity: 0, range: 3, engine: 0 }, modre: { capacity: 0, range: 1, engine: 0 } },
+});
 
 // Scenáre starého 2D odbavenia (náhrada pri chybe): dáta haly sa nenačítajú, hra to nahlási do konzoly.
 const old2d = { block: ['*data/hall/hall.json*'], expect: '[hala]' };
@@ -144,6 +148,7 @@ export const SCENARIOS = [
   { name: 'album-cas', weight: 20, save: albumSave, run: albumCas, alone: true, speed: 1 },
   { name: 'album-vzhlad', manual: true, weight: 40, save: portSave, run: albumVzhlad },
   { name: 'letisko-mesta', short: true, weight: 120, save: placesSave, run: letiskoMesta },
+  { name: 'letiska5', manual: true, short: true, weight: 150, limitSec: 600, save: airportsSave, run: letiska5 },
   { name: 'globus', weight: 55, save: globeSave, run: globus },
   { name: 'globus-cas', weight: 5, save: globeSave, run: globusCas, alone: true },
   { name: 'globus-hranice', weight: 30, save: globeSave, run: globusHranice },

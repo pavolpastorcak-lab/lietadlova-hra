@@ -10,6 +10,9 @@ import { makePlaneParts } from '../src/three/plane.js';
 import { buildingModel } from '../src/three/build/models.js';
 import { terminal } from '../src/three/terminal.js';
 import { buildDecor } from '../src/three/souvenirs/shape.js';
+import { addLandmark, landmarkFlat } from '../src/three/landmarks.js';
+import { makeTerrain } from '../src/three/terrain.js';
+import { Geo } from '../src/three/geo.js';
 import { createRun as landing } from '../src/three/landing/math.js';
 import { createRun as takeoff } from '../src/three/takeoff/math.js';
 
@@ -63,6 +66,16 @@ for (const [id, recipe] of Object.entries(decor)) for (const s of small) {
 [undefined, ...builds.terminal.stages.map((d) => d.shape)].forEach((shape, i) => {
   add('terminal', `terminál ${i}`, [terminal(layout, pal, shape).translate(layout.terminal.x, 0, layout.terminal.z)]);
 });
+// Veľké cudzie letiská (K4): vyššia strecha, dominanta za mestom a zasunutý rukáv.
+const abroad = json('port/places').cities, bridges = json('port/boarding').bridge.cities;
+for (const [city, tier] of Object.entries(bridges)) {
+  const { terminal: shape, landmark } = abroad[city], g = new Geo();
+  makeTerrain(layout, pal, { flat: landmarkFlat(landmark) });   // dominanta stojí na výške terénu mesta
+  addLandmark(g, landmark);
+  add('terminal', `terminál ${city}`, [terminal(layout, pal, shape).translate(layout.terminal.x, 0, layout.terminal.z)]);
+  add(`landmark ${city}`, `dominanta ${city}`, [g.build()]);
+  add('bridge', `stojaci rukáv ${city}`, buildingModel('bridge', { ...ctx, tier }));
+}
 const highest = Math.max(...[...places.values()].map((p) => p.top));
 
 // Lietadlo: body povrchu vo vlastných súradniciach (podvozok vysunutý, čo je najnižšie).

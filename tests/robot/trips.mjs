@@ -36,6 +36,9 @@ async function fromAbroad(game, ctx, lang) {
       waited = true;
       await until(game, (R, k) => R.played.includes(k), `st_checkin_${lang}`, `zvuk st_checkin_${lang}`);
     }
+    if (scene === 'Boarding' && !ctx.ramp) {   // čím sa nastupuje: rukáv alebo schody
+      ctx.ramp = await game.run((R) => { const q = R.scene().robotState?.(); return q?.ready ? `${q.kind} ${q.tier}` : undefined; });
+    }
     if (/^Landing/.test(scene) && ctx.flags === undefined) {
       await game.pause(600);
       ctx.flags = await game.run((R) => {
@@ -61,6 +64,8 @@ export async function zahranicieTam(game, ctx) {
 export async function zahranicieDomov(game, ctx) {
   ctx.to = 'bts';
   const { payout } = await fromAbroad(game, ctx, 'fr');
+  const bridge = await game.run((R) => R.played.includes('st_bridge'));
+  ctx.check(ctx.ramp === 'bridge 2' && bridge, `z veľkého letiska rukávom (${ctx.ramp}), veta o rukáve ${bridge ? 'zaznela' : 'nezaznela'}`);
   ctx.check(ctx.flags === 1 && !payout.quizFirstTry, `pristátie v Bratislave bez kvízu (vlajok: ${ctx.flags})`);
   flew(ctx, '3d');
 }
