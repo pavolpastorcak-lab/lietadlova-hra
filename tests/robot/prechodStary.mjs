@@ -21,18 +21,19 @@ function run(cmd, args) {
   if (r.status !== 0) throw new Error(`${cmd}: ${r.stderr || r.error}`);
 }
 
-let tree = null;
-export function oldTree() {
-  if (tree) return tree;
-  const dir = mkdtempSync(join(tmpdir(), 'lietadla-v66-'));   // TEMP behu, maže ho strážca
-  const tar = join(dir, 'v66.tar');
-  run('git', ['-C', ROOT, 'archive', '--format=tar', '-o', tar, OLD_COMMIT,
+const trees = new Map();
+/** Strom staršej verzie z gitu (predvolene zverejnenej) v dočasnom priečinku. */
+export function oldTree(commit = OLD_COMMIT) {
+  if (trees.has(commit)) return trees.get(commit);
+  const dir = mkdtempSync(join(tmpdir(), `lietadla-${commit}-`));   // TEMP behu, maže ho strážca
+  const tar = join(dir, 'strom.tar');
+  run('git', ['-C', ROOT, 'archive', '--format=tar', '-o', tar, commit,
     'index.html', 'manifest.json', 'sw.js', 'src', 'data', 'assets', 'vendor', 'proto3d', 'tests']);
   // GNU tar z Gitu by „C:" bral ako vzdialený počítač.
   run(process.platform === 'win32' ? join(process.env.SystemRoot, 'System32', 'tar.exe') : 'tar', ['-xf', tar, '-C', dir]);
   rmSync(tar);
-  tree = dir;
-  return tree;
+  trees.set(commit, dir);
+  return dir;
 }
 
 /** Modul robota zo zverejnenej verzie. */
@@ -49,13 +50,14 @@ export const settled = (game, what = 'service worker nie je v pokoji') => until(
   return !!(reg && reg.active && reg.active.state === 'activated' && !reg.installing && !reg.waiting && navigator.serviceWorker.controller);
 }, null, what, 120000);
 
-// Len na overenie, že kontroly chytajú chybu: PRECHOD_ROZBI=save (nová verzia zahodí mince) alebo zvuk (jeden hlas sa nestiahne).
+// Len na overenie, že kontroly chytajú chybu: PRECHOD_ROZBI=save (nová verzia zahodí mince) alebo zvuk (jeden hlas
+// sa stiahne poškodený; nestiahnutý by od v95 inštaláciu zhodil).
 function sabotage(live) {
   const what = process.env.PRECHOD_ROZBI;
   if (what === 'save') {
     live.rewrite = (path, body) => (path === '/src/systems/save.js' ? String(body).replace('out.build = cleanBuild(out.build);', '$&\n  out.coins = 0;') : body);
   }
-  if (what === 'zvuk') live.drop = (path) => path.endsWith('/voice/sk/st_gate.mp3');
+  if (what === 'zvuk') live.rewrite = (path, body) => (path.endsWith('/voice/sk/st_gate.mp3') ? Buffer.concat([body, Buffer.from('x')]) : body);
 }
 
 /** Prepne server na dnešnú verziu a podrží jej inštaláciu. release() ju pustí. */

@@ -26,6 +26,8 @@ new Phaser.Game({
 
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch((e) => console.warn('[sw] registrácia zlyhala', e));
+  // Hlasy, ktoré sa pri inštalácii nestiahli, doplní worker; až po štarte, aby ho nespomalil (sw.js).
+  setTimeout(() => navigator.serviceWorker.controller?.postMessage('doplnit-hlasy'), 20000);
 }
 
 // Ladiaci log zvuku len na požiadanie (?debug=audio).

@@ -122,13 +122,10 @@ async function fill(game) {
 }
 
 // Počítadlo času hrania beží samo, do porovnania nepatrí.
-const played = (lines) => lines.filter((l) => !/^lietadla\.stats\.[\w.-]*sec: /.test(l));
+export const played = (lines) => lines.filter((l) => !/^lietadla\.stats\.[\w.-]*sec: /.test(l));
 
-// C a D. Server a stránka bez service workera: ten istý profil, raz dnešný strom, raz v66.
-export async function staryKodNovySave(game, ctx) {
-  const toOld = () => { ctx.server.live.root = oldTree(); };
-  const toNew = () => { ctx.server.live.root = null; };
-  // Skutočný save novej verzie: lety, album, úroveň, stavba a rozletená cesta.
+// Skutočný save hraný v bežiacom strome (od v10): lety, album, úroveň, stavba a rozletená cesta v zastávke.
+export async function richSave(game, ctx) {
   await fill(game);
   await flight(game, Object.assign(ctx, { to: 'ber' }));
   await fill(game);
@@ -154,6 +151,15 @@ export async function staryKodNovySave(game, ctx) {
   const V = await storage(game), v = saved(V);
   ctx.check(v.saveVersion === 10 && !!v.trip && Object.keys(v.album.visits).length >= 3 && v.pilot.level >= 1 && v.build.spots.bridge === 'bridge',
     `save z novej verzie: album ${Object.keys(v.album.visits).join(', ')}, úroveň ${v.pilot.level}, most, cesta ${v.trip?.route.join('–')} v zastávke`);
+
+  return V;
+}
+
+// C a D. Server a stránka bez service workera: ten istý profil, raz dnešný strom, raz v66.
+export async function staryKodNovySave(game, ctx) {
+  const toOld = () => { ctx.server.live.root = oldTree(); };
+  const toNew = () => { ctx.server.live.root = null; };
+  const V = await richSave(game, ctx), v = saved(V);
 
   // C: v66 ho načíta a zapíše.
   toOld();

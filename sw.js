@@ -1,7 +1,7 @@
 // Service worker: offline-first. Všetky cesty relatívne k umiestneniu sw.js (podpriečinok na GitHub Pages).
 // CACHE_VERSION zvýš pri KAŽDEJ zmene cachovaného súboru. Nový asset doplň do PRECACHE.
 
-const CACHE_VERSION = 'v94';
+const CACHE_VERSION = 'v95';
 const CACHE_NAME = `lietadla-${CACHE_VERSION}`;
 
 const PRECACHE = [
@@ -28,86 +28,35 @@ const PRECACHE = [
   './src/systems/skyClock.js',
   './src/systems/sprites.js',
   './src/systems/weather.js',
-  './assets/sprites/plane/plane_zelene_side.png',
-  './assets/sprites/plane/plane_zelene_air.png',
-  './assets/sprites/plane/plane_zelene_top.png',
-  './assets/sprites/plane/plane_modre_side.png',
-  './assets/sprites/plane/plane_modre_air.png',
-  './assets/sprites/plane/plane_modre_top.png',
-  './assets/sprites/plane/plane_cervene_side.png',
-  './assets/sprites/plane/plane_cervene_air.png',
-  './assets/sprites/plane/plane_cervene_top.png',
+  './assets/sprites/plane/plane_zelene_side.png', './assets/sprites/plane/plane_zelene_air.png', './assets/sprites/plane/plane_zelene_top.png',
+  './assets/sprites/plane/plane_modre_side.png', './assets/sprites/plane/plane_modre_air.png', './assets/sprites/plane/plane_modre_top.png',
+  './assets/sprites/plane/plane_cervene_side.png', './assets/sprites/plane/plane_cervene_air.png', './assets/sprites/plane/plane_cervene_top.png',
   // Sprity z data/sprites.json, airport.json a destinations.json (generované z dát, pri novom spriteovi doplň):
-  './assets/sprites/bag/bag_maly_cerveny.png',
-  './assets/sprites/bag/bag_maly_fialovy.png',
-  './assets/sprites/bag/bag_maly_modry.png',
-  './assets/sprites/bag/bag_maly_zeleny.png',
-  './assets/sprites/bag/bag_maly_zlty.png',
-  './assets/sprites/bag/bag_stredny_cerveny.png',
-  './assets/sprites/bag/bag_stredny_fialovy.png',
-  './assets/sprites/bag/bag_stredny_modry.png',
-  './assets/sprites/bag/bag_stredny_zeleny.png',
-  './assets/sprites/bag/bag_stredny_zlty.png',
-  './assets/sprites/bag/bag_velky_cerveny.png',
-  './assets/sprites/bag/bag_velky_fialovy.png',
-  './assets/sprites/bag/bag_velky_modry.png',
-  './assets/sprites/bag/bag_velky_zeleny.png',
-  './assets/sprites/bag/bag_velky_zlty.png',
-  './assets/sprites/bag/bag_darcek_cerveny.png',
-  './assets/sprites/bag/bag_darcek_modry.png',
-  './assets/sprites/bg/bg_letisko_den.png',
-  './assets/sprites/bg/bg_pristatie_den.png',
-  './assets/sprites/bld/bld_checkin.png',
-  './assets/sprites/bld/bld_gate_otvorena.png',
-  './assets/sprites/bld/bld_gate_zatvorena.png',
-  './assets/sprites/bld/bld_hangar.png',
-  './assets/sprites/bld/bld_letisko_terminal.png',
-  './assets/sprites/bld/bld_pas.png',
-  './assets/sprites/bld/bld_schody.png',
-  './assets/sprites/bld/bld_skener.png',
-  './assets/sprites/bld/bld_veza.png',
-  './assets/sprites/env/env_palma.png',
-  './assets/sprites/env/env_skyline_domy.png',
-  './assets/sprites/env/env_skyline_historicke.png',
-  './assets/sprites/env/env_skyline_mrakodrapy.png',
-  './assets/sprites/env/env_skyline_pustatina.png',
-  './assets/sprites/env/env_strom_ihlicnaty.png',
-  './assets/sprites/env/env_strom_listnaty.png',
-  './assets/sprites/env/env_vianoce_stromcek.png',
-  './assets/sprites/env/env_svetlo_drahy_vyp.png',
+  './assets/sprites/bag/bag_maly_cerveny.png', './assets/sprites/bag/bag_maly_fialovy.png', './assets/sprites/bag/bag_maly_modry.png',
+  './assets/sprites/bag/bag_maly_zeleny.png', './assets/sprites/bag/bag_maly_zlty.png', './assets/sprites/bag/bag_stredny_cerveny.png',
+  './assets/sprites/bag/bag_stredny_fialovy.png', './assets/sprites/bag/bag_stredny_modry.png', './assets/sprites/bag/bag_stredny_zeleny.png',
+  './assets/sprites/bag/bag_stredny_zlty.png', './assets/sprites/bag/bag_velky_cerveny.png', './assets/sprites/bag/bag_velky_fialovy.png',
+  './assets/sprites/bag/bag_velky_modry.png', './assets/sprites/bag/bag_velky_zeleny.png', './assets/sprites/bag/bag_velky_zlty.png',
+  './assets/sprites/bag/bag_darcek_cerveny.png', './assets/sprites/bag/bag_darcek_modry.png',
+  './assets/sprites/bg/bg_letisko_den.png', './assets/sprites/bg/bg_pristatie_den.png',
+  './assets/sprites/bld/bld_checkin.png', './assets/sprites/bld/bld_gate_otvorena.png', './assets/sprites/bld/bld_gate_zatvorena.png',
+  './assets/sprites/bld/bld_hangar.png', './assets/sprites/bld/bld_letisko_terminal.png', './assets/sprites/bld/bld_pas.png',
+  './assets/sprites/bld/bld_schody.png', './assets/sprites/bld/bld_skener.png', './assets/sprites/bld/bld_veza.png',
+  './assets/sprites/env/env_palma.png', './assets/sprites/env/env_skyline_domy.png', './assets/sprites/env/env_skyline_historicke.png',
+  './assets/sprites/env/env_skyline_mrakodrapy.png', './assets/sprites/env/env_skyline_pustatina.png', './assets/sprites/env/env_strom_ihlicnaty.png',
+  './assets/sprites/env/env_strom_listnaty.png', './assets/sprites/env/env_vianoce_stromcek.png', './assets/sprites/env/env_svetlo_drahy_vyp.png',
   './assets/sprites/env/env_svetlo_drahy_zap.png',
-  './assets/sprites/item/item_flasa.png',
-  './assets/sprites/item/item_flasa_sport.png',
-  './assets/sprites/item/item_kniha.png',
-  './assets/sprites/item/item_macko.png',
-  './assets/sprites/item/item_noznice.png',
-  './assets/sprites/item/item_nohavice.png',
-  './assets/sprites/item/item_pribor.png',
-  './assets/sprites/item/item_koleso.png',
-  './assets/sprites/item/item_tricko.png',
-  './assets/sprites/map/map_01_europa.jpg',
-  './assets/sprites/map/map_03_europa_azia_afrika.jpg',
-  './assets/sprites/map/map_letisko_top.jpg',
-  './assets/sprites/obs/obs_auto_top.png',
-  './assets/sprites/obs/obs_autobus_top.png',
-  './assets/sprites/obs/obs_cisterna_top.png',
-  './assets/sprites/obs/obs_oblak_biely_01.png',
-  './assets/sprites/obs/obs_oblak_biely_02.png',
-  './assets/sprites/obs/obs_oblak_tmavy_01.png',
-  './assets/sprites/obs/obs_vtak_a.png',
-  './assets/sprites/obs/obs_vtak_b.png',
-  './assets/sprites/person/person_dieta_01.png',
-  './assets/sprites/person/person_dieta_02.png',
-  './assets/sprites/person/person_dieta_03.png',
-  './assets/sprites/person/person_muz_01.png',
-  './assets/sprites/person/person_muz_02.png',
-  './assets/sprites/person/person_muz_03.png',
-  './assets/sprites/person/person_zena_01.png',
-  './assets/sprites/person/person_zena_02.png',
-  './assets/sprites/person/person_zena_03.png',
-  './assets/sprites/ui/ui_kos.png',
-  './assets/sprites/ui/ui_paka_gombik.png',
-  './assets/sprites/ui/ui_paka_podstavec.png',
+  './assets/sprites/item/item_flasa.png', './assets/sprites/item/item_flasa_sport.png', './assets/sprites/item/item_kniha.png',
+  './assets/sprites/item/item_macko.png', './assets/sprites/item/item_noznice.png', './assets/sprites/item/item_nohavice.png',
+  './assets/sprites/item/item_pribor.png', './assets/sprites/item/item_koleso.png', './assets/sprites/item/item_tricko.png',
+  './assets/sprites/map/map_01_europa.jpg', './assets/sprites/map/map_03_europa_azia_afrika.jpg', './assets/sprites/map/map_letisko_top.jpg',
+  './assets/sprites/obs/obs_auto_top.png', './assets/sprites/obs/obs_autobus_top.png', './assets/sprites/obs/obs_cisterna_top.png',
+  './assets/sprites/obs/obs_oblak_biely_01.png', './assets/sprites/obs/obs_oblak_biely_02.png', './assets/sprites/obs/obs_oblak_tmavy_01.png',
+  './assets/sprites/obs/obs_vtak_a.png', './assets/sprites/obs/obs_vtak_b.png',
+  './assets/sprites/person/person_dieta_01.png', './assets/sprites/person/person_dieta_02.png', './assets/sprites/person/person_dieta_03.png',
+  './assets/sprites/person/person_muz_01.png', './assets/sprites/person/person_muz_02.png', './assets/sprites/person/person_muz_03.png',
+  './assets/sprites/person/person_zena_01.png', './assets/sprites/person/person_zena_02.png', './assets/sprites/person/person_zena_03.png',
+  './assets/sprites/ui/ui_kos.png', './assets/sprites/ui/ui_paka_gombik.png', './assets/sprites/ui/ui_paka_podstavec.png',
   './src/scenes/touchdown/scenery.js',
   './src/ui/weatherFx.js',
   './src/ui/winter.js',
@@ -247,17 +196,43 @@ const PRECACHE = [
 // uložila staré súbory a hra by ostala stará až do ďalšej verzie. Nezmenený súbor príde ako 304.
 const fresh = (url) => new Request(url, { cache: 'no-cache' });
 
-// Hlasové mp3 z voice.json sa cachujú jednotlivo: chýbajúci súbor inštaláciu nezhodí.
-function cacheVoice(c) {
-  return c.match('./data/voice.json')
-    .then((r) => r.json())
-    .then(async (v) => {   // po dávkach (nie ~150 naraz): slabý signál nezhodí časť súborov
-      const files = Object.values(v).map((x) => `./assets/audio/${x.file}`);
-      for (let i = 0; i < files.length; i += 8) {
-        await Promise.allSettled(files.slice(i, i + 8).map((f) => c.add(fresh(f))));
-      }
-    })
-    .catch(() => {});
+// Hlasové mp3 z voice.json nie sú v PRECACHE, ukladajú sa jednotlivo. Vráti adresy tých, čo v cache chýbajú.
+const missingVoice = (c) => Promise.all([c.match('./data/voice.json').then((r) => r.json()), c.keys()])
+  .then(([v, keys]) => {
+    const have = new Set(keys.map((r) => r.url));
+    return Object.values(v).map((x) => new URL(`./assets/audio/${x.file}`, self.location.href).href).filter((u) => !have.has(u));
+  })
+  .catch(() => []);
+
+// 404 sa preskočí a nikdy nič neblokuje; sieťová chyba a iná odpoveď ako OK sú zlyhanie (chybová sa neuloží).
+async function addVoice(c, url) {
+  const r = await fetch(fresh(url));
+  if (r.ok) await c.put(url, r);
+  else if (r.status !== 404) throw new Error(`${r.status} ${url}`);
+}
+
+// Po dávkach (nie ~320 naraz), nepodarený súbor ešte raz. Ak už beží staršia verzia, zlyhanie zhodí inštaláciu:
+// stará ostane celá, prehliadač to skúsi neskôr a uložené hlasy sa druhýkrát nesťahujú. Prvá inštalácia prejde
+// aj s neúplnou sadou (hra musí ísť), zvyšok doplní refillVoice.
+async function cacheVoice(c) {
+  const files = await missingVoice(c);
+  for (let i = 0; i < files.length; i += 8) {
+    const done = await Promise.allSettled(files.slice(i, i + 8).map((f) => addVoice(c, f).catch(() => addVoice(c, f))));
+    if (self.registration.active && done.some((d) => d.status === 'rejected')) throw new Error('hlasy sa nestiahli');
+  }
+}
+
+// Doplnenie neúplnej cache po štarte hry, po dvoch; keď zlyhá celá dávka (bez siete), koniec. Jeden chybný súbor
+// tak nezastaví ostatné. Len do existujúcej cache aktuálnej verzie: open by zmazanú vytvoril znova.
+async function refillVoice() {
+  const exists = () => caches.has(CACHE_NAME);
+  if (!(await exists())) return;
+  const c = await caches.open(CACHE_NAME);
+  const files = await missingVoice(c);
+  for (let i = 0; i < files.length && await exists(); i += 2) {
+    const done = await Promise.allSettled(files.slice(i, i + 2).map((f) => addVoice(c, f)));
+    if (done.every((d) => d.status === 'rejected')) return;
+  }
 }
 
 self.addEventListener('install', (e) => {
@@ -276,6 +251,14 @@ self.addEventListener('activate', (e) => {
       ))
       .then(() => self.clients.claim())
   );
+});
+
+// Stránka o to požiada chvíľu po štarte (src/main.js), aby doplňovanie štart nespomalilo. Bez siete ticho.
+let refilling = null;
+self.addEventListener('message', (e) => {
+  if (e.data !== 'doplnit-hlasy') return;
+  refilling ||= refillVoice().catch(() => {}).finally(() => { refilling = null; });
+  e.waitUntil(refilling);
 });
 
 // Presné hľadanie v cache aktuálnej verzie. NIKDY ignoreSearch: Chrome by pri každej požiadavke prešiel

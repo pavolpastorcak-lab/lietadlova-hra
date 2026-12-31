@@ -55,6 +55,7 @@ import * as stavy from './prechodStavy.mjs';
 import * as zmes from './prechodZmes.mjs';
 import * as vypadok from './prechodVypadok.mjs';
 import { novaStavba } from './novaStavba.mjs';
+import { baseServer, prechodVerzie } from './prechodVerzie.mjs';
 
 const home = save5();
 const inLondon = save5({ location: 'lon', fuel: 1500 });
@@ -176,5 +177,7 @@ export const SCENARIOS = [
   { name: 'stary-save', byName: true, weight: 150, save: null, limitSec: 600, run: zmes.staryKodNovySave },
   { name: 'vypadok-subory', ...fromOld, weight: 100, run: vypadok.vypadokSubory },
   { name: 'vypadok-hlasy', ...fromOld, weight: 100, run: vypadok.vypadokHlasy },
+  { name: 'vypadok-prva', byName: true, weight: 90, save: null, sw: true, server: vypadok.firstServer, limitSec: 600, run: vypadok.vypadokPrva },
+  { name: 'prechod-verzie', byName: true, weight: 150, save: null, sw: true, server: baseServer, limitSec: 600, run: prechodVerzie },
   { name: 'nova-stavba', byName: true, weight: 100, save: null, limitSec: 1500, run: novaStavba },
 ];
