@@ -80,8 +80,67 @@ function mansard(g, pal, { hw, D, top }) {
   for (const s of [-1, 1]) for (const k of [-1, 1]) g.at(s * x, top, k * 3.4, s * Math.PI / 2, () => dormer(g, pal));
 }
 
+const GABLE = { tall: [[0.96, 2], [0.64, 1.6], [0.32, 1.4]], low: [[0.96, 1.6], [0.66, 1.4], [0.34, 1.2]] };   // [šírka, výška] stupňa
+
+// Amsterdam: rad piatich úzkych domčekov so stupňovitými štítmi (biele lemy) a sedlovou strieškou za nimi.
+function gables(g, pal, { hw, D, f, top }) {
+  const n = 5, len = hw + 2.4, w = len / n;
+  g.box(len, 0.5, D + 1, pal.roof, { y: top + 0.25 });
+  for (let i = 0; i < n; i++) {
+    const x = -len / 2 + w * (i + 0.5), color = i % 2 ? pal.wall : pal.wallShade;
+    let y = top + 0.5;
+    for (const [k, h] of i % 2 ? GABLE.tall : GABLE.low) {
+      g.box(w * k, h, 1.4, color, { x, y: y + h / 2, z: f - 0.4 });
+      y += h;
+      const a = x - (w * k + 0.15) / 2, b = x + (w * k + 0.15) / 2, z0 = f - 1.17, z1 = f + 0.37;   // lem: len predok a vrch
+      quad(g, V(a, y - 0.06, z1), V(b, y - 0.06, z1), V(b, y + 0.16, z1), V(a, y + 0.16, z1), pal.trim);
+      quad(g, V(a, y + 0.16, z1), V(b, y + 0.16, z1), V(b, y + 0.16, z0), V(a, y + 0.16, z0), pal.trim);
+    }
+    quad(g, V(x - 0.8, top + 0.9, f + 0.32), V(x + 0.8, top + 0.9, f + 0.32), V(x + 0.8, top + 2.4, f + 0.32), V(x - 0.8, top + 2.4, f + 0.32), pal.glass, { glow: GLOW });
+    const ridge = (px) => [V(px, top + 0.5, f - 1), V(px, top + 3.6, -0.5), V(px, top + 0.5, -f + 0.5)];
+    g.loft([ridge(x - w * 0.46), ridge(x + w * 0.46)], i % 2 ? pal.roof : pal.roofLight, { flip: true, capStart: true, capEnd: true });
+  }
+}
+
+// Istanbul: rady kupol so zlatými špicmi, v strede jedna väčšia.
+function domes(g, pal, { hw, D, f, top }) {
+  g.box(hw + 2.4, 0.6, D + 1, pal.wall, { y: top + 0.3 });
+  const dome = (x, z, r, base) => {
+    const ring = (a) => Array.from({ length: 8 }, (_, i) => {
+      const t = (i / 8) * Math.PI * 2;
+      return V(x + Math.cos(t) * r * Math.cos(a), base + Math.sin(a) * r * 0.85, z - Math.sin(t) * r * Math.cos(a));
+    });
+    g.loft([ring(0), ring(0.75), ring(1.4)], pal.roof, { capEnd: true });
+    g.cyl(0.3, 0.05, 1.2, 4, '#ffd23f', { x, y: base + r * 0.85 + 0.45, z, glow: 0.5 });
+  };
+  for (const x of [-9, 9]) { dome(x, f - 3.2, 3.6, top + 0.6); dome(x, -f + 3.2, 3.2, top + 0.6); }
+  const drum = (y) => Array.from({ length: 8 }, (_, i) => V(Math.cos((i / 8) * Math.PI * 2) * 5.25, y, -0.4 - Math.sin((i / 8) * Math.PI * 2) * 5.25));
+  g.loft([drum(top + 0.6), drum(top + 1.1)], pal.wall);   // bubon len pod veľkou kupolou
+  dome(0, -0.4, 5, top + 1.1);
+}
+
+// Dubaj: vlnitá zlatá strecha (duny), pod ňou presklený pás.
+function wave(g, pal, { hw, D, f, top }) {
+  const n = 14, len = hw + 2.4, z = (D + 5) / 2, zw = f - 0.35;
+  const at = (i) => -len / 2 + (len * i) / n;
+  const prof = (i) => top + 1 + Math.sin((i / n) * Math.PI * 4) * 1.1 + Math.sin((i / n) * Math.PI) * 1.8;
+  const ring = (i) => {
+    const x = at(i), y = prof(i);
+    return [V(x, y, z), V(x, y + 0.9, 0), V(x, y, -z), V(x, y - 0.45, -z), V(x, y + 0.45, 0), V(x, y - 0.45, z)];
+  };
+  g.loft(Array.from({ length: n + 1 }, (_, i) => ring(i)), pal.roof, { capStart: true, capEnd: true, flip: true });
+  for (let i = 0; i < n; i++) {
+    const x0 = at(i), x1 = at(i + 1), y0 = Math.max(top, prof(i)), y1 = Math.max(top, prof(i + 1));
+    quad(g, V(x0, top, zw), V(x1, top, zw), V(x1, y1, zw), V(x0, y0, zw), pal.glass, { glow: GLOW });
+    quad(g, V(x1, top, -zw), V(x0, top, -zw), V(x0, y0, -zw), V(x1, y1, -zw), pal.glass, { glow: GLOW });
+  }
+}
+
 /** top = o koľko je vrch strechy nad hornou hranou stien (dnešný oblúk má 3.6). */
 export const ROOFS = {
   arch: { top: ARCH.rise + ARCH.t + ARCH.rib, draw: arch },
   mansard: { top: MANSARD.rise + 0.3, draw: mansard },
+  gables: { top: 5.6, draw: gables },
+  domes: { top: 6.4, draw: domes },
+  wave: { top: 4.7, draw: wave },
 };

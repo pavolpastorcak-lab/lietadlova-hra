@@ -38,6 +38,8 @@ async function fromAbroad(game, ctx, lang) {
     }
     if (scene === 'Boarding' && !ctx.ramp) {   // čím sa nastupuje: rukáv alebo schody
       ctx.ramp = await game.run((R) => { const q = R.scene().robotState?.(); return q?.ready ? `${q.kind} ${q.tier}` : undefined; });
+      // Pri rukáve dieťa dopočuje aj vetu v jazyku mesta, až potom ťahá.
+      if (ctx.ramp?.startsWith('bridge')) await until(game, (R, k) => R.played.includes(k), `st_bridge_${lang}`, `zvuk st_bridge_${lang}`);
     }
     if (/^Landing/.test(scene) && ctx.flags === undefined) {
       await game.pause(600);
@@ -65,7 +67,8 @@ export async function zahranicieDomov(game, ctx) {
   ctx.to = 'bts';
   const { payout } = await fromAbroad(game, ctx, 'fr');
   const bridge = await game.run((R) => R.played.includes('st_bridge'));
-  ctx.check(ctx.ramp === 'bridge 2' && bridge, `z veľkého letiska rukávom (${ctx.ramp}), veta o rukáve ${bridge ? 'zaznela' : 'nezaznela'}`);
+  const local = await game.run((R) => R.played.indexOf('st_bridge_fr') > R.played.indexOf('st_bridge'));
+  ctx.check(ctx.ramp === 'bridge 2' && bridge && local, `z veľkého letiska rukávom (${ctx.ramp}), veta o rukáve ${bridge ? 'zaznela' : 'nezaznela'}, po francúzsky ${local ? 'po nej' : 'nie'}`);
   ctx.check(ctx.flags === 1 && !payout.quizFirstTry, `pristátie v Bratislave bez kvízu (vlajok: ${ctx.flags})`);
   flew(ctx, '3d');
 }

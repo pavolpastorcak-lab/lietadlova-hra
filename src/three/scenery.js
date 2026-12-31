@@ -27,8 +27,8 @@ export function* buildScenery(w) {
     return m;
   };
   reseed(); // to isté mesto vyzerá zakaždým rovnako
-  const flat = landmarkFlat(P.landmark);   // pod dominantou je rovina bez stromov
-  const shape = flat ? { ...P.shape, flat } : P.shape;
+  const mark = landmarkFlat(P.landmark);   // pod dominantou je rovina bez stromov
+  const shape = mark ? { ...P.shape, mark } : P.shape;
   // Zem tieň len prijíma, veci na nej ho aj vrhajú
   const ground = makeTerrain(L, pal, shape);
   addGround(ground, L, pal);
@@ -40,7 +40,7 @@ export function* buildScenery(w) {
   const things = new Geo();
   const houses = addTown(things, L, pal, P.homes);
   const extra = new Geo(); // polovica stromov zvlášť: úsporný režim ju skryje
-  addTrees(things, L, pal, houses, extra, P.trees, shape?.flat, P.shape?.strip);
+  addTrees(things, L, pal, houses, extra, P.trees, [shape?.flat, shape?.mark], P.shape?.strip);
   yield;
   addLamps(things, L, pal, lights, pools);
   addProps(things, L, pal);

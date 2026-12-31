@@ -23,6 +23,23 @@ export function planeIcon(g, x, y, z, s, color, ry = 0) {
   });
 }
 
+// Lietadlo so šípovými krídlami (K4, Istanbul), naklonené ako ✈, aby na streche nepôsobilo ako kríž. Kúsky obrysu sú
+// konvexné, nos hore, rohy proti smeru hodinových ručičiek pri pohľade spredu; tilt v stupňoch doprava.
+const JET = [
+  [0.15, [[0, 2], [-0.32, 1.45], [-0.32, -1.5], [0, -1.85], [0.32, -1.5], [0.32, 1.45]]],
+  [0.1, [[0.3, -0.25], [2.1, -0.95], [2.1, -0.45], [0.3, 0.75]]],
+  [0.1, [[-0.3, -0.25], [-0.3, 0.75], [-2.1, -0.45], [-2.1, -0.95]]],
+  [0.1, [[0.3, -1.45], [1.05, -1.95], [1.05, -1.6], [0.3, -0.85]]],
+  [0.1, [[-0.3, -1.45], [-0.3, -0.85], [-1.05, -1.6], [-1.05, -1.95]]],
+];
+export function jetIcon(g, { y, z, s, tilt, color }) {
+  const a = (-tilt * Math.PI) / 180, c = Math.cos(a) * s, n = Math.sin(a) * s;
+  for (const [t, pts] of JET) {
+    const ring = (pz) => pts.map(([px, py]) => ({ x: px * c - py * n, y: y + px * n + py * c, z: pz }));
+    g.loft([ring(z + t), ring(z - t)], color, { capStart: true, capEnd: true, flip: true, glow: 2 });
+  }
+}
+
 export function tower(L, pal) {
   const g = new Geo();
   g.slab(10, 4.2, 8, 0.3, pal.wall);

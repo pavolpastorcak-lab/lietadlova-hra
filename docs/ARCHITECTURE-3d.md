@@ -60,12 +60,15 @@ tlačidlo vylepšenia).
 
 ## Veľké cudzie letiská (K4)
 
-- **Ktoré mesto:** `places.json` → `cities.<id>` má `terminal` (`roof`, `lift`, `iconY`, `pal`) a `landmark`
+- **Ktoré mesto:** `places.json` → `cities.<id>` má `terminal` (`roof`, `lift`, `iconY`, `pal`, nepovinne `icon`: `y`, `z`, `s`, `tilt`,
+  `color` → `buildings.jetIcon` namiesto `planeIcon` uprostred strechy, Istanbul) a `landmark`
   (`kind`, `x`, `z`); to isté mesto je v `boarding.json` → `bridge.cities` (podoba rukáva 1 až 3). Zhodu stráži
-  `tests/airports.test.mjs`. Zatiaľ Londýn (oblá strecha, hodinová veža) a Paríž (manzarda, priehradová veža);
-  Amsterdam, Istanbul a Dubaj sú K4b.
+  `tests/airports.test.mjs`. Londýn (oblá strecha, hodinová veža), Paríž (manzarda, priehradová veža), Amsterdam
+  (štíty, veterný mlyn s tulipánmi), Istanbul (kupoly, mešita s dvoma vežami) a Dubaj (vlna, plachta popri mrakodrapoch).
 - **Kód:** strechy `three/roofs.js` (nový typ = záznam v `ROOFS`), dominanty `three/landmarks.js` (`LANDMARKS`; pod
-  nimi rovina bez stromov, kamera ich obchádza cez `world.solids`). Neznámy typ = dnešný terminál bez dominanty.
+  nimi rovina bez stromov `shape.mark`, popri `shape.flat` pod mrakodrapmi; kamera ich obchádza cez `world.solids`).
+  Neznámy typ = dnešný terminál bez dominanty. Strecha má najviac `terminal.maxTris` trojuholníkov; `g.cyl(r0, r1, …)`
+  má `r0` dole a `r1` hore.
 - **Stojaci rukáv:** `three/standing.js`, koniec siete terminálu (bez vykreslenia navyše). V nástupe, uvoľňovaní
   a prestávke ho `BuildLayer.show` skryje cez `setDrawRange` (`builds.json` → `scenes`), inak by bol vidno dvakrát.
   Mestá s rukávom odovzdá `hall.js` do `port3d.setBridges`. Ťuk na terminál nadskočí aj s rukávom.

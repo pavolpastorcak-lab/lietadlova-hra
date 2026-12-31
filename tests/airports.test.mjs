@@ -10,7 +10,8 @@ import { armGeo, baseGeo } from '../src/three/boarding/bridge.js';
 import { buildScenery } from '../src/three/scenery.js';
 import { terminal } from '../src/three/terminal.js';
 import { ROOFS } from '../src/three/roofs.js';
-import { LANDMARKS, addLandmark, landmarkBox } from '../src/three/landmarks.js';
+import { LANDMARKS, addLandmark, landmarkBox, landmarkFlat } from '../src/three/landmarks.js';
+import { heightAt } from '../src/three/terrain.js';
 import { terminalGeo, showStanding } from '../src/three/standing.js';
 import { BuildLayer } from '../src/three/build/layer.js';
 import { census, draws } from '../src/three/build/budget.js';
@@ -88,7 +89,7 @@ assert.equal(shadows, 2, 'tiene sa prepočítajú len pri zmene');
 // 4) Rozpočet letiska: dážď a noc (kruhy svetla), každé lietadlo, všetky stromy aj mraky ostanú. Trojuholníky
 // pod stropom; vykreslení nie je viac ako bez K4 (Node ráta aj neviditeľné, strop 22 stráži robot v prehliadači).
 const before = structuredClone(cfg);
-for (const id of big) delete before.cities[id];
+for (const id of big) { delete before.cities[id].terminal; delete before.cities[id].landmark; }   // mrakodrapy a more ostanú
 function world(id, conf = cfg) {
   const place = { ...spec(id, 'rain', conf), standing: conf === cfg ? boarding.bridge.cities[id] : 0 };
   paintMaterials(pal);
@@ -118,6 +119,25 @@ for (const id of big) {
     return `${p.id} ${t}/${d}`;
   });
   rows.push(`${id}: ${seen.join(', ')}`);
+
+  // Dominanta (terén mesta je práve postavený) nestojí v mori ani v mestečku a celá je v kvádri pre kameru.
+  const at = cfg.cities[id].landmark, box = landmarkBox(at), town = layout.town, g = new Geo();
+  world(id);   // terén mesta nanovo: posledný bol postavený bez dominanty
+  assert.ok(heightAt(at.x, at.z) >= 0, `${id}: dominanta stojí vo vode (${heightAt(at.x, at.z)})`);
+  addLandmark(g, at);
+  const y0 = heightAt(at.x, at.z), out = [];
+  for (let i = 0; i < g.p.length; i += 3) {
+    const dx = Math.abs(g.p[i] - at.x), dy = g.p[i + 1] - y0, dz = Math.abs(g.p[i + 2] - at.z);
+    if (dx > box.w / 2 + 0.01 || dz > box.d / 2 + 0.01 || dy > box.h + 0.01) out.push([dx, dy, dz].map((v) => v.toFixed(1)));
+  }
+  assert.equal(out.length, 0, `${id}: dominanta trčí z kvádra ${box.w}×${box.d}×${box.h}: ${out[0]}`);
+  // Rovina pod celým pôdorysom, nielen v strede; v Dubaji ostáva aj rovina pod mrakodrapmi.
+  const level = (x, z, what) => assert.ok(Math.abs(heightAt(x, z) - y0) < 0.3, `${id}: ${what} nestojí na rovine (${heightAt(x, z).toFixed(2)})`);
+  for (let i = 0; i < g.p.length; i += 3) level(g.p[i], g.p[i + 2], 'dominanta');
+  const towers = cfg.cities[id].towers;
+  if (towers) for (let x = towers.x0; x <= towers.x1; x += 4) for (const dz of [-12, -6, 0, 4]) level(x, towers.z + dz, 'mrakodrap');
+  const apart = box.x + box.w / 2 < town.x0 - 4 || box.x - box.w / 2 > town.x1 + 4 || box.z + box.d / 2 < town.z0 - 4 || box.z - box.d / 2 > town.z1 + 4;
+  assert.ok(apart, `${id}: dominanta zasahuje do domov mestečka`);
 }
 uniforms.night.value = 0;
 
@@ -141,30 +161,34 @@ function crossings(a, b) {
 const both = (a, b) => crossings(a, b) + crossings(b, a);
 const T = new THREE.Vector3(layout.terminal.x, 0, layout.terminal.z);
 const toWorld = (v) => v.add(T);
-const w = world(big[0]), all = w.buildings.terminal.geometry;
-const parked = tris(all, toWorld, all.userData.own);
-for (const [i, p] of planes.entries()) {
-  const k = w.hero.planes[i], put = (v) => v.set(k.home.x - v.x, math.GROUND + v.y, k.home.z - v.z);
-  const plane = k.g.children.filter((o) => o.isMesh && !o.isInstancedMesh && o.material.visible !== false && !o.material.transparent)
-    .flatMap((o) => tris(o.geometry, (v) => put(v.add(o.position))));
-  assert.equal(both(parked, plane), 0, `${p.id}: stojaci rukáv zasahuje do lietadla`);
-  const P = models.find((m) => m.id === p.model.type);
-  if (!boarding.bridge.planes[P.id]) continue;
-  // Skúška vie aj padnúť: rameno zatlačené 2 m do lietadla ho pretne.
-  const way = ways.bridgeWay(P, math.doorOf(P, layout.stand, boarding), boarding, layout.bridge, 2);
-  assert.ok(both(tris(armGeo(way, { dx: 2, dz: 0 }, pal).build()), plane) > 0, `${p.id}: kolízia sa nenašla`);
-}
 const today = tris(terminal(layout, pal), toWorld);
-const docked = models.filter((m) => boarding.bridge.planes[m.id]).flatMap((P) => {
-  const door = math.doorOf(P, layout.stand, boarding), way = ways.bridgeWay(P, door, boarding, layout.bridge, 2);
-  return [...tris(baseGeo(way, layout, pal)), ...tris(armGeo(way, math.HOME_OFF, pal).build())];
-});
-for (const [what, list] of [['stojaci', parked], ['pristavený', docked]]) {
-  const before = both(list, today);
-  for (const id of big) {
-    const now = both(list, tris(terminal(layout, pal, spec(id).terminal), toWorld));
-    assert.ok(now <= before, `${id}: ${what} rukáv prechádza terminálom (${now} hrán, dnes ${before})`);
-    console.log(`${id}: ${what} rukáv a terminál sa pretínajú v ${now} hranách (dnešný terminál ${before})`);
+// Obe podoby rukáva (2 aj 3 s druhým ramenom) so všetkými lietadlami a terminálom každého mesta s tou podobou.
+for (const tier of [...new Set(Object.values(boarding.bridge.cities))].sort()) {
+  const mine = big.filter((id) => boarding.bridge.cities[id] === tier);
+  const w = world(mine[0]), all = w.buildings.terminal.geometry;
+  const parked = tris(all, toWorld, all.userData.own);
+  for (const [i, p] of planes.entries()) {
+    const k = w.hero.planes[i], put = (v) => v.set(k.home.x - v.x, math.GROUND + v.y, k.home.z - v.z);
+    const plane = k.g.children.filter((o) => o.isMesh && !o.isInstancedMesh && o.material.visible !== false && !o.material.transparent)
+      .flatMap((o) => tris(o.geometry, (v) => put(v.add(o.position))));
+    assert.equal(both(parked, plane), 0, `${p.id}: stojaci rukáv ${tier} zasahuje do lietadla`);
+    const P = models.find((m) => m.id === p.model.type);
+    if (!boarding.bridge.planes[P.id]) continue;
+    // Skúška vie aj padnúť: rameno zatlačené 2 m do lietadla ho pretne.
+    const way = ways.bridgeWay(P, math.doorOf(P, layout.stand, boarding), boarding, layout.bridge, tier);
+    assert.ok(both(tris(armGeo(way, { dx: 2, dz: 0 }, pal).build()), plane) > 0, `${p.id}: kolízia sa nenašla`);
+  }
+  const docked = models.filter((m) => boarding.bridge.planes[m.id]).flatMap((P) => {
+    const way = ways.bridgeWay(P, math.doorOf(P, layout.stand, boarding), boarding, layout.bridge, tier);
+    return [...tris(baseGeo(way, layout, pal)), ...tris(armGeo(way, math.HOME_OFF, pal).build())];
+  });
+  for (const [what, list] of [['stojaci', parked], ['pristavený', docked]]) {
+    const before = both(list, today);
+    for (const id of mine) {
+      const now = both(list, tris(terminal(layout, pal, spec(id).terminal), toWorld));
+      assert.ok(now <= before, `${id}: ${what} rukáv prechádza terminálom (${now} hrán, dnes ${before})`);
+      console.log(`${id}: ${what} rukáv ${tier} a terminál sa pretínajú v ${now} hranách (dnešný terminál ${before})`);
+    }
   }
 }
 

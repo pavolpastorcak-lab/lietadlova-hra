@@ -11,6 +11,7 @@ import { buildingModel } from '../src/three/build/models.js';
 import { terminal } from '../src/three/terminal.js';
 import { buildDecor } from '../src/three/souvenirs/shape.js';
 import { addLandmark, landmarkFlat } from '../src/three/landmarks.js';
+import * as places2 from '../src/systems/places.js';
 import { makeTerrain } from '../src/three/terrain.js';
 import { Geo } from '../src/three/geo.js';
 import { createRun as landing } from '../src/three/landing/math.js';
@@ -67,10 +68,12 @@ for (const [id, recipe] of Object.entries(decor)) for (const s of small) {
   add('terminal', `terminál ${i}`, [terminal(layout, pal, shape).translate(layout.terminal.x, 0, layout.terminal.z)]);
 });
 // Veľké cudzie letiská (K4): vyššia strecha, dominanta za mestom a zasunutý rukáv.
-const abroad = json('port/places').cities, bridges = json('port/boarding').bridge.cities;
+const towns = json('port/places'), abroad = towns.cities, bridges = json('port/boarding').bridge.cities, dests = json('destinations');
 for (const [city, tier] of Object.entries(bridges)) {
   const { terminal: shape, landmark } = abroad[city], g = new Geo();
-  makeTerrain(layout, pal, { flat: landmarkFlat(landmark) });   // dominanta stojí na výške terénu mesta
+  const town = places2.spec(towns, pal, dests.find((d) => d.id === city), 'sun').shape;   // aj more a rovina pod mrakodrapmi
+  assert.equal(!!town.flat, !!abroad[city].towers, `${city}: rovina pod mrakodrapmi`);   // zlé volanie spec by dalo len mark
+  makeTerrain(layout, pal, { ...town, mark: landmarkFlat(landmark) });   // dominanta stojí na výške terénu mesta
   addLandmark(g, landmark);
   add('terminal', `terminál ${city}`, [terminal(layout, pal, shape).translate(layout.terminal.x, 0, layout.terminal.z)]);
   add(`landmark ${city}`, `dominanta ${city}`, [g.build()]);

@@ -1,6 +1,6 @@
 // Ručné snímky veľkých cudzích letísk (K4): node tests/robot/run.mjs --only=letiska5
-// Londýn a Paríž: letisko v troch oknách, večer, nástup rukávom (Lastovička) aj schodmi (Vrábček), uvoľňovanie,
-// vzlet, pristátie, vlajky a výplata. V oboch mestách v hre vždy prší; snímka „slnko“ je vynútená len na pozretie.
+// Londýn, Paríž, Amsterdam, Istanbul a Dubaj (mestá: MESTA=ams,ist): letisko v troch oknách, večer, nástup rukávom (Lastovička) aj schodmi (Vrábček), uvoľňovanie,
+// vzlet, pristátie, vlajky a výplata. Snímka „slnko“ je vynútená len na pozretie (v Londýne a Paríži v hre vždy prší).
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,11 +11,13 @@ import { drive, until } from './drive.mjs';
 import { boardingState } from './play.mjs';
 import { save5 } from './saves.mjs';
 
+const CITIES = (process.env.MESTA || 'lon,par,ams,ist,dxb').split(',');
+
 const OUT = join(dirname(fileURLToPath(import.meta.url)), 'out');
 const WINDOWS = [[1280, 800], [1600, 720], [1024, 900]];
 const SEATS = { zelene: 4, modre: 6 };   // iný počet by hra zahodila ako neplatný záznam
 export const airportsSave = save5({
-  coins: 50, fuel: 2000, unlocked: ['bts', 'lon', 'par'], owned: ['zelene', 'modre', 'cervene'],
+  coins: 50, fuel: 2000, unlocked: ['bts', 'lon', 'par', 'ams', 'ist', 'dxb', 'cai'], owned: ['zelene', 'modre', 'cervene'],
   planes: { zelene: { capacity: 0, range: 3, engine: 0 }, modre: { capacity: 0, range: 1, engine: 0 }, cervene: { capacity: 0, range: 0, engine: 0 } },
 });
 
@@ -57,15 +59,16 @@ const standing = (game) => game.run((R) => {
   return g.userData.own ? g.drawRange.count !== g.userData.own : null;
 });
 // Lietadlo stojí v `at`, hala je hotová a čaká nástup na let `from` → `to`.
-async function board(game, at, from, to, plane) {
+async function board(game, at, from, to, plane, extra = {}) {
   if ((await game.snap()).scene === 'Boarding') await goHome(game);
   await game.run((R, a) => {
     Object.assign(R.mods.save.get(), a.patch);
     R.mods.save.save();
     for (const [k, v] of Object.entries(a.pending)) localStorage.setItem(k, JSON.stringify(v));
     R.scene().scene.start('Port');
-  }, { patch: { location: at, activePlane: plane, due: null }, pending: pendingStore({ from, to, plane, capacity: SEATS[plane] }) });
+  }, { patch: { location: at, activePlane: plane, due: null, ...extra }, pending: pendingStore({ from, to, plane, capacity: SEATS[plane] }) });
   await port(game);
+  await shot(game, `${at}-bublina-${plane}`);
   await tapIcon(game);
   return phase(game, 'stairs');
 }
@@ -91,11 +94,20 @@ async function looks(game, ctx, city) {
     await game.goto({ stoj: '1', kvalita: '1', cas: 'vecer' }, { ...airportsSave, location: city, activePlane: plane });
     await port(game);
     await budget(game, ctx, `${city} večer, ${plane}`);
+    if (plane !== 'zelene') continue;
+    // Vrábček v daždi (v Istanbule a Dubaji v hre neprší, je to len rezerva).
+    await game.run(async (R, c) => {
+      R.mods.data.destination(c).weather = 'rain';
+      const port3d = await import(new URL('./src/systems/port3d.js', location.href).href);
+      port3d.setPlace(c);
+    }, city);
+    await game.pause(900);
+    await budget(game, ctx, `${city} večer v daždi, ${plane}`);
   }
 }
 
 export async function letiska5(game, ctx) {
-  for (const city of ['lon', 'par']) {
+  for (const city of CITIES) {
     await looks(game, ctx, city);
     await game.goto({ kvalita: '1' }, { ...airportsSave, location: city });
     await port(game);
@@ -149,9 +161,12 @@ export async function letiska5(game, ctx) {
       return false;
     } });
     // Prílet do mesta: pristátie, vlajky a výplata.
-    await game.goto({ kvalita: '1' }, { ...airportsSave, location: 'bts' });
+    // Do Dubaja sa z Bratislavy priamo nedá (4 200 km): letí sa z Káhiry s väčšou nádržou, inak by hra záznam zahodila.
+    const far = city === 'dxb', origin = far ? 'cai' : 'bts';
+    const wide = far ? { planes: { ...airportsSave.planes, modre: { capacity: 0, range: 2, engine: 0 } } } : {};
+    await game.goto({ kvalita: '1' }, { ...airportsSave, location: origin, ...wide });
     await port(game);
-    await board(game, 'bts', 'bts', city, 'modre');
+    await board(game, origin, origin, city, 'modre', far ? { fuel: 2600 } : {});   // palivo až po načítaní: prevod starého save ho nastaví nanovo
     await drive(game, ctx, { to: 'Hangar', hook: async (scene) => {
       if (scene === 'Touchdown3d') {
         const at = await game.run((R) => R.scene().robotState?.());

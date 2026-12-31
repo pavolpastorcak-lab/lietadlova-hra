@@ -172,9 +172,12 @@ async function breakdown(game, ctx, what, home, fault) {
   await game.pause(700);
   const a = await progress(game);
   await game.run((R) => {
-    const r = R.scene().rules, step = r.step;
+    const r = R.scene().rules, step = r.step, F = R.game.scene.getScene('Flight'), create = F.create;
     R.rules = r;
-    R.flightEnd = null;
+    R.flightEnd = R.at = R.two = null;
+    // Čas a poloha priamo v hre, pri poruche a pri štarte starého letu: čakanie robota (pod záťažou aj 2 s) sa neráta.
+    R.spot = (of = r) => ({ elapsed: of.elapsed, x: of.plane.x, y: of.plane.y });
+    F.create = function (args) { F.create = create; const out = create.call(this, args); R.two = R.spot(this.rules); return out; };
     // Úsmevy v okamihu konca letu: v tom istom kroku sa tvár môže usmiať až po udalosti finish.
     r.step = (delta) => { const events = step(delta); R.flightEnd = events.find((e) => e.type === 'finish') || R.flightEnd; return events; };
   });
@@ -182,7 +185,8 @@ async function breakdown(game, ctx, what, home, fault) {
   await waitScene(game, 'Flight2d');
   const b = await progress(game);
   check(a.stars >= 1 && b.stars >= a.stars && a.happy === 3 && b.happy >= 3, `${what}: hviezdy ${a.stars} → ${b.stars}, usmiatych ${a.happy} → ${b.happy} zo 4`);
-  check(b.elapsed >= a.elapsed && b.elapsed - a.elapsed < 2 && Math.hypot(b.x - a.x, b.y - a.y) < 60, `${what}: let pokračuje na ${b.elapsed.toFixed(1)} s (bolo ${a.elapsed.toFixed(1)}), lietadlo na mieste`);
+  const { at, two } = await game.run((R) => ({ at: R.at, two: R.two }));
+  check(!!at && !!two && two.elapsed >= at.elapsed && two.elapsed - at.elapsed < 2 && Math.hypot(two.x - at.x, two.y - at.y) < 60, `${what}: let pokračuje na ${two?.elapsed.toFixed(1)} s (pri poruche ${at?.elapsed.toFixed(1)}), lietadlo na mieste`);
   check(await game.run((R) => R.game.canvas.style.visibility === '' && document.getElementById('hall').style.display === 'none'), `${what}: 3D vrstva je skrytá, starý let vidno`);
   check(await game.run((R) => R.scene().rules === R.rules), `${what}: starý let má tie isté pravidlá`);
   await drive(game, ctx, { to: 'Touchdown' });
@@ -257,12 +261,12 @@ const takeLogged = (game, tag) => { const l = game.problems.filter((p) => p.incl
 export async function let3dStrata(game, ctx) {
   await atPort(game);
   await game.run((R) => R.load());
-  await breakdown(game, ctx, 'strata grafiky', 'Map', () => game.run((R) => { R.scene().world.renderer.getContext().getExtension('WEBGL_lose_context').loseContext(); }));
+  await breakdown(game, ctx, 'strata grafiky', 'Map', () => game.run((R) => { R.at = R.spot(); R.scene().world.renderer.getContext().getExtension('WEBGL_lose_context').loseContext(); }));
   await lostLeaving(game, ctx);
   await game.goto({ let3d: '1' });
   await atPort(game);
   await game.run((R) => R.load());
-  await breakdown(game, ctx, 'chyba v kreslení', 'Port', () => game.run((R) => { R.scene().view.draw = () => { throw new Error('skúšobná chyba'); }; }));
+  await breakdown(game, ctx, 'chyba v kreslení', 'Port', () => game.run((R) => { R.scene().view.draw = () => { R.at ||= R.spot(); throw new Error('skúšobná chyba'); }; }));
   const n = takeLogged(game, '[let]');
   ctx.check(n === 1, `chyba je v konzole raz (${n}×)`);
 }

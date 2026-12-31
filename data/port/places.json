@@ -93,6 +93,22 @@
   },
 
   "cities": {
+    "ams": {
+      "trees": { "count": 214 },
+      "terminal": {
+        "roof": "gables", "lift": { "west": 3.2, "hall": 3.2, "east": 3.2 }, "iconY": 18.2,
+        "pal": { "wall": "#9c4a36", "wallShade": "#c9744a", "trim": "#fffaf0", "roof": "#4a4f58", "roofLight": "#6a7079", "accent": "#ff8a3d" }
+      },
+      "landmark": { "kind": "mill", "x": -138, "z": -120 }
+    },
+    "ist": {
+      "terminal": {
+        "roof": "domes", "lift": { "west": 3.2, "hall": 3.2, "east": 3.2 }, "iconY": 13.6,
+        "icon": { "y": 13.8, "z": 7.4, "s": 1.2, "tilt": 40, "color": "#ff8a3d" },
+        "pal": { "wall": "#e6cfa8", "wallShade": "#d4b98c", "roof": "#5f8fa3", "accent": "#ffc928" }
+      },
+      "landmark": { "kind": "mosque", "x": -138, "z": -124 }
+    },
     "lon": {
       "trees": { "count": 226 },
       "terminal": {
@@ -113,7 +129,14 @@
     "mos": { "towers": { "x0": -108, "x1": 14, "z": -121, "n": 8, "h": [24, 46], "spire": true } },
     "ast": { "towers": { "x0": -108, "x1": 8, "z": -121, "n": 9, "h": [24, 48] } },
     "gyd": { "towers": { "x0": -108, "x1": -4, "z": -121, "n": 7, "h": [24, 44] } },
-    "dxb": { "shape": { "sea": { "angle": 195, "dist": 204 } }, "towers": { "x0": -108, "x1": 20, "z": -121, "n": 11, "h": [26, 52], "spire": true } },
+    "dxb": {
+      "shape": { "sea": { "angle": 195, "dist": 204 } }, "towers": { "x0": -108, "x1": 20, "z": -121, "n": 11, "h": [26, 52], "spire": true },
+      "terminal": {
+        "roof": "wave", "lift": { "west": 3.2, "hall": 3.2, "east": 3.2 }, "iconY": 17.4,
+        "pal": { "wall": "#f4f0e6", "wallShade": "#e3dccb", "roof": "#d9a93a", "accent": "#2a7fc0" }
+      },
+      "landmark": { "kind": "sail", "x": -138, "z": -124 }
+    },
     "mct": {
       "shape": {
         "sea": { "angle": 195, "dist": 202 }, "rockLine": 9, "snowLine": 999,

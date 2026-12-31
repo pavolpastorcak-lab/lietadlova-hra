@@ -58,10 +58,64 @@ function lattice(g) {
   g.ball(0.8, 0, '#ffe066', { y: 46.4, glow: 2 });
 }
 
+// Amsterdam: veterný mlyn a farebné pásy tulipánov.
+function mill(g) {
+  const wood = '#7a5236', dark = '#3d4249', white = '#fffaf0', hub = 19.5;
+  g.cyl(6.2, 3.4, 20, 8, '#b5503a', { y: 9 });
+  g.cyl(6.4, 6.4, 0.6, 8, white, { y: 6 });
+  g.box(2.6, 3.6, 0.6, '#f6f1e4', { y: 1.8, z: 5.8 });
+  g.cyl(3.9, 0.3, 4.6, 8, dark, { y: 21.3 });
+  g.cyl(0.9, 0.9, 1.4, 8, dark, { y: hub, z: 4.8, rx: Math.PI / 2 });
+  for (let k = 0; k < 4; k++) {
+    const a = Math.PI / 4 + (k * Math.PI) / 2, c = Math.cos(a), s = Math.sin(a);
+    g.box(15, 0.5, 0.35, wood, { x: c * 7.5, y: hub + s * 7.5, z: 5.6, rz: a });
+    g.box(11, 2.8, 0.2, white, { x: c * 9 - s * 1.5, y: hub + s * 9 + c * 1.5, z: 5.7, rz: a, glow: 0.35 });
+  }
+  ['#e8453c', '#ffc928', '#ff7fb0', '#ff8a3d', '#a463e8'].forEach((color, i) => {
+    for (const s of [-1, 1]) g.box(14, 1.6, 2, color, { x: s * 15, y: 0.1, z: 8 - i * 3.4 });
+  });
+}
+
+// Istanbul: veľká kupola a dve štíhle veže.
+function mosque(g) {
+  const stone = '#e6cfa8', lead = '#7d97a8', gold = '#ffd23f';
+  g.box(20, 10, 14, stone, { y: 4 });
+  g.cyl(7.6, 7.6, 3, 16, stone, { y: 10.5 });
+  const ring = (r, a) => Array.from({ length: 14 }, (_, i) => {
+    const t = (i / 14) * Math.PI * 2;
+    return V(Math.cos(t) * r * Math.cos(a), 12 + Math.sin(a) * r * 0.85, -Math.sin(t) * r * Math.cos(a));
+  });
+  g.loft([ring(7.4, 0), ring(7.4, 0.5), ring(7.4, 1), ring(7.4, 1.45)], lead, { capEnd: true });
+  g.cyl(0.5, 0.05, 2.6, 6, gold, { y: 19.5, glow: 0.5 });
+  for (const x of [-7.5, 7.5]) g.ball(3, 1, lead, { x, y: 9, z: 4 });
+  for (const x of [-13.5, 13.5]) {
+    g.cyl(1.4, 1.1, 31, 8, stone, { x, y: 14.5, z: 2 });
+    for (const y of [18, 25]) g.cyl(1.5, 2, 1.1, 8, '#fffaf0', { x, y, z: 2, glow: 0.4 });
+    g.cyl(1.3, 0.05, 7, 8, lead, { x, y: 33.5, z: 2 });
+  }
+}
+
+// Dubaj: budova v tvare plachty so stožiarom a plošinou.
+function sail(g) {
+  const n = 8, H = 46;
+  const wide = (i) => 14 * Math.sin((i / n) * Math.PI * 0.62 + 0.55) * (1 - (i / n) ** 4);
+  const ring = (i) => {
+    const y = (H * i) / n, w = Math.max(0.3, wide(i));
+    return [V(-3, y, 2), V(-3 + w * 0.5, y, 3.2), V(-3 + w, y, 1), V(-3 + w * 0.5, y, -1), V(-3, y, -2)];
+  };
+  g.loft(Array.from({ length: n + 1 }, (_, i) => ring(i)), (i) => (i % 2 ? '#bcd8ee' : '#f4f7fc'), { capEnd: true, flip: true, glow: 0.35 });
+  g.cyl(0.9, 0.6, H + 8, 6, '#9fb4c8', { x: -3.4, y: (H + 8) / 2 });
+  g.cyl(3, 3, 0.8, 10, '#ffc928', { x: 1, y: H * 0.82, z: 2 });
+  g.box(20, 2.6, 10, '#d9c9a8', { x: 2, y: 0.3 });
+}
+
 /** w, d, h = kváder pre kameru a test letovej dráhy; flat = pol strany rovného terénu pod stavbou. */
 export const LANDMARKS = {
   clock: { w: 12, d: 12, h: 50, flat: 20, draw: clock },
   lattice: { w: 23, d: 23, h: 48, flat: 24, draw: lattice },
+  mill: { w: 44, d: 18, h: 32, flat: 24, draw: mill },
+  mosque: { w: 31, d: 16, h: 38, flat: 22, draw: mosque },
+  sail: { w: 24, d: 12, h: 54, flat: 14, draw: sail },
 };
 
 const valid = (at) => (at && LANDMARKS[at.kind] && Number.isFinite(at.x) && Number.isFinite(at.z) ? LANDMARKS[at.kind] : null);
@@ -72,7 +126,7 @@ export function landmarkBox(at) {
   return m ? { x: at.x, z: at.z, w: m.w, d: m.d, h: m.h } : null;
 }
 
-/** Obdĺžnik rovného terénu pod dominantou (places.spec ho dá do shape.flat, tam nerastú ani stromy) alebo null. */
+/** Obdĺžnik rovného terénu pod dominantou (scenery.js ho dá do shape.mark, tam nerastú ani stromy) alebo null. */
 export function landmarkFlat(at) {
   const m = valid(at);
   return m ? { x0: at.x - m.flat, x1: at.x + m.flat, z0: at.z - m.flat, z1: at.z + m.flat } : null;

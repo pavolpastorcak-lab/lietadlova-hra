@@ -41,7 +41,7 @@ export function heightAt(x, z) {
     const side = Math.abs(z - L.runway.z);
     h *= 1 - 0.85 * smooth2(70, 25, side) * (1 - smooth(260, 380, Math.abs(x)));
   }
-  for (const f2 of [S.flat, S.strip && pad(S.strip)]) { // rovina pod mrakodrapmi a pod druhou dráhou
+  for (const f2 of [S.flat, S.mark, S.strip && pad(S.strip)]) { // rovina pod mrakodrapmi, dominantou a druhou dráhou
     if (f2) h *= smooth(0, 30, Math.hypot(Math.max(f2.x0 - x, x - f2.x1, 0), Math.max(f2.z0 - z, z - f2.z1, 0)));
   }
   for (const k of lakes()) {

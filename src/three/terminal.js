@@ -2,10 +2,11 @@
 // vykreslenie navyše a žiadny nemá viac trojuholníkov než základ (data/port/builds.json → terminal.maxTris).
 // shape = data/port/builds.json → terminal.stages[i].shape, bez neho základný terminál:
 //   { lift: { west, hall, east } o koľko je ktorá časť vyššia, wing: { len, depth, h } presklené krídlo vpravo, iconY }
-// Veľké cudzie letiská (K4) majú tvar v data/port/places.json → cities.<id>.terminal, navyše roof (roofs.js) a pal.
+// Veľké cudzie letiská (K4) majú tvar v data/port/places.json → cities.<id>.terminal, navyše roof (roofs.js), pal
+// a icon: { y, z, s, tilt, color } vlastná ikona lietadla (inak planeIcon uprostred strechy).
 import * as THREE from './three.js';
 import { Geo } from './geo.js';
-import { planeIcon, windows } from './buildings.js';
+import { jetIcon, planeIcon, windows } from './buildings.js';
 import { ROOFS, vault, V, GLOW } from './roofs.js';
 
 const WING_IN = 0.4, WING_OUT = 1.5;   // krídlo začína kúsok vnútri terminálu a vpredu ho o toľko presahuje
@@ -97,9 +98,16 @@ export function terminal(L, base, shape) {
       for (let i = -1; i <= 1; i++) g.box(0.3, 3.2 - Math.abs(i), 0.25, pal.trim, { x: s * (hw / 2 + 0.05), y: 8.4 + h - Math.abs(i) * 0.4, z: i * 3.4 });
     }
   }
-  planeIcon(g, 0, 11.7 + up, 1.2, 1.05, pal.accent, 0);
-  g.box(0.4, 2.2, 0.4, pal.metalDark, { x: -1.1, y: 10.2 + up, z: 1.0 });
-  g.box(0.4, 2.2, 0.4, pal.metalDark, { x: 1.1, y: 10.2 + up, z: 1.0 });
+  // Ikona lietadla na streche; shape.icon ju dá inam a iným tvarom (Istanbul: medzi kupolami vyzerala ako kríž).
+  const icon = shape?.icon;
+  if (icon) {
+    jetIcon(g, { color: pal.accent, ...icon });
+    g.box(0.45, 3, 0.3, pal.metalDark, { y: icon.y - 1.5, z: icon.z - 0.35 });
+  } else {
+    planeIcon(g, 0, 11.7 + up, 1.2, 1.05, pal.accent, 0);
+    g.box(0.4, 2.2, 0.4, pal.metalDark, { x: -1.1, y: 10.2 + up, z: 1.0 });
+    g.box(0.4, 2.2, 0.4, pal.metalDark, { x: 1.1, y: 10.2 + up, z: 1.0 });
+  }
   // Brány na strane lietadiel, každá inou farbou
   [pal.accentRed, pal.accentBlue, pal.paintYellow].forEach((c, i) => {
     const x = -20 + i * 20;

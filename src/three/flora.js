@@ -67,7 +67,7 @@ function freeFor(L, flat) {
     [L.apron.x0 - 12, L.apron.z0 - 20, L.apron.x1 + 8, L.apron.z1],
     ...L.lots.map((l) => [l.x0 - 2, l.z0 - 2, l.x1 + 4, l.z1 + 2]),
     ...L.roads.map((r) => [r.x0, r.z0, r.x1, r.z1]),
-    ...(flat ? [[flat.x0, flat.z0, flat.x1, flat.z1]] : []),
+    ...[flat].flat().filter(Boolean).map((r) => [r.x0, r.z0, r.x1, r.z1]),   // jeden obdĺžnik alebo viac
   ];
   const water = lakes();
   return (x, z) => !boxes.some(([a, b, c, d]) => x > a - m && x < c + m && z > b - m && z < d + m)

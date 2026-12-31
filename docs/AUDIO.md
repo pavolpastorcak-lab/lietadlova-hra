@@ -165,6 +165,7 @@ Keď lietadlo štartuje zo zahraničia (`save.location` mimo Bratislavy), pokyny
 | `voice/en/st_security.mp3` | What doesn't belong on the plane? Put it in the bin. |
 | `voice/en/st_gate.mp3` | Open the gate. |
 | `voice/en/st_boarding.mp3` | Pull the stairs to the plane. |
+| `voice/en/st_bridge.wav` | Pull the jet bridge to the plane. (namiesto schodov, keď mesto má rukáv; K4) |
 | `voice/en/st_takeoff.mp3` | Pull the lever up. |
 | `voice/de/st_checkin.mp3` | Zeig dein Ticket. |
 | `voice/de/st_bags.mp3` | Leg die Koffer auf das Band. |
@@ -177,6 +178,7 @@ Keď lietadlo štartuje zo zahraničia (`save.location` mimo Bratislavy), pokyny
 | `voice/fr/st_security.mp3` | Qu'est-ce qui ne va pas dans l'avion ? Mets-le dans la poubelle. |
 | `voice/fr/st_gate.mp3` | Ouvre la porte. |
 | `voice/fr/st_boarding.mp3` | Approche l'escalier de l'avion. |
+| `voice/fr/st_bridge.wav` | Approche la passerelle de l'avion. (namiesto schodov, keď mesto má rukáv; K4) |
 | `voice/fr/st_takeoff.mp3` | Tire le levier vers le haut. |
 | `voice/it/st_checkin.mp3` | Mostra il tuo biglietto. |
 | `voice/it/st_bags.mp3` | Metti le valigie sul nastro. |
@@ -201,6 +203,7 @@ Keď lietadlo štartuje zo zahraničia (`save.location` mimo Bratislavy), pokyny
 | `voice/nl/st_security.mp3` | Wat hoort niet in het vliegtuig? Gooi het in de bak. |
 | `voice/nl/st_gate.mp3` | Open de poort. |
 | `voice/nl/st_boarding.mp3` | Trek de trap naar het vliegtuig. |
+| `voice/nl/st_bridge.wav` | Trek de slurf naar het vliegtuig. (namiesto schodov, keď mesto má rukáv; K4) |
 | `voice/nl/st_takeoff.mp3` | Trek de hendel omhoog. |
 | `voice/sv/st_checkin.mp3` | Visa din biljett. |
 | `voice/sv/st_bags.mp3` | Lägg väskorna på bandet. |
@@ -219,6 +222,7 @@ Keď lietadlo štartuje zo zahraničia (`save.location` mimo Bratislavy), pokyny
 | `voice/tr/st_security.mp3` | Uçağa ne giremez? Onu sepete at. |
 | `voice/tr/st_gate.mp3` | Kapıyı aç. |
 | `voice/tr/st_boarding.mp3` | Merdiveni uçağa çek. |
+| `voice/tr/st_bridge.wav` | Körüğü uçağa çek. (namiesto schodov, keď mesto má rukáv; K4) |
 | `voice/tr/st_takeoff.mp3` | Kolu yukarı çek. |
 | `voice/fi/st_checkin.mp3` | Näytä lippusi. |
 | `voice/fi/st_bags.mp3` | Laita matkalaukut hihnalle. |
@@ -302,4 +306,4 @@ Všetky kľúče z `data/voice.json` majú súbor. Hlasové zástupky sú TTS, k
 - **Dávka 24 (2026-12-30, balík 5, S3):** 4 hlasy `st_build_*` pre stavanie, `eleven_v4`, 42 kreditov spolu s dvoma nepoužitými vetami, originály v `assets-raw/voice-b5-s3/`, vybral Paľo. V hre WAV. Zamknutá karta hrá `alb_missing`, presun `st_build_place`.
 - **Dávka 25 (2026-12-30, balík 5, S4b):** hlas `st_build_up`, verzia A, originály v `assets-raw/voice-b5-s4/`. V hre WAV.
 - **Dávka 26 (2026-12-31, balík 6, K1 a K2):** `st_bridge` (verzia C) a `st_term_level` (verzia A), vybral Paľo na stránke `assets-raw/hlasy-balik6.html`. V hre WAV.
-- **Čaká na výber (K4):** veta o rukáve po anglicky (Londýn: „Pull the jet bridge to the plane.“, `voice/en/st_bridge`) a po francúzsky (Paríž: „Approche la passerelle de l'avion.“, `voice/fr/st_bridge`). Kľúče `st_bridge_en`, `st_bridge_fr` pridať do `voice.json` až so súbormi; dovtedy zaznie len slovenská veta. K4b: `nl`, `tr`.
+- **Dávka 27 (2026-12-31, balík 6, K4):** veta o rukáve po anglicky, francúzsky, holandsky a turecky (`st_bridge_en/fr/nl/tr`). Hlasy ako v dávke 8 (en 29, fr 147, nl 139, tr 203), `eleven_v4`, 68 kreditov, verzia A, vybral Paľo na stránke `assets-raw/hlasy-rukav-jazyky.html`. V hre WAV. Po arabsky (Dubaj) veta nie je, zaznie len slovenská.
