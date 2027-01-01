@@ -27,8 +27,9 @@
     },
     "detail": { "x": 640, "y": 560, "unit": 340, "spinSec": 7, "drag": 0.012, "marks": 660 },
     "decor": { "x": 736, "y": 593, "w": 420, "h": 190, "cols": 6, "unit": 60, "foot": 68,
-      "lawn": "#c4e59b", "edge": "#7fb24e", "dash": "#ffffff", "radius": 34 }
+      "lawn": "#c4e59b", "edge": "#7fb24e", "dash": "#ffffff", "radius": 34 },
+    "gifts": { "gap": 13, "cell": 96, "top": 60, "h": 215, "pad": 6, "unit": 80, "fit": 70, "flag": 42 }
   },
   "button": { "size": 112, "margin": 18, "armMs": 700 },
-  "payout": { "x": 640, "y": 322, "size": 270, "depth": 0.5, "popMs": 450, "spinSec": 3.5, "minMs": 2000, "shelfMinMs": 3500, "maxMs": 5000, "flyMs": 600 }
+  "payout": { "x": 640, "y": 322, "size": 270, "depth": 0.5, "popMs": 450, "spinSec": 3.5, "minMs": 2000, "shelfMinMs": 3500, "giftMs": 1200, "maxMs": 5000, "flyMs": 600 }
 }

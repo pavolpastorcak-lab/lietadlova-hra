@@ -1,7 +1,7 @@
 // Service worker: offline-first. Všetky cesty relatívne k umiestneniu sw.js (podpriečinok na GitHub Pages).
 // CACHE_VERSION zvýš pri KAŽDEJ zmene cachovaného súboru. Nový asset doplň do PRECACHE.
 
-const CACHE_VERSION = 'v106';
+const CACHE_VERSION = 'v107';
 const CACHE_NAME = `lietadla-${CACHE_VERSION}`;
 
 const PRECACHE = [
@@ -21,7 +21,7 @@ const PRECACHE = [
   './src/systems/rest.js',
   './src/systems/pending.js',
   './src/systems/trip.js', './src/systems/tripData.js', './src/systems/album.js', './src/systems/albumData.js', './src/systems/pilot.js', './src/systems/pilotData.js', './src/systems/builds.js', './src/systems/buildData.js', './src/systems/terminal.js', './src/three/souvenirs/shape.js', './src/three/souvenirs/materials.js', './src/three/souvenirs/math.js', './src/three/souvenirs/stock.js', './src/three/souvenirs/shelves.js', './src/three/souvenirs/decor.js', './src/three/souvenirs/lawn.js', './src/ui/decorCount.js',
-  './src/systems/album3d.js', './src/ui/albumMarks.js', './src/ui/albumArrows.js', './src/ui/albumButton.js', './src/ui/pilotBadge.js', './src/scenes/Album.js', './src/scenes/payout/souvenir.js', './src/scenes/payout/queue.js', './src/scenes/payout/levelUp.js', './src/scenes/payout/dock.js', './src/scenes/payout/shelfPanel.js', './src/ui/confetti.js', './src/systems/audio.js',
+  './src/systems/album3d.js', './src/ui/albumMarks.js', './src/ui/albumArrows.js', './src/ui/albumButton.js', './src/ui/pilotBadge.js', './src/scenes/Album.js', './src/scenes/payout/souvenir.js', './src/scenes/payout/queue.js', './src/scenes/payout/levelUp.js', './src/scenes/payout/dock.js', './src/scenes/payout/shelfPanel.js', './src/scenes/payout/giftCard.js', './src/ui/confetti.js', './src/systems/audio.js',
   './src/systems/voiceLocal.js',
   './src/systems/economy.js',
   './src/systems/routes.js',

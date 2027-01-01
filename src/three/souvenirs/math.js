@@ -11,7 +11,8 @@ export function check(cfg, souvenirs) {
   nums(cfg.sheet.detail, 'sheet.detail', ['x', 'y', 'unit', 'spinSec', 'drag', 'marks']);
   nums(cfg.button, 'button', ['size', 'margin', 'armMs']);
   nums(cfg.sheet.decor, 'sheet.decor', ['x', 'y', 'w', 'h', 'cols', 'unit', 'foot', 'radius']);
-  nums(cfg.payout, 'payout', ['x', 'y', 'size', 'depth', 'popMs', 'spinSec', 'minMs', 'maxMs', 'flyMs']);
+  nums(cfg.sheet.gifts, 'sheet.gifts', ['gap', 'cell', 'top', 'h', 'pad', 'unit', 'fit', 'flag']);
+  nums(cfg.payout, 'payout', ['x', 'y', 'size', 'depth', 'popMs', 'spinSec', 'minMs', 'giftMs', 'maxMs', 'flyMs']);
   need(souvenirs?.tiers?.length === 3, 'tiers');
   // prahy poličky: tri rastúce počty návštev od 1
   need((souvenirs?.collections || []).every((c) => !c.tiers || (c.tiers.length === 3 && c.tiers[0] === 1 && c.tiers[1] > 1 && c.tiers[2] > c.tiers[1])), 'collections[].tiers');
@@ -56,6 +57,23 @@ export function decorLayout(cfg, ids) {
     box: { x: D.x - 8, y: D.y, w: D.w + 16, h: D.h },
     cells: ids.map((id, i) => ({ id, x: D.x + (i % D.cols) * w, y: D.y + Math.floor(i / D.cols) * h, w, h })),
   };
+}
+
+/** Miesta ozdôb za prvú návštevu (N6): vpravo od poličky, ktorá má v souvenirs.gifts aspoň jedno mesto, v poradí jej
+ *  miest; mesto bez ozdoby má miesto prázdne. shelves = layout(...).shelves. Vráti { boxes: trávniky, cells }. */
+export function giftLayout(cfg, souvenirs, shelves) {
+  const G = cfg.sheet.gifts, boxes = [], cells = [];
+  for (const s of shelves) {
+    if (!s.cities.some((city) => souvenirs.gifts?.[city])) continue;
+    const x = s.x + s.w + 8 + G.gap, y = s.y + G.top;
+    boxes.push({ page: s.page, x: x - G.pad, y, w: s.cities.length * G.cell + 2 * G.pad, h: G.h });
+    s.cities.forEach((city, i) => {
+      const id = souvenirs.gifts[city];
+      if (id) cells.push({ city, id, page: s.page, x: x + i * G.cell, y, w: G.cell, h: G.h, unit: G.unit,
+        foot: s.foot - G.top, mark: s.mark - G.top, flag: G.flag });
+    });
+  }
+  return { boxes, cells };
 }
 
 /** Je bod v obdĺžniku { x, y, w, h }? */

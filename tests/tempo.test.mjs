@@ -105,7 +105,7 @@ function play(player, seed) {
   store = new Map();
   save.lockWrites(false);
   save.load(all);
-  const ev = { flights: 0, builds: [], planes: [], ups: [], term: [], shelves: {}, levels: [] };
+  const ev = { flights: 0, builds: [], planes: [], ups: [], term: [], shelves: {}, levels: [], gifts: {} };
   while (ev.flights < FLIGHTS) {
     const leg = depart(r, ev);
     const f = routes.flight(leg.from, leg.to, economy.engineValue(economy.activePlane()));
@@ -113,6 +113,7 @@ function play(player, seed) {
     assert.ok(trip.land({ ...leg, smiles: player.smiles(leg.passengers, r), stars: player.stars(most, r) }), `${leg.from} → ${leg.to}`);
     const got = trip.settle(r() < player.quiz);
     ev.flights += 1;
+    for (const id of Object.values(sou.gifts)) if (save.get().decor[id]) ev.gifts[id] ??= ev.flights;   // ozdoby za mestá (N6)
     for (let l = got.pilot.from.level; l < got.pilot.level; l++) ev.levels.push(ev.flights);
     for (const c of sou.collections) {
       for (let k = 1; k <= album.shelfTier(save.get().album, c.cities, c.tiers || sou.tiers); k++) ev.shelves[`${c.id}${k}`] ??= ev.flights;
@@ -129,20 +130,22 @@ function gap(list) {
 }
 function measure(ev) {
   const shelves = Object.values(ev.shelves), big = [...ev.builds, ...ev.term, ...shelves, ...ev.planes];
+  const gifts = Object.values(ev.gifts);
   const done = ev.builds.length >= WANT.forms && ev.term.length >= cfg.terminal.stages.length
     && shelves.length >= WANT.shelves && ev.planes.length >= WANT.planes;
-  return { t1: ev.term[0] ?? Infinity, t2: ev.term[1] ?? Infinity, first: ev.builds[0] ?? Infinity, half: ev.builds[Math.floor(WANT.forms / 2)] ?? Infinity,
+  return { gift1: gifts.length ? Math.min(...gifts) : Infinity, gift5: gifts.length === Object.keys(sou.gifts).length ? Math.max(...gifts) : Infinity,
+    t1: ev.term[0] ?? Infinity, t2: ev.term[1] ?? Infinity, first: ev.builds[0] ?? Infinity, half: ev.builds[Math.floor(WANT.forms / 2)] ?? Infinity,
     all: done ? Math.max(...big) : Infinity, big: gap(big), any: gap([...big, ...ev.ups, ...ev.levels]) };
 }
 const median = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
 
 const table = {};
-console.log('hráč  | 1. stavba | polovica stavieb | terminál 1 | terminál 2 | všetko | najdlhšie čakanie na veľkú vec | aj s úrovňami');
+console.log('hráč  | 1. stavba | polovica stavieb | terminál 1 | terminál 2 | všetko | najdlhšie čakanie na veľkú vec | aj s úrovňami | 1. ozdoba mesta | všetkých 5');
 for (const [name, player] of Object.entries(PLAYERS)) {
   const runs = [1, 2, 3, 4, 5, 6, 7].map((seed) => measure(play(player, seed)));
   const row = table[name] = Object.fromEntries(Object.keys(runs[0]).map((k) => [k, median(runs.map((x) => x[k]))]));
   const at = (n) => (n === Infinity ? `nad ${FLIGHTS}` : n);
-  console.log([name, row.first, row.half, at(row.t1), at(row.t2), at(row.all), row.big, row.any].join(' | '));
+  console.log([name, row.first, row.half, at(row.t1), at(row.t2), at(row.all), row.big, row.any, at(row.gift1), at(row.gift5)].join(' | '));
 }
 
 // Hranice. Slabý (1 hviezdička a 1 úsmev) smie zberať dlhšie, bežný má všetko okolo 580 letov (od N7 sa tankuje aj na krátky let).

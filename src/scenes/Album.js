@@ -1,5 +1,6 @@
 // Album suvenírov (S1): poličky z data/souvenirs.json na stranách (listuje šípka alebo prst, N2), získané figúrky v kove svojho stupňa, ostatné ako tiene
 // s vlajkou. Ťuk na získanú ju zväčší (dá sa otáčať prstom) a povie meno, ťuk na tieň ním zatrasie. Domček = letisko.
+// Vpravo od poličiek s ozdobami za prvú návštevu (souvenirs.gifts) je ozdoba alebo jej tieň s vlajkou mesta.
 // Kreslí sa vykresľovačom letiska na jeho plátne (svet je zamknutý), vlajky a hviezdičky sú HTML nad ním.
 import * as data from '../systems/data.js';
 import * as save from '../systems/save.js';
@@ -82,7 +83,9 @@ export default class Album extends Phaser.Scene {
     this.lit = Object.fromEntries(S.collections.map((c) => [c.id, album.shelfTier(owned, c.cities, c.tiers || S.tiers)]));
     const stock = save.get().decor;
     this.decor = data.get('economy').pilot.decor.filter((id) => cfg.decor[id]).map((id) => ({ id, n: stock[id] || 0, recipe: cfg.decor[id] }));
-    const view = albumView({ cfg: cfg.album, souvenirs: S, models: cfg.models }, this.tiers, this.lit, this.decor);
+    this.gifts = Object.fromEntries(Object.entries(S.gifts || {}).filter(([, id]) => cfg.decor[id])
+      .map(([city, id]) => [city, { id, n: stock[id] || 0, recipe: cfg.decor[id] }]));
+    const view = albumView({ cfg: cfg.album, souvenirs: S, models: cfg.models }, this.tiers, this.lit, this.decor, this.gifts);
     this.view = view;
     this.world.perf.low = Infinity;   // ?fps=1 od tejto chvíle meria album
     this.touch.on('tap', (pt) => this.tap(pt));
@@ -157,6 +160,7 @@ export default class Album extends Phaser.Scene {
       flag(cell.city, tier ? mid - 30 * k : mid, y, cell.flag);
       if (tier) stars(root, tier, ...css(mid + 24 * k, y), 20 * k * f.k);
     }
+    for (const g of this.view.slots) flag(g.city, g.x + g.w / 2, g.y + g.mark, g.flag);
     // Koľko kusov ozdoby má (od dvoch).
     this.view.garden?.cells.forEach((cell, i) => {
       if (this.decor[i].n < 2) return;
@@ -178,11 +182,13 @@ export default class Album extends Phaser.Scene {
     if (arrow) { this.turnPage(arrow.dir); return; }
     const cell = this.view.cells.find((c) => hit(c, pt.x, pt.y));
     if (!cell) {
-      // Celá polička ozdôb je jeden ťuk: povie, čo to je (hlas sa neprekrýva).
-      if (!this.view.garden || !hit(this.view.garden.box, pt.x, pt.y) || this.telling) return;
-      this.telling = true;
-      audio.play('sfx_star');
-      this.say('deco_open').then(() => { this.telling = false; });
+      const slot = this.view.slots.find((c) => hit(c, pt.x, pt.y));
+      if (slot) {
+        if (this.gifts[slot.city].n) this.tell(); else this.miss(`deco:${slot.id}`, 'alb_missing');
+        return;
+      }
+      // Celá polička ozdôb je jeden ťuk.
+      if (this.view.garden && hit(this.view.garden.box, pt.x, pt.y)) this.tell();
       return;
     }
     const tier = this.tiers[cell.city];
@@ -194,11 +200,24 @@ export default class Album extends Phaser.Scene {
       this.draw2d();
       return;
     }
-    this.shake = { city: cell.city, t: 0 };
-    if (this.asking) return;   // hlas sa pri opakovaných ťukoch neprekrýva
-    this.asking = true;
     const to = data.destination(cell.city);   // Maldivy: sľub „musíme tam doletieť“ by nebol pravda
-    this.say(to?.needs ? to.needVoice : 'alb_missing').then(() => { this.asking = false; });
+    this.miss(cell.city, to?.needs ? to.needVoice : 'alb_missing');
+  }
+
+  // Ozdoba, ktorú dieťa má (alebo polička ozdôb): povie, čo to je. Hlas sa pri opakovaných ťukoch neprekrýva.
+  tell() {
+    if (this.telling) return;
+    this.telling = true;
+    audio.play('sfx_star');
+    this.say('deco_open').then(() => { this.telling = false; });
+  }
+
+  // Tieň zatrasie a povie, ako ho získať.
+  miss(key, voice) {
+    this.shake = { city: key, t: 0 };
+    if (this.asking) return;
+    this.asking = true;
+    this.say(voice).then(() => { this.asking = false; });
   }
 
   leave() {
@@ -248,6 +267,7 @@ export default class Album extends Phaser.Scene {
       lit: this.lit, tops: this.view.boardTops(), page: this.view.page, pages: this.view.pages,
       arrows: this.arrows().map((a) => ({ dir: a.dir, x: a.x + a.w / 2, y: a.y + a.h / 2, size: a.w })),
       shelves: this.view.shelves.map((s) => ({ id: s.id, x: s.x - 8, y: s.y, w: s.w + 16, h: s.h })),
+      gifts: this.view.slots.map((g) => ({ city: g.city, id: g.id, n: this.gifts[g.city].n, x: g.x + g.w / 2, y: g.y + g.h / 2, w: g.w, h: g.h })),
       decor: this.view.garden && { box: this.view.garden.box, cells: this.view.garden.cells.map((c, i) => ({ id: c.id, n: this.decor[i].n })) },
       drawn: { calls: this.drawn.calls, triangles: this.drawn.triangles, geometries: mem.geometries, textures: mem.textures },
     };

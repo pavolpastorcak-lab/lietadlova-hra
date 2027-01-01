@@ -1,10 +1,11 @@
 // Pravidlá stavania na letisku (bez DOM). cfg = data/port/builds.json, albumCfg = data/souvenirs.json.
-//  Stavby sa odomykajú plnou poličkou albumu a kupujú za mince; ozdoby sú tie z úrovne pilota (save.decor).
+//  Stavby sa odomykajú plnou poličkou albumu a kupujú za mince; ozdoby sú z úrovne pilota a za prvú návštevu mesta
+//  z albumCfg.gifts (jeden kus, aj spätne). Obe sú počty v save.decor.
 //  `open` len rastie a ukladá sa, takže mesto pridané do zbierky ani vyššie prahy nič nezoberú. Miesto a kúpa sú
 //  oddelené: vec na neznámom mieste je v zásobe. Funkcie menia `s`, zapisuje ho volajúci jedným zápisom.
 //  Ceny: price[podoba − 1], úplne prvá stavba v hre firstPrice. items[].forms = koľko podôb má model.
 //  Overuje tests/builds.test.mjs.
-import { shelfTier, tiersOf } from './album.js';
+import { count, shelfTier, tiersOf } from './album.js';
 import { cleanBuild, saneBuild } from './buildData.js';
 
 const state = (s) => (saneBuild(s.build) ? s.build : (s.build = cleanBuild(s.build)));
@@ -19,9 +20,24 @@ export function fits(cfg, id, where) {
   return it.at ? where.id === it.at : where.size === 'big';
 }
 
-/** Odomkne stavby za plné poličky. Vráti true, keď sa niečo zmenilo. Nikdy nevyhodí chybu. */
+/** Pripíše ozdoby za navštívené mestá a odomkne stavby za plné poličky. Vráti true, keď sa niečo zmenilo. Nikdy
+ *  nevyhodí chybu. */
 export function sync(s, cfg, albumCfg) {
-  try { return unlock(s, cfg, albumCfg); } catch (error) { console.warn('[stavby] odomknutie zlyhalo', error); return false; }
+  try {
+    const got = gifts(s, albumCfg);   // nezávisí od dát stavieb
+    return unlock(s, cfg, albumCfg) || got;
+  } catch (error) { console.warn('[stavby] odomknutie zlyhalo', error); return false; }
+}
+
+// Počet sa len dvíha na 1: zápis sa dá opakovať a ozdoba vrátená do zásoby sa nezdvojí (miesto je inde, v build.spots).
+function gifts(s, albumCfg) {
+  let changed = false;
+  for (const [city, id] of Object.entries(albumCfg?.gifts || {})) {
+    if (!(count(s.album, city) >= 1) || s.decor?.[id] >= 1) continue;
+    (s.decor ||= {})[id] = 1;
+    changed = true;
+  }
+  return changed;
 }
 
 function unlock(s, cfg, albumCfg) {

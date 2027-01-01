@@ -1,5 +1,35 @@
 // Druhá strana (N2): šípka a potiahnutie prstom, ťuk berie len bunky otvorenej strany.
-import { until } from './drive.mjs';
+import { timed, until } from './drive.mjs';
+import { atPort } from './pending.mjs';
+
+// Ozdoba za prvú návštevu mesta (N6): karta vo výplate len prvý raz, potom je v albume a na ťuk povie, čo to je.
+export async function giftVisit(game, check, { owe, takeAll, gone, state, ready }) {
+  await game.run(async (R) => { await R.listen(); });
+  let s = await owe(game, 'kef');
+  const card = await timed(game, async (wait) => { await wait(1600); return (await state(game)).show?.gift; });
+  await takeAll(game, s);
+  await gone(game, 'Payout3d');
+  const got = () => game.run((R) => R.mods.save.get().decor.snehuliak);
+  check(card?.id === 'snehuliak' && !!card.box && await got() === 1, `prvý Reykjavík: karta ${card?.id || 'chýba'}, v zásobe ${await got()}`);
+  s = await owe(game, 'kef');
+  const again = await timed(game, async (wait) => { await wait(1600); return (await state(game)).show?.gift; });
+  await takeAll(game, s);
+  await gone(game, 'Payout3d');
+  check(!again && await got() === 1, 'druhý Reykjavík: bez karty, v zásobe ostala jedna');
+  await game.run((R) => { R.scene().scene.start('Album'); return true; });
+  await ready(game, 'Album');
+  await game.pause(900);
+  await game.tap((s = await state(game)).arrows[0].x, s.arrows[0].y);
+  await game.pause(500);
+  s = await state(game);
+  const snow = s.gifts.find((g) => g.city === 'kef');
+  await game.tap(snow.x, snow.y);
+  await game.pause(300);
+  s = await state(game);
+  check(snow.n === 1 && !s.open && s.said.at(-1) === 'deco_open', `album: snehuliak je získaný, ťuk: ${s.said.at(-1)}`);
+  await game.tap(70, 70);
+  await atPort(game);
+}
 
 export async function albumPages(game, check, state) {
   const first = await state(game);
@@ -20,7 +50,7 @@ export async function albumPages(game, check, state) {
   }
   const spoken = (await state(game)).said.length;
   // Miesto bunky zo strany 1, kde na strane 2 nič nie je: tej najďalej od všetkých buniek otvorenej strany.
-  const gap = (c) => Math.min(...s.cells.map((d) => Math.hypot(c.x - d.x, c.y - d.y)));
+  const gap = (c) => Math.min(...[...s.cells, ...s.gifts].map((d) => Math.hypot(c.x - d.x, c.y - d.y)));
   const old = first.cells.reduce((a, b) => (gap(b) > gap(a) ? b : a));
   await game.tap(old.x, old.y);
   s = await state(game);
@@ -38,6 +68,14 @@ export async function albumPages(game, check, state) {
   await game.pause(300);
   s = await state(game);
   check(!s.open && s.said.at(-1) === 'need_hydro', `ťuk na tieň korytnačky: ${s.said.at(-1)}`);
+  // Ozdoby za mestá (N6): päť tieňov pri poličkách, ťuk na neznámu povie, že ju ešte nemá.
+  await until(game, (R) => !R.scene().asking, null, 'predošlá veta dohrala', 20000);
+  const snow = s.gifts.find((g) => g.city === 'kef'), told = s.said.filter((k) => k === 'alb_missing').length;
+  await game.tap(snow.x, snow.y);
+  await game.pause(300);
+  s = await state(game);
+  check(s.gifts.length === 5 && s.gifts.every((g) => g.n === 0) && !s.open && s.said.filter((k) => k === 'alb_missing').length === told + 1,
+    `strana 2: ${s.gifts.length} tieňov ozdôb, ťuk na snehuliaka: ${s.said.at(-1)}`);
   await game.drag(300, 500, 700, 500);
   await game.pause(300);
   s = await state(game);

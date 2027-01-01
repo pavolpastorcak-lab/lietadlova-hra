@@ -17,6 +17,12 @@ tlačidlo vylepšenia).
 - **Pravidlá:** `systems/builds.js` (bez DOM). Save 9: `build: { open: {id: stupeň}, got: {id: stupeň}, spots: {miesto: id} }`.
   `open` len rastie (`sync` po `trip.settle` v tom istom zápise a pri vstupe na letisko). Neznáme miesto alebo vec ostáva
   v save a počíta sa ako zásoba. Ukladá volajúci: každý krok režimu stavania (`buy`, `put`, `store`) je jeden zápis.
+- **Ozdoby za mestá (N6):** `souvenirs.json` → `gifts` (mesto → ozdoba). `builds.sync(s, cfg, albumCfg)` ju pripíše do
+  `save.decor` za prvú návštevu, raz a aj spätne (aj zastávka sa ráta), v tom istom zápise ako výplata; bez migrácie.
+  Recepty `decor/models.json` (do 200 trojuholníkov, `glow` pre nočné okná). Ukáže ju karta `payout/giftCard.js`
+  (po suveníre, bez hlasu, na mieste stavby z tabuľky poličky; poličky miest s ozdobou nemajú stavbu, stráži
+  `gifts.test`), druhá strana albumu (`album.json` → `sheet.gifts`: trávniky vedľa poličiek, tieň kým chýba, vlajka,
+  `fit` drží široké ozdoby vnútri) a krabica ozdôb (mestské prvé). `payout.giftMs` = kedy karta príde.
 - **Tempo (S4a):** prahy má každá polička vlastné (`souvenirs.json` → `collections[].tiers`), `album.cityTier` = vyšší zo
   zapamätaného (`save.album.kept`) a vypočítaného stupňa, takže vyššie prahy nič nezoberú (migrácia 9 → 10 zapamätá
   stupne podľa 1/3/6). Cena: prvá stavba v hre `firstPrice`, potom `price[0]`; podoba N stojí `price[N-1]`, najviac

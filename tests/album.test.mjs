@@ -188,6 +188,15 @@ for (const [i, c] of sheet.cells.entries()) {
   for (const d of sheet.cells.slice(i + 1).filter((x) => x.page === c.page)) assert.ok(!(c.x < d.x + d.w && d.x < c.x + c.w && c.y < d.y + d.h && d.y < c.y + c.h), `${c.city} × ${d.city}`);
 }
 assert.throws(() => math.check({ ...look, button: {} }, cfg));
+// Miesta ozdôb (N6): strana 2 vpravo od poličiek, Maldivy prázdne, dosť veľké pre prst, nič neprekrývajú.
+const side = math.giftLayout(look, cfg, sheet.shelves);
+assert.deepEqual(side.cells.map((c) => `${c.city}:${c.id}:${c.page}`), ['kef:snehuliak:1', 'goh:iglu:1', 'nyc:taxik:1', 'del:slon:1', 'nbo:zirafa:1']);
+assert.equal(side.boxes.length, 2);
+for (const b of side.boxes) {
+  assert.ok(b.x >= 0 && b.x + b.w <= 1280 && b.y >= 0 && b.y + b.h <= 800, 'trávnik ozdôb v obraze');
+  for (const s of sheet.shelves.filter((q) => q.page === b.page)) assert.ok(!(b.x < s.x + s.w + 8 && s.x - 8 < b.x + b.w && b.y < s.y + s.h && s.y < b.y + b.h), `trávnik × ${s.id}`);
+}
+assert.ok(side.cells.every((c) => c.w >= 96 && c.h >= 96), 'miesto ozdoby dosť veľké pre prst');
 // Šípky listovania: dosť veľké, mimo poličiek svojej strany, ozdôb aj domčeka, na obraze.
 const apart = (a, b) => !(a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h);
 const homeButton = { x: 15, y: 15, w: 110, h: 110 };

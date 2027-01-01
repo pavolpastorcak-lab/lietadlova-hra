@@ -2090,7 +2090,7 @@ Dve časti, plán naraz: **K4a** základ, dva typy a prvé dve mestá, **K4b** o
 - Node test: z každého mesta, každé lietadlo a stupeň doletu, prázdna nádrž a 0, 5 a veľa mincí: vždy sa dá pokračovať. Upraviť `trip`, `shortcut`, `tempo`, `pilotTempo` a scenáre robota; prvá stavba a čakania v tempe ostanú v hraniciach.
 **Snímky:** glóbus s prázdnou nádržou (najbližšie mesto s kvapkou, Bratislava voľná), letisko na zastávke s tankovaním.
 
-## [ ] N6: Ozdoby za nové poličky, tempo a prechod (balík 7, Sonnet)
+## [x] N6: Ozdoby za nové poličky, tempo a prechod (balík 7, Sonnet)
 **Čo syn uvidí (zmenil Paľo 2027-01-01):** za PRVÚ NÁVŠTEVU nového mesta dostane nový druh ozdoby na letisko, nie za stupeň poličky. Umiestni si ju ako ostatné ozdoby. Reykjavík snehuliak, Nuuk iglu, New York žltý taxík, Dillí slon, Nairobi žirafa. Slnečník s lehátkom za Maldivy príde v balíku 8, dovtedy sa neukazuje.
 - Ozdoba sa pripíše práve raz na stupeň, v tom istom zápise ako výplata (`trip.settle`), aj spätne, ak stupeň už mal pred touto verziou. Ukáže sa v oslave poličky a v albume. Save s migráciou, ak treba. Každá najviac 200 trojuholníkov, `flightClear` musí prejsť na všetkých miestach.
 - **Tempo:** `tempo.test` a `pilotTempo.test` s novými mestami a ozdobami, hranice z balíka 5 ostávajú. Dnes: prvá stavba 9 až 13 letov, najdlhšie čakanie na niečo nové 8 letov aj s úrovňami.

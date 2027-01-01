@@ -35,7 +35,9 @@ export function createCards({ world, cfg, kit, icons, house }) {
     const s = save.get(), on = builds.placed(s, cfg);
     if (tab === 'decor') {
       const stock = builds.stock(s, cfg).decor;
-      return data.get('economy').pilot.decor.filter((id) => stock[id]).map((id) => (
+      // Ozdoby za prvú návštevu miest sú prvé, nech ich dieťa nemusí hľadať na ďalšej strane police.
+      const kinds = [...Object.values(data.get('souvenirs')?.gifts || {}), ...data.get('economy').pilot.decor];
+      return kinds.filter((id) => stock[id]).map((id) => (
         { tab, id, kind: 'decor', count: stock[id], selected: selected === id, picture: decorPic(id) }));
     }
     const offers = builds.offers(s, cfg);

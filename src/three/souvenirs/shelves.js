@@ -4,7 +4,7 @@
 import * as THREE from '../three.js';
 import { Geo } from '../geo.js';
 import { buildSouvenir } from './shape.js';
-import { decorLayout, layout } from './math.js';
+import { decorLayout, giftLayout, layout } from './math.js';
 import { decorGeometry } from './decor.js';
 import { decorShelf } from './lawn.js';
 import { figure, materials, merge } from './stock.js';
@@ -13,8 +13,9 @@ const FOV = 10, RAD = Math.PI / 180, BASE = -0.09;
 const Z = { shelf: -120, veil: 150, detail: 320 };
 
 /** data = { cfg (album.json), souvenirs, models }, tiers = { mesto: 0–3 }, lit = { polica: 0–3 },
- *  decor = [{ id, n, recipe }] v poradí získavania (polička ozdôb; prázdne = nie je) */
-export function albumView({ cfg, souvenirs, models }, tiers, lit, decor = []) {
+ *  decor = [{ id, n, recipe }] v poradí získavania (polička ozdôb; prázdne = nie je), gifts = { mesto: to isté }
+ *  (ozdoby za prvú návštevu vpravo od poličiek, math.giftLayout) */
+export function albumView({ cfg, souvenirs, models }, tiers, lit, decor = [], gifts = {}) {
   const S = cfg.sheet, C = S.colors, { shelves, cells, pages } = layout(cfg, souvenirs), mats = materials(cfg);
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(C.back);
@@ -38,6 +39,8 @@ export function albumView({ cfg, souvenirs, models }, tiers, lit, decor = []) {
   }
   const garden = decorLayout(cfg, decor.map((d) => d.id));
   if (decor.length) decorShelf(boards[0], S.decor, garden.box, Z.shelf);   // ozdoby sú na prvej strane
+  const side = giftLayout(cfg, souvenirs, shelves), slots = side.cells.filter((c) => gifts[c.city]);
+  if (slots.length) for (const box of side.boxes) decorShelf(boards[box.page], S.decor, box, Z.shelf);
   const basic = (options) => { const m = new THREE.MeshBasicMaterial({ fog: false, ...options }); own.push(m); return m; };
   const add = (geometry, material, z = 0, parent = scene) => {
     const mesh = new THREE.Mesh(geometry, material);
@@ -69,11 +72,18 @@ export function albumView({ cfg, souvenirs, models }, tiers, lit, decor = []) {
   }
   // Ozdoby: získané v prirodzených farbách (k smaltu), nezískané ako tieň, takže polička nestojí vykreslenie navyše.
   const tilt = new THREE.Quaternion().setFromEuler(new THREE.Euler(cfg.view.tilt * RAD, cfg.view.yaw * RAD, 0, 'XYZ'));
-  decor.forEach((d, i) => {
-    const cell = garden.cells[i], U = S.decor.unit;
-    sorted[0][d.n > 0 ? 'enamel' : 'missing'].push({ city: `deco:${d.id}`, geometry: decorGeometry(d.recipe).geometry,
-      matrix: new THREE.Matrix4().compose(new THREE.Vector3(cell.x + cell.w / 2, -(cell.y + S.decor.foot), 0), tilt, new THREE.Vector3(U, U, U)) });
-  });
+  // fit = najväčšia šírka v px (trávnik pri poličke je úzky): širšia ozdoba (taxík) sa zmenší, aby neprečnievala.
+  const plant = (page, cell, d, foot, unit, fit = Infinity) => {
+    const { geometry } = decorGeometry(d.recipe);
+    const turned = geometry.clone().applyQuaternion(tilt);
+    turned.computeBoundingBox();
+    const { min, max } = turned.boundingBox, U = Math.min(unit, fit / 2 / Math.max(-min.x, max.x));
+    turned.dispose();
+    sorted[page][d.n > 0 ? 'enamel' : 'missing'].push({ city: `deco:${d.id}`, geometry,
+      matrix: new THREE.Matrix4().compose(new THREE.Vector3(cell.x + cell.w / 2, -(cell.y + foot), 0), tilt, new THREE.Vector3(U, U, U)) });
+  };
+  decor.forEach((d, i) => plant(0, garden.cells[i], d, S.decor.foot, S.decor.unit));
+  slots.forEach((c) => plant(c.page, c, gifts[c.city], c.foot, c.unit, S.gifts.fit));
   const material = {
     bronze: mats.metal[0], silver: mats.metal[1], gold: mats.metal[2], enamel: mats.enamel, missing: basic({ color: C.missing }),
   };
@@ -121,6 +131,7 @@ export function albumView({ cfg, souvenirs, models }, tiers, lit, decor = []) {
     get cells() { return cells.filter((c) => c.page === page); },
     get shelves() { return shelves.filter((s) => s.page === page); },
     get garden() { return decor.length && page === 0 ? garden : null; },
+    get slots() { return slots.filter((c) => c.page === page); },
     setPage(n) {
       if (!sheets[n] || n === page) return false;
       close();

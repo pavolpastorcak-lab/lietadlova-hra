@@ -104,8 +104,16 @@ async function buildings(game, ctx) {
   const before = await camera(game);
   const T = await world(game, (w) => w.layout.terminal);
   const term = await screenOf(game, [T.x + 20, 5, T.z + 6]);
+  // Poskok trvá 0,75 s a pri záťaži ho opakované pýtanie zvonka minie: najväčšiu zmenu mierky si zapisuje sama hra
+  // po každom kroku sveta, od ťuku.
+  await world(game, (w, R) => {
+    const step = w.step.bind(w);
+    R.bounce = 0;
+    w.step = (dt) => { step(dt); R.bounce = Math.max(R.bounce, Math.abs(w.buildings.terminal.scale.y - 1)); };
+  });
   await game.tap(term.x, term.y);
-  const bounced = await until(game, (R) => Math.abs(R.world.buildings.terminal.scale.y - 1) > 0.02, null, 'terminál poskočí', 5000);
+  const bounced = await until(game, (R) => R.bounce > 0.02, null, 'terminál poskočí', 5000);
+  await world(game, (w) => { delete w.step; });
   await game.pause(1500);
   const after = await camera(game);
   ctx.check(bounced && Math.abs(after.dist - before.dist) < 0.5, 'ťuk na terminál bez rozrobeného letu: poskočí');

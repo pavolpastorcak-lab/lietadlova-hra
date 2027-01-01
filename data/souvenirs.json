@@ -1,5 +1,6 @@
 {
   "tiers": [1, 3, 6],
+  "gifts": { "kef": "snehuliak", "goh": "iglu", "nyc": "taxik", "del": "slon", "nbo": "zirafa" },
   "collections": [
     { "id": "stred", "cities": ["ber", "zur", "ams", "par"], "tiers": [1, 3, 7] },
     { "id": "juh", "cities": ["rim", "ath", "ist", "tun"], "tiers": [1, 5, 13] },

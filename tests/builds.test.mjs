@@ -257,14 +257,16 @@ for (const it of cfg.items) {
 }
 assert.ok(cfg.items.reduce((sum, i) => sum + cfg.limits.tris[i.id], 0) <= 6600, 'stropy stavieb spolu');
 const recipes = json('decor/models');
-for (const id of data.get('economy').pilot.decor) assert.ok(buildDecor(recipes[id]).triangles <= cfg.limits.tris.decor, id);
+const kinds = [...data.get('economy').pilot.decor, ...Object.values(album.gifts)];
+assert.deepEqual(Object.keys(recipes).sort(), [...kinds].sort(), 'každá ozdoba má recept a každý recept sa dá získať');
+for (const id of kinds) assert.ok(buildDecor(recipes[id]).triangles <= cfg.limits.tris.decor, id);
 assert.equal(lampsOf('lights', ctx.L, ctx.pal).length, ctx.L.approach.count * 5);
 
 // 11) Zväčšená ozdoba nepresiahne svoje miesto a miesto nezasahuje na cestu, plochu, lampu, dom ani strom.
 const [{ buildScenery }, places, THREE] = await Promise.all(
   ['three/scenery', 'systems/places', 'three/three'].map((m) => import(`../src/${m}.js`)));
 const k = cfg.look.decorScale, [sw, sd] = cfg.sizes.small;
-for (const id of data.get('economy').pilot.decor) {
+for (const id of kinds) {
   const g = buildDecor(recipes[id]).geometry;
   g.computeBoundingBox();
   const { min, max } = g.boundingBox;

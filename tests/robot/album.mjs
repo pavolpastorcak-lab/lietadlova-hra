@@ -2,7 +2,7 @@
 // predstavenie vo výplate (nový suvenír, zaplnená polička, vyšší stupeň, ťuk ho preskočí, mince sa dajú zbierať)
 // a v album-cas skutočný čas, o ktorý sa odchod z výplaty predĺži (najviac 5 s).
 import { atPort } from './pending.mjs';
-import { albumPages } from './albumPages.mjs';
+import { albumPages, giftVisit } from './albumPages.mjs';
 import { timed, until } from './drive.mjs';
 import { portSave } from './port.mjs';
 import { celebrations, payoutPlaces } from './pilot.mjs';
@@ -191,20 +191,23 @@ async function windows(game, check) {
 // Najširšia polička so stavbou (stred: 4 suveníry, most) a strieborná so stavbou (sever: 9 bodiek, hasiči).
 const PANELS = [['zur', { ber: 1, ams: 1, par: 1 }, 'bridge', 1], ['sto', { sto: 4, fin: 5, mos: 5 }, 'fire', 2],
   ['zur', { ber: 7, ams: 7, par: 7, zur: 6 }, 'bridge', 3]];   // zlatá má aj iskry okolo figúrky
-const covering = (game) => game.run(async (R) => {
+// S gift = true sa namiesto tabuliek meria karta ozdoby (tabuľky sú vtedy medzi ostatnými).
+export const covering = (game, gift = false) => game.run(async (R, card_) => {
   const { coinBoxes } = await import(new URL('./src/three/arrival/math.js', location.href).href);
   const s = R.scene(), state = s.robotState(), k = Math.min(innerWidth / 1280, innerHeight / 800);
   const css = (x, y, w, h) => ({ x0: (innerWidth - 1280 * k) / 2 + x * k, y0: (innerHeight - 800 * k) / 2 + y * k,
     x1: (innerWidth - 1280 * k) / 2 + (x + w) * k, y1: (innerHeight - 800 * k) / 2 + (y + h) * k });
   const mid = (z) => css(z.x - z.w / 2, z.y - z.h / 2, z.w, z.h), b = state.show.box, card = state.card?.box;
+  const panels = state.show.panel?.boxes || [];
   const marks = [...document.querySelectorAll('.amarks, .aspark')].map((n) => ['značky suveníru', ((r) => ({ x0: r.left, y0: r.top, x1: r.right, y1: r.bottom }))(n.getBoundingClientRect())]);
   const others = [...marks, ['domček', css(15, 15, 110, 110)], ['počítadlo', css(1070, 35, 200, 70)], ['suvenír', css(b.x, b.y, b.w, b.h)],
     ['odznak', state.badge?.box], ['ikona albumu', state.show.dock], ...state.piles.map((z) => ['kôpka', mid(z)]), ...(card ? [['karta', mid(card)]] : []),
-    ...[...s.spots.values()].flatMap((p) => coinBoxes(s.shot, p, s.cfg, innerWidth, innerHeight)).map((c) => ['mince', c])];
+    ...[...s.spots.values()].flatMap((p) => coinBoxes(s.shot, p, s.cfg, innerWidth, innerHeight)).map((c) => ['mince', c]),
+    ...(card_ ? panels.map((p) => ['tabuľka poličky', p]) : [])];
   const hit = (a, z) => !!z && a.x0 < z.x1 && z.x0 < a.x1 && a.y0 < z.y1 && z.y0 < a.y1;
-  return state.show.panel.boxes.flatMap((p) => [...others.filter(([, z]) => hit(p, z)).map(([name]) => name),
+  return (card_ ? [state.show.gift.box] : panels).flatMap((p) => [...others.filter(([, z]) => hit(p, z)).map(([name]) => name),
     ...(p.x0 < 0 || p.y0 < 0 || p.x1 > innerWidth || p.y1 > innerHeight ? ['okraj okna'] : [])]);
-});
+}, gift);
 async function panels(game, check) {
   for (const [w, h] of [[1280, 800], [1024, 900], [1600, 720], [1024, 600]]) {
     await game.viewport(w, h);
@@ -233,6 +236,7 @@ export async function album(game, ctx) {
   await inside(game, ctx.check);
   await garden(game, ctx.check);
   await payouts(game, ctx.check);
+  await giftVisit(game, ctx.check, { owe, takeAll, gone, state, ready });
   await windows(game, ctx.check);
   await panels(game, ctx.check);
   await celebrations(game, ctx.check, { owe, start, takeAll, gone, state });
@@ -270,6 +274,10 @@ export async function albumCas(game, ctx) {
   const full = await time('zur', { pilot: { level: 10, step: 7 }, album: { visits: { ber: 3, ams: 3, par: 3, zur: 2 }, kept: {} } });
   const most = (full.ms - plain.ms) / 1000;
   ctx.check(!!full.show?.panel && full.show.level?.number === 12 && most <= 8.3, `polička a úroveň: o ${most.toFixed(1)} s dlhšie (najviac 8)`);
+  // Prvá návšteva mesta s ozdobou (N6): figúrka aj karta dokopy.
+  const first = await time('kef', { album: { visits: {}, kept: {} } });
+  const gift = (first.ms - plain.ms) / 1000;
+  ctx.check(first.show?.gift?.id === 'snehuliak' && gift <= 5.3, `suvenír a ozdoba: o ${gift.toFixed(1)} s dlhšie (najviac 5)`);
 }
 const atPortOrHangar = async (game) => {
   await until(game, (R) => ['Port', 'Hangar3d', 'Hangar'].includes(R.scene().sys.settings.key), null, 'po výplate', 20000);

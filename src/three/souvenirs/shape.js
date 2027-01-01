@@ -9,6 +9,7 @@
 //  Spoločné: "p" poloha, "r" natočenie v stupňoch, "sc" mierka, "c" odtieň 0–2, "e" farba smaltu, "flat" ostré hrany,
 //  "at" zoznam polôh pre kópie (namiesto "p"), "ry" zoznam natočení ku kópiám,
 //  "ring": [R, počet, od°, oblúk°, stlačenie z] = kópie dookola osi y, natočené čelom von.
+//  Len ozdoby letiska: "glow" svetlo v noci (1 teplé okno, 2 vlastnou farbou).
 import * as THREE from '../three.js';
 import { Geo } from '../geo.js';
 
@@ -70,7 +71,7 @@ function put(geo, part, color) {
   const { g, flat, matrix } = make(part);
   const [rx, , rz] = (part.r || [0, 0, 0]).map((v) => v * RAD);
   places(part).forEach(([x, y, z, ry]) => {
-    geo.add(g, color, { x, y, z, rx, ry, rz, s: part.sc, matrix, smooth: !(part.flat || flat) });
+    geo.add(g, color, { x, y, z, rx, ry, rz, s: part.sc, matrix, smooth: !(part.flat || flat), glow: part.glow });
   });
   g.dispose();
 }

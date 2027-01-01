@@ -1,0 +1,154 @@
+// Prechod zo zverejnenej v100 (9b08f6e, save 11) na dnešný priečinok v stavoch, ktoré richSave v prechod-verzie nemá.
+// Ručné, po častiach: --only=v100-stav,v100-usek,v100-odbavenie (bohatý save s cestou v zastávke: prechod-verzie
+// s PRECHOD_ZAKLAD=9b08f6e). v100-stav: plné poličky, stavby, ozdoby, prázdna nádrž v najvzdialenejšom meste,
+// záloha z v100. v100-usek: ďalší úsek cesty bol vo v100 zadarmo a dieťa nemá palivo ani mince.
+// v100-odbavenie: rozrobené odbavenie. Všetky dohrávajú bez siete.
+import { drive, flight, waitScene } from './drive.mjs';
+import { PLAYERS } from './play.mjs';
+import { NEXT, button, press } from './stops.mjs';
+import { NEW_CACHE, cacheNames, diff, goOffline, oldTree, openPort, saved, settled, storage, switchToNew, takeover } from './prechodStary.mjs';
+import { played } from './prechodZmes.mjs';
+import { atPort, record, tapIcon } from './pending.mjs';
+
+const BASE = '9b08f6e', OLD = 'lietadla-v100';
+export const v100Server = { cacheControl: 'max-age=600', get root() { return oldTree(BASE); } };
+
+async function installed(game, ctx) {
+  await waitScene(game, 'Port');
+  await settled(game, 'v100 sa nenainštalovala');
+  const names = await cacheNames(game);
+  ctx.check(await openPort(game) === 11 && names.join() === OLD, `beží zverejnená v100 (save 11, cache ${names.join(', ')})`);
+}
+
+async function upgrade(game, ctx) {
+  const before = await storage(game);
+  const install = switchToNew(ctx.server);
+  await openPort(game);
+  await install.waitHeld();
+  install.release();
+  await takeover(game);
+  await openPort(game);
+  const names = await cacheNames(game), changed = played(diff(before, await storage(game)));
+  changed.forEach((l) => ctx.log(`    NEČAKANÝ ROZDIEL ${l}`));
+  ctx.check(names.join() === NEW_CACHE && !changed.length, `po prechode cache ${names.join(', ')}, uložený stav bez zmeny (${changed.length} rozdielov)`);
+  return before;
+}
+
+// Stav poskladaný v pamäti v100 a zapísaný jej vlastným save.
+async function prepare(game, build, arg) {
+  await game.run((R, a) => {
+    const s = R.mods.save.get(), { data, routes } = R.mods;
+    for (const p of data.get('planes')) s.planes[p.id] = { capacity: p.capacity.length - 1, range: p.range.length - 1, engine: p.engine.length - 1 };
+    s.owned = data.get('planes').map((p) => p.id);
+    s.activePlane = 'cervene';
+    new Function('s', 'data', 'routes', 'x', `(${a.build})(s, data, routes, x)`)(s, data, routes, a.arg);
+    R.mods.save.save();
+  }, { build: String(build), arg });
+  await openPort(game);
+  return saved(await storage(game));
+}
+
+// Všetko, čo sa dá vo v100 mať: zlaté poličky, stavby v tretej podobe, ozdoby; lietadlo v Ulanbátare bez paliva a mincí.
+function everything(s, data) {
+  const S = data.get('souvenirs'), B = data.get('port/builds');
+  for (const c of S.collections) for (const city of c.cities) { s.album.visits[city] = (c.tiers || S.tiers)[2]; s.album.kept[city] = 3; }
+  const big = B.spots.filter((p) => p.size === 'big').map((p) => p.id), small = B.spots.filter((p) => p.size === 'small').map((p) => p.id);
+  s.build = { open: {}, got: {}, spots: {} };
+  s.bestStars = Object.fromEntries(data.get('destinations').filter((d) => d.id !== 'bts').map((d, i) => [`bts-${d.id}`, 20 + i % 10]));
+  for (const it of B.items) { s.build.open[it.id] = 3; s.build.got[it.id] = 3; s.build.spots[it.at || big.shift()] = it.id; }
+  s.decor = Object.fromEntries(data.get('economy').pilot.decor.map((id) => [id, 2]));
+  data.get('economy').pilot.decor.forEach((id, i) => { s.build.spots[small[i]] = id; });
+  Object.assign(s, { location: 'uln', fuel: 0, coins: 0, pilot: { level: 40, step: 1 }, unlocked: data.get('destinations').map((d) => d.id) });
+}
+
+const toGlobe = async (game) => {
+  const b = await game.run((R) => R.mods.data.get('port/game').mapButton);
+  await game.tap(b.x, b.y);
+  await waitScene(game, 'Map');
+};
+const withBackup = (game, arg) => game.run(async (R, text) => {
+  const backup = await import(new URL('./src/systems/backup.js', location.href).href);
+  if (text === null) return backup.create().text;
+  const all = Object.fromEntries(['planes', 'economy', 'destinations'].map((k) => [k, R.mods.data.get(k)]));
+  const file = backup.read(text, all);
+  return file.ok ? backup.restore(file) : file.error;
+}, arg);
+
+export async function v100Stav(game, ctx) {
+  await installed(game, ctx);
+  const old = await prepare(game, everything);
+  const backup = await withBackup(game, null);
+  ctx.check(old.location === 'uln' && old.fuel === 0 && old.coins === 0 && Object.keys(old.build.got).length === 7 && Object.keys(old.bestStars).length === 25,
+    `v100: ${Object.keys(old.album.visits).length} miest v albume, ${Object.keys(old.build.got).length} stavieb, Ulanbátar, nádrž aj mince prázdne`);
+  await upgrade(game, ctx);
+  const shelves = await game.run((R) => {
+    const { data, save } = R.mods, S = data.get('souvenirs');
+    return import(new URL('./src/systems/album.js', location.href).href)
+      .then((a) => Object.fromEntries(S.collections.map((c) => [c.id, a.shelfTier(save.get().album, c.cities, c.tiers || S.tiers)])));
+  });
+  ctx.check(Object.entries(shelves).every(([id, t]) => t === (['atlantik', 'dialky'].includes(id) ? 0 : 3)), `staré poličky ostali zlaté, nové sú prázdne: ${JSON.stringify(shelves)}`);
+  await goOffline(game, ctx);
+  await openPort(game);
+  await toGlobe(game);
+  const near = await game.run((R) => ({ to: R.mods.routes.nearest('uln'), km: R.mods.routes.km('uln', R.mods.routes.nearest('uln')), tank: R.mods.data.get('economy').fuel.tank }));
+  await game.tap(near.tank.x, near.tank.y);
+  await game.pause(2500);
+  const fueled = saved(await storage(game));
+  ctx.check(fueled.fuel === near.km && fueled.coins === 0, `prázdna nádrž v Ulanbátare: zadarmo ${fueled.fuel} km do ${near.to}, mince ${fueled.coins}`);
+  ctx.to = near.to;
+  await flight(game, ctx);
+  const end = saved(await storage(game));
+  ctx.check(end.location === near.to && JSON.stringify(end.build) === JSON.stringify(old.build), `bez siete doletel do ${near.to}, stavby a ozdoby na mieste`);
+  await openPort(game);
+  ctx.check(await withBackup(game, backup) === true, 'záloha z v100 sa v novej verzii dá obnoviť');
+  await openPort(game);
+  const back = diff(old, saved(await storage(game)));
+  ctx.check(!back.length, `po obnove je save ako vo v100 (${back.join('; ') || 'bez rozdielov'})`);
+}
+
+export async function v100Usek(game, ctx) {
+  await installed(game, ctx);
+  const old = await prepare(game, (s, data, routes) => {
+    const route = ['bts', 'ath', routes.nearest('ath')];
+    Object.assign(s, { location: 'ath', fuel: 0, coins: 0, unlocked: [...new Set([...s.unlocked, ...route])],
+      trip: { route, at: 1, plane: 'cervene', passengers: 6, smiles: 0 } });
+  });
+  const to = old.trip?.route[2];
+  await atPort(game);
+  ctx.check(!!to && to !== 'bts' && (await button(game)).state === 'go', `v100: cesta ${old.trip?.route.join('–')}, ďalší úsek je zadarmo aj s prázdnou nádržou`);
+  await upgrade(game, ctx);
+  await goOffline(game, ctx);
+  await openPort(game);
+  await atPort(game);
+  ctx.check((await button(game)).state === 'fuel', 'po aktualizácii tlačidlo cesty pýta natankovať');
+  await press(game, 'fuel');
+  for (let i = 0; i < 60 && (await button(game)).state !== 'go'; i++) await game.pause(100);
+  const km = await game.run((R, a) => R.mods.routes.km('ath', a), to), fueled = saved(await storage(game));
+  ctx.check(fueled.fuel === km && fueled.coins === 0 && (await button(game)).state === 'go', `dotankované zadarmo: ${fueled.fuel} km, mince ${fueled.coins}`);
+  await press(game, 'go');
+  await waitScene(game, 'Takeoff');
+  await drive(game, ctx, { to: 'Port', next: NEXT });
+  await game.pause(1500);
+  const end = saved(await storage(game));
+  ctx.check(end.location === to && !end.trip && !end.due && end.coins > 0, `bez siete doletel do ${end.location} a dostal ${end.coins} mincí`);
+}
+
+export async function v100Odbavenie(game, ctx) {
+  await installed(game, ctx);
+  ctx.to = 'ber';
+  await drive(game, ctx, { to: 'Airport' });
+  for (let i = 0; i < 80 && ((await record(game))?.done.length || 0) < 2; i++) await PLAYERS.Airport(game);
+  await openPort(game, { stoj: '1' });
+  const rec = await record(game);
+  ctx.check(rec?.done.length >= 2, `v100: rozrobené odbavenie ${JSON.stringify(rec)}`);
+  await upgrade(game, ctx);
+  await goOffline(game, ctx);
+  await openPort(game);
+  await atPort(game);
+  await tapIcon(game);
+  await waitScene(game, 'Airport');
+  await drive(game, ctx, { to: 'Hangar' });
+  const paid = ctx.entries.Payout.data, end = saved(await storage(game));
+  ctx.check(paid.passengers === rec.capacity && paid.smiles >= rec.smiles && !(await record(game)) && end.location === 'ber' && !end.due,
+    `bez siete sa pokračovalo a doletelo: ${paid.passengers} cestujúcich, úsmevy ${paid.smiles}, ${end.location}`);
+}

@@ -9,7 +9,16 @@ import * as port3d from '../../systems/port3d.js';
 import { add, addIcon, frame, rim } from '../../ui/hudParts.js';
 
 const TIERS = ['bronze', 'silver', 'gold'];
-const SPOT = { shelf: [318, 214], build: [962, 214] };   // stredy v herných px, po bokoch suveníru
+export const SPOT = { shelf: [318, 214], build: [962, 214] };   // stredy v herných px, po bokoch suveníru
+
+/** Rámček po boku suveníru so stredom v [x, y] herných px (aj pre kartu ozdoby, giftCard.js). */
+export function panelBox(scene, name, [x, y]) {
+  const f = frame(), icons = data.get('icons');
+  return add(scene.layer.root, 'div', { className: `shelfPanel ${name}` }, { ...rim(icons.style), position: 'absolute',
+    left: `${f.x + x * f.k}px`, top: `${f.y + y * f.k}px`, transform: `translate(-50%, -50%) scale(${f.k})`, borderStyle: 'solid',
+    borderRadius: '28px', boxSizing: 'border-box', display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 16px',
+    boxShadow: `0 6px 16px ${icons.style.shadow}`, pointerEvents: 'none', whiteSpace: 'nowrap' });
+}
 
 // Stavba, ktorá sa za túto poličku dá práve postaviť (alebo vylepšiť), s obrázkom; inak null.
 function building(scene, kit, shelf) {
@@ -30,11 +39,7 @@ export function createShelfPanel(scene, cfg, out) {
   let nodes = [], lit = false;
 
   const box = (name) => {
-    const f = frame(), [x, y] = SPOT[name];
-    const node = add(scene.layer.root, 'div', { className: `shelfPanel ${name}` }, { ...rim(icons.style), position: 'absolute',
-      left: `${f.x + x * f.k}px`, top: `${f.y + y * f.k}px`, transform: `translate(-50%, -50%) scale(${f.k})`, borderStyle: 'solid',
-      borderRadius: '28px', boxSizing: 'border-box', display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 16px',
-      boxShadow: `0 6px 16px ${icons.style.shadow}`, pointerEvents: 'none', whiteSpace: 'nowrap' });
+    const node = panelBox(scene, name, SPOT[name]);
     nodes.push(node);
     return node;
   };
