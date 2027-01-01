@@ -2014,6 +2014,74 @@ Dve časti, plán naraz: **K4a** základ, dva typy a prvé dve mestá, **K4b** o
 - Vlajka, okolie, počasie, uvoľňovanie cesty, pristátie, výplata a zastávka fungujú ako dnes. Rozpočet zvlášť pre každé z piatich.
 **Snímky:** päť miest, deň, noc a ich počasie, nástup, pristátie, výplata.
 
+## [ ] Balík 7: nové destinácie (schválil Paľo 2027-01-01)
+**Poradie:** N1 opravy → N2 Island a Grónsko → N3 New York → N4 Dillí → N5 Keňa a Maldivy → N6 ozdoby, tempo a prechod. Po jednej, plán vždy najprv architektovi (N1 stačí jednou vetou).
+**Rozhodol Paľo:** 6 miest na dvoch nových poličkách; veľké letiská New York a Dillí; za stupeň novej poličky nový druh ozdoby; hlasy slovensky v dvoch verziách na výber, navyše pokyny po islandsky a hindsky; **strop 500 kreditov**, len hlasy. Hviezdička pri lete zozadu sa už nezopakovala, nič sa nemení.
+
+| id | Mesto (`name`) | krajina, vlajka | `lang` | `geo` (letisko) | počasie | suvenír | polička |
+|---|---|---|---|---|---|---|---|
+| `kef` | Reykjavík | Iceland / Ísland, is | is | 63.99, −22.62 | dážď | papuchalk | `atlantik` |
+| `goh` | Nuuk | Greenland / Kalaallit Nunaat, gl | – | 64.19, −51.68 | sneží celý rok | ľadový medveď na kryhe | `atlantik` |
+| `nyc` | New York | United States, us | en | 40.64, −73.78 | slnko | Socha slobody | `atlantik` |
+| `nbo` | Nairobi | Kenya, ke | en | −1.32, 36.93 | slnko | žirafa | `dialky` |
+| `del` | Dillí | India / भारत, in | hi | 28.57, 77.10 | slnko | slon | `dialky` |
+| `mle` | Maldivy | Maldives / ދިވެހިރާއްޖެ, mv | – | 4.19, 73.53 | slnko | morská korytnačka | `dialky` |
+
+**Overené architektom (`routes.plan`, 2 zastávky):** z Bratislavy Reykjavík od doletu 1500, Nuuk od 2000, Dillí od 2600, New York, Nairobi a Maldivy pri 3200. Všetkých šesť miest spolu nezmení ani jednu doterajšiu trasu ani najbližšie mesto pri doletoch 900 až 3200. Pri 2000 a 2600 sa do Nuuku letí jedným dlhým úsekom (pravidlo L5), prijaté. Peking, Tokio a Praha zamietnuté: Peking ruší 13 trás z Ulanbátaru, Praha mení 86.
+
+**Spoločné pre N1 až N6**
+- **Syn hrá ostrú verziu v100 (save 11).** Nič získané sa nestratí, nové mesto nesmie zobrať stupeň hotovej poličky ani stavbu. Zmena save len s migráciou, Node testom a zálohou.
+- Všetko kódom vo vzhľade 3D letiska, žiadne obrázky. Mestá, vlajky, suveníry, okolie, ceny a čísla v `data/`. Bez 3D beží hra ďalej.
+- **Plochá mapa (náhrada bez 3D)** nové mestá nemá kde ukázať (`maps` je povinné pole, mapa končí pri Európe, Ázii a severe Afriky). Mesto bez miesta na mape sa na nej neukáže a nič nespadne, ani keď v ňom lietadlo stojí alebo cez ňu vedie cesta so zastávkou; domov sa dá letieť vždy.
+- **Rozpočet:** 22 vykreslení a 62 246 trojuholníkov vo všetkých scénach s letiskom, strop sa nezvyšuje. Meranie s Albatrosom, večer, v počasí mesta.
+- **Zakázané:** časovače, čakanie, tresty, texty okrem čísel a mien miest a krajín, výbuchy (sopka je pokojná, nanajvýš para).
+- **Hlasy** dodá architekt (kľúče `dest_`, `land_`, `sou_`, `st_*_is`, `st_*_hi`), vyberá Paľo. Úloha na ne nečaká: kľúč v dátach áno, chýbajúci súbor = ticho; do `PRECACHE` len súbory, ktoré existujú.
+- **Robot:** dnes 92 scenárov asi 500 s, strop 540 s. Kontroly prednostne do existujúcich scenárov alebo Node testov.
+- **Hotovo pre každú:** `PRECACHE` a `CACHE_VERSION` +1, súbory do 300 riadkov, Node testy, celý robot raz na pozadí s limitom 12 min, ručný `prechod-verzie` z predošlej verzie na teste, PROGRESS, ARCHITECTURE, AUDIO.md (ak pribudol hlas), BACKLOG `[x]`, jeden commit. Bez pushu, `docs/STATE.md` nemeniť. Snímky architektovi pred celým robotom.
+
+## [ ] N1: Opravy pred novými mestami (balík 7, Sonnet)
+- **Bublina v Istanbule** je asi 17 px vpravo od ikony lietadla. Ikona má vlastné miesto (`places.json` → `cities.ist.terminal.icon`, `z` 7,4), bublina (`scenes/Port.js` → `placeIcon`, `three/play.js` → `iconSpot`) stojí na osi terminálu. Má stáť nad ikonou, ostatné mestá bez zmeny. Node test alebo kontrola v existujúcom scenári.
+- **`data/voice.json`** má 304 riadkov a balík pridá asi 31 kľúčov. Rozdeliť na viac súborov tak, aby hra, testy, `PRECACHE`, service worker a nástroje v `tools/` čítali všetky. Žiadny kľúč, text ani súbor sa nezmení (porovnať zlúčený obsah pred a po).
+- **Poistka trás:** Node test, ktorý stráži, že pridanie mesta nezmení dnešné trasy (uložené trasy všetkých dvojíc pri doletoch 900 až 3200 ako dáta testu alebo odtlačok).
+**Snímky:** Istanbul s bublinou v oknách 1280 × 800, 1024 × 900 a 1600 × 720, jedno iné veľké mesto na porovnanie.
+
+## [ ] N2: Island a Grónsko, druhá strana albumu (balík 7, Sonnet)
+**Čo syn uvidí:** na glóbuse pribudne Reykjavík a Nuuk. Na Islande stojí za letiskom zasnežená sopka a gejzír, z ktorého občas vyjde para. V Grónsku je ľad a sneh celý rok, more s kryhami a farebné drevené domčeky. Domov si privezie papuchalka a ľadového medveďa. Album má druhú stranu s novou poličkou.
+- **Album:** prvá strana je plná (7 poličiek a ozdoby). Druhá strana na veľkú šípku alebo potiahnutie prstom, bez textu, do 20 vykreslení. Poličke `atlantik` ukázať aj tretie miesto (New York) ako obrys až v N3, polička v N2 má dve mestá. Pripraviť miesto pre obe nové poličky. Prahy `tiers` nových poličiek navrhnúť podľa testu tempa.
+- **Stupeň už hotovej poličky sa pridaním mesta v N3 nesmie znížiť** ani stratiť už získanú vec.
+- **Sneh celý rok:** dnes sneží len v sezóne (`systems/weather.js` → `at`, `ui/season.js`). Nuuk sneží vždy; všetky scény sa pýtajú `weather.at`, hlas `land_goh_snow`. Vianočné veci sa tým mimo sezóny nezapnú.
+- **Glóbus:** `tests/globe.test.mjs` chce mesto na pevnine, Nuuk leží tesne vedľa zjednodušeného pobrežia. Medze otáčania a značky pri Grónsku overiť (`view.json`).
+- Dva nové typy okolia v `places.json` (sopečný ostrov, ľad), let aj pristátie ich použijú. Polička nemá stavbu, hra to musí zniesť (`builds.json` → `shelf`).
+**Snímky:** obe mestá deň, súmrak, noc, dážď na Islande, pristátie, glóbus so všetkými značkami severu, vlajky, suveníry v troch stupňoch, obe strany albumu v troch oknách.
+
+## [ ] N3: New York, veľké letisko (balík 7, Sonnet)
+**Čo syn uvidí:** prvý let do Ameriky. Za letiskom rad vysokých mrakodrapov a Socha slobody pri vode, vlastný terminál a rukáv (ako K4). Zo zahraničia znejú hotové anglické pokyny.
+- Typ strechy a dominanta ako záznam v `three/roofs.js` a `three/landmarks.js`, rukáv v `boarding.json` → `bridge.cities`. Má byť na prvý pohľad iný než Londýn a Dubaj.
+- Vlajka USA čitateľná aj malá (značka na glóbuse, hádanie vlajky). Mesto leží v zjednodušenom pobreží vo vode, posunúť `geo` na pevninu čo najmenej; trasy a dolety musia ostať ako v tabuľke.
+- Dokončí poličku `atlantik` (Socha slobody).
+**Snímky:** ako K4 (deň, večer, noc, nástup rukávom a schodmi, pristátie, výplata), glóbus s trasou Bratislava – Reykjavík – Nuuk – New York, polička.
+
+## [ ] N4: Dillí, veľké letisko (balík 7, Sonnet)
+**Čo syn uvidí:** teplá farebná India: palác s kupolami za letiskom, vlastný terminál a rukáv, slon ako suvenír. Po slovenskej vete zaznie hindčina.
+- Nesmie vyzerať ako Istanbul (kupoly, mešita): iný tvar aj farby, napríklad červený pieskovec, oblúky, malé altánky na streche. Dominanta je palác alebo brána, nie chrám.
+- Založí poličku `dialky` (v N4 jedno mesto, miesto pre tri).
+- Hindské pokyny `st_*_hi` vrátane rukáva.
+**Snímky:** ako N3.
+
+## [ ] N5: Keňa a Maldivy (balík 7, Sonnet)
+**Čo syn uvidí:** v Keni savanu s akáciami a v diaľke zasneženú horu, prípadne pár zvierat ďaleko od dráhy. Na Maldivách malé letisko na ostrovčeku, dookola tyrkysové more, palmy a domčeky nad vodou.
+- Maldivy v `land.json` nie sú: na glóbus pridať malý ostrovček kódom alebo dátami (nie sťahovať súbor), `globe.test` ho musí poznať. Pri pristátí a vzlete nad more žiadna diera ani kopec cez dráhu.
+- Zvieratá sú na radosť: nikdy na dráhe, neutekajú pred lietadlom ani sa im nič nestane.
+- Anglické pokyny v Nairobi sú hotové. Dokončí poličku `dialky` (žirafa, korytnačka).
+**Snímky:** ako N2, oba suveníry, polička.
+
+## [ ] N6: Ozdoby za nové poličky, tempo a prechod (balík 7, Sonnet)
+**Čo syn uvidí:** keď polička `atlantik` alebo `dialky` stúpne, dostane nový druh ozdoby na letisko: spolu šesť (návrh: iglu, snehuliak, žltý taxík; žirafa, slon, slnečník s lehátkom). Umiestni si ju ako ostatné ozdoby.
+- Ozdoba sa pripíše práve raz na stupeň, v tom istom zápise ako výplata (`trip.settle`), aj spätne, ak stupeň už mal pred touto verziou. Ukáže sa v oslave poličky a v albume. Save s migráciou, ak treba. Každá najviac 200 trojuholníkov, `flightClear` musí prejsť na všetkých miestach.
+- **Tempo:** `tempo.test` a `pilotTempo.test` s novými mestami a ozdobami, hranice z balíka 5 ostávajú. Dnes: prvá stavba 9 až 13 letov, najdlhšie čakanie na niečo nové 8 letov aj s úrovňami.
+- **Prechod zo zverejnenej v100:** `prechod-verzie` a všetky `prechod-*` z v100 (9b08f6e) na túto verziu, save 11 s plnými poličkami, rozletenou cestou, rozrobeným odbavením, zálohou a bez siete. Nič získané sa nestratí.
+**Snímky:** všetkých šesť ozdôb deň a noc, oslava, album, krabica ozdôb.
+
 ## Odložené nápady
 - **Suveníry do zbierky** (namiesto albumu pohľadníc): originálny suvenír ako odmena za vzdialenú destináciu. Neskôr, treba kresby alebo Magnific.
 - **Želania cestujúcich:** zatiaľ nie. Ak by každý zo 6 cestujúcich chcel inam, rozhodovanie je pre 6-ročného ťažké; systém treba najprv doladiť (napr. jedno spoločné želanie na let).

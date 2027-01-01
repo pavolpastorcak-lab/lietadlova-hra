@@ -1,9 +1,12 @@
 # STATE: stav orchestrácie (pre architekta po /clear)
 
-Aktualizované 2026-12-31. Architekt (Opus/Fable) riadi, Sonnet implementuje (CLAUDE.md, sekcia Režim orchestrátora).
+Aktualizované 2027-01-01. Architekt (Opus/Fable) riadi, Sonnet implementuje (CLAUDE.md, sekcia Režim orchestrátora).
 
 ## Po /clear začni tu (2026-12-29)
 Hotový **balík 3** (T3 ✔ → C1 ✔ → L1 ✔ → L2 ✔ → L3 ✔ → L4 ✔ → L5 ✔ → L6 ✔ → L7 ✔, naprogramovaný celý). Rozhodnutia Paľa: PLAN-3D, „Nový balík 3" a „Postup a náročnosť". **v89 (balík 4, O1, S1 a oprava prestávky) bola na testovacej adrese** (vetva `test`). **Ostrá je v100 od 2027-01-01.**
+
+**BALÍK 7 BEŽÍ (schválil Paľo 2027-01-01): nové destinácie.** N1 opravy → N2 Island a Grónsko → N3 New York → N4 Dillí → N5 Keňa a Maldivy → N6 ozdoby, tempo, prechod z v100. Zadania BACKLOG „Balík 7“. **Strop 500 kreditov (len hlasy), minuté 0.** Plány schvaľuje architekt, kód mení vždy len jedna session. Test na tablete raz na konci, do `master` nič bez „zverejni“. Hviezdička pri lete zozadu sa už nezopakovala (Paľo), nič sa nemení.
+- **Sessions:** zakladajú sa 1. 1. (Sonnet, tento worktree).
 
 **BALÍK 5 NAPROGRAMOVANÝ, čaká na test Paľa na tablete** (T4 ✔ → O1 ✔ → S1 ✔ → S2 ✔ → S3a ✔ → S3b ✔ → S4a ✔ → S4b ✔; zadania v BACKLOG, sessions sú založené, stačí im poslať „začni plán“ a potom „programuj“).
 - **S1 HOTOVÁ** (7ca4545, save 7; session `local_57a9a60c-b046-4829-b418-582e3fcd2a2b`): 25 suvenírov, album, predstavenie vo výplate. Architekt: celý diff, snímky, 39 Node testov, pan a jam, robot seed 43 90/91 za 458,5 s. Pád `prestavka-rodic` bol chyba hry (po konci prestávky rodičom niekedy svitlo), opravená v 9ecca55 (session T4), potom dotknuté scenáre OK. `prestavka` raz padla na meraní testu (91 s z 87 s), opraví S2. Neoverené: tablet, hlasy v hre.
