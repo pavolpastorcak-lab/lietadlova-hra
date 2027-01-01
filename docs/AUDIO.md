@@ -139,6 +139,10 @@ Zdroj pravdy sú súbory v `data/voice/` (tam sú tie isté texty; od v101, pred
 
 Súbory sú `.wav` v `voice/sk/`: `dest_kef` (Letíme do Reykjavíku.), `land_kef` (V Reykjavíku prší.), `dest_goh` (Letíme do Nuuku.), `land_goh_snow` (V Nuuku sneží.). Islandské texty pokynov nižšie sedia s nahrávkami, rodený hovorca ich neoveril.
 
+### New York (N3)
+
+Súbory sú `.wav` v `voice/sk/`: `dest_nyc` (Letíme do New Yorku.), `land_nyc` (V New Yorku svieti slnko.), `sou_nyc` (Socha slobody z New Yorku.). Pokyny po anglicky sú tie isté ako v Londýne (`voice/en/`).
+
 ### Suveníry (S1, album a výplata)
 
 Súbory sú `.wav` (nie mp3), názov `sou_<mesto>.wav` a `alb_*.wav`.
@@ -153,6 +157,7 @@ Súbory sú `.wav` (nie mp3), názov `sou_<mesto>.wav` a `alb_*.wav`.
 | `sou_tbs`, `sou_gyd`, `sou_ast`, `sou_uln` | Hlinený džbán z Tbilisi. · Ohnivé veže z Baku. · Veža so zlatou guľou z Astany. · Jurta z Ulanbátaru. |
 | `sou_dxb`, `sou_mct`, `sou_sll` | Vysoký mrakodrap z Dubaja. · Truhlička s kadidlom z Maskatu. · Palma s kokosom zo Salály. |
 | `sou_kef`, `sou_goh` (N2) | Papuchalk z Reykjavíku. · Ľadový medveď z Nuuku. |
+| `sou_nyc` (N3) | Socha slobody z New Yorku. |
 | `alb_new`, `alb_silver`, `alb_gold` | Máš nový suvenír! · Teraz máš strieborný suvenír! · Teraz máš zlatý suvenír! |
 | `alb_shelf`, `alb_open`, `alb_missing` | Celá polička je plná! · Toto sú tvoje suveníry. · Toto ešte nemáme. Musíme tam doletieť. |
 | `lvl_up`, `deco_open` (S2, úroveň pilota) | Si ešte lepší pilot! · Toto sú tvoje ozdoby na letisko. |
@@ -161,7 +166,7 @@ Súbory sú `.wav` (nie mp3), názov `sou_<mesto>.wav` a `alb_*.wav`.
 | `st_build_up` (S4b, zdvih stavby, ktorá sa dá vylepšiť) | Toto môžeme vylepšiť! |
 
 ### Pokyny v miestnom jazyku (R4a)
-Keď lietadlo štartuje zo zahraničia (`save.location` mimo Bratislavy), pokyny staníc zaznejú najprv po slovensky a po pauze 400 ms (`airport.json` → `localVoicePauseMs`) v jazyku mesta (`destinations.json` → `lang`). Kľúč `<pokyn>_<lang>` (napr. `st_checkin_fr`), súbor `voice/<lang>/<pokyn>.mp3`. Bez súboru zaznie len slovenská veta. Nápoveda po nečinnosti je len slovenská. Jazyky: en (Londýn, Dublin), de (Berlín, Zürich), fr (Paríž), it (Rím), es (Madrid), pt (Lisabon), nl (Amsterdam), sv (Štokholm), el (Atény), tr (Istanbul), fi (Helsinki), is (Reykjavík). Nuuk má len slovenské pokyny.
+Keď lietadlo štartuje zo zahraničia (`save.location` mimo Bratislavy), pokyny staníc zaznejú najprv po slovensky a po pauze 400 ms (`airport.json` → `localVoicePauseMs`) v jazyku mesta (`destinations.json` → `lang`). Kľúč `<pokyn>_<lang>` (napr. `st_checkin_fr`), súbor `voice/<lang>/<pokyn>.mp3`. Bez súboru zaznie len slovenská veta. Nápoveda po nečinnosti je len slovenská. Jazyky: en (Londýn, Dublin, New York), de (Berlín, Zürich), fr (Paríž), it (Rím), es (Madrid), pt (Lisabon), nl (Amsterdam), sv (Štokholm), el (Atény), tr (Istanbul), fi (Helsinki), is (Reykjavík). Nuuk má len slovenské pokyny.
 
 | Súbor (v `assets/audio/`) | Čo má hlas povedať |
 |---|---|

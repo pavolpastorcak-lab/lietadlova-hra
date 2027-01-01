@@ -8,6 +8,6 @@
     { "id": "pust", "cities": ["alg", "rak", "cai"], "tiers": [1, 5, 15] },
     { "id": "azia", "cities": ["tbs", "gyd", "ast", "uln"], "tiers": [1, 2, 9] },
     { "id": "arabia", "cities": ["dxb", "mct", "sll"], "tiers": [1, 3, 11] },
-    { "id": "atlantik", "cities": ["kef", "goh"], "tiers": [1, 2, 6] }
+    { "id": "atlantik", "cities": ["kef", "goh", "nyc"], "tiers": [1, 2, 6] }
   ]
 }

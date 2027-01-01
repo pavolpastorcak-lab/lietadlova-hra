@@ -136,6 +136,38 @@ function wave(g, pal, { hw, D, f, top }) {
   }
 }
 
+// New York: dve biele betónové krídla zdvihnuté do strán (ako terminál na JFK), červené hrany a v strede nízky
+// presklený chrbát; nad ním stojí ikona lietadla. Vpredu a vzadu presahujú steny ako dnešný oblúk.
+function wings(g, pal, { hw, D, f, top }) {
+  const n = 5, half = (D + 5) / 2, x0 = 1.6, x1 = hw / 2 + 4.5, t = 0.45, zw = f - 0.35;
+  const cut = [1, 0.62, 0, -0.62, -1];   // poloha v priereze spredu dozadu (1 = predná hrana)
+  const at = (i) => x0 + ((x1 - x0) * i) / n;
+  const deep = (i) => half * (1 - 0.34 * (i / n) ** 2);   // ku koncu sa krídlo zužuje
+  const yAt = (i, k) => top + 0.5 + 5.3 * (i / n) ** 1.7 + 1.3 * (1 - k * k);
+  for (const s of [-1, 1]) {
+    const pts = (i, up) => cut.map((k) => V(s * at(i), yAt(i, k) + up, k * deep(i)));
+    const ring = (i) => [...pts(i, t), ...pts(i, 0).reverse()];
+    g.loft(Array.from({ length: n + 1 }, (_, i) => ring(i)), pal.roof, { capStart: true, capEnd: true, flip: s > 0 });
+    for (let i = 0; i < n; i++) {
+      const [a, b] = s > 0 ? [i, i + 1] : [i + 1, i];   // zľava doprava pri pohľade spredu
+      for (const e of [1, -1]) {   // červený lem a pod ním sklo po stenu haly; e = predok / zadok
+        const [p, q] = e > 0 ? [a, b] : [b, a];
+        const edge = (j, dy) => V(s * at(j), yAt(j, e) + dy, e * (deep(j) + 0.03));
+        quad(g, edge(p, -0.15), edge(q, -0.15), edge(q, t + 0.15), edge(p, t + 0.15), pal.accent, { glow: 2 });
+        const wall = (j) => V(s * Math.min(at(j), hw / 2), Math.max(top, yAt(j, zw / deep(j))), e * zw);
+        const base = (j) => V(s * Math.min(at(j), hw / 2), top, e * zw);
+        if (at(Math.min(p, q)) < hw / 2) quad(g, base(p), base(q), wall(q), wall(p), pal.glass, { glow: GLOW });
+      }
+    }
+  }
+  // Presklený chrbát medzi krídlami.
+  vault(g, 2 * x0 + 0.6, [[zw, top], [zw * 0.6, top + 1.7], [0, top + 2.1], [-zw * 0.6, top + 1.7], [-zw, top]], 0.3, pal.glass, { glow: GLOW });
+  for (const e of [1, -1]) {
+    const face = [V(-x0, top, e * zw), V(x0, top, e * zw), V(x0, top + 2, e * zw * 0.5), V(-x0, top + 2, e * zw * 0.5)];
+    quad(g, ...(e > 0 ? face : [face[1], face[0], face[3], face[2]]), pal.glass, { glow: GLOW });
+  }
+}
+
 /** top = o koľko je vrch strechy nad hornou hranou stien (dnešný oblúk má 3.6). */
 export const ROOFS = {
   arch: { top: ARCH.rise + ARCH.t + ARCH.rib, draw: arch },
@@ -143,4 +175,5 @@ export const ROOFS = {
   gables: { top: 5.6, draw: gables },
   domes: { top: 6.4, draw: domes },
   wave: { top: 4.7, draw: wave },
+  wings: { top: 6.4, draw: wings },
 };

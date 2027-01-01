@@ -6,7 +6,7 @@ export async function albumPages(game, check, state) {
   await game.tap(first.arrows[0].x, first.arrows[0].y);
   await game.pause(300);
   let s = await state(game);
-  check(s.page === 1 && s.cells.map((c) => c.city).join() === 'kef,goh' && s.arrows.length === 1 && s.arrows[0].dir === -1 && !s.decor,
+  check(s.page === 1 && s.cells.map((c) => c.city).join() === 'kef,goh,nyc' && s.arrows.length === 1 && s.arrows[0].dir === -1 && !s.decor,
     `šípka: strana 2 s mestami ${s.cells.map((c) => c.city).join(', ')}`);
   const marks = await game.run(() => document.querySelectorAll('.albumArrow').length);
   check(marks === 1 && s.drawn.calls <= 20, `strana 2: jedna šípka, ${s.drawn.calls} vykreslení, ${s.drawn.triangles} trojuholníkov`);

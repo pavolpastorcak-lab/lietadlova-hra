@@ -97,6 +97,22 @@ for (const [w, h] of [[1280, 800], [1280, 960], [960, 600], [1138, 712], [1920, 
   }
 }
 
+// N3: najdlhšia cesta hry (Bratislava – New York) sa po výbere zmestí celá, oba konce majú vlajku aj s okrajom.
+const nyc = trips.get(plan('bts', Math.max(...ranges), json('economy').trip.maxStops).get('nyc').join());
+assert.equal(nyc.map((n) => cities[n].id).join(), 'bts,kef,goh,nyc');
+for (const [w, h] of [[1280, 800], [1600, 720], [1024, 900]]) {
+  const k = Math.min(w / 1280, h / 800), m = Math.max(k, M.minPx / M.dot), edge = R.area[0] * k, stops = nyc.map((n) => cities[n].geo);
+  const { view, z } = routeView(stops, w, h, cfg, lim, zMax);
+  const pts = cities.map((c) => math.project(c.geo, view, z * k, w, h));
+  const line = trace(track(stops, R), view, z * k, w, h, R.steps).flatMap((l) => l.air), pad = (R.width / 2 + R.edge) * k;
+  const level = routeLevels(pts, [...pts.keys()].filter((n) => pts[n].z > M.limb), nyc, line, m, M, cities.map(() => 0), pad);
+  for (const n of [nyc[0], nyc.at(-1)]) {
+    const f = math.box(pts[n], level[n], m, M);
+    assert.ok(level[n] >= 1 && f.x0 >= edge && f.x1 <= w - edge && f.y0 >= edge && f.y1 <= h - edge, `${cities[n].id} (${w}×${h}): vlajka celá a s okrajom`);
+  }
+  assert.ok(line.every((p) => p.x - pad >= edge - 1 && p.x + pad <= w - edge + 1 && p.y >= edge && p.y <= h - edge), `(${w}×${h}): trasa s okrajom`);
+}
+
 // Póly, rovnaké, veľmi ďaleké a protiľahlé miesta: žiadne NaN, pohľad v medziach a cieľ vidno, ak to medze dovolia.
 for (const [a, b] of [[[17, 48], [-163, -48]], [[0, 90], [0, -90]], [[17, 48], [17, 48]], [[-122, 37], [139, 35]], [[-58, -34], [121, 31]], [[17, 48], [172, -43]]]) {
   const stops = [a, b].map(([lon, lat]) => ({ lon, lat })), wide = { lonMin: -180, lonMax: 180, latMin: -90, latMax: 90 };

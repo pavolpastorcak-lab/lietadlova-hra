@@ -63,7 +63,24 @@ export function addTown(g, L, pal, style = 'house') {
   return out;
 }
 
-/** Rad mrakodrapov za mestečkom. T = towers z places.json: {x0, x1, z, n, h: [od, do], spire}. */
+// New York: veža z troch zužujúcich sa poschodí s pásmi okien, na každej tretej drevená nádrž na vodu.
+// Prostredná (hlavná) je najvyššia a má anténu.
+function steppedTower(g, pal, { i, w, h, main }) {
+  const parts = [[1, 0, 0.6], [0.76, 0.6, 0.85], [0.52, 0.85, 1]], color = pal.tower[i % pal.tower.length];
+  for (const [k, from, to] of parts) g.box(w * k, h * (to - from), w * k * 0.85, color, { y: h * (from + to) / 2 });
+  for (let f = 3; f < h - 2; f += 5) {
+    const [k] = parts.find(([, , to]) => f < h * to);
+    g.box(w * k + 0.25, 1.9, w * k * 0.85 + 0.25, pal.glass, { y: f, glow: rand() < 0.7 ? 0.8 : 0 });
+  }
+  g.box(w * 0.3, 1.6, w * 0.26, pal.trim, { y: h + 0.8 });
+  if (main) g.cyl(1.1, 0, 12, 6, pal.trim, { y: h + 7.4, glow: 0.4 });
+  else if (i % 3 === 1) {
+    g.cyl(1.5, 1.5, 2.2, 8, '#9a6a45', { x: w * 0.22, y: h * 0.85 + 1.9 });
+    g.cyl(1.7, 0.1, 1.3, 8, '#6f4a31', { x: w * 0.22, y: h * 0.85 + 3.65 });
+  }
+}
+
+/** Rad mrakodrapov za mestečkom. T = towers z places.json: {x0, x1, z, n, h: [od, do], spire, style: 'steps'}. */
 export function addTowers(g, pal, T) {
   const step = (T.x1 - T.x0) / T.n;
   for (let i = 0; i < T.n; i++) {
@@ -71,6 +88,11 @@ export function addTowers(g, pal, T) {
     const z = T.z - (i % 2) * 9 + range(-1.5, 1.5);
     const h = range(T.h[0], T.h[1]); const w = range(6.5, Math.min(9.5, step * 0.85)); const d = w * 0.85;
     g.at(x, heightAt(x, z) - 0.5, z, 0, () => {
+      if (T.style === 'steps') {
+        const main = T.spire && i === T.n >> 1;
+        steppedTower(g, pal, { i, w, h: main ? T.h[1] : h * 0.94, main });
+        return;
+      }
       g.box(w, h, d, pal.tower[i % pal.tower.length], { y: h / 2 });
       for (let f = 3; f < h - 2; f += 4.6) g.box(w + 0.25, 1.8, d + 0.25, pal.glass, { y: f, glow: rand() < 0.7 ? 0.8 : 0 });
       g.box(w * 0.6, 1.6, d * 0.6, pal.trim, { y: h + 0.8 });

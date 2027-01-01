@@ -177,8 +177,8 @@ for (const city of listed) assert.ok(flags[all.destinations.find((d) => d.id ===
 const math = await import('../src/three/souvenirs/math.js');
 math.check(look, cfg);
 const sheet = math.layout(look, cfg);
-assert.deepEqual([sheet.shelves.length, sheet.cells.length, sheet.pages], [8, 27, 2]);
-assert.deepEqual(sheet.shelves.filter((s) => s.page === 1).map((s) => s.id), ['atlantik'], 'Island a Grónsko sú na druhej strane');
+assert.deepEqual([sheet.shelves.length, sheet.cells.length, sheet.pages], [8, 28, 2]);
+assert.deepEqual(sheet.shelves.filter((s) => s.page === 1).map((s) => s.id), ['atlantik'], 'Island, Grónsko a New York sú na druhej strane');
 for (const [i, c] of sheet.cells.entries()) {
   assert.ok(c.x >= 0 && c.y >= 0 && c.x + c.w <= 1280 && c.y + c.h <= 800, `bunka ${c.city} v obraze`);
   assert.ok(c.w >= 96 && c.h >= 96, `bunka ${c.city} dosť veľká pre prst`);

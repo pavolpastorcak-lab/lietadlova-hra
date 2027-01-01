@@ -8,7 +8,7 @@
   "bridge": {
     "width": 2.8, "height": 3.35, "cabin": 2.6, "voice": "st_bridge", "maxTris": 1500,
     "portal": { "w": 3.8, "h": 3.5 },
-    "cities": { "lon": 2, "par": 2, "ams": 2, "ist": 3, "dxb": 3 },
+    "cities": { "lon": 2, "par": 2, "ams": 2, "ist": 3, "dxb": 3, "nyc": 3 },
     "planes": {
       "lastovicka": { "park": [-4.5, -3.5], "zone": { "dx": -9, "dz": [-6, 0.4] } },
       "albatros": { "park": [-4.5, -3.5], "zone": { "dx": -9, "dz": [-6, 0.4] } }

@@ -257,6 +257,13 @@
   - Islandské texty pokynov sedia s nahrávkami (porovnal architekt), rodený hovorca ich neoveril.
   - Pred commitom: 53 testov v Node. Celý robot (`--seed=11`, `--jobs=7`, 512,5 s) 90 z 93: tri kontroly čakali staré počty (26 miest) a starú západnú medzu glóbusu (teraz po Nuuk, −67°); po úprave testov prešli tie tri 3 z 3, celý robot znova nebežal. `prechod-verzie` z v100 (9b08f6e): save 11 bez zmeny, zvuky 338 z 338, rozletená cesta dokončená bez siete, štart z cache 714 → 727 ms. Najviac 22 vykreslení (Vrábček večer v oboch nových mestách). Ručné snímky: `--only=atlantik` (`CAST=letisko,let,globus`) a `--only=album-vzhlad`.
   - NEOTESTOVANÉ: tablet, hlasy uchom, skutočné GitHub Pages.
+- **Úloha N3: New York, veľké letisko** (balík 7, 2027-01-01, `CACHE_VERSION` v103, save bez zmeny)
+  - Nové mesto New York (`nyc`, slnko, angličtina), len na glóbuse; z Bratislavy pri dolete 3200 cez Reykjavík a Nuuk. Vlajka USA, mrakodrapy s ustupujúcimi poschodiami, Socha slobody pri mori, terminál s dvoma bielymi krídlami, rukáv 3. stupňa, suvenír Socha slobody (tretie miesto poličky `atlantik`), 3 hlasy.
+  - Rozhodnuté pri programovaní (schválil architekt): krídla strechy majú po 5 dielov (pri 6 prekročili strop trojuholníkov), stromov 200, poloha 40,8 / −73,9. `trip.test`: pri 2600 a 900 km je z Bratislavy o jedno nedostupné mesto viac (New York).
+  - Trasa na glóbuse sa do obrazovky zmestí celá aj bez zmeny kamery (odrezaná vlajka na prvej snímke bola chybou snímkového scenára); stráži to `route.test` v oknách 1280×800, 1600×720 a 1024×900.
+  - Rozpočet: najviac 61 743 z 62 246 trojuholníkov (Albatros) a 22 vykreslení (Vrábček večer v daždi). Ručné snímky: `--only=letiska5` (`MESTA=nyc`) a `--only=album-vzhlad`.
+  - Pred commitom: 53 testov v Node. Celý robot (`--seed=11`, `--jobs=7`, 508,2 s, strop 540 s) 93 z 93. `prechod-verzie` z v100 (9b08f6e): save 11 bez zmeny, zvuky 341 z 341, rozletená cesta dokončená bez siete, štart z cache 694 → 700 ms. Po celom behu dostal `atlantik-bez3d` kontrolu s lietadlom v New Yorku (plochá mapa bez špendlíka, let domov), prešiel sám.
+  - NEOTESTOVANÉ: tablet, hlasy uchom, skutočné GitHub Pages.
 
 ## Ďalšie nápady syna (nerealizované)
 - **v1.5:** počasie počas letu, mraky sa menia z malých bielych na tmavo sivé búrkové (napr. let do Londýna, kde prší).

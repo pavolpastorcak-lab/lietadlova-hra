@@ -2057,7 +2057,7 @@ Dve časti, plán naraz: **K4a** základ, dva typy a prvé dve mestá, **K4b** o
 - Dva nové typy okolia v `places.json` (sopečný ostrov, ľad), let aj pristátie ich použijú. Polička nemá stavbu, hra to musí zniesť (`builds.json` → `shelf`).
 **Snímky:** obe mestá deň, súmrak, noc, dážď na Islande, pristátie, glóbus so všetkými značkami severu, vlajky, suveníry v troch stupňoch, obe strany albumu v troch oknách.
 
-## [ ] N3: New York, veľké letisko (balík 7, Sonnet)
+## [x] N3: New York, veľké letisko (balík 7, Sonnet)
 **Čo syn uvidí:** prvý let do Ameriky. Za letiskom rad vysokých mrakodrapov a Socha slobody pri vode, vlastný terminál a rukáv (ako K4). Zo zahraničia znejú hotové anglické pokyny.
 - Typ strechy a dominanta ako záznam v `three/roofs.js` a `three/landmarks.js`, rukáv v `boarding.json` → `bridge.cities`. Má byť na prvý pohľad iný než Londýn a Dubaj.
 - Vlajka USA čitateľná aj malá (značka na glóbuse, hádanie vlajky). Mesto leží v zjednodušenom pobreží vo vode, posunúť `geo` na pevninu čo najmenej; trasy a dolety musia ostať ako v tabuľke.

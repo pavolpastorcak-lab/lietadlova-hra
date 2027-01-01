@@ -181,6 +181,18 @@
         "peaks": [{ "x": -175, "z": -300, "h": 74, "r": 125 }, { "x": -40, "z": -330, "h": 82, "r": 120 }, { "x": 90, "z": -300, "h": 64, "r": 105 }]
       }
     },
+    "nyc": {
+      "shape": { "sea": { "angle": 200, "dist": 198 } },
+      "trees": { "count": 200 },
+      "pal": { "tower": ["#c9a27a", "#b5654a", "#d9d0bd", "#8e9bb0", "#c4825c"] },
+      "towers": { "x0": -104, "x1": 44, "z": -121, "n": 12, "h": [26, 48], "spire": true, "style": "steps" },
+      "terminal": {
+        "roof": "wings", "lift": { "west": 3.2, "hall": 3.2, "east": 3.2 }, "iconY": 17.2,
+        "icon": { "y": 15.2, "z": 0.6, "s": 1.15, "tilt": 40, "color": "#e8453c" },
+        "pal": { "wall": "#f4efe4", "wallShade": "#ddd5c4", "roof": "#fbfcfe", "roofLight": "#e6ebf2", "accent": "#d8323c" }
+      },
+      "landmark": { "kind": "liberty", "x": -130, "z": -104 }
+    },
     "uln": { "homes": "yurt", "shape": { "hills": 0.55, "mountains": 0.55 } }
   }
 }

@@ -64,7 +64,9 @@ tlačidlo vylepšenia).
   `color` → `buildings.jetIcon` namiesto `planeIcon` uprostred strechy, Istanbul) a `landmark`
   (`kind`, `x`, `z`); to isté mesto je v `boarding.json` → `bridge.cities` (podoba rukáva 1 až 3). Zhodu stráži
   `tests/airports.test.mjs`. Londýn (oblá strecha, hodinová veža), Paríž (manzarda, priehradová veža), Amsterdam
-  (štíty, veterný mlyn s tulipánmi), Istanbul (kupoly, mešita s dvoma vežami) a Dubaj (vlna, plachta popri mrakodrapoch).
+  (štíty, veterný mlyn s tulipánmi), Istanbul (kupoly, mešita s dvoma vežami), Dubaj (vlna, plachta popri mrakodrapoch)
+  a New York (`wings` = dve biele krídla, `liberty` = Socha slobody pri mori, mrakodrapy `towers.style: "steps"`:
+  ustupujúce poschodia, na niektorých nádrž, v strede anténa → `three/homes.js`).
 - **Kód:** strechy `three/roofs.js` (nový typ = záznam v `ROOFS`), dominanty `three/landmarks.js` (`LANDMARKS`; pod
   nimi rovina bez stromov `shape.mark`, popri `shape.flat` pod mrakodrapmi; kamera ich obchádza cez `world.solids`).
   Neznámy typ = dnešný terminál bez dominanty. Strecha má najviac `terminal.maxTris` trojuholníkov; `g.cyl(r0, r1, …)`

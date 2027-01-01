@@ -109,6 +109,45 @@ function sail(g) {
   g.box(20, 2.6, 10, '#d9c9a8', { x: 2, y: 0.3 });
 }
 
+// New York: Socha slobody. Zámerne väčšia hlava, koruna, fakľa a tabuľka, nech ju spozná aj z diaľky; natočená
+// k domovskému pohľadu a jemne podsvietená, aby ju bolo vidno aj v noci.
+function liberty(g) {
+  const stone = '#dcc9a2', light = '#efe0bd', skin = '#6fc9ae', shade = '#52ab93', lit = { glow: 0.22 };
+  const star = (y, k) => Array.from({ length: 16 }, (_, i) => {
+    const a = (i / 16) * Math.PI * 2, r = (i % 2 ? 6.8 : 9.8) * k;
+    return V(Math.cos(a) * r, y, -Math.sin(a) * r);
+  });
+  g.loft([star(-0.5, 1), star(3, 0.96)], '#c3ae86', { capEnd: true });
+  g.box(10, 2.6, 10, stone, { y: 4.2 });
+  g.loft([sq(3.9, 5.5), sq(3, 16.5)], light, { ...lit });
+  g.box(7.6, 1.2, 7.6, stone, { y: 17 });
+  g.at(0, 0, 0, 0.5, () => {
+    const ring = (y, r, dz = 0) => Array.from({ length: 8 }, (_, i) => {
+      const a = (i / 8) * Math.PI * 2;
+      return V(Math.cos(a) * r, y, dz - Math.sin(a) * r * 0.8);
+    });
+    g.loft([ring(17.5, 3.5), ring(23, 2.5), ring(29, 2.1), ring(32, 2.7), ring(33.4, 0.9)],
+      (i, j) => (j % 2 ? shade : skin), { capEnd: true, ...lit });
+    g.box(0.8, 10, 0.5, shade, { x: 0.2, y: 27, z: 2.05, rz: -0.6, ...lit });   // šerpa cez telo
+    g.ball(1.9, 1, skin, { y: 35, z: 0.2, ...lit });
+    g.cyl(2.15, 2.15, 0.8, 10, light, { y: 36.2, glow: 0.5 });
+    for (let k = -3; k <= 3; k++) {   // sedem hrotov do vejára
+      const a = k * 0.42, x = Math.sin(a), y = Math.cos(a);
+      g.cyl(0.5, 0.02, 4.4, 4, light, { x: x * 4.1, y: 35.6 + y * 4.1, z: 0.3, rz: -a, glow: 0.6 });
+    }
+    // Pravá ruka s fakľou vysoko nad hlavou.
+    g.cyl(1.05, 0.7, 10.4, 6, skin, { x: -3.5, y: 36, z: 0.3, rz: 0.24, ...lit });
+    g.cyl(0.45, 0.6, 3, 6, shade, { x: -4.8, y: 42, z: 0.3, ...lit });
+    g.cyl(0.7, 1.9, 1.1, 8, '#ffc928', { x: -4.8, y: 44, z: 0.3, glow: 0.7 });
+    g.ball(1.7, 1, '#ff9a1f', { x: -4.8, y: 46.4, z: 0.3, s: [1, 1.5, 1], glow: 2 });
+    g.ball(0.9, 0, '#ffe066', { x: -4.8, y: 47.6, z: 1.2, s: [1, 1.6, 1], glow: 2 });
+    // Ľavá ruka drží tabuľku pred telom.
+    g.cyl(0.9, 0.7, 5, 6, skin, { x: 2.7, y: 29.4, z: 0.8, rz: 0.5, rx: 0.4, ...lit });
+    g.box(3.6, 5.2, 0.8, light, { x: 3.7, y: 27.8, z: 2.3, rz: -0.22, ry: 0.15, glow: 0.4 });
+    for (const dy of [-1.1, 0.1, 1.3]) g.box(2.3, 0.35, 0.2, shade, { x: 3.7 + dy * 0.22, y: 27.8 + dy, z: 2.8, rz: -0.22, ry: 0.15 });
+  });
+}
+
 /** w, d, h = kváder pre kameru a test letovej dráhy; flat = pol strany rovného terénu pod stavbou. */
 export const LANDMARKS = {
   clock: { w: 12, d: 12, h: 50, flat: 20, draw: clock },
@@ -116,6 +155,7 @@ export const LANDMARKS = {
   mill: { w: 44, d: 18, h: 32, flat: 24, draw: mill },
   mosque: { w: 31, d: 16, h: 38, flat: 22, draw: mosque },
   sail: { w: 24, d: 12, h: 54, flat: 14, draw: sail },
+  liberty: { w: 20, d: 20, h: 52, flat: 20, draw: liberty },
 };
 
 const valid = (at) => (at && LANDMARKS[at.kind] && Number.isFinite(at.x) && Number.isFinite(at.z) ? LANDMARKS[at.kind] : null);

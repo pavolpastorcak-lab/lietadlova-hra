@@ -30,5 +30,6 @@
   "flag_no": { "layers": [["fill","#D21034"], ["rect","#FFFFFF",81.8,0,54.6,200], ["rect","#FFFFFF",0,75,300,50], ["rect","#003698",95.5,0,27.2,200], ["rect","#003698",0,87.5,300,25]] },
   "flag_pl": { "layers": [["h",["#FFFFFF","#D4213D"]]] },
   "flag_is": { "layers": [["fill","#02529C"], ["rect","#FFFFFF",84,0,48,200], ["rect","#FFFFFF",0,77.8,300,44.4], ["rect","#DC1E35",96,0,24,200], ["rect","#DC1E35",0,88.9,300,22.2]] },
-  "flag_gl": { "layers": [["h",["#FFFFFF","#D00C33"]], ["path","#D00C33","M50 100A66.7 66.7 0 0 1 183.4 100Z"], ["path","#FFFFFF","M50 100A66.7 66.7 0 0 0 183.4 100Z"]] }
+  "flag_gl": { "layers": [["h",["#FFFFFF","#D00C33"]], ["path","#D00C33","M50 100A66.7 66.7 0 0 1 183.4 100Z"], ["path","#FFFFFF","M50 100A66.7 66.7 0 0 0 183.4 100Z"]] },
+  "flag_us": {"layers":[["h",["#B22234","#FFFFFF","#B22234","#FFFFFF","#B22234","#FFFFFF","#B22234","#FFFFFF","#B22234","#FFFFFF","#B22234","#FFFFFF","#B22234"]],["rect","#3C3B6E",0,0,120,107.7],["star","#FFFFFF",12,21.5,10],["star","#FFFFFF",36,21.5,10],["star","#FFFFFF",60,21.5,10],["star","#FFFFFF",84,21.5,10],["star","#FFFFFF",108,21.5,10],["star","#FFFFFF",24,43.1,10],["star","#FFFFFF",48,43.1,10],["star","#FFFFFF",72,43.1,10],["star","#FFFFFF",96,43.1,10],["star","#FFFFFF",12,64.6,10],["star","#FFFFFF",36,64.6,10],["star","#FFFFFF",60,64.6,10],["star","#FFFFFF",84,64.6,10],["star","#FFFFFF",108,64.6,10],["star","#FFFFFF",24,86.2,10],["star","#FFFFFF",48,86.2,10],["star","#FFFFFF",72,86.2,10],["star","#FFFFFF",96,86.2,10]]}
 } }

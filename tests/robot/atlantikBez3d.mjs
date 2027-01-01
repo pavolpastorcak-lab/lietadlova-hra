@@ -1,4 +1,4 @@
-// Plochá mapa (bez 3D) s lietadlom v meste bez špendlíka (N2, Reykjavík): nič nespadne, domov je dosiahnuteľný a
+// Plochá mapa (bez 3D) s lietadlom v meste bez špendlíka (N2, N3; stojí v New Yorku): nič nespadne, domov je dosiahnuteľný a
 // dá sa odletieť. Mesto bez `maps` je len na glóbuse.
 import { until, waitScene } from './drive.mjs';
 
@@ -9,7 +9,7 @@ export async function atlantikBez3d(game, ctx) {
     const s = R.scene();
     return { view: s.viewName, pins: s.zones.map((z) => z.d.id), open: s.zones.filter((z) => z.state === 'open').map((z) => z.d.id) };
   });
-  ctx.check(!at.pins.includes('kef') && !at.pins.includes('goh'), `mapa ${at.view}: Reykjavík ani Nuuk špendlík nemajú (${at.pins.length} miest)`);
+  ctx.check(!['kef', 'goh', 'nyc'].some((id) => at.pins.includes(id)), `mapa ${at.view}: Reykjavík, Nuuk ani New York špendlík nemajú (${at.pins.length} miest)`);
   ctx.check(at.open.includes('bts') || at.pins.includes('bts'), `Bratislava je na mape (voľné: ${at.open.join(', ')})`);
   // Let domov: ťuk na špendlík Bratislavy.
   const pin = await game.run((R) => {

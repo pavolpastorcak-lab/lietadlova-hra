@@ -151,7 +151,7 @@ export const SCENARIOS = [
   { name: 'album-vzhlad', manual: true, weight: 40, save: portSave, run: albumVzhlad },
   { name: 'letisko-mesta', short: true, weight: 120, save: placesSave, run: letiskoMesta },
   { name: 'letiska5', manual: true, short: true, weight: 150, limitSec: 600, save: airportsSave, run: letiska5 },
-  { name: 'atlantik-bez3d', short: true, weight: 20, save: { ...atlantikSave, location: 'kef' }, block: ['*vendor/three/*'], run: atlantikBez3d },
+  { name: 'atlantik-bez3d', short: true, weight: 20, save: { ...atlantikSave, location: 'nyc', unlocked: [...atlantikSave.unlocked, 'nyc'] }, block: ['*vendor/three/*'], run: atlantikBez3d },
   { name: 'atlantik', manual: true, short: true, weight: 150, limitSec: 600, save: atlantikSave, run: atlantik },
   { name: 'globus', weight: 55, save: globeSave, run: globus },
   { name: 'globus-cas', weight: 5, save: globeSave, run: globusCas, alone: true },

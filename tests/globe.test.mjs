@@ -58,7 +58,7 @@ assert.ok(math.ramp(cfg.borders.fade, 1) > 0.3 && math.ramp(cfg.borders.fade, zM
 
 // Pri otvorení má každé voľné mesto na obrazovke vlajku (dolet začiatočného lietadla 900 km).
 const km = (a, b) => 6371 * Math.acos(Math.min(1, math.unit(a.lon, a.lat).reduce((s, v, i) => s + v * math.unit(b.lon, b.lat)[i], 0)));
-for (const here of ['bts', 'lon', 'dxb', 'tbs', 'kef', 'goh']) {
+for (const here of ['bts', 'lon', 'dxb', 'tbs', 'kef', 'goh', 'nyc']) {
   const h = cities.findIndex((c) => c.id === here);
   const states = cities.map((c) => (c.id === here || c.id === 'bts' || km(c.geo, cities[h].geo) <= 900 ? 'open' : 'locked'));
   const rank = math.ranks(cities, states, h);
