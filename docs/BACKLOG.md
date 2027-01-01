@@ -2036,6 +2036,9 @@ Dve časti, plán naraz: **K4a** základ, dva typy a prvé dve mestá, **K4b** o
 - **Rozpočet:** 22 vykreslení a 62 246 trojuholníkov vo všetkých scénach s letiskom, strop sa nezvyšuje. Meranie s Albatrosom, večer, v počasí mesta.
 - **Zakázané:** časovače, čakanie, tresty, texty okrem čísel a mien miest a krajín, výbuchy (sopka je pokojná, nanajvýš para).
 - **Hlasy** dodá architekt (kľúče `dest_`, `land_`, `sou_`, `st_*_is`, `st_*_hi`), vyberá Paľo. Úloha na ne nečaká: kľúč v dátach áno, chýbajúci súbor = ticho; do `PRECACHE` len súbory, ktoré existujú.
+- **Kam s hlasmi (od N1):** `data/voice/`, mestá a suveníry do `cities.json`, `st_*_is` a `st_*_hi` do `lang.json`. Vybrané nahrávky sú v `assets-raw/voice-b7/vybrane/{sk,is,hi}/`, úloha svojho mesta ich skopíruje do `assets/audio/voice/<jazyk>/` a zapíše do `docs/AUDIO.md`.
+- **Stupne nových poličiek sa do save nezapisujú** (rozhodol architekt, 2027-01-01): syn dostane `atlantik` aj `dialky` naraz hotové, pokles pri pribudnutí mesta sa môže ukázať len na testovacej adrese.
+- **Tempo:** so šiestimi mestami má bežný hráč všetko asi po 608 letoch (dnes 503). Horná hranica `bezny.all` v `tempo.test` sa zdvihne z 560 na 640 v úlohe, ktorá ju prvá prekročí (aj `FLIGHTS` s rezervou); prvá stavba a najdlhšie čakania ostávajú.
 - **Robot:** dnes 92 scenárov asi 500 s, strop 540 s. Kontroly prednostne do existujúcich scenárov alebo Node testov.
 - **Hotovo pre každú:** `PRECACHE` a `CACHE_VERSION` +1, súbory do 300 riadkov, Node testy, celý robot raz na pozadí s limitom 12 min, ručný `prechod-verzie` z predošlej verzie na teste, PROGRESS, ARCHITECTURE, AUDIO.md (ak pribudol hlas), BACKLOG `[x]`, jeden commit. Bez pushu, `docs/STATE.md` nemeniť. Snímky architektovi pred celým robotom.
 
