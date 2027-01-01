@@ -65,10 +65,10 @@ for (const [id, recipe] of Object.entries(recipes)) {
 }
 
 // Hlasy: názov každého suveníru a vety albumu majú záznam aj nahrávku.
-const voice = json('voice');
+const voice = data.get('voice');
 const spoken = [...listed.map((id) => `sou_${id}`), ...['new', 'silver', 'gold', 'shelf', 'open', 'missing'].map((k) => `alb_${k}`)];
 for (const key of spoken) {
-  assert.ok(voice[key]?.text && voice[key].file === `voice/sk/${key}.wav`, `voice.json: ${key}`);
+  assert.ok(voice[key]?.text && voice[key].file === `voice/sk/${key}.wav`, `data/voice: ${key}`);
   assert.ok(existsSync(new URL(`../assets/audio/${voice[key].file}`, import.meta.url)), `chýba nahrávka ${key}`);
 }
 

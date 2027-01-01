@@ -8,6 +8,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { until, waitScene } from './drive.mjs';
 import { PROBE } from './game.mjs';
+import { readVoice } from '../voiceFiles.mjs';
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const OLD_COMMIT = '3c2fe07';          // origin/master = zverejnená v66
@@ -145,9 +146,9 @@ export function checkMigration(ctx, before, after, what = 'prechod') {
 }
 
 const sha = (buffer) => createHash('sha256').update(buffer).digest('hex');
-/** Každý súbor z voice.json je v cache novej verzie a bajtovo sedí so stromom. Vráti { total, missing, different }. */
+/** Každý súbor z data/voice/ je v cache novej verzie a bajtovo sedí so stromom. Vráti { total, missing, different }. */
 export async function voiceCache(game, cacheName = NEW_CACHE) {
-  const files = Object.values(JSON.parse(readFileSync(join(ROOT, 'data', 'voice.json'), 'utf8'))).map((v) => v.file);
+  const files = Object.values(readVoice()).map((v) => v.file);
   const inCache = await game.run(async (R, a) => {
     const c = await caches.open(a.cacheName);
     const out = {};

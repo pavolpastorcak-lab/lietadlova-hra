@@ -60,6 +60,31 @@ async function home(game, ctx) {
   }
 }
 
+// Veľké letisko s vlastnou ikonou na streche (Istanbul): bublina stojí nad ňou, nie na osi terminálu (N1).
+// Londýn vlastnú ikonu nemá, jeho bublina ostáva na osi.
+async function roofIcon(game, ctx) {
+  for (const [from, to] of [['ist', 'ath'], ['lon', 'par']]) {
+    await plant(game, rec({ from, to }), all('zelene', { location: from }));
+    await game.pause(900);
+    const s = await game.run((R) => {
+      const s = R.scene(), w = s.world, T = w.layout.terminal, t = w.place.terminal, a = R.mods.data.get('port/game').hud.pending.anchor;
+      const at = (y, z) => w.play.screen(w.hero.pos.clone().set(T.x, y, T.z + z));
+      const i = t.icon;   // vrch lietadielka je asi 1,5 × s nad jeho stredom
+      return { box: s.overlay.icon.box, mid: i ? at(i.y, i.z) : at(t.iconY, a.z), top: i ? at(i.y + 1.5 * i.s, i.z) : null };
+    });
+    const dx = s.box ? (s.box.x0 + s.box.x1) / 2 - s.mid.x : NaN, over = s.box && s.top ? s.top.y - s.box.y1 : 0;
+    ctx.check(!!s.box && Math.abs(dx) <= 3 && over >= -3,
+      `${from}: bublina ${s.box ? `${Math.round(dx)} px od ${s.top ? 'ikony na streche' : 'osi terminálu'}${s.top ? `, hrot ${Math.round(over)} px nad jej vrchom` : ''}` : 'chýba'}`);
+    if (!process.env.ROBOT_SHOTS) continue;
+    for (const [width, height] of [[1280, 800], [1024, 900], [1600, 720]]) {
+      await game.viewport(width, height);
+      await game.pause(900);
+      await shot(game, `ikona-mesto-${from}-${width}x${height}.png`);
+    }
+    await game.viewport();
+  }
+}
+
 // Otáčanie, priblíženie a pohľad inam: ikona neprekryje lietadlo a bez terminálu na obrazovke nie je.
 async function turning(game, ctx) {
   await plant(game, rec(), all('zelene'));
@@ -169,6 +194,7 @@ async function changes(game, ctx) {
 export async function rozrobeneZahod(game, ctx) {
   await atPort(game);
   await home(game, ctx);
+  await roofIcon(game, ctx);
   await turning(game, ctx);
   await invalid(game, ctx);
   await changes(game, ctx);

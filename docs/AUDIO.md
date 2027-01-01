@@ -115,7 +115,7 @@ Navyše jeden **zvuk** (nie hlas): `assets/audio/sfx/bump.mp3`, krátke jemné �
 
 Pre pristátie jeden **zvuk** do `assets/audio/sfx/`: `touchdown.wav` (zaškrípanie pneumatík pri dosadnutí, ~0,5 s, bez úderu, hlasitosť 0,5). Motor sa pri pristátí používa ten istý `engine.mp3`. Pre 3D pristátie (L3) navyše `gear.mp3` (`sfx_gear`, vysunutie kolies a klapiek, 1 s, hlasitosť 0,6).
 
-Zvuky v hre (4c), všetky v `assets/audio/sfx/`, hlasitosť je v `data/voice.json` (pole `volume`):
+Zvuky v hre (4c), všetky v `assets/audio/sfx/`, hlasitosť je v `data/voice/sfx.json` (pole `volume`):
 
 | Súbor | Kde hrá |
 |---|---|
@@ -133,7 +133,7 @@ Zvuky v hre (4c), všetky v `assets/audio/sfx/`, hlasitosť je v `data/voice.jso
 | `drive.mp3` | vozidlo odchádza v hádanke Arrows (`sfx_drive`, hlasitosť 0,7) |
 | `honk.mp3` | ťuk na zablokované vozidlo v hádanke (`sfx_honk`, hlasitosť 0,6) |
 
-Zdroj pravdy je `data/voice.json` (tam sú tie isté texty). Ak chceš text zmeniť, zmeň ho v oboch miestach, alebo napíš mne.
+Zdroj pravdy sú súbory v `data/voice/` (tam sú tie isté texty; od v101, predtým jeden `data/voice.json`). Ak chceš text zmeniť, zmeň ho v oboch miestach, alebo napíš mne.
 
 ### Suveníry (S1, album a výplata)
 
@@ -276,7 +276,7 @@ Keď hlas nehrá, otvor hru s `?debug=audio` v adrese (napr. `http://localhost:8
 Postup: 5 letov za sebou (aj zo zahraničia). Pri každom lete má log ukázať `dest_<mesto> ok` + `hrá dest_<mesto>` a pri pokynoch staníc aj `..._<jazyk>`. Riadok `CHYBA` alebo `suspended` pri ticho hrajúcom hlase = zapíš kľúč a stav a pošli architektovi.
 
 ## 6. Zástupky z Magnificu (stav 2026-11-10)
-Všetky kľúče z `data/voice.json` majú súbor. Hlasové zástupky sú TTS, kým ich Paľo nenahradí vlastnými nahrávkami (rovnaký názov súboru, potom zvýšiť `CACHE_VERSION`).
+Všetky kľúče z `data/voice/` majú súbor. Hlasové zástupky sú TTS, kým ich Paľo nenahradí vlastnými nahrávkami (rovnaký názov súboru, potom zvýšiť `CACHE_VERSION`).
 - **Hlas:** Magnific → Voiceover, hlas „Katarína Horváthová" (ElevenLabs), model `eleven_v3`, rýchlosť 0,9, stabilita 0,5. Ďalšie hlasy generuj s tým istým nastavením.
 - **Zvuky:** Magnific → Sound effects: `bump` (1 s), `engine` (slučka 2 s), `takeoff` (2 s), `touchdown` (2 s, potom zostrihať na 0,5 s).
 - **Na vypočutie:** čísla `num_1`–`num_9` sú jednoslovné a model pri nich občas pridá ticho alebo ruch (dĺžky 0,7 až 3,9 s). Ktoré neznejú čisto, treba vygenerovať znova alebo nahrať. V O1 (2026-12-30) je ticho aj lupnutie na konci orezané (dĺžky 0,4 až 0,8 s).

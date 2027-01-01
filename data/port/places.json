@@ -103,7 +103,7 @@
     },
     "ist": {
       "terminal": {
-        "roof": "domes", "lift": { "west": 3.2, "hall": 3.2, "east": 3.2 }, "iconY": 13.6,
+        "roof": "domes", "lift": { "west": 3.2, "hall": 3.2, "east": 3.2 }, "iconY": 15.8,
         "icon": { "y": 13.8, "z": 7.4, "s": 1.2, "tilt": 40, "color": "#ff8a3d" },
         "pal": { "wall": "#e6cfa8", "wallShade": "#d4b98c", "roof": "#5f8fa3", "accent": "#ffc928" }
       },

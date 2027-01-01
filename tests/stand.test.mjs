@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { digitsOf, pickNumber, pickTiles } from '../src/scenes/touchdown/rules.js';
 import { readWav, speechBounds } from '../tools/speech.mjs';
+import { readVoice } from './voiceFiles.mjs';
 
 const root = new URL('../', import.meta.url);
 const json = (f) => JSON.parse(readFileSync(new URL(`data/${f}.json`, root), 'utf8'));
@@ -36,10 +37,10 @@ assert.equal(leftmost.size, 9, 'vľavo býva každá číslica okrem nuly');
 for (const n of [10, 40, 44, 90, 99]) for (let i = 0, r = random(n); i < 300; i++) pickTiles(cfg, n, r).forEach((d) => assert.ok(Number.isInteger(d)));
 assert.equal(pickTiles(cfg, 44, random(1)).filter((d) => d === 4).length, 2, 'pri 44 sú v ponuke dve štvorky');
 
-const voice = json('voice');
+const voice = readVoice();
 for (let n = 1; n <= 99; n++) {
   const v = voice[`num_${n}`];
-  assert.ok(v && /\.$/.test(v.text) && existsSync(new URL(`assets/audio/${v.file}`, root)), `num_${n}: záznam vo voice.json aj súbor`);
+  assert.ok(v && /\.$/.test(v.text) && existsSync(new URL(`assets/audio/${v.file}`, root)), `num_${n}: záznam v data/voice aj súbor`);
 }
 
 // Veta a číslo majú znieť plynulo (O1): za rečou v súbore najviac 0,15 s, medzera medzi vetou a číslom 0,1 až 0,25 s.

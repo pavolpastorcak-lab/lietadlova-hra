@@ -11,10 +11,11 @@ import { addLamps, addProps } from '../src/three/nature.js';
 import { Geo } from '../src/three/geo.js';
 import { UNIT_H, flagWidth } from '../src/ui/flagPaint.js';
 import * as THREE from '../src/three/three.js';
+import { readVoice } from './voiceFiles.mjs';
 
 const json = (f) => JSON.parse(readFileSync(new URL(`../data/${f}.json`, import.meta.url), 'utf8'));
 const cfg = json('port/boarding'), models = json('port/models'), layout = json('port/layout'), pal = json('port/palette');
-const buildCfg = json('port/builds'), flags = json('flags').flags, voice = json('voice');
+const buildCfg = json('port/builds'), flags = json('flags').flags, voice = readVoice();
 const WINDOWS = [[1280, 800], [1600, 720], [1024, 900]];
 const MAX_TRIS = cfg.bridge.maxTris;   // rameno, kabína, rotunda s bránou a koruna spolu (schody majú 626, brána na zemi asi 100)
 assert.ok(MAX_TRIS > 0);
@@ -30,7 +31,7 @@ for (const change of [(c) => { delete c.bridge; }, (c) => { c.bridge.width = 'x'
   assert.doesNotThrow(() => math.check(c), 'pokazený rukáv nevypne nové odbavenie');
   assert.equal(ways.tierFor({ city: 'bts', plane: 'albatros', save: {}, buildCfg, cfg: c }), 0);
 }
-assert.ok(voice[cfg.bridge.voice]?.text, 'hlas rukáva je vo voice.json');
+assert.ok(voice[cfg.bridge.voice]?.text, 'hlas rukáva je v data/voice');
 const built = (tier) => ({ build: { open: { bridge: 3 }, got: { bridge: tier }, spots: { bridge: 'bridge' } } });
 const tier = (o) => ways.tierFor({ city: 'bts', plane: 'albatros', save: built(2), buildCfg, cfg, ...o });
 assert.deepEqual([tier({}), tier({ save: built(1) }), tier({ save: built(3) }), tier({ plane: 'lastovicka' })], [2, 1, 3, 2]);

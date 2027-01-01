@@ -23,7 +23,7 @@ assert.equal(weather.at('rim'), 'sun');
 assert.equal(weather.at(undefined), 'sun');
 for (const id of snowy) {
   assert.equal(weather.landVoice(id), `land_${id}_snow`);
-  assert.ok(voice[`land_${id}_snow`], `voice.json: chýba land_${id}_snow`);
+  assert.ok(voice[`land_${id}_snow`], `data/voice: chýba land_${id}_snow`);
   assert.ok(readFileSync(new URL(`../assets/audio/${voice[`land_${id}_snow`].file}`, import.meta.url)).length > 1000);
 }
 globalThis.location.search = '?season=none';

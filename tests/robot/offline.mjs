@@ -32,7 +32,7 @@ export async function offline(game, ctx) {
     const have = new Set(keys.map((r) => r.url));
     return { names, total: keys.length, missing: files.filter((f) => !have.has(new URL(`./assets/audio/${f}`, location.href).href)) };
   }, voices);
-  ctx.check(cached.names.length === 1 && voices.length > 100 && !cached.missing.length, `cache ${cached.names.join(', ')}: ${cached.total} súborov, zvuky z voice.json ${voices.length - cached.missing.length} z ${voices.length} (chýba: ${cached.missing.join(', ') || 'nič'})`);
+  ctx.check(cached.names.length === 1 && voices.length > 100 && !cached.missing.length, `cache ${cached.names.join(', ')}: ${cached.total} súborov, zvuky z data/voice ${voices.length - cached.missing.length} z ${voices.length} (chýba: ${cached.missing.join(', ') || 'nič'})`);
 
   if (ctx.server) {
     ctx.server.close();

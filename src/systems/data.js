@@ -5,8 +5,9 @@ import { checkBuilds } from './buildData.js';
 import { checkPlaces } from './placeData.js';
 import { checkFlagData } from './flagData.js';
 import { checkIconData } from './iconData.js';
+import * as voiceData from './voiceData.js';
 
-const KEYS = ['destinations', 'planes', 'airport', 'flights', 'economy', 'voice', 'sprites', 'puzzles', 'parent', 'flags', 'icons',
+const KEYS = ['destinations', 'planes', 'airport', 'flights', 'economy', ...voiceData.FILES, 'sprites', 'puzzles', 'parent', 'flags', 'icons',
   'port/game', 'port/layout', 'port/models', 'port/palette', 'port/day'];   // 3D letisko
 
 // Povinné polia pre položky (pole = zoznam položiek, objekt = priamo).
@@ -196,6 +197,7 @@ function checkWind(dests, tiers, sprites, errors) {
 // Prevezme dáta z Phaser cache, overí ich a vráti zoznam chýb (prázdny = OK).
 export function collect(scene) {
   KEYS.forEach((k) => { store[k] = scene.cache.json.get(k); });
+  store.voice = voiceData.merge((k) => store[k]);
   const errors = [];
   KEYS.forEach((k) => { if (store[k] == null) errors.push(`${k}.json sa nenačítal`); });
   SOFT.forEach((k) => { store[k] = readSoft(scene, k); if (store[k] == null) console.warn(`[data] ${k}.json sa nenačítal`); });
@@ -239,9 +241,9 @@ export function collect(scene) {
   });
   const pa = store.parent;   // rodičovský kútik; chýbajúce meno lietadla nie je chyba (ukáže sa id)
   if (!pa || !(pa.holdMs > 0) || typeof pa.planeNames !== 'object') errors.push('parent: chýba holdMs (> 0) alebo planeNames');
-  const pv = pa && pa.preview;   // ukážky posuvníkov hlasitosti: hlas a efekt z voice.json
+  const pv = pa && pa.preview;   // ukážky posuvníkov hlasitosti: hlas a efekt z data/voice/
   if (!pv || !store.voice || !store.voice[pv.voice] || !store.voice[pv.sfx] || pv.voice.startsWith('sfx_') || !pv.sfx.startsWith('sfx_')) {
-    errors.push('parent: preview.voice (hlas) a preview.sfx (sfx_*) musia byť kľúče z voice.json');
+    errors.push('parent: preview.voice (hlas) a preview.sfx (sfx_*) musia byť kľúče z data/voice/');
   }
   const rs = pa && pa.rest;       // prestávka: ponuka pre rodiča a kreslenie scény Rest
   if (!rs || !Array.isArray(rs.after) || !Array.isArray(rs.minutes) || !(rs.voiceRepeatMs > 0)

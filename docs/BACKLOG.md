@@ -2039,7 +2039,7 @@ Dve časti, plán naraz: **K4a** základ, dva typy a prvé dve mestá, **K4b** o
 - **Robot:** dnes 92 scenárov asi 500 s, strop 540 s. Kontroly prednostne do existujúcich scenárov alebo Node testov.
 - **Hotovo pre každú:** `PRECACHE` a `CACHE_VERSION` +1, súbory do 300 riadkov, Node testy, celý robot raz na pozadí s limitom 12 min, ručný `prechod-verzie` z predošlej verzie na teste, PROGRESS, ARCHITECTURE, AUDIO.md (ak pribudol hlas), BACKLOG `[x]`, jeden commit. Bez pushu, `docs/STATE.md` nemeniť. Snímky architektovi pred celým robotom.
 
-## [ ] N1: Opravy pred novými mestami (balík 7, Sonnet)
+## [x] N1: Opravy pred novými mestami (balík 7, Sonnet)
 - **Bublina v Istanbule** je asi 17 px vpravo od ikony lietadla. Ikona má vlastné miesto (`places.json` → `cities.ist.terminal.icon`, `z` 7,4), bublina (`scenes/Port.js` → `placeIcon`, `three/play.js` → `iconSpot`) stojí na osi terminálu. Má stáť nad ikonou, ostatné mestá bez zmeny. Node test alebo kontrola v existujúcom scenári.
 - **`data/voice.json`** má 304 riadkov a balík pridá asi 31 kľúčov. Rozdeliť na viac súborov tak, aby hra, testy, `PRECACHE`, service worker a nástroje v `tools/` čítali všetky. Žiadny kľúč, text ani súbor sa nezmení (porovnať zlúčený obsah pred a po).
 - **Poistka trás:** Node test, ktorý stráži, že pridanie mesta nezmení dnešné trasy (uložené trasy všetkých dvojíc pri doletoch 900 až 3200 ako dáta testu alebo odtlačok).

@@ -14,7 +14,7 @@ export function checkPort(store, errors) {
   nums(g && g.quality, 'quality', ['fpsMin', 'slowSeconds', 'settleMs']);
   const steps = g && g.quality && g.quality.steps;
   if (!Array.isArray(steps) || !steps.length || steps.some((s) => !(s.ratio > 0))) errors.push('port/game.quality.steps: očakávam stupne {ratio, lite}');
-  if (!g || !g.voice || !store.voice || !store.voice[g.voice.key]) errors.push('port/game.voice.key: chýba kľúč vo voice.json');
+  if (!g || !g.voice || !store.voice || !store.voice[g.voice.key]) errors.push('port/game.voice.key: chýba kľúč v data/voice');
   if (!g || !g.hud || !g.hud.turn || !(g.hud.turn.size >= 96)) errors.push('port/game.hud.turn.size: aspoň 96 px');
   const p = g && g.hud && g.hud.pending;
   nums(p, 'hud.pending', ['size', 'bob', 'bobMs']);
@@ -28,7 +28,7 @@ export function checkPort(store, errors) {
   nums(t && t.flag, 'hud.trip.flag', ['w', 'dx']);
   nums(t && t.bar, 'hud.trip.bar', ['w', 'h', 'dx']);
   if (t && t.size < 120) errors.push('port/game.hud.trip.size: aspoň 120 px');
-  if (!t || !t.voice || !store.voice || ['fuel', 'go'].some((k) => !store.voice[t.voice[k]])) errors.push('port/game.hud.trip.voice: chýba kľúč (fuel, go) vo voice.json');
+  if (!t || !t.voice || !store.voice || ['fuel', 'go'].some((k) => !store.voice[t.voice[k]])) errors.push('port/game.hud.trip.voice: chýba kľúč (fuel, go) v data/voice');
   const models = store['port/models'] || [];
   (store.planes || []).forEach((p) => {
     const m = p.model;

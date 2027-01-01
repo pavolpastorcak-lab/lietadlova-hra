@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createContext, runInContext } from 'node:vm';
+import { PARTS } from '../src/systems/voiceData.js';
 
 const code = readFileSync(process.env.SW_FILE || join(dirname(fileURLToPath(import.meta.url)), '..', 'sw.js'), 'utf8');
 const CURRENT = `lietadla-${code.match(/const CACHE_VERSION = '([^']+)'/)[1]}`;
@@ -14,12 +15,17 @@ const full = (path) => new URL(path, BASE).href;
 const FILES = Array.from({ length: 20 }, (_, i) => `voice/sk/h${String(i).padStart(2, '0')}.mp3`);
 const VOICES = Object.fromEntries(FILES.map((file, i) => [`h${i}`, { file }]));
 const url = (i) => full(`./assets/audio/${FILES[i]}`);
+// Zoznam je rozdelený do častí data/voice/*.json: každá dostane svoj diel.
+const listAt = (address) => {
+  const i = PARTS.indexOf(/data\/voice\/(\w+)\.json$/.exec(address)?.[1]);
+  return i < 0 ? VOICES : Object.fromEntries(Object.entries(VOICES).filter((_, n) => n % PARTS.length === i));
+};
 
 // Jeden „prehliadač“: cache, sieť a načítaný worker. net(adresa, koľkýkrát) → 'net' (výpadok) alebo HTTP stav.
 function browser({ active = true } = {}) {
   const stores = new Map([['lietadla-stara', new Map([[url(0), 'starý hlas']])]]);
   const state = { net: () => 200, asked: [], opened: 0, skipped: 0 };
-  const response = (address, status) => ({ status, ok: status >= 200 && status < 300, address, json: async () => VOICES });
+  const response = (address, status) => ({ status, ok: status >= 200 && status < 300, address, json: async () => listAt(address) });
 
   async function fetch(request) {
     const address = typeof request === 'string' ? full(request) : request.url;

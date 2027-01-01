@@ -1,7 +1,7 @@
-// Zvuk podľa data/voice.json. Chýbajúci mp3 súbor = ticho (hra nespadne).
+// Zvuk podľa data/voice/*.json (spojí ich systems/voiceData.js). Chýbajúci mp3 súbor = ticho (hra nespadne).
 // Používa fetch + WebAudio (bez Range požiadaviek), takže funguje aj z cache service workera.
 // Kanály: hlas (kľúče bez "sfx_") má jeden kanál, nový hlas preruší starý; efekty "sfx_*" hrajú
-// cez seba a hlas neprerušia. Hlasitosť kľúča: voice.json "volume" (chýba = 1) alebo { volume }.
+// cez seba a hlas neprerušia. Hlasitosť kľúča: v dátach "volume" (chýba = 1) alebo { volume }.
 // R5a: neúspešné načítanie sa nekešuje (ďalší play skúsi znova), dekódované hlasy držia LRU (MAX_VOICES),
 // pred štartom sa počká na rozbehnutie AudioContextu (suspended / interrupted), zatvorený kontext sa nahradí novým.
 // Hlasitosti rodiča: zdroj → gain kľúča → spoločný gain hlasov alebo sfx_* → výstup.

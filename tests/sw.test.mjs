@@ -13,8 +13,8 @@ const full = (path) => new URL(path, BASE).href;
 
 // Stará cache je prvá v poradí: hľadanie cez všetky cache by vrátilo ju.
 const stores = new Map([
-  ['lietadla-stara', new Map([[full('./'), 'stará stránka'], [full('./data/voice.json'), 'staré hlasy']])],
-  [CURRENT, new Map([[full('./'), 'koreň'], [full('./index.html'), 'index'], [full('./data/voice.json'), 'hlasy']])],
+  ['lietadla-stara', new Map([[full('./'), 'stará stránka'], [full('./data/voice/sk.json'), 'staré hlasy']])],
+  [CURRENT, new Map([[full('./'), 'koreň'], [full('./index.html'), 'index'], [full('./data/voice/sk.json'), 'hlasy']])],
 ]);
 
 let lookups = [], network = [], online = true, opened = 0;
@@ -62,7 +62,7 @@ const exact = () => lookups.forEach((l) => {
 // Zásah bez query aj s query.
 for (const [path, want] of [
   ['./', 'koreň'], ['./?season=xmas&fps=1', 'koreň'], ['./index.html', 'index'], ['./index.html?fps=1', 'index'],
-  ['./data/voice.json', 'hlasy'], ['./data/voice.json?x=1', 'hlasy'],
+  ['./data/voice/sk.json', 'hlasy'], ['./data/voice/sk.json?x=1', 'hlasy'],
 ]) {
   const { response } = await ask(path);
   assert.equal(response, want, path);

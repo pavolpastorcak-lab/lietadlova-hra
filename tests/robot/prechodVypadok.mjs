@@ -1,15 +1,14 @@
 // Prerušená aktualizácia (O2): sieť vypadne počas inštalácie novej verzie. vypadok-subory = uprostred základných
 // súborov (PRECACHE), vypadok-hlasy = až počas sťahovania hlasov, vypadok-prva = pri úplne prvej inštalácii.
 // Výpadok = server pretrhne každé ďalšie spojenie (pri prvej inštalácii len hlasy, inak by sa nenačítala ani hra).
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { flight, until, waitScene } from './drive.mjs';
 import { NEW_CACHE, OLD_CACHE, ROOT, cacheNames, checkMigration, goOffline, openPort, saved, settled, storage, takeover, voiceCache } from './prechodStary.mjs';
 import { installed } from './prechod.mjs';
 import { oneOldFlight } from './prechodZmes.mjs';
+import { readVoice } from '../voiceFiles.mjs';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const VOICE = Object.values(JSON.parse(readFileSync(join(ROOT, 'data', 'voice.json'), 'utf8'))).map((v) => v.file);
+const VOICE = Object.values(readVoice()).map((v) => v.file);
 const PATHS = new Set(VOICE.map((f) => `/assets/audio/${f}`));
 // Odteraz server nič nekazí a zapisuje, ktoré hlasy sa od neho pýtali.
 const listen = (live) => { const asked = []; live.drop = (path) => { if (PATHS.has(path)) asked.push(path); return false; }; return asked; };

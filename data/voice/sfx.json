@@ -1,0 +1,20 @@
+{
+  "sfx_bump": {"file":"sfx/bump.mp3","text":"(zvuk) bum-bum, jemný náraz"},
+  "sfx_engine": {"file":"sfx/engine.mp3","text":"(zvuk) motor lietadla, slučka bez ticha, ~2 s"},
+  "sfx_takeoff": {"file":"sfx/takeoff.mp3","text":"(zvuk) vzlet, nábeh a odlepenie, ~2 s"},
+  "sfx_touchdown": {"file":"sfx/touchdown.wav","text":"(zvuk) zaškrípanie pneumatík pri dosadnutí, ~0,5 s","volume":0.5},
+  "sfx_gear": {"file":"sfx/gear.mp3","text":"(zvuk) vysunutie kolies a klapiek, 1 s","volume":0.6},
+  "sfx_cruise": {"file":"sfx/cruise.mp3","text":"(zvuk) motory veľkého lietadla, slučka počas letu","volume":0.7},
+  "sfx_rain": {"file":"sfx/rain.mp3","text":"(zvuk) jemný dážď, slučka v búrke počas letu","volume":0.5},
+  "sfx_wind": {"file":"sfx/wind.mp3","text":"(zvuk) jednorazový poryv vetra ~2 s, na začiatku varovania pred poryvom","volume":0.6},
+  "sfx_star": {"file":"sfx/star.mp3","text":"(zvuk) zber hviezdičky","volume":1.2},
+  "sfx_coins": {"file":"sfx/coins.mp3","text":"(zvuk) mince pri výplate","volume":0.8},
+  "sfx_fuel": {"file":"sfx/fuel.mp3","text":"(zvuk) čerpanie paliva, 1 s","volume":0.8},
+  "sfx_upgrade": {"file":"sfx/upgrade.mp3","text":"(zvuk) pneumatický uťahovák pri kúpe upgradu","volume":0.8},
+  "sfx_airport": {"file":"sfx/airport.mp3","text":"(zvuk) šum letiskovej haly, slučka","volume":0.75},
+  "sfx_belt": {"file":"sfx/belt.mp3","text":"(zvuk) pás s batožinou, slučka","volume":1.2},
+  "sfx_gate": {"file":"sfx/gate.mp3","text":"(zvuk) otvorenie brány","volume":0.8},
+  "sfx_bin": {"file":"sfx/bin.mp3","text":"(zvuk) vec padne do koša","volume":0.8},
+  "sfx_drive": {"file":"sfx/drive.mp3","text":"(zvuk) vozidlo sa rozbehne a odíde","volume":0.7},
+  "sfx_honk": {"file":"sfx/honk.mp3","text":"(zvuk) zatrúbenie pri zablokovanom vozidle","volume":0.6}
+}

@@ -1,7 +1,7 @@
 // Service worker: offline-first. Všetky cesty relatívne k umiestneniu sw.js (podpriečinok na GitHub Pages).
 // CACHE_VERSION zvýš pri KAŽDEJ zmene cachovaného súboru. Nový asset doplň do PRECACHE.
 
-const CACHE_VERSION = 'v100';
+const CACHE_VERSION = 'v101';
 const CACHE_NAME = `lietadla-${CACHE_VERSION}`;
 
 const PRECACHE = [
@@ -131,7 +131,8 @@ const PRECACHE = [
   './data/airport.json',
   './data/flights.json',
   './data/economy.json',
-  './data/voice.json',
+  './data/voice/sk.json', './data/voice/cities.json', './data/voice/numbers.json', './data/voice/lang.json', './data/voice/sfx.json',
+  './src/systems/voiceData.js',
   './data/sprites.json', './data/souvenirs.json', './data/souvenirs/models-a.json', './data/souvenirs/models-b.json', './data/decor/models.json', './data/port/album.json',
   './data/puzzles.json',
   './data/parent.json',
@@ -196,11 +197,12 @@ const PRECACHE = [
 // uložila staré súbory a hra by ostala stará až do ďalšej verzie. Nezmenený súbor príde ako 304.
 const fresh = (url) => new Request(url, { cache: 'no-cache' });
 
-// Hlasové mp3 z voice.json nie sú v PRECACHE, ukladajú sa jednotlivo. Vráti adresy tých, čo v cache chýbajú.
-const missingVoice = (c) => Promise.all([c.match('./data/voice.json').then((r) => r.json()), c.keys()])
-  .then(([v, keys]) => {
+// Hlasové mp3 z data/voice/*.json nie sú v PRECACHE, ukladajú sa jednotlivo. Vráti adresy tých, čo v cache chýbajú.
+const VOICE_PARTS = PRECACHE.filter((p) => p.startsWith('./data/voice/'));
+const missingVoice = (c) => Promise.all([Promise.all(VOICE_PARTS.map((p) => c.match(p).then((r) => r.json()))), c.keys()])
+  .then(([parts, keys]) => {
     const have = new Set(keys.map((r) => r.url));
-    return Object.values(v).map((x) => new URL(`./assets/audio/${x.file}`, self.location.href).href).filter((u) => !have.has(u));
+    return parts.flatMap((v) => Object.values(v)).map((x) => new URL(`./assets/audio/${x.file}`, self.location.href).href).filter((u) => !have.has(u));
   })
   .catch(() => []);
 

@@ -1,5 +1,5 @@
 // Oreže ticho a lupnutie v mp3 nahrávke hlasu a uloží ju ako wav (mp3 dekóduje prehliadač robota, ffmpeg netreba).
-// Hlasitosť nemení, mp3 zmaže. Potom treba prepísať kľúč v data/voice.json a zvýšiť CACHE_VERSION (hlasy sa cachujú podľa voice.json).
+// Hlasitosť nemení, mp3 zmaže. Potom treba prepísať kľúč v data/voice/*.json a zvýšiť CACHE_VERSION (hlasy sa cachujú podľa data/voice/).
 // Spustenie: node tools/trim.mjs st_stand num_1 num_2 …
 import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createBrowser } from '../tests/robot/cdp.mjs';

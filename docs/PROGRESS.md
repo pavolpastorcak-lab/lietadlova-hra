@@ -243,6 +243,13 @@
   - Hlasy `lvl_up` (verzia A) a `deco_open` (verzia B) vybral Paľo (`docs/AUDIO.md` dávka 23).
   - OTESTOVANÉ: všetkých 42 `tests/*.test.mjs` a `proto3d` testov; celý robot pred vložením hlasov 89/91 za 484,5 s (strop 500 s): `offline` čakal na nahrávky, v `album` bola chyba v novej kontrole. S hlasmi `offline`, `album`, `album-cas`, `priamy-zem` a `letisko` 5/5; celý robot z commitu pustí architekt. Namerané: letisko 21 vykreslení a 56 799 trojuholníkov (odznak je HTML), výplata s ozdobou 21 až 22 vykreslení (mraky sa vtedy schovajú ako pri smaltovom suveníre), album 4 až 5 vykreslení a 14 767 trojuholníkov, najdlhšie čakanie vo výplate navyše 5,4 s aj s hlasom (strieborný suvenír a nová úroveň, strop 8 s).
   - NEOTESTOVANÉ: tablet (čitateľnosť odznaku a ozdôb, či oslava nie je dlhá), hlasy `lvl_up` a `deco_open` v hre nikto nepočul uchom, aktualizácia zo staršej verzie na zverejnenej adrese.
+- **Úloha N1: Opravy pred novými mestami** (balík 7, 2027-01-01, `CACHE_VERSION` v101, save bez zmeny)
+  - Syn: v Istanbule stojí bublina s cestujúcimi presne nad lietadlom na streche (predtým 18 px vedľa). Ostatné mestá bez zmeny.
+  - `data/voice.json` rozdelený na `data/voice/` (`sk`, `cities`, `numbers`, `lang`, `sfx`); 326 kľúčov, zlúčený obsah zhodný s pôvodným. Hra ich spája v `src/systems/voiceData.js`, worker v `sw.js` číta všetky časti z `PRECACHE`.
+  - Nový `tests/routesKept.test.mjs`: trasy 26 dnešných miest pri doletoch 900 až 3200 a ich najbližšie mestá (`tests/data/routes-v100.json`). Skúška v pamäti: pridaná Praha = 88 zmien, šesť miest balíka 7 = 0.
+  - Rozhodnuté pri programovaní: hĺbka bubliny sa berie z `terminal.icon.z`, v Istanbule `iconY` 13,6 → 15,8, aby hrot neležal na ikone. Text logu „chýba v voice.json“ v `audio.js` ostal, záznam letu z v70 si ho pamätá.
+  - Pred commitom: 54 testov v Node, celý robot 92 z 92 za 490,5 s (`--seed=11`, `--jobs=7`, strop 540 s), `prechod-verzie` z v100 (9b08f6e): save 11 bez zmeny, zvuky 326 z 326, rozletená cesta dokončená bez siete, štart z cache 709 → 727 ms; `vypadok-hlasy` z v66: sieť pretrhnutá pri 100 z 326 hlasov, v66 ostala celá, druhý pokus dotiahol zvyšných 226. Snímky `tests/robot/out/ikona-mesto-*`.
+  - NEOTESTOVANÉ: tablet, skutočné GitHub Pages, ostatné ručné prechody z v66 (`vypadok-subory`, `vypadok-prva`, `zmes-*`, `prechod-*` okrem `prechod-verzie`).
 
 ## Ďalšie nápady syna (nerealizované)
 - **v1.5:** počasie počas letu, mraky sa menia z malých bielych na tmavo sivé búrkové (napr. let do Londýna, kde prší).

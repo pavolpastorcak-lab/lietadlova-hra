@@ -83,7 +83,7 @@ tlačidlo vylepšenia).
   sa odomkne, keď `pilot.level + 1 >= badge`; nič sa nekúpi samo. Bonus pripočíta `economy.buildBonus` pod `bonus.max`.
 - **Obraz:** `three/terminal.js`: tvar z dát, bez `shape` rovnaká geometria ako predtým; `terminalBoxes` sú plochy
   na ťuk (`play.setTerminal`). `world.setTerminal` vymení len geometriu terminálu, takže nepribúda vykreslenie.
-  Stupne z hry má len domáce letisko (`port3d.placeFor`), cudzie tvar z `places.json` (K4); ikona stojí na `iconY`.
+  Stupne z hry má len domáce letisko (`port3d.placeFor`), cudzie tvar z `places.json` (K4); bublina stojí na `iconY`, pri `icon` v hĺbke `icon.z` (N1).
   Obrázok na karte a v okne kreslí `ui/modelPaint.js` s hĺbkou po bodoch (`depth`): poradie celých plôch pri dlhých
   stenách haly nestačilo. Ostatné obrázky sa kreslia po starom.
 - **Stavanie:** `scenes/port/buildTerminal.js`: druhá karta v kladivku (zamknutá s odznakom, cena, pripravená,

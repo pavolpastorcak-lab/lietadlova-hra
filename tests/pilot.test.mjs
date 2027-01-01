@@ -141,9 +141,9 @@ assert.ok(near.size < 112 && Math.hypot(145 - near.margin - near.size / 2, 515 -
 assert.deepEqual(dockSpot(B, [coin(60, 540)], 600), { size: 64, margin: 8 });
 
 // Hlasy úrovne a poličky ozdôb.
-const voice = json('voice');
+const voice = data.get('voice');
 for (const key of ['lvl_up', 'deco_open']) {
-  assert.ok(voice[key]?.text && voice[key].file === `voice/sk/${key}.wav`, `voice.json: ${key}`);
+  assert.ok(voice[key]?.text && voice[key].file === `voice/sk/${key}.wav`, `data/voice: ${key}`);
   assert.ok(existsSync(new URL(`../assets/audio/${voice[key].file}`, import.meta.url)), `chýba nahrávka ${key}`);
 }
 

@@ -8,9 +8,10 @@ import { RouteLine } from '../src/three/globe/route.js';
 import { check } from '../src/systems/globe.js';
 import * as data from '../src/systems/data.js';
 import { plan } from '../src/systems/routes.js';
+import { readVoice } from './voiceFiles.mjs';
 
 const json = (f) => JSON.parse(readFileSync(new URL(`../data/${f}.json`, import.meta.url), 'utf8'));
-const cfg = json('globe/view'), land = json('globe/land'), cities = json('destinations'), voice = json('voice');
+const cfg = json('globe/view'), land = json('globe/land'), cities = json('destinations'), voice = readVoice();
 const R = cfg.route, M = cfg.markers, B = R.button;
 const lim = math.limits(cities, cfg.limits), zMax = math.maxZoom(cities, cfg.zoom, M);
 const near = (a, b, tol = 1e-9) => a.every((v, i) => Math.abs(v - b[i]) <= tol);
@@ -19,7 +20,7 @@ const len = (a) => Math.hypot(...a);
 // Dáta: chýbajúca časť trasy musí spadnúť už pri kontrole (hra potom ostane pri plochej mape). Každé mesto má hlas.
 assert.throws(() => check({ ...cfg, route: undefined }, land), /route/);
 assert.throws(() => check({ ...cfg, route: { ...R, area: [1, 2] } }, land), /route\.area/);
-cities.forEach((d) => assert.ok(voice[d.voice], `${d.id}: hlas ${d.voice} je vo voice.json`));
+cities.forEach((d) => assert.ok(voice[d.voice], `${d.id}: hlas ${d.voice} je v data/voice`));
 
 // Oblúk: konce presne na mestách, stopa na zemi po najkratšej ceste, stred nad zemou, tam aj späť rovnaký.
 for (const a of cities) {

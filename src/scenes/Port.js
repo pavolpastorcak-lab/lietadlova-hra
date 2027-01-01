@@ -191,8 +191,9 @@ export default class Port extends Phaser.Scene {
   // Ikona cestujúcich nad terminálom; počas približovania k lietadlu je skrytá.
   placeIcon() {
     const { icon } = this.overlay;
-    const a = this.cfg.hud.pending.anchor, y = this.world.place?.terminal?.iconY ?? a.y;   // nad vyšším terminálom (K2)
-    const spot = this.rec && !this.zooming && !this.construction?.active && this.world.play.iconSpot({ ...a, y });
+    const a = this.cfg.hud.pending.anchor, t = this.world.place?.terminal;
+    const at = { ...a, y: t?.iconY ?? a.y, z: t?.icon?.z ?? a.z };   // nad vyšším terminálom (K2), nad ikonou na streche (N1)
+    const spot = this.rec && !this.zooming && !this.construction?.active && this.world.play.iconSpot(at);
     if (spot) icon.place(spot.tip, spot.avoid, [albumButtonBox(), badgeBox(), this.construction?.box()]); else icon.hide();
   }
 

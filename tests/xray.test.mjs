@@ -2,6 +2,7 @@
 // Dáta, zostavenie úloh (riešiteľnosť, viditeľnosť, poradie, determinizmus), pravidlá pustenia a hlasy.
 import { readFileSync, existsSync } from 'node:fs';
 import assert from 'node:assert/strict';
+import { readVoice } from './voiceFiles.mjs';
 
 const src = (p) => new URL(`../${p}`, import.meta.url);
 const json = (p) => JSON.parse(readFileSync(src(p), 'utf8'));
@@ -188,8 +189,8 @@ for (const { shape } of lib.values()) {
 assert.ok(most <= 1200, `vec v ruke má ${most} trojuholníkov`);
 
 
-// 6) Hlasy: každý pokyn kontroly je v data/voice.json a má nahrávku; hľadať sa dá len vec s hlasom.
-const voice = json('data/voice.json');
+// 6) Hlasy: každý pokyn kontroly je v data/voice/ a má nahrávku; hľadať sa dá len vec s hlasom.
+const voice = readVoice();
 const keys = ['st_security', 'st_xray_go', 'st_xray_ok', 'st_xray_help', ...items.items.filter((d) => d.find).map((d) => `find_${d.id}`)];
 for (const key of keys) assert.ok(voice[key] && existsSync(src(`assets/audio/${voice[key].file}`)), `chýba hlas ${key}`);
 
