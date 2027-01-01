@@ -115,7 +115,8 @@ export async function cestaNula(game, ctx) {
     const s = await disk(game);
     check(s.fuel === len && s.coins === coins && (await button(game)).state === 'go', `${coins} mincí: nádrž sa doplnila presne na úsek (${s.fuel} km), mince ostali ${s.coins}`);
   }
-  // To isté nádržou na glóbuse; bez cesty nádrž zadarmo nedáva nič.
+  // To isté nádržou na glóbuse; bez cesty dá zadarmo len po najbližšie mesto (z Atén Istanbul).
+  const near = await km(game, 'ath', 'ist');
   await close(game, atStop({ coins: 0, fuel: 390 }));
   await waitScene(game, 'Map');
   const tank = await game.run((R) => R.mods.data.get('economy').fuel.tank);
@@ -126,7 +127,11 @@ export async function cestaNula(game, ctx) {
   await waitScene(game, 'Map');
   await game.tap(tank.x, tank.y);
   await game.pause(1800);
-  check((await disk(game)).fuel === 390, 'bez cesty sa bez mincí netankuje (ako doteraz)');
+  const dry = await disk(game);
+  check(dry.fuel === near && dry.coins === 0, `bez cesty a bez mincí sa doplní len po najbližšie mesto (${dry.fuel} km)`);
+  await game.tap(tank.x, tank.y);
+  await game.pause(1800);
+  check((await disk(game)).fuel === near && (await disk(game)).coins === 0, 'druhý ťuk na nádrž už nič nepridá');
   // Let s práve natankovaným palivom doletí a lietadlo ostane s prázdnou nádržou.
   await close(game, atStop({ coins: 0, fuel: len }));
   await atPort(game);

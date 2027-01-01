@@ -31,8 +31,18 @@ export async function palivo(game, ctx) {
   await state('bez mincí', 0, 100, false);
   await tapPin();
   ctx.check(['Globe', 'Map'].includes((await pin()).scene), 'ťuk na špendlík s kvapkou nikam neodletí');
+  // Aj do najbližšieho mesta (Berlín, 530 km) treba palivo; bez mincí ho nádrž doplní zadarmo, ďalej nie.
+  const berlin = async () => (await mapPin(game, 'ber'));
+  const dry = await berlin();
+  ctx.check(dry.state === 'needFuel' && dry.drop && dry.level > 0, `bez paliva chce palivo aj najbližšie mesto, vlajka s kvapkou ostáva (${dry.state}, úroveň ${dry.level})`);
+  await game.run(async (R) => { await R.listen(); R.played.length = 0; });
   await tapTank();
-  await state('ťuk na nádrž bez mincí nič nezmení', 0, 100, false);
+  await state('ťuk na nádrž bez mincí doplní len po najbližšie mesto', 0, 530, false);
+  const full = await berlin();
+  ctx.check(full.state === 'open' && !full.drop, `Berlín je po doplnení voľný (${full.state})`);
+  ctx.check(await game.run((R) => R.played.includes('sfx_fuel')), 'doplnenie zadarmo je počuť (sfx_fuel)');
+  await tapTank();
+  await state('druhý ťuk bez mincí už nič nepridá', 0, 530, false);
 
   await game.goto({}, tankSave(10));
   await waitScene(game, 'Map');

@@ -96,7 +96,7 @@ export const planeRanges = (plane) => plane.range.slice(0, save.get().planes[pla
 // Dolet sa meria od miesta, kde lietadlo stojí; Bratislava je dosiahnuteľná vždy.
 export const inRange = (dest, plane) => routes.reachable(save.get().location, dest.id, planeRange(plane));
 
-// Palivo: nádrž = dolet lietadla, `save.fuel` v km. Bratislava a najbližšie mesto sú vždy zadarmo.
+// Palivo: nádrž = dolet lietadla, `save.fuel` v km. Bez paliva sa dá letieť len domov do Bratislavy.
 const fuelCfg = () => data.get('economy').fuel;
 
 export function fuelInfo(plane) {
@@ -107,7 +107,8 @@ export function fuelInfo(plane) {
 }
 
 // Natankuje za mince: toľko celých mincí, koľko stačí (alebo koľko má); posledná minca doplní do plna, zvyšok prepadne.
-// need = km najbližšieho úseku rozletenej cesty (trip.need): keď naň všetky mince nestačia, doplní sa presne naň zadarmo.
+// need = km, ktoré treba, aby sa dalo pokračovať (trip.need): keď na ne všetky mince nestačia, doplnia sa presne tie
+// zadarmo a mince ostanú.
 // Vráti { coins, km } (km = o koľko stúplo palivo). Mince aj palivo idú jedným zápisom.
 export function refuel(plane, need = 0) {
   const i = fuelInfo(plane), s = save.get();
@@ -139,10 +140,9 @@ export function pinState(dest, plane) {
   const here = save.get().location;
   if (dest.id === here) return 'open';
   if (!routes.flyable(dest.id)) return 'locked';   // Maldivy: treba hydroplán, palivo ani dolet nepomôžu
-  if (dest.id === routes.HOME || dest.id === routes.nearest(here)) return 'open';
-  const k = routes.km(here, dest.id);
-  if (k <= fuelInfo(plane).fuel) return 'open';
-  return k <= planeRange(plane) ? 'needFuel' : 'locked';
+  const max = planeRange(plane);
+  if (!routes.legal(here, dest.id, max)) return 'locked';   // najbližšie mesto sa smie aj za doletom (plná nádrž)
+  return routes.legCost(here, dest.id, max) <= fuelInfo(plane).fuel ? 'open' : 'needFuel';
 }
 
 export const capacityInfo = (plane) => upgradeInfo(plane, 'capacity');

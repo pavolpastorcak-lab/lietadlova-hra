@@ -9,6 +9,7 @@ import * as rest from '../systems/rest.js';
 import * as port3d from '../systems/port3d.js';
 import * as globe from '../systems/globe.js';
 import * as trip from '../systems/trip.js';
+import * as routes from '../systems/routes.js';
 import * as fx from '../ui/fx.js';
 import { frame } from '../ui/hudParts.js';
 import { createGlobeLayer } from '../ui/globe/layer.js';
@@ -124,7 +125,10 @@ export default class Globe extends Phaser.Scene {
     this.zones = this.cities.map((d, i) => ({ d, ...ways[i] }));
     this.zones.forEach((z, i) => layer.marks.state(i, z.state, z.d.id === this.here));
     // Mesto so zastávkou má pri zhluku nižšiu prednosť než mesto v dolete: glóbus sa otvára rovnako blízko ako predtým.
-    this.rank = ranks(this.cities, this.zones.map((z) => (z.state === 'open' && z.route.length > 2 ? 'needFuel' : z.state)), this.hereAt);
+    // Najbližšie mesto (tam nádrž pustí aj bez mincí) má prednosť ako voľné, aj keď ešte chce palivo: drží si vlajku s kvapkou.
+    const near = routes.nearest(this.here);
+    const look = (z) => (z.d.id === near ? 'open' : z.state === 'open' && z.route.length > 2 ? 'needFuel' : z.state);
+    this.rank = ranks(this.cities, this.zones.map(look), this.hereAt);
   }
 
   update(t) {

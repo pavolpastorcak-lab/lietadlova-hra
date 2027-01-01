@@ -2081,7 +2081,7 @@ Dve časti, plán naraz: **K4a** základ, dva typy a prvé dve mestá, **K4b** o
 - Polička `dialky`: slon, žirafa a korytnačka ako obrys, dokončí sa až v balíku 8. Testy „všetko dosiahnuteľné“ a tempo počítajú len s dostupnými mestami.
 **Snímky:** Nairobi ako N2, žirafa v troch kovoch, polička s obrysom korytnačky, glóbus s Maldivami a ťuknutie na ne.
 
-## [ ] N7: Tankovať aj na krátky let (balík 7, Sonnet, pred N6)
+## [x] N7: Tankovať aj na krátky let (balík 7, Sonnet, pred N6)
 **Rozhodol Paľo (2027-01-01):** syn zistil, že s prázdnou nádržou lieta na krátke lety. Odteraz treba palivo aj do najbližšieho mesta. Keď nemá dosť mincí, chýbajúce palivo dostane zadarmo. Domov do Bratislavy sa dá letieť vždy.
 - **Dosiahnuteľnosť sa nemení:** najbližšie mesto je ďalej dostupné, aj keď je za doletom (Ulanbátar, Astana). `routes.plan`, `legal`, `skipFree` a `routesKept.test` bez zmeny. Mení sa len palivo: `economy.pinState` a `routes.legFuel` (najbližšie mesto: potrebné km, najviac plná nádrž). Do Bratislavy ostáva 0.
 - **Nikdy neuviazne:** pri priamom lete bez cesty dnes `economy.refuel` bez `need` nedá nič zadarmo. Kto nemá dosť mincí na úsek do najbližšieho mesta, dostane ťukom na nádrž presne chýbajúce km zadarmo (pravidlo ako `need` na ceste so zastávkami). Platí pre 0 mincí, málo mincí aj dolet 900. Mesto ďalej ako najbližšie sa zadarmo netankuje.

@@ -33,8 +33,13 @@ const MISTAKES = {
     await game.pause(1500);
     const tank = await readSave(game);
     const max = await game.run((R) => R.mods.economy.planeRange(R.mods.economy.activePlane()));
-    const want = Math.min(before.coins, Math.ceil((max - before.fuel) / t.kmPerCoin));
-    check(before.coins - tank.coins === want && tank.fuel > before.fuel,
+    // Keď na najbližšie mesto všetky mince nestačia, chýbajúce km sa doplnia zadarmo (mince ostanú).
+    const near = await game.run((R, from) => R.mods.routes.legCost(from, R.mods.routes.nearest(from),
+      R.mods.economy.planeRange(R.mods.economy.activePlane())), before.location);
+    const free = near - before.fuel > before.coins * t.kmPerCoin;
+    const want = free ? 0 : Math.min(before.coins, Math.ceil((max - before.fuel) / t.kmPerCoin));
+    const km = free ? near : Math.min(max, before.fuel + want * t.kmPerCoin);
+    check(before.coins - tank.coins === want && tank.fuel === km && tank.fuel > before.fuel,
       `mapa: ťuk na nádrž natankoval za ${before.coins - tank.coins} mince (čakané ${want}), palivo ${before.fuel} → ${tank.fuel}`);
     await noise(game, rng, 10);
     return true;

@@ -39,9 +39,13 @@ export function step() {
   return { to: t.route[t.at + 1], state: economy.fuelInfo(economy.activePlane()).fuel >= legNeed(t) ? 'go' : 'fuel' };
 }
 
-/** Koľko km treba na najbližší úsek (0 = netreba tankovať): pre economy.refuel, aby cesta bez mincí neuviazla. */
+/** Koľko km má byť v nádrži, aby sa dalo pokračovať: do najbližšieho mesta, na rozletenej ceste aj na jej ďalší úsek
+ *  (0 = netreba tankovať). Pre economy.refuel, aby hráč bez mincí nikdy neuviazol. */
 export function need() {
-  return step()?.state === 'fuel' ? legNeed(current()) : 0;
+  const plane = economy.activePlane(), t = current(), here = save.get().location;
+  const near = routes.legCost(here, routes.nearest(here), economy.planeRange(plane));
+  const km = Math.max(near, t ? legNeed(t) : 0);
+  return economy.fuelInfo(plane).fuel >= km ? 0 : km;
 }
 
 /** Argumenty vzletu ďalšieho úseku. S `to` len vtedy, keď je to najbližšia zastávka alebo cieľ cesty; inak null. */

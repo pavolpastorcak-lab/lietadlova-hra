@@ -16,7 +16,7 @@ export function km(a, b) {
 }
 
 // Dá sa tam dnes vôbec letieť? Mesto s `needs` (Maldivy: "hydroplan") zatiaľ nie, žiadnym lietadlom: nie je cieľ,
-// zastávka ani najbližšie mesto zadarmo. V balíku 8 túto podmienku splní vlastnosť lietadla.
+// zastávka ani najbližšie mesto. V balíku 8 túto podmienku splní vlastnosť lietadla.
 export const flyable = (id) => !data.destination(id)?.needs;
 
 // Dosiahnuteľné z `from` s doletom `range` (Bratislava vždy).
@@ -27,12 +27,15 @@ export function reachable(from, to, range) {
 // Úsek, ktorý sa smie letieť: v dolete, domov a do najbližšieho mesta vždy.
 export const legal = (from, to, range) => from !== to && (reachable(from, to, range) || to === nearest(from));
 
-// Koľko km musí byť v nádrži na úsek i uloženej trasy (0 = domov a najbližšie mesto); null = úsek sa letieť nesmie.
+// Koľko km paliva stojí let: domov nič, inak vzdialenosť, najviac plná nádrž (najbližšie mesto môže byť za doletom).
+export const legCost = (a, b, range) => (b === HOME ? 0 : Math.min(km(a, b), range));
+
+// Koľko km musí byť v nádrži na úsek i uloženej trasy (legCost); null = úsek sa letieť nesmie.
 // ranges = dolety lietadla po dnešný stupeň (posledný platí). Dlhší je len skrátený posledný úsek (treba plnú nádrž),
 // a to len na trase, ktorú plan() pri niektorom z doletov sám ponúkne.
 export function legFuel(route, i, ranges) {
   const a = route[i], b = route[i + 1], range = ranges[ranges.length - 1];
-  if (legal(a, b, range)) return b === HOME || b === nearest(a) ? 0 : km(a, b);
+  if (legal(a, b, range)) return legCost(a, b, range);
   const max = data.get('economy').trip.maxStops;
   return i === 1 && route.length === 3 && offered(route, ranges, max) ? range : null;
 }
@@ -45,8 +48,8 @@ function offered(route, ranges, max) {
   return known.get(key);
 }
 
-// Dve zastávky a posledný úsek zadarmo (cieľ je najbližšie mesto druhej): na druhej by sa netankovalo, preto sa
-// vynechá a z prvej sa letí rovno do cieľa, aj keď je to ďalej ako dolet.
+// Dve zastávky a cieľ je najbližšie mesto druhej (posledný krátky skok): druhá sa vynechá a z prvej sa letí rovno do
+// cieľa, aj keď je to ďalej ako dolet (vtedy treba plnú nádrž).
 const skipFree = (way) => (way.length === 4 && nearest(way[2]) === way[3] ? [way[0], way[1], way[3]] : way);
 
 // Trasy z mesta `from` do všetkých miest, kam sa dá dostať s najviac `maxStops` zastávkami: Map id → [from, …zastávky, id].

@@ -101,7 +101,7 @@ SLL.slice(1).forEach((to, i) => {
   if (last) return;
   // Zastávka: tankovanie za mince raz, po zavretí hry sa znova neplatí.
   const next = trip.step();
-  assert.equal(next.state, fuel >= km(to, next.to) || next.to === near[to] ? 'go' : 'fuel');
+  assert.equal(next.state, fuel >= Math.min(km(to, next.to), 2600) ? 'go' : 'fuel');   // aj najbližšie mesto chce palivo
   if (next.state === 'fuel') {
     assert.equal(trip.leg(), null, 'bez paliva sa neletí');
     const missing = 2600 - fuel;
@@ -126,7 +126,7 @@ history.map((h) => JSON.parse(h.get(KEY))).forEach((s) => {
   assert.ok(s.due ? s.coins === 0 && s.location === 'tbs' && s.fuel < 2600 : s.location === 'bts' ? s.coins === 0 && s.fuel === 2600 : s.coins > 0);
 });
 
-// 5) Tankovanie na zastávke: 0, málo, presne a dosť mincí; bez cesty ako doteraz.
+// 5) Tankovanie na zastávke: 0, málo, presne a dosť mincí; bez cesty zadarmo len po najbližšie mesto.
 const LEG = km('tbs', 'mct');
 const stop = (over = {}) => far({ saveVersion: 6, location: 'tbs', fuel: 250, trip: { route: MCT, at: 1, plane: 'zelene', passengers: 6, smiles: 0 }, due: null, ...over });
 const enough = Math.ceil((LEG - 250) / 50);
@@ -138,9 +138,13 @@ for (const [have, pay, after] of [[0, 0, LEG], [enough - 1, 0, LEG], [enough, en
   if (!have) assert.deepEqual(economy.refuel(economy.activePlane(), trip.need()), { coins: 0, km: 0 }, 'zadarmo len po najbližší úsek a len raz');
 }
 start(stop({ coins: 0, trip: null }));
-assert.deepEqual([trip.need(), economy.refuel(economy.activePlane(), trip.need())], [0, { coins: 0, km: 0 }], 'mimo cesty zadarmo nič');
+const NEAR = km('tbs', near.tbs);
+assert.deepEqual([near.tbs, trip.need()], ['gyd', NEAR]);
+assert.deepEqual([economy.refuel(economy.activePlane(), trip.need()), disk().coins, disk().fuel], [{ coins: 0, km: NEAR - 250 }, 0, NEAR], 'mimo cesty zadarmo len po najbližšie mesto');
+assert.deepEqual([trip.need(), economy.refuel(economy.activePlane(), trip.need())], [0, { coins: 0, km: 0 }], 'ďalej ako najbližšie mesto sa zadarmo netankuje');
 start(stop({ coins: 0, location: 'dxb', trip: { route: ['bts', 'tbs', 'dxb', 'mct'], at: 2, plane: 'zelene', passengers: 6, smiles: 0 }, fuel: 0 }));
-assert.deepEqual([near.dxb, trip.step().state], ['mct', 'go'], 'najbližšie mesto je zadarmo ako doteraz: nádrž sa neukáže');
+assert.deepEqual([near.dxb, trip.step().state, trip.need(), trip.leg()], ['mct', 'fuel', km('dxb', 'mct'), null], 'aj do najbližšieho mesta treba palivo');
+assert.deepEqual([economy.refuel(economy.activePlane(), trip.need()), trip.step().state], [{ coins: 0, km: km('dxb', 'mct') }, 'go']);
 
 // 6) Čo cestu zruší a čo nie. Väčší dolet: pokračuje sa po uloženej trase. Iné lietadlo ju pozastaví.
 start(stop({ coins: 9000 }));

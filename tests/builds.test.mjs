@@ -186,9 +186,10 @@ s.coins = price * 2;
 assert.equal(builds.buy(s, cfg, 'fire', 'b2'), false, 'druhá kúpa tej istej');
 assert.equal(s.coins, price * 2);
 
-// 8) Po kúpe bez mincí a bez paliva je vždy kam letieť.
+// 8) Po kúpe bez mincí a bez paliva je po ťuku na nádrž vždy kam letieť.
 for (const location of all.destinations.map((d) => d.id)) {
   start({ ...save5({ coins: 0, location, fuel: 0 }), saveVersion: 10 });
+  economy.refuel(economy.activePlane(), trip.need());
   assert.ok(trip.options(economy.activePlane()).some((o, i) => o.state === 'open' && all.destinations[i].id !== location), `uviazol v ${location}`);
 }
 
@@ -198,10 +199,10 @@ s = start();
 let flights = 0;
 while (s.coins < first && flights < 40) {
   const plane = economy.activePlane(), options = trip.options(plane);
-  const to = all.destinations.filter((d, i) => d.id !== s.location && options[i].state === 'open' && options[i].route.length === 2);
+  const to = all.destinations.filter((d, i) => d.id !== s.location && options[i].route?.length === 2 && (options[i].state === 'open' || d.id === routes.nearest(s.location)));
   assert.ok(to.length, `niet kam z ${s.location}`);
   const next = to[flights % to.length].id;
-  economy.refuel(plane);
+  economy.refuel(plane, trip.need());
   const f = routes.flight(s.location, next, economy.engineValue(plane)), spawned = Math.floor(f.durationSec / f.stars.every);
   const passengers = plane.capacity[0].value, stars = Math.round((spawned + Math.floor(spawned / 3) * 2) * 0.5);
   assert.equal(trip.land({ from: s.location, to: next, passengers, smiles: passengers / 2, stars }), true);

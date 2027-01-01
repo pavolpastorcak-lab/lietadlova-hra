@@ -53,7 +53,7 @@ function depart(r, collect) {
   }
   const options = trip.options(plane);
   let list = all.destinations.map((d, i) => ({ id: d.id, ...options[i] })).filter((x) => x.id !== s.location && x.route
-    && (x.state === 'open' || (x.state === 'needFuel' && s.coins >= economy.fuelInfo(plane).coinsToFill)));
+    && (x.state === 'open' || (x.state === 'needFuel' && (x.route[1] === routes.nearest(s.location) || s.coins >= economy.fuelInfo(plane).coinsToFill))));
   if (r() < collect) {
     const seen = (x) => (x.id === 'bts' ? 99 : album.count(s.album, x.id));
     const min = Math.min(...list.map(seen));
@@ -62,7 +62,7 @@ function depart(r, collect) {
     list = list.filter((x) => x.route.length === legs);
   }
   const to = list[Math.floor(r() * list.length)];
-  if (to.state === 'needFuel') economy.refuel(plane);
+  if (to.state === 'needFuel') economy.refuel(plane, trip.need());   // bez mincí aspoň po najbližšie mesto
   const passengers = plane.capacity[s.planes[plane.id].capacity].value;
   return trip.depart({ from: s.location, to: to.route[1], passengers, smiles: binom(r, passengers, 0.9), ...(to.route.length > 2 ? { route: to.route } : {}) });
 }

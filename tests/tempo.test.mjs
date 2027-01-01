@@ -23,7 +23,7 @@ cfg.items.forEach((i) => { i.forms = 3; });
 const full = sou.collections.filter((c) => !c.cities.some((id) => data.destination(id).needs));
 const WANT = { shelves: full.length * 3, forms: cfg.items.length * 3, planes: all.planes.length - 1 };
 
-const FLIGHTS = 640, SEEN = 480, RESERVE = 40;
+const FLIGHTS = 720, SEEN = 480, RESERVE = 40;
 const rng = (seed) => () => {
   seed = (seed + 0x6D2B79F5) | 0;
   let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
@@ -82,7 +82,7 @@ function depart(r, ev) {
   }
   const opts = trip.options(plane);
   const list = all.destinations.map((d, i) => ({ id: d.id, ...opts[i] })).filter((x) => x.id !== s.location && x.route
-    && (x.state === 'open' || (x.state === 'needFuel' && s.coins >= economy.fuelInfo(plane).coinsToFill)));
+    && (x.state === 'open' || (x.state === 'needFuel' && (x.route[1] === routes.nearest(s.location) || s.coins >= economy.fuelInfo(plane).coinsToFill))));
   const t = terminal.next(s, cfg);
   const can = builds.offers(s, cfg).some((o) => s.coins >= o.price + RESERVE) || (t?.open && s.coins >= t.price + RESERVE);
   let to = can && s.location !== cfg.city && r() < 0.6 ? list.find((x) => x.id === cfg.city) : null;
@@ -95,7 +95,7 @@ function depart(r, ev) {
     to = least[Math.floor(r() * least.length)];
   }
   to ??= list[Math.floor(r() * list.length)];
-  if (to.state === 'needFuel') economy.refuel(plane);
+  if (to.state === 'needFuel') economy.refuel(plane, trip.need());   // bez mincí aspoň po najbližšie mesto
   const passengers = plane.capacity[s.planes[plane.id].capacity].value;
   return trip.depart({ from: s.location, to: to.route[1], passengers, smiles: 0, ...(to.route.length > 2 ? { route: to.route } : {}) });
 }
@@ -145,16 +145,16 @@ for (const [name, player] of Object.entries(PLAYERS)) {
   console.log([name, row.first, row.half, at(row.t1), at(row.t2), at(row.all), row.big, row.any].join(' | '));
 }
 
-// Hranice. Slabý (1 hviezdička a 1 úsmev) smie zberať dlhšie, bežný má všetko okolo 480 letov.
+// Hranice. Slabý (1 hviezdička a 1 úsmev) smie zberať dlhšie, bežný má všetko okolo 580 letov (od N7 sa tankuje aj na krátky let).
 for (const [name, row] of Object.entries(table)) {
   assert.ok(row.first <= 15, `${name}: prvá stavba po ${row.first} letoch`);
   assert.ok(row.any <= 12, `${name}: ${row.any} letov bez novej veci`);
   assert.ok(row.big <= 65, `${name}: ${row.big} letov bez veľkej veci`);
 }
-assert.ok(table.bezny.all >= 420 && table.bezny.all <= 560, `bežný hráč má všetko po ${table.bezny.all} letoch`);
+assert.ok(table.bezny.all >= 420 && table.bezny.all <= 640, `bežný hráč má všetko po ${table.bezny.all} letoch`);
 // Terminál (K2): prvý stupeň stihne aj slabý, druhý bežný hráč skôr, než má celú zbierku. Slabý, čo kupuje vždy
-// najlacnejšiu vec, sa k druhému dostane až po 640 letoch (2500 je nad najdrahšou stavbou).
-assert.ok(table.slaby.t1 <= 150, `slabý hráč má prvý stupeň terminálu po ${table.slaby.t1} letoch`);
+// najlacnejšiu vec, sa k druhému dostane až po 720 letoch (2500 je nad najdrahšou stavbou).
+assert.ok(table.slaby.t1 <= 165, `slabý hráč má prvý stupeň terminálu po ${table.slaby.t1} letoch`);
 assert.ok(table.bezny.t2 <= 520, `bežný hráč má druhý stupeň terminálu po ${table.bezny.t2} letoch`);
 assert.ok(table.dobry.all >= 380, `dobrý hráč má všetko už po ${table.dobry.all} letoch`);
 console.log('tempo: OK');

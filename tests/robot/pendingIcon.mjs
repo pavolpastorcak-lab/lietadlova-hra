@@ -191,6 +191,34 @@ async function changes(game, ctx) {
   ctx.check((await airportState(game)).id === 'bags' && await record(game) === null, 'plné úložisko: check-in sa dokončil a pokračuje batožina');
 }
 
+// Rozrobené vo v100 do najbližšieho mesta bez paliva (od N7 sa tam tankuje): zahodí sa len postup v hale,
+// save sa nezmení, nič sa nezasekne a po ťuku na nádrž (zadarmo po najbližšie mesto) sa letí ďalej.
+async function dryNearest(game, ctx) {
+  const disk = () => game.run(() => localStorage.getItem('lietadla.save'));
+  await game.goto({ stoj: '1' }, all('zelene', { coins: 3, fuel: 100 }));
+  await atPort(game);
+  await game.pause(600);
+  const before = await disk();   // save už prevedený na dnešnú verziu, bez záznamu
+  await plant(game, rec({ to: 'ber', done: ['checkin', 'bags'], smiles: 4 }));
+  await game.pause(900);
+  ctx.check(await record(game) === null && await icon(game) === null && await disk() === before
+    && (await game.snap()).scene === 'Port' && !!(await planeRect(game)),
+  'rozrobené do Berlína bez paliva: záznam preč, letisko s lietadlom stojí doma, save bez zmeny');
+  await shot(game, 'rozrobene-bez-paliva.png');
+  await tapTerminal(game);
+  await waitScene(game, 'Map');
+  await game.pause(900);
+  const tank = await game.run((R) => R.mods.data.get('economy').fuel.tank);
+  await game.tap(tank.x, tank.y);
+  await game.pause(1800);
+  const s = JSON.parse(await disk());
+  ctx.check(s.fuel === 530 && s.coins === 3, `nádrž doplnila po Berlín zadarmo (${s.fuel} km), mince ostali ${s.coins}`);
+  ctx.to = 'ber';
+  await drive(game, ctx, { to: 'Airport' });
+  await game.pause(900);
+  ctx.check((await record(game))?.to === 'ber' && (await airportState(game)).id === 'checkin', 'potom sa dá odbaviť let do Berlína od začiatku');
+}
+
 export async function rozrobeneZahod(game, ctx) {
   await atPort(game);
   await home(game, ctx);
@@ -198,4 +226,5 @@ export async function rozrobeneZahod(game, ctx) {
   await turning(game, ctx);
   await invalid(game, ctx);
   await changes(game, ctx);
+  await dryNearest(game, ctx);
 }

@@ -39,7 +39,7 @@ export function addFuelTank(scene, input, plane, counter, onChange) {
     if (before.missing <= 0) { audio.play('st_fuel_full'); blink(); return; }
     const coins0 = save.get().coins;
     const res = economy.refuel(plane, trip.need());
-    if (!res.km) { shake(); return; }          // 0 mincí: len zatrasie (na rozletenej ceste sa na úsek doplní zadarmo)
+    if (!res.km) { shake(); return; }          // 0 mincí a netreba doplniť: len zatrasie (inak sa doplní zadarmo, trip.need)
     busy = true;
     audio.play('sfx_fuel');
     onChange();

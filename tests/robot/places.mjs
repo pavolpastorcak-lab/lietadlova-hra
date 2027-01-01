@@ -12,7 +12,8 @@ import { save5 } from './saves.mjs';
 const OUT = join(dirname(fileURLToPath(import.meta.url)), 'out');
 // Domáci aj oddialený pohľad na Bratislavu pred D1b: 20 vykreslení, 56 587 trojuholníkov.
 export const LIMIT = { calls: 22, tris: Math.round(56587 * 1.1) };
-export const placesSave = save5({ coins: 50, unlocked: ['bts', 'lon', 'par'] });
+// Plná nádrž na 2000 km: po lete do Londýna ostane aj na krátky skok do Paríža.
+export const placesSave = save5({ coins: 50, unlocked: ['bts', 'lon', 'par'], planes: { zelene: { capacity: 0, range: 4, engine: 0 } }, fuel: 2000 });
 const ALBATROS = {
   activePlane: 'cervene', owned: ['zelene', 'cervene'],
   planes: { zelene: { capacity: 0, range: 3, engine: 0 }, cervene: { capacity: 0, range: 0, engine: 0 } },

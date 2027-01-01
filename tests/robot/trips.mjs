@@ -19,11 +19,15 @@ export async function novaHra(game, ctx) {
   await waitScene(game, 'Map');
   const s = await readSave(game);
   ctx.check(s.coins === 0 && s.location === 'bts' && s.saveVersion === 11, `nová hra: ${s.coins} mincí v "${s.location}", save verzie ${s.saveVersion}`);
+  const max = await game.run((R) => R.mods.economy.planeRange(R.mods.economy.activePlane()));
+  ctx.check(s.fuel === max, `nová hra začína s plnou nádržou (${s.fuel} km)`);
+  await game.run((R) => R.listen());
   // Bez zastávky (z.route má len glóbus; cesty so zastávkou hrá stops.mjs).
   ctx.to = await game.run((R) => R.scene().zones.find((z) => z.state === 'open' && z.d.id !== R.mods.save.get().location && (!z.route || z.route.length === 2)).d.id);
   await flight(game, ctx);
   newCheckin(ctx);
   flew(ctx, '3d');
+  ctx.check(!(await game.run((R) => R.played.includes('st_fuel_need'))), 'prvý let: hra o tankovaní nepovie ani slovo');
 }
 
 // Odlet zo zahraničia: po slovenskom pokyne musí naozaj zaznieť aj veta v jazyku mesta.

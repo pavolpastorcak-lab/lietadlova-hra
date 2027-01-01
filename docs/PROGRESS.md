@@ -276,6 +276,12 @@
   - Rozpočet: večer v daždi so Vrábčekom 22 vykreslení z 22, najviac 57 977 trojuholníkov; žirafa 680 a korytnačka 684 zo 700. Tempo `bezny.all` 540 → 545 (hranica 560), polička `dialky` sa do „všetko“ neráta. `data.js` má 298 riadkov. Ručné snímky: `--only=letiska5` (`MESTA=nbo`), `--only=album-vzhlad` a `--only=globus` s `ROBOT_SHOTS=1` (`globus-maldivy.png`).
   - Pred commitom: 53 testov v Node. Celý robot (`--seed=11`, `--jobs=7`, 486,5 s) 92 z 93: `prestavka-rodic` rátal medzi miesta aj Maldivy; po úprave testu prešiel sám (1 z 1), celý robot znova nebežal. `prechod-verzie` z v100 (9b08f6e): save 11 bez zmeny, zvuky 355 z 355, rozletená cesta dokončená bez siete, štart z cache 679 → 683 ms.
   - NEOTESTOVANÉ: tablet, hlasy uchom, skutočné GitHub Pages.
+- **Úloha N7: Tankovať aj na krátky let** (balík 7, 2027-01-01, `CACHE_VERSION` v106, save bez zmeny, ceny bez zmeny)
+  - S prázdnou nádržou treba tankovať aj do najbližšieho mesta. Kto nemá mince na najbližšie mesto (pri rozletenej ceste aj na jej ďalší úsek), dostane ťukom na nádrž presne chýbajúce km zadarmo a mince mu ostanú. Bratislava je vždy voľná. Dosiahnuteľnosť sa nemení. Nový hlas, text ani prvok nepribudli.
+  - Rozhodnuté pri programovaní (schválil architekt): rozrobené odbavenie z v100 do najbližšieho mesta bez paliva sa zahodí (postup v hale), nič iné sa nemení; najbližšie mesto si na glóbuse drží vlajku s kvapkou (prednosť ako voľné mesto, glóbus vyzerá ako vo v105 s kvapkou navyše; pri plnej nádrži bez zmeny).
+  - Tempo pred → po (7 semienok): `bezny.all` 545 → 582 (hranica 560 → 640, `FLIGHTS` 720), `slaby.t1` 132 → 155 (hranica 150 → 165), prvá stavba 13/10/9 → 14/10/9 (do 15), čakanie na veľkú vec 46/55/49 → 56/60/46 (do 65), čakanie aj s úrovňami 8 → 8, `bezny.t2` 345 → 381 (do 520). `pilotTempo` (po koľkých letoch je Lastovička a Albatros): 84 → 90 a 160 → 167 (zberateľ), 44 → 45 a 113 → 117 (šetrič).
+  - Pred commitom: 54 testov v Node (nový `fuel.test`). Celý robot (`--seed=11 --limit=12`, `--jobs=7`, 496,5 s) 92 z 93: `letisko-mesta` potreboval palivo na krátky let Londýn → Paríž; po doplnení paliva do jeho save prešiel sám (1 z 1), celý robot znova nebežal. `prechod-verzie` z v100 (9b08f6e): save 11 bez zmeny, zvuky 355 z 355, rozletená cesta dokončená bez siete, štart z cache 726 → 727 ms.
+  - NEOTESTOVANÉ: tablet, skutočné GitHub Pages.
 
 ## Ďalšie nápady syna (nerealizované)
 - **v1.5:** počasie počas letu, mraky sa menia z malých bielych na tmavo sivé búrkové (napr. let do Londýna, kde prší).

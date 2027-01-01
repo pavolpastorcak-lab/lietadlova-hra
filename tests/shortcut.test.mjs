@@ -128,7 +128,8 @@ assert.deepEqual([trip.step(), trip.need()], [{ to: 'mad', state: 'fuel' }, km('
 economy.refuel(economy.activePlane(), trip.need());
 assert.equal(trip.land(trip.leg()), true);
 trip.settle();
-assert.deepEqual([disk().trip.route, disk().trip.at, trip.step()], [MADRID, 2, { to: 'lis', state: 'go' }]);
+assert.deepEqual([disk().trip.route, disk().trip.at, trip.step()], [MADRID, 2, { to: 'lis', state: 'fuel' }]);   // Lisabon je najbližší, tiež chce palivo
+economy.refuel(economy.activePlane(), trip.need());
 assert.equal(trip.land(trip.leg()), true);
 assert.equal(disk().trip, null);
 
