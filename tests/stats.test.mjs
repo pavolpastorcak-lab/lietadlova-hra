@@ -170,9 +170,9 @@ assert.deepEqual(raw().total, old.total);
 assert.deepEqual(raw().days, old.days);
 
 // 11) Navštívené miesta zo save: trasy, poloha a domov, neznáme id sa neráta.
-const destinations = json('destinations');
-assert.deepEqual(stats.visited(save5(), destinations), { count: 1, total: destinations.length });
+const destinations = json('destinations'), total = destinations.filter((d) => !d.needs).length;   // Maldivy sa nerátajú
+assert.deepEqual(stats.visited(save5(), destinations), { count: 1, total });
 assert.deepEqual(stats.visited(save5({ location: 'par', bestStars: { 'bts-lon': 3, 'lon-par': 2, 'xx-ber': 1 } }), destinations),
-  { count: 4, total: destinations.length });
+  { count: 4, total });
 
 console.log('OK: stats.test.mjs');

@@ -19,6 +19,7 @@ data.collect({ cache: { json: { get: (key) => JSON.parse(readFileSync(new URL(`.
 const all = Object.fromEntries(['planes', 'flights', 'economy', 'destinations'].map((k) => [k, data.get(k)]));
 const ids = all.destinations.map((d) => d.id), km = routes.km, max = all.economy.trip.maxStops;
 const near = Object.fromEntries(ids.map((a) => [a, routes.nearest(a)]));
+const flyable = ids.filter((id) => routes.flyable(id));   // Maldivy (`needs`) nie sú cieľ ani zastávka
 
 // 1) Hrubá sila so starým pravidlom: všetky najkratšie trasy s najmenším počtom zastávok.
 function brute(from, to, range) {
@@ -28,7 +29,7 @@ function brute(from, to, range) {
     const next = [], done = [];
     for (const p of paths) {
       const a = p[p.length - 1];
-      for (const b of ids) if (!p.includes(b) && (b === 'bts' || b === near[a] || km(a, b) <= range)) (b === to ? done : next).push([...p, b]);
+      for (const b of flyable) if (!p.includes(b) && (b === 'bts' || b === near[a] || km(a, b) <= range)) (b === to ? done : next).push([...p, b]);
     }
     if (done.length) {
       const best = Math.min(...done.map(len));

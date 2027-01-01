@@ -7,7 +7,7 @@ import { leg, track, trace, routeView, routeLevels } from '../src/three/globe/pa
 import { RouteLine } from '../src/three/globe/route.js';
 import { check } from '../src/systems/globe.js';
 import * as data from '../src/systems/data.js';
-import { plan } from '../src/systems/routes.js';
+import { plan, nearest, legal, legFuel, reachable } from '../src/systems/routes.js';
 import { readVoice } from './voiceFiles.mjs';
 
 const json = (f) => JSON.parse(readFileSync(new URL(`../data/${f}.json`, import.meta.url), 'utf8'));
@@ -20,7 +20,7 @@ const len = (a) => Math.hypot(...a);
 // Dáta: chýbajúca časť trasy musí spadnúť už pri kontrole (hra potom ostane pri plochej mape). Každé mesto má hlas.
 assert.throws(() => check({ ...cfg, route: undefined }, land), /route/);
 assert.throws(() => check({ ...cfg, route: { ...R, area: [1, 2] } }, land), /route\.area/);
-cities.forEach((d) => assert.ok(voice[d.voice], `${d.id}: hlas ${d.voice} je v data/voice`));
+cities.forEach((d) => assert.ok(voice[d.needs ? d.needVoice : d.voice], `${d.id}: hlas ${d.needs ? d.needVoice : d.voice} je v data/voice`));
 
 // Oblúk: konce presne na mestách, stopa na zemi po najkratšej ceste, stred nad zemou, tam aj späť rovnaký.
 for (const a of cities) {
@@ -54,13 +54,24 @@ const range = Math.max(...json('planes').flatMap((p) => p.range.map((r) => r.val
 const km = (a, b) => 6371 * leg(a.geo, b.geo, R).angle;
 const pairs = [];
 cities.forEach((a, i) => {
-  const closest = cities.filter((c) => c !== a).sort((x, y) => km(a, x) - km(a, y))[0];
-  cities.forEach((b, j) => { if (i !== j && (b.id === 'bts' || b === closest || km(a, b) <= range)) pairs.push([i, j]); });
+  if (a.needs) return;   // tam lietadlo nikdy nestojí
+  const closest = cities.filter((c) => c !== a && !c.needs).sort((x, y) => km(a, x) - km(a, y))[0];
+  cities.forEach((b, j) => { if (i !== j && !b.needs && (b.id === 'bts' || b === closest || km(a, b) <= range)) pairs.push([i, j]); });
 });
 // Cesty so zastávkami, ktoré hra ponúkne: z každého mesta pri každom dolete.
 data.collect({ cache: { json: { get: json } } });
 const ranges = [...new Set(json('planes').flatMap((p) => p.range.map((r) => r.value)))], trips = new Map();
-for (const c of cities) for (const r of ranges) for (const way of plan(c.id, r, json('economy').trip.maxStops).values()) if (way.length > 2) trips.set(way.join(), way.map((id) => cities.findIndex((d) => d.id === id)));
+for (const c of cities.filter((d) => !d.needs)) for (const r of ranges) for (const way of plan(c.id, r, json('economy').trip.maxStops).values()) if (way.length > 2) trips.set(way.join(), way.map((id) => cities.findIndex((d) => d.id === id)));
+// N5: mesto s `needs` (Maldivy) sa nedá dosiahnuť žiadnym lietadlom ani doletom: nie je cieľ, zastávka ani najbližšie mesto.
+const blocked = cities.filter((d) => d.needs).map((d) => d.id);
+assert.deepEqual(blocked, ['mle']);
+for (const c of cities) {
+  for (const x of blocked.filter((id) => id !== c.id)) {
+    assert.ok(nearest(c.id) !== x && !legal(c.id, x, 99999) && !reachable(c.id, x, 99999) && legFuel([c.id, x], 0, ranges) === null, `${c.id} → ${x}: nedá sa`);
+    if (c.id !== 'bts') assert.equal(legFuel(['bts', c.id, x], 1, ranges), null, `cesta cez ${c.id} do ${x}`);
+  }
+  for (const r of [0, ...ranges, 99999]) for (const way of plan(c.id, r, 5).values()) assert.ok(way.slice(1).every((id) => !blocked.includes(id)), way.join('-'));
+}
 const counter = json('icons').counter, tank = json('economy').fuel.tank, home = json('port/game').mapButton;
 const square = (x, y, s) => ({ x0: x - s / 2, x1: x + s / 2, y0: y - s / 2, y1: y + s / 2 });
 const HUD = { mince: { x0: counter.x, x1: counter.x + counter.w, y0: counter.y, y1: counter.y + counter.h },

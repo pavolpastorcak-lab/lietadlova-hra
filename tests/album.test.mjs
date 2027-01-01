@@ -66,7 +66,10 @@ for (const [id, recipe] of Object.entries(recipes)) {
 
 // Hlasy: názov každého suveníru a vety albumu majú záznam aj nahrávku.
 const voice = data.get('voice');
-const spoken = [...listed.map((id) => `sou_${id}`), ...['new', 'silver', 'gold', 'shelf', 'open', 'missing'].map((k) => `alb_${k}`)];
+// Mesto s `needs` (Maldivy) sa ešte nedá získať: namiesto `sou_` povie silueta, prečo sa tam zatiaľ neletí (`needVoice`).
+const shut = (id) => all.destinations.find((d) => d.id === id).needs;
+const spoken = [...listed.filter((id) => !shut(id)).map((id) => `sou_${id}`), ...listed.filter(shut).map((id) => all.destinations.find((d) => d.id === id).needVoice),
+  ...['new', 'silver', 'gold', 'shelf', 'open', 'missing'].map((k) => `alb_${k}`)];
 for (const key of spoken) {
   assert.ok(voice[key]?.text && voice[key].file === `voice/sk/${key}.wav`, `data/voice: ${key}`);
   assert.ok(existsSync(new URL(`../assets/audio/${voice[key].file}`, import.meta.url)), `chýba nahrávka ${key}`);
@@ -177,8 +180,8 @@ for (const city of listed) assert.ok(flags[all.destinations.find((d) => d.id ===
 const math = await import('../src/three/souvenirs/math.js');
 math.check(look, cfg);
 const sheet = math.layout(look, cfg);
-assert.deepEqual([sheet.shelves.length, sheet.cells.length, sheet.pages], [9, 29, 2]);
-assert.deepEqual(sheet.shelves.filter((s) => s.page === 1).map((s) => s.id), ['atlantik', 'dialky'], 'Island, Grónsko, New York a Dillí sú na druhej strane');
+assert.deepEqual([sheet.shelves.length, sheet.cells.length, sheet.pages], [9, 31, 2]);
+assert.deepEqual(sheet.shelves.filter((s) => s.page === 1).map((s) => s.id), ['atlantik', 'dialky'], 'Island, Grónsko, New York, Dillí, Nairobi a Maldivy sú na druhej strane (plná: 6 políčok)');
 for (const [i, c] of sheet.cells.entries()) {
   assert.ok(c.x >= 0 && c.y >= 0 && c.x + c.w <= 1280 && c.y + c.h <= 800, `bunka ${c.city} v obraze`);
   assert.ok(c.w >= 96 && c.h >= 96, `bunka ${c.city} dosť veľká pre prst`);

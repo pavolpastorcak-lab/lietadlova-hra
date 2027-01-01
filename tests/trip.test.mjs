@@ -37,7 +37,7 @@ const MCT = ['bts', 'tbs', 'mct'], SLL = ['bts', 'tbs', 'dxb', 'sll'];
 const near = Object.fromEntries(ids.map((a) => [a, routes.nearest(a)]));
 const from = (range) => ids.filter((id) => id !== 'bts' && !routes.plan('bts', range, cfg.maxStops).has(id)).length;
 assert.equal(cfg.maxStops, 2);
-assert.deepEqual([from(2600), from(900)], [1, 18], 'z Bratislavy pri 2 600 km všetko okrem New Yorku (ten až pri 3 200), pri 900 km 18 miest nie');
+assert.deepEqual([from(3200), from(2600), from(900)], [1, 3, 20], 'z Bratislavy: pri 3 200 km len Maldivy nie (treba hydroplán), pri 2 600 km ani New York a Nairobi, pri 900 km 20 miest nie');
 assert.deepEqual([routes.plan('bts', 2600, 2).get('mct'), routes.plan('bts', 2600, 2).get('sll')], [MCT, SLL]);
 assert.equal(routes.plan('bts', 2600, 0).has('mct'), false, 'limit zastávok je z dát, nie z kódu');
 
@@ -51,6 +51,14 @@ start(save5({ fuel: 900, planes: { zelene: { capacity: 0, range: 0, engine: 0 } 
 assert.deepEqual(option('mct'), { state: 'locked', route: null });
 start(far());
 assert.equal(economy.pinState(data.destination('mct'), economy.activePlane()), 'locked', 'pravidlá plochej mapy sa nemenia');
+// Maldivy (N5): ani s najväčším doletom a plnou nádržou; uložená cesta tam sa zahodí, poloha tam hru nezhodí.
+start(save5({ fuel: 3200, owned: ['zelene', 'modre', 'cervene'], activePlane: 'cervene', planes: { zelene: { capacity: 0, range: 0, engine: 0 }, cervene: { capacity: 0, range: 3, engine: 0 } } }));
+assert.deepEqual([option('mle'), economy.inRange(data.destination('mle'), economy.activePlane())], [{ state: 'locked', route: null }, false]);
+start(far({ trip: { route: ['bts', 'sll', 'mle'], at: 0, plane: 'zelene', passengers: 6, smiles: 0 } }));
+assert.equal(save.get().trip, null, 'cesta na Maldivy v zázname sa zahodí');
+start(far({ location: 'mle' }));
+assert.deepEqual([save.get().location, economy.pinState(data.destination('mle'), economy.activePlane()), economy.pinState(data.destination('bts'), economy.activePlane())], ['mle', 'open', 'open']);
+assert.ok(trip.options(economy.activePlane()).length === ids.length && routes.nearest('mle') !== 'mle');
 
 // 3) Celá cesta s dvoma zastávkami, po každom kroku sa hra zavrie a otvorí.
 start(far({ coins: 60 }));

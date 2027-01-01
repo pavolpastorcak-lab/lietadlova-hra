@@ -15,6 +15,7 @@ export function checkPlaces(store, errors) {
   });
   Object.entries(cfg.types).forEach(([id, t]) => {
     if (t.geyser && ![t.geyser].flat().every((p) => Number.isFinite(p?.x) && Number.isFinite(p?.z))) e(`types.${id}.geyser: chýba x, z`);
+    if (t.animals && !t.animals.every((p) => Number.isFinite(p?.x) && Number.isFinite(p?.z))) e(`types.${id}.animals: chýba x, z`);
   });
   const ids = new Set((store.destinations || []).map((d) => d.id));
   Object.keys(cfg.cities || {}).forEach((id) => { if (!ids.has(id)) e(`cities: neznáme mesto "${id}"`); });

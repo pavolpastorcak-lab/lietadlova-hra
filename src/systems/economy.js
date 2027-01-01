@@ -137,7 +137,9 @@ export function consumeFuel(from, to) {
 // Stav špendlíka: 'open' (ako dnes), 'needFuel' (treba natankovať), 'locked' (mimo doletu).
 export function pinState(dest, plane) {
   const here = save.get().location;
-  if (dest.id === here || dest.id === routes.HOME || dest.id === routes.nearest(here)) return 'open';
+  if (dest.id === here) return 'open';
+  if (!routes.flyable(dest.id)) return 'locked';   // Maldivy: treba hydroplán, palivo ani dolet nepomôžu
+  if (dest.id === routes.HOME || dest.id === routes.nearest(here)) return 'open';
   const k = routes.km(here, dest.id);
   if (k <= fuelInfo(plane).fuel) return 'open';
   return k <= planeRange(plane) ? 'needFuel' : 'locked';

@@ -70,6 +70,7 @@ export function routeView(stops, w, h, cfg, lim, zMax) {
     return geo(legs[i].at(legs[i].angle ? clamp(rest / legs[i].angle, 0, 1) : 0).ground);
   };
 
+  let last = null;   // pohľad z posledného pokusu: vycentrovaný na trasu, aj keď sa celá do plochy nezmestila
   const fit = (z) => {
     const s = z * k, far = clamp(z / zoom.open, M.farScale, 1), below = (P.below + P.length / 2) * far;
     let view = along(0.5);
@@ -84,13 +85,17 @@ export function routeView(stops, w, h, cfg, lim, zMax) {
       if (room && pts.every((p) => p.z > M.limbTap)) return { view, z, flags: stopLevels(pts, m, M).every((l) => l > 0) };
       view = { lon: view.lon + dx / s / RAD / Math.max(cfg.control.minCos, Math.cos(view.lat * RAD)), lat: clamp(view.lat - dy / s / RAD, lim.latMin, lim.latMax) };
     }
+    last = view;
     return null;
   };
 
   let best = null;
   for (let z = Math.min(zoom.open, zMax); !best && z > zoom.globe; z = Math.max(zoom.globe, z / CLOSER)) best = fit(z);
   best ??= fit(zoom.globe);
-  if (!best) return { view: along(Math.max(0.5, 1 - (60 * RAD) / (total || 1))), z: zoom.globe };
+  if (!best) {   // nezmestí sa o kúsok (Nairobi – Nuuk): vycentrovaná, keď sú vidno všetky zastávky; inak k cieľu
+    const seen = stops.every((g) => project(g, last, zoom.globe * k, w, h).z > M.limbTap);
+    return { view: seen ? last : along(Math.max(0.5, 1 - (60 * RAD) / (total || 1))), z: zoom.globe };
+  }
   for (let z = best.z; !best.flags && z < zMax;) {
     z = Math.min(zMax, z * CLOSER);
     const next = fit(z);

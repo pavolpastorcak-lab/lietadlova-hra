@@ -225,7 +225,7 @@ export async function prestavkaRodic(game, ctx) {
   ctx.check(extra >= 0 && stats.total.sec === 15000 + extra && stats.total.flights === 57,
     `záznam: k nasadeným číslam pribudlo ${extra} s hrania, lety nie`);
   const min = (sec) => { const m = Math.floor(sec / 60); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`; };
-  const want = [`Dnes: 3 lety, ${min(today)}`, `Za 7 dní: 23 letov, ${min(6200 + extra)}`, `Spolu: 57 letov, ${min(15000 + extra)}`, `Navštívené miesta: 3 z ${await game.run((R) => R.mods.data.get('destinations').length)}`];
+  const want = [`Dnes: 3 lety, ${min(today)}`, `Za 7 dní: 23 letov, ${min(6200 + extra)}`, `Spolu: 57 letov, ${min(15000 + extra)}`, `Navštívené miesta: 3 z ${await game.run((R) => R.mods.data.get('destinations').filter((d) => !d.needs).length)}`];   // Maldivy (needs) sa nerátajú
   ctx.check(JSON.stringify(lines) === JSON.stringify(want), `prehľad sedí: ${lines.join(' | ')}`);
   const bars = await game.run(() => [...document.querySelectorAll('#play .bar span:first-child')].map((e) => e.textContent).join(', '));
   ctx.check(bars === `15 min, 3 min, 40 min, 8 min, 0 min, 25 min, ${Math.floor(today / 60)} min`, `stĺpce 7 dní: ${bars}`);

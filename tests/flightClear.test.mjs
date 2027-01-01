@@ -11,6 +11,7 @@ import { buildingModel } from '../src/three/build/models.js';
 import { terminal } from '../src/three/terminal.js';
 import { buildDecor } from '../src/three/souvenirs/shape.js';
 import { addLandmark, landmarkFlat } from '../src/three/landmarks.js';
+import { addAnimals, animalFlats } from '../src/three/animals.js';
 import * as places2 from '../src/systems/places.js';
 import { makeTerrain } from '../src/three/terrain.js';
 import { Geo } from '../src/three/geo.js';
@@ -79,6 +80,18 @@ for (const [city, tier] of Object.entries(bridges)) {
   add(`landmark ${city}`, `dominanta ${city}`, [g.build()]);
   add('bridge', `stojaci rukáv ${city}`, buildingModel('bridge', { ...ctx, tier }));
 }
+// Zvieratá v krajine (N5, žirafy) stoja pri dráhe aj popri priblížení: rezerva platí aj nad nimi.
+let herds = 0;
+for (const dest of dests) {
+  const spec = places2.spec(towns, pal, dest, 'sun');
+  if (!spec?.animals) continue;
+  const g = new Geo();
+  makeTerrain(layout, pal, { ...spec.shape, marks: animalFlats(spec.animals) });
+  addAnimals(g, spec.animals);
+  add(`animals ${dest.id}`, `zvieratá ${dest.id}`, [g.build()]);
+  herds++;
+}
+assert.ok(herds > 0, 'Nairobi má žirafy');
 const highest = Math.max(...[...places.values()].map((p) => p.top));
 
 // Lietadlo: body povrchu vo vlastných súradniciach (podvozok vysunutý, čo je najnižšie).

@@ -17,7 +17,7 @@ function profile(spec) {
   for (const [k, v] of Object.entries(spec.pal)) pal[k] = Array.isArray(v) ? v.map(linear) : linear(v);
   const dry = !!S.lakes && !S.lakes.length;
   return {
-    pal, hills: S.hills ?? 1, mountains: S.mountains ?? 1, dunes: S.dunes || 0, peaks: S.peaks ? 1 : 0, sea: S.sea ? 1 : 0,
+    pal, hills: S.hills ?? 1, mountains: S.mountains ?? 1, dunes: S.dunes || 0, peaks: S.peaks && S.flightPeaks !== false ? 1 : 0, sea: S.sea ? 1 : 0,
     fields: S.fields === false ? 0 : 1, wet: dry ? 0 : S.lakes ? 1 : 0.35, river: dry || S.sea || S.lakes ? 0 : 1,
     snowLine: Math.min(S.snowLine ?? 62, 400), rockLine: S.rockLine ?? 40,
     mix: spec.trees?.mix || { pine: 0.45, round: 0.55 }, green: clamp((spec.trees?.count ?? 250) / 250, 0.05, 1.3),

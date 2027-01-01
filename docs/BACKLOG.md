@@ -2071,7 +2071,7 @@ Dve časti, plán naraz: **K4a** základ, dva typy a prvé dve mestá, **K4b** o
 - Hindské pokyny `st_*_hi` vrátane rukáva.
 **Snímky:** ako N3.
 
-## [ ] N5: Keňa a Maldivy (balík 7, Sonnet)
+## [x] N5: Keňa a Maldivy (balík 7, Sonnet)
 **Rozhodol Paľo (2027-01-01):** Maldivy syn vidí už teraz, ale doletí tam až hydroplánom (balík 8).
 **Čo syn uvidí:** v Keni savanu s akáciami, v diaľke zasneženú horu a zopár zvierat ďaleko od dráhy. Na glóbuse Maldivy so zámkom a malým hydroplánom; po ťuknutí väčší hydroplán a hlas „Na Maldivy letí hydroplán. Ten ešte nemáme.“
 - Dôvod zámku je v dátach (`needs: "hydroplan"`), nie v kóde podľa mesta. Žiadne dnešné lietadlo tam nedoletí ani cez zastávku, Maldivy nie sú ani najbližšie mesto zadarmo, ani zastávka. Hra nespadne, ani keby bola poloha `mle`.

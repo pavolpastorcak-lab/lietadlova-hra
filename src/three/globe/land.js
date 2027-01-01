@@ -1,7 +1,7 @@
 // Pevniny glóbusu: obrysy sa narežú na bunky po pár stupňoch a zložia z plôšok (ako terén letiska).
 // Farba každej plôšky podľa oblastí v data/globe/view.json: tráva, les, púšť, hory, ľad.
 import * as THREE from '../three.js';
-import { RAD, decode, unit } from './math.js';
+import { RAD, decode, unit, withIslands } from './math.js';
 
 const noise = (a, b) => { const v = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return v - Math.floor(v); };
 const mix = (a, b, t) => a + (b - a) * t;
@@ -57,6 +57,7 @@ function piece(rings, cell, x, y, out) {
 function triangles(polys, cell) {
   const out = [];
   for (const poly of polys) {
+    const first = out.length;
     const xs = poly[0].map((p) => p[0]), ys = poly[0].map((p) => p[1]);
     const x1 = Math.max(...xs), y1 = Math.max(...ys);
     for (let x = Math.floor(Math.min(...xs) / cell) * cell; x < x1; x += cell) {
@@ -67,6 +68,7 @@ function triangles(polys, cell) {
         piece([outer, ...holes], cell, x, y, out);
       }
     }
+    if (poly.kind) for (let i = first; i < out.length; i++) out[i].kind = poly.kind;
   }
   return out;
 }
@@ -112,10 +114,12 @@ function refine(tri, shade, cfg, depth, out) {
 /** land = data/globe/land.json, cfg = data/globe/view.json. Guľa má polomer 1, pevnina je o mesh.lift vyššie. */
 export function landGeometry(land, cfg) {
   const list = [];
-  for (const tri of triangles(decode(land), cfg.mesh.cell)) {
+  for (const tri of triangles(withIslands(decode(land), cfg.islands, cfg.islandRim), cfg.mesh.cell)) {
     const [a, b, c] = tri;
     const shade = noise((a[1] + b[1] + c[1]) / 3, (a[0] + b[0] + c[0]) / 3);
+    const at = list.length;
     refine(tri.map(([lon, lat]) => [lon, lat, ...unit(lon, lat)]), shade, cfg, cfg.mesh.fine, list);
+    if (tri.kind) for (let i = at; i < list.length; i++) list[i].kind = tri.kind;   // pieskový okraj ostrovčeka
   }
   const position = new Float32Array(list.length * 9), color = new Float32Array(list.length * 9);
   const shades = {};
@@ -125,11 +129,11 @@ export function landGeometry(land, cfg) {
   }
   shades['foot-ice'] = shades.ice;
   const r = 1 + cfg.mesh.lift;
-  list.forEach(({ tri, shade }, n) => {
+  list.forEach(({ tri, shade, kind: own }, n) => {
     const [a, b, c] = tri;
     const ccw = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]) > 0;   // zvonku proti smeru hodín
     const lon = (a[0] + b[0] + c[0]) / 3, lat = (a[1] + b[1] + c[1]) / 3;
-    const list2 = shades[kind(cfg, lon, lat)];
+    const list2 = shades[own || kind(cfg, lon, lat)];
     const col = list2[Math.floor(shade * list2.length)];
     (ccw ? tri : [a, c, b]).forEach((p, k) => {
       const [, , x, y, z] = p;

@@ -76,5 +76,9 @@
   "sou_nyc": {"file":"voice/sk/sou_nyc.wav","text":"Socha slobody z New Yorku."},
   "dest_del": {"file":"voice/sk/dest_del.wav","text":"Letíme do Dillí."},
   "land_del": {"file":"voice/sk/land_del.wav","text":"V Dillí svieti slnko."},
-  "sou_del": {"file":"voice/sk/sou_del.wav","text":"Slon z Dillí."}
+  "sou_del": {"file":"voice/sk/sou_del.wav","text":"Slon z Dillí."},
+  "dest_nbo": {"file":"voice/sk/dest_nbo.wav","text":"Letíme do Nairobi."},
+  "land_nbo": {"file":"voice/sk/land_nbo.wav","text":"V Nairobi svieti slnko."},
+  "sou_nbo": {"file":"voice/sk/sou_nbo.wav","text":"Žirafa z Nairobi."},
+  "need_hydro": {"file":"voice/sk/need_hydro.wav","text":"Na Maldivy letí hydroplán. Ten ešte nemáme."}
 }

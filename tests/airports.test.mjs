@@ -140,9 +140,9 @@ for (const id of big) {
   assert.ok(apart, `${id}: dominanta zasahuje do domov mestečka`);
 }
 
-// Nové miesta (N2): Island (dážď, gejzír) a Grónsko (sneh, kryhy) sa zmestia do toho istého rozpočtu.
-// Gejzír = jediné vykreslenie navyše; kryhy sú v sieti zeme.
-for (const [id, sky, extraDraws] of [['kef', 'rain', 1], ['goh', 'snow', 0]]) {
+// Nové miesta (N2, N5): Island (dážď, gejzír), Grónsko (sneh, kryhy) a Keňa (žirafy) sa zmestia do toho istého rozpočtu.
+// Gejzír = jediné vykreslenie navyše; kryhy sú v sieti zeme, žirafy v sieti vecí.
+for (const [id, sky, extraDraws] of [['kef', 'rain', 1], ['goh', 'snow', 0], ['nbo', 'sun', 0]]) {
   const bare = structuredClone(cfg);
   delete bare.types[cities.find((d) => d.id === id).place].geyser;
   const w = world(id, cfg, sky), old = world(id, bare, sky);

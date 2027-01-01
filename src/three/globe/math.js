@@ -174,6 +174,18 @@ function points(flat, scale) {
 
 /** data/globe/land.json → [[obrys, diera…]], kruh = [[lon, lat]…]. */
 export const decode = (land) => land.polys.map((poly) => poly.map((flat) => points(flat, land.scale)));
+/** Ostrovčeky z data/globe/view.json → islands [[lon, lat, polomer°]] (v land.json sú primalé a chýbajú): zväčšené,
+ * skoro okrúhle, pridané k rozkódovaným pevninám. rim = šírka pieskového okraja ako podiel polomeru (štvoruholníky
+ * s kind 'desert'). Čítajú ich glóbus aj testy. */
+export const withIslands = (polys, islands = [], rim = 0) => polys.concat(islands.flatMap(([lon, lat, r]) => {
+  const ring = (k) => Array.from({ length: 14 }, (_, i) => {
+    const a = (i / 14) * Math.PI * 2, far = r * k * (i % 2 ? 0.95 : 1.04);
+    return [lon + far * Math.cos(a), lat + far * Math.sin(a)];
+  });
+  const inner = ring(1), outer = ring(1 + rim);
+  const beach = inner.map((p, i) => Object.assign([[p, outer[i], outer[(i + 1) % 14], inner[(i + 1) % 14]]], { kind: 'desert' }));
+  return [[inner], ...(rim ? beach : [])];
+}));
 /** data/globe/borders.json → [čiara], čiara = [[lon, lat]…]. */
 export const decodeLines = (data) => data.lines.map((flat) => points(flat, data.scale));
 

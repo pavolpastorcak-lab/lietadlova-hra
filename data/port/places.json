@@ -72,6 +72,24 @@
         "houseWall": ["#fff4de", "#efd6a6", "#fbe7c3"], "leafRound": ["#9aa65a", "#a8b266"]
       }
     },
+    "savana": {
+      "shape": {
+        "hills": 0.25, "mountains": 0.3, "lakes": [], "snowLine": 37, "rockLine": 20, "flightPeaks": false,
+        "peaks": [{ "x": -190, "z": -235, "h": 82, "r": 150, "cap": 53 }, { "x": 330, "z": -150, "h": 72, "r": 110, "cap": 56 }]
+      },
+      "trees": { "count": 75, "mix": { "acacia": 1 }, "alley": "acacia", "treeLine": 20 },
+      "animals": [
+        { "x": -128, "z": -31, "ry": 0.25, "s": 1.6 }, { "x": -143, "z": -11, "ry": -0.35, "s": 1.4, "graze": true }, { "x": -124, "z": -3, "ry": 0.7, "s": 1.05 },
+        { "x": -74, "z": -138, "ry": 3.0, "s": 1.75 }, { "x": -50, "z": -149, "ry": 0.2, "s": 1.4, "graze": true },
+        { "x": 150, "z": 6, "ry": 2.8, "s": 1.5 }, { "x": 169, "z": -16, "ry": -2.4, "s": 1.35, "graze": true }
+      ],
+      "homes": "flat",
+      "pal": {
+        "grass": ["#dcae4f", "#d3a346", "#e4b95b"], "grassMow": ["#c4824a", "#cf9152"], "hill": ["#c89946", "#b8843f", "#d3a750"],
+        "field": ["#c4653a", "#b35733", "#cf7745"], "rock": ["#8f7566", "#7f685c"], "snow": "#ffffff", "sand": "#cf8a5c",
+        "houseWall": ["#fff4e0", "#dc9e58", "#c66f48"]
+      }
+    },
     "tropy": {
       "shape": { "hills": 1.1, "mountains": 0.6, "fields": false, "sea": { "angle": 195, "dist": 200 } },
       "trees": { "count": 230, "mix": { "palm": 0.75, "round": 0.25 }, "alley": "palm" },

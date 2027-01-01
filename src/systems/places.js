@@ -46,5 +46,6 @@ export function spec(cfg, pal, dest, weather) {
     ...(own.terminal && { terminal: own.terminal }),
     ...(own.landmark && { landmark: own.landmark }),
     ...(own.geyser && { geyser: own.geyser }),   // Island (N2): three/geyser.js
+    ...(own.animals && { animals: own.animals }),   // Keňa (N5): three/animals.js
   };
 }

@@ -9,6 +9,7 @@ import { tower, radar, hangar } from './buildings.js';
 import { terminalGeo } from './standing.js';
 import { addLandmark, landmarkFlat } from './landmarks.js';
 import { addGeyser, geyserFlats, setSteam } from './geyser.js';
+import { addAnimals, animalFlats } from './animals.js';
 import { addLamps, addProps } from './nature.js';
 import { addTrees } from './flora.js';
 import { addTown, addTowers } from './homes.js';
@@ -28,7 +29,7 @@ export function* buildScenery(w) {
     return m;
   };
   reseed(); // to isté mesto vyzerá zakaždým rovnako
-  const mark = landmarkFlat(P.landmark), marks = geyserFlats(P.geyser);   // pod dominantou a gejzírmi je rovina bez stromov
+  const mark = landmarkFlat(P.landmark), marks = [...geyserFlats(P.geyser), ...animalFlats(P.animals)];   // pod dominantou, gejzírmi a zvieratami je rovina bez stromov
   const shape = mark || marks.length ? { ...P.shape, ...(mark && { mark }), marks } : P.shape;
   // Zem tieň len prijíma, veci na nej ho aj vrhajú
   const ground = makeTerrain(L, pal, shape);
@@ -49,6 +50,7 @@ export function* buildScenery(w) {
   if (P.towers) addTowers(things, pal, P.towers);
   addLandmark(things, P.landmark);
   addGeyser(things, P.geyser);
+  addAnimals(things, P.animals);
   if (P.flag) mast(things, P.flag, pal);
   mesh('things', things.build());
   w.extraTrees = mesh('extra', extra.build());

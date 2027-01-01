@@ -57,7 +57,7 @@ function checkItems(name, items, fields, errors) {
   }
   items.forEach((it, i) => {
     fields.forEach((f) => {
-      if (it == null || it[f] === undefined) errors.push(`${name}[${i}]: chýba "${f}"`);
+      if (it == null || (it[f] === undefined && !(f === 'voice' && it.needs))) errors.push(`${name}[${i}]: chýba "${f}"`);
     });
   });
 }
@@ -205,6 +205,7 @@ export function collect(scene) {
   checkItems('destinations', store.destinations, REQUIRED.destinations, errors);
   checkItems('planes', store.planes, REQUIRED.planes, errors);
   (store.destinations || []).forEach((d) => {
+    if (d.needs && !store.voice?.[d.needVoice]) errors.push(`destinations ${d.id}: "needVoice" musí byť hlas z data/voice`);
     if (typeof d.lang !== 'string' || !d.lang) errors.push(`destinations ${d.id}: chýba "lang" (jazyk hlásení)`);
     else if (d.lang !== 'sk' && store.voice && !store.voice[`st_checkin_${d.lang}`] && !warnedLang.has(d.lang)) {
       warnedLang.add(d.lang);   // len varovanie: jazyky nových miest (ru, kk, mn, ar, ka, az) dodá R4b3, dovtedy sú len slovenské pokyny

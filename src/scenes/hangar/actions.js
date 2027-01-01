@@ -36,7 +36,7 @@ function rangePanel(plane) {
   if (info.maxed) return null;
   const here = save.get().location;
   const opens = data.get('destinations')
-    .filter((d) => d.id !== routes.HOME && routes.km(here, d.id) > info.current && routes.km(here, d.id) <= info.next).slice(0, 3);
+    .filter((d) => d.id !== routes.HOME && !d.needs && routes.km(here, d.id) > info.current && routes.km(here, d.id) <= info.next).slice(0, 3);
   return { flags: opens.map((d) => d.flag), price: info.cost, poor: !info.affordable };
 }
 

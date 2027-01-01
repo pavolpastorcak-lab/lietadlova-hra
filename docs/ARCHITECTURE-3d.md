@@ -109,5 +109,10 @@ tlačidlo vylepšenia).
   lampami sa cez deň nekreslia (`scenery.js`, `material.visible`), vo všetkých scénach s letiskom.
 - **Testy:** `tests/strip.test.mjs`, robot `stavba` (stojí, rozbehne sa, kladivko ho skryje) a `letisko-mesta` (len doma).
 
+## Savana: Keňa a Maldivy (N5)
+- **Okolie:** `types.savana` (červená zem, akácie `flora.js` → `acacia`, `trees.treeLine` = nad touto výškou strom nerastie, dva štíty s `cap`; `flightPeaks: false` = za letu sa štíty neopakujú). `types.<typ>.animals` = `[{ x, z, s, turn, graze }]`: nehybné žirafy `three/animals.js` v sieti vecí (žiadne vykreslenie navyše), pod každou rovina `animalFlats`. Nesmú zasiahnuť do dráhy letu: `tests/flightClear.test.mjs` ich ráta ako prekážky.
+- **Maldivy na glóbuse:** v `land.json` nie sú; `view.json` → `islands` `[lon, lat, polomer°]` (zväčšené) a `islandRim` (pieskový okraj), skladá `math.withIslands`.
+- Trasa, ktorá sa nezmestí do obrazovky, sa na glóbuse vystredí na poslednom vyskúšanom pohľade (`three/globe/path.js` → `routeView`, stráži `route.test`).
+
 ## Sever: Island a Grónsko (N2)
 - **Okolie:** `types.sopka` (štíty s `cap` a `crater`, `geyser` = bod alebo zoznam → `three/geyser.js`: jazierka v sieti vecí, para jedno vykreslenie) a `types.lad` (`sea.floes`, zátoka = jazero s kryhami). Kamera vzletu a pristátia hľadí na +x: čo tam má byť vidno, musí stáť vpredu (x > 130). Mesto bez `maps` je len na glóbuse.

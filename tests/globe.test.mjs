@@ -9,7 +9,7 @@ import * as THREE from '../src/three/three.js';
 const file = (f) => new URL(`../data/${f}.json`, import.meta.url);
 const json = (f) => JSON.parse(readFileSync(file(f), 'utf8'));
 const cfg = json('globe/view'); const land = json('globe/land'); const cities = json('destinations');
-const M = cfg.markers, polys = math.decode(land);
+const M = cfg.markers, polys = math.withIslands(math.decode(land), cfg.islands);
 const zMax = math.maxZoom(cities, cfg.zoom, M);
 
 // Dáta: malé, úplné; pokazený záznam musí spadnúť už pri kontrole (hra potom ostane pri plochej mape).

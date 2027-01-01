@@ -197,7 +197,8 @@ export default class Album extends Phaser.Scene {
     this.shake = { city: cell.city, t: 0 };
     if (this.asking) return;   // hlas sa pri opakovaných ťukoch neprekrýva
     this.asking = true;
-    this.say('alb_missing').then(() => { this.asking = false; });
+    const to = data.destination(cell.city);   // Maldivy: sľub „musíme tam doletieť“ by nebol pravda
+    this.say(to?.needs ? to.needVoice : 'alb_missing').then(() => { this.asking = false; });
   }
 
   leave() {

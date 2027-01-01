@@ -19,7 +19,9 @@ for (const [id, shelf] of [['cafe', 'pust'], ['lookout', 'azia'], ['radar', 'ara
   if (!cfg.items.some((i) => i.id === id)) cfg.items.push({ id, shelf });
 }
 cfg.items.forEach((i) => { i.forms = 3; });
-const WANT = { shelves: sou.collections.length * 3, forms: cfg.items.length * 3, planes: all.planes.length - 1 };
+// „Všetko“ = to, čo sa dnes dá: polička s mestom, kam sa ešte neletí (`needs`), sa nezaplní (dialky do balíka 8).
+const full = sou.collections.filter((c) => !c.cities.some((id) => data.destination(id).needs));
+const WANT = { shelves: full.length * 3, forms: cfg.items.length * 3, planes: all.planes.length - 1 };
 
 const FLIGHTS = 640, SEEN = 480, RESERVE = 40;
 const rng = (seed) => () => {

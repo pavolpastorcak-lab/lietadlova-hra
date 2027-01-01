@@ -44,6 +44,7 @@
   "blossom": ["#f7a8c4", "#ffd166"],
   "palm": ["#2f9e4f", "#43b25a"],
   "cypress": ["#2b6b47", "#347a50"],
+  "acacia": ["#5f8c34", "#6f9b38", "#507b2c"],
   "tower": ["#8fbde6", "#e4ebf4", "#6f9cd1", "#f2e3cc", "#9ad3cd"],
   "yurt": "#f8f4ea",
   "houseWall": ["#fff1d6", "#ffe0c2", "#e3f1fb", "#fde2e4", "#f3f0d2"],

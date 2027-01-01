@@ -201,6 +201,15 @@ export default class Globe extends Phaser.Scene {
   pick(i, x, y) {
     const { d, state } = this.zones[i];
     if (state !== 'open' || d.id === this.here) this.sel.clear();
+    if (d.needs && state === 'locked') {            // Maldivy: pozvanie, nie zákaz — väčší hydroplán a prečo, bez trasenia
+      layer.marks.bounce(i);
+      if (layer.marks.needHint(i, d.needs)) {
+        this.hint?.remove(false);
+        this.hint = this.time.delayedCall(3600, () => layer.marks.dropHint());
+        audio.play(d.needVoice);
+      }
+      return;
+    }
     if (state === 'needFuel') {
       layer.marks.shake(i);
       layer.hud.blink();

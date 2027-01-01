@@ -15,9 +15,13 @@ export function km(a, b) {
   return Math.round((2 * R * Math.asin(Math.sqrt(h))) / 10) * 10;
 }
 
+// Dá sa tam dnes vôbec letieť? Mesto s `needs` (Maldivy: "hydroplan") zatiaľ nie, žiadnym lietadlom: nie je cieľ,
+// zastávka ani najbližšie mesto zadarmo. V balíku 8 túto podmienku splní vlastnosť lietadla.
+export const flyable = (id) => !data.destination(id)?.needs;
+
 // Dosiahnuteľné z `from` s doletom `range` (Bratislava vždy).
 export function reachable(from, to, range) {
-  return to === HOME || km(from, to) <= range;
+  return to === HOME || (flyable(to) && km(from, to) <= range);
 }
 
 // Úsek, ktorý sa smie letieť: v dolete, domov a do najbližšieho mesta vždy.
@@ -49,7 +53,7 @@ const skipFree = (way) => (way.length === 4 && nearest(way[2]) === way[3] ? [way
 // Najmenej zastávok, z nich najmenej km, pri zhode poradie v dátach. Po vrstvách: k mestu s n úsekmi vedie najkratšia
 // trasa cez mesto, ktoré je najmenej n − 1 úsekov ďaleko. Hotová trasa prejde ešte cez skipFree.
 export function plan(from, range, maxStops) {
-  const ids = data.get('destinations').map((d) => d.id), found = new Map();
+  const ids = data.get('destinations').filter((d) => !d.needs).map((d) => d.id), found = new Map();
   let layer = new Map([[from, { len: 0, route: [from] }]]);
   for (let legs = 1; legs <= maxStops + 1 && layer.size; legs++) {
     const next = new Map();
@@ -72,7 +76,7 @@ export function plan(from, range, maxStops) {
 export function nearest(from) {
   let best = null, bd = Infinity;
   data.get('destinations').forEach((d) => {
-    if (d.id === from) return;
+    if (d.id === from || d.needs) return;
     const k = km(from, d.id);
     if (k < bd) { bd = k; best = d.id; }
   });

@@ -54,6 +54,11 @@ const TREES = {
   }),
 };
 
+TREES.acacia = model(({ cone }) => {
+  cone(3, 0.4, 0, 0.26, 2.5, 'trunk'); cone(4, 0.24, 2.4, 1.5, 4.1, 'trunk');
+  cone(7, 3.4, 4, 2.4, 4.8, 'acacia'); cone(7, 2.4, 4.8, 0, 5.4, 'acacia');
+});
+
 const windows = (pane, z, w, y) => { for (const k of [-1, 1]) pane(k * w * 0.29, y, 1.5, 1.5, z, 'glassDark', 0.95); };
 const HOMES = {
   house: model(({ quad, tri, walls, pane }) => {

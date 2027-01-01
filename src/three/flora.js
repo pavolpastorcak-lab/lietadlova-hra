@@ -1,4 +1,4 @@
-// Stromy: smrek, listnáč, palma, cyprus. Rastú v hájikoch mimo letiska, pri ceste k terminálu je aleja.
+// Stromy: smrek, listnáč, palma, cyprus, akácia. Rastú v hájikoch mimo letiska, pri ceste k terminálu je aleja.
 import * as THREE from './three.js';
 import { Geo } from './geo.js';
 import { heightAt, lakes } from './terrain.js';
@@ -48,7 +48,18 @@ function cypress(g, x, z, s, pal) {
   g.cyl(1.05 * s, 0, 4.6 * s, 7, c, { x, y: y + 4.5 * s, z, ry });
 }
 
-const KINDS = { pine, round, palm, cypress };
+/** Akácia (savana): krátky kmeň, dve vetvy do V a široká plochá koruna. */
+function acacia(g, x, z, s, pal) {
+  const y = heightAt(x, z) - 0.1; const c = pick(pal.acacia); const ry = rand() * 6;
+  g.at(x, y, z, ry, () => {
+    g.cyl(0.38 * s, 0.24 * s, 2.4 * s, 5, pal.trunk, { y: 1.2 * s });
+    for (const k of [-1, 1]) g.cyl(0.22 * s, 0.14 * s, 2.3 * s, 4, pal.trunk, { x: 0.65 * k * s, y: 3.15 * s, rz: -0.6 * k });
+    g.cyl(3.3 * s, 2.3 * s, 0.75 * s, 9, c, { y: 4.45 * s, jitter: 0.05 });
+    g.cyl(2.3 * s, 0.7 * s, 0.55 * s, 9, c, { y: 5.1 * s, jitter: 0.05 });
+  });
+}
+
+const KINDS = { pine, round, palm, cypress, acacia };
 
 /** Druh podľa pomerov {pine: 0.8, round: 0.2}. */
 function mixed(mix) {
@@ -91,7 +102,7 @@ export function addTrees(g, L, pal, houses, extra = g, cfg = null, flat = null, 
     const x = Math.cos(a) * r; const z = Math.sin(a) * r;
     if (noise(x * 0.028 + 11, z * 0.028 + 5) < 0.52 || !ok(x, z)) continue; // rastú v hájikoch
     const y = heightAt(x, z);
-    if (y > 38 || y < -0.3) continue;
+    if (y > (cfg?.treeLine ?? 38) || y < -0.3) continue;   // treeLine: v savane nerastú stromy na hore
     const s = range(0.9, 1.6) * (r > 150 ? 1.35 : 1);
     const to = cleared(x, z) ? bin : n % 2 ? extra : g;
     const tree = cfg?.mix ? mixed(cfg.mix) : (noise(x * 0.02, z * 0.02 + 50) > 0.5 ? pine : round);
