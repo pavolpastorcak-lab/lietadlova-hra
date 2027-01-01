@@ -74,5 +74,12 @@
   "st_security_is": {"file":"voice/is/st_security.wav","text":"Hvað má ekki fara í flugvélina? Settu það í körfuna."},
   "st_gate_is": {"file":"voice/is/st_gate.wav","text":"Opnaðu hliðið."},
   "st_boarding_is": {"file":"voice/is/st_boarding.wav","text":"Dragðu stigann að flugvélinni."},
-  "st_takeoff_is": {"file":"voice/is/st_takeoff.wav","text":"Dragðu stöngina upp."}
+  "st_takeoff_is": {"file":"voice/is/st_takeoff.wav","text":"Dragðu stöngina upp."},
+  "st_checkin_hi": {"file":"voice/hi/st_checkin.wav","text":"अपना टिकट दिखाओ।"},
+  "st_bags_hi": {"file":"voice/hi/st_bags.wav","text":"सूटकेस पट्टे पर रखो।"},
+  "st_security_hi": {"file":"voice/hi/st_security.wav","text":"हवाई जहाज़ में क्या नहीं जा सकता? उसे टोकरी में डालो।"},
+  "st_gate_hi": {"file":"voice/hi/st_gate.wav","text":"गेट खोलो।"},
+  "st_boarding_hi": {"file":"voice/hi/st_boarding.wav","text":"सीढ़ी को हवाई जहाज़ के पास खींचो।"},
+  "st_bridge_hi": {"file":"voice/hi/st_bridge.wav","text":"जेट ब्रिज को हवाई जहाज़ के पास खींचो।"},
+  "st_takeoff_hi": {"file":"voice/hi/st_takeoff.wav","text":"लीवर को ऊपर खींचो।"}
 }

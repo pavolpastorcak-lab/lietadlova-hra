@@ -2064,7 +2064,7 @@ Dve časti, plán naraz: **K4a** základ, dva typy a prvé dve mestá, **K4b** o
 - Dokončí poličku `atlantik` (Socha slobody).
 **Snímky:** ako K4 (deň, večer, noc, nástup rukávom a schodmi, pristátie, výplata), glóbus s trasou Bratislava – Reykjavík – Nuuk – New York, polička.
 
-## [ ] N4: Dillí, veľké letisko (balík 7, Sonnet)
+## [x] N4: Dillí, veľké letisko (balík 7, Sonnet)
 **Čo syn uvidí:** teplá farebná India: palác s kupolami za letiskom, vlastný terminál a rukáv, slon ako suvenír. Po slovenskej vete zaznie hindčina.
 - Nesmie vyzerať ako Istanbul (kupoly, mešita): iný tvar aj farby, napríklad červený pieskovec, oblúky, malé altánky na streche. Dominanta je palác alebo brána, nie chrám.
 - Založí poličku `dialky` (v N4 jedno mesto, miesto pre tri).

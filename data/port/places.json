@@ -193,6 +193,22 @@
       },
       "landmark": { "kind": "liberty", "x": -130, "z": -104 }
     },
+    "del": {
+      "homes": "flat",
+      "mood": { "color": "#f5cf96", "mix": 0.16, "sun": 1.02 },
+      "trees": { "count": 180, "mix": { "palm": 0.55, "round": 0.45 }, "alley": "palm" },
+      "pal": {
+        "grass": ["#cfc265", "#c7ba5e", "#d7ca6e"], "grassMow": ["#c3b65b", "#d2c56a"], "hill": ["#b9a851", "#c4b35c", "#ab9a48"],
+        "field": ["#f2b444", "#e08d3c", "#f3d06a"], "leafRound": ["#5f9e38", "#6dab40", "#518c31"],
+        "houseWall": ["#ff9f43", "#ff6f91", "#2fbfc4", "#ffd166", "#fff1d6"], "wallShade": "#f3ddb8"
+      },
+      "terminal": {
+        "roof": "chhatri", "lift": { "west": 3.2, "hall": 3.2, "east": 3.2 }, "iconY": 18.4,
+        "icon": { "y": 16.4, "z": 7.2, "s": 1.15, "tilt": 40, "color": "#128f7d" },
+        "pal": { "wall": "#cc5f3d", "wallShade": "#a8482f", "trim": "#fbe9c8", "roof": "#a94630", "accent": "#17a08a" }
+      },
+      "landmark": { "kind": "redfort", "x": -134, "z": -98 }
+    },
     "uln": { "homes": "yurt", "shape": { "hills": 0.55, "mountains": 0.55 } }
   }
 }

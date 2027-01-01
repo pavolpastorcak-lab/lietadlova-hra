@@ -32,9 +32,9 @@ const disk = () => JSON.parse(store.get(KEY));
 const reload = () => { save.lockWrites(false); save.load(all); };
 const visits = () => disk().album.visits;
 
-// 1) Dáta: 8 zbierok = všetky mestá okrem Bratislavy, každé raz; prahy rastú od prvej návštevy.
+// 1) Dáta: 9 zbierok = všetky mestá okrem Bratislavy, každé raz; prahy rastú od prvej návštevy.
 const listed = cfg.collections.flatMap((c) => c.cities);
-assert.equal(cfg.collections.length, 8);
+assert.equal(cfg.collections.length, 9);
 assert.deepEqual([...listed].sort(), all.destinations.map((d) => d.id).filter((id) => id !== 'bts').sort());
 assert.equal(new Set(listed).size, listed.length);
 assert.deepEqual([T.length, T[0], T[0] < T[1] && T[1] < T[2]], [3, 1, true]);
@@ -177,8 +177,8 @@ for (const city of listed) assert.ok(flags[all.destinations.find((d) => d.id ===
 const math = await import('../src/three/souvenirs/math.js');
 math.check(look, cfg);
 const sheet = math.layout(look, cfg);
-assert.deepEqual([sheet.shelves.length, sheet.cells.length, sheet.pages], [8, 28, 2]);
-assert.deepEqual(sheet.shelves.filter((s) => s.page === 1).map((s) => s.id), ['atlantik'], 'Island, Grónsko a New York sú na druhej strane');
+assert.deepEqual([sheet.shelves.length, sheet.cells.length, sheet.pages], [9, 29, 2]);
+assert.deepEqual(sheet.shelves.filter((s) => s.page === 1).map((s) => s.id), ['atlantik', 'dialky'], 'Island, Grónsko, New York a Dillí sú na druhej strane');
 for (const [i, c] of sheet.cells.entries()) {
   assert.ok(c.x >= 0 && c.y >= 0 && c.x + c.w <= 1280 && c.y + c.h <= 800, `bunka ${c.city} v obraze`);
   assert.ok(c.w >= 96 && c.h >= 96, `bunka ${c.city} dosť veľká pre prst`);
@@ -197,7 +197,7 @@ for (const page of [0, 1]) for (const a of math.arrows(look, page, 2)) {
   assert.ok(taken.every((box) => apart(a, box)), `šípka na strane ${page + 1} nič neprekrýva`);
 }
 // Druhá strana, keď bude plná (2 poličky po 3 mestá, napr. po N3 a N5): len skúšobné dáta, v hre nie sú.
-const filled = { ...cfg, collections: [...cfg.collections.filter((c) => c.id !== 'atlantik'),
+const filled = { ...cfg, collections: [...cfg.collections.filter((c) => c.id !== 'atlantik' && c.id !== 'dialky'),
   { id: 'atlantik', cities: ['kef', 'goh', 'x1'] }, { id: 'dialky', cities: ['x2', 'x3', 'x4'] }] };
 const two = math.layout(look, filled), second = two.cells.filter((c) => c.page === 1);
 assert.deepEqual([two.pages, second.length, new Set(second.map((c) => c.y)).size], [2, 6, 2]);

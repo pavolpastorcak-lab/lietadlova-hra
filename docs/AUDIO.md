@@ -143,6 +143,10 @@ Súbory sú `.wav` v `voice/sk/`: `dest_kef` (Letíme do Reykjavíku.), `land_ke
 
 Súbory sú `.wav` v `voice/sk/`: `dest_nyc` (Letíme do New Yorku.), `land_nyc` (V New Yorku svieti slnko.), `sou_nyc` (Socha slobody z New Yorku.). Pokyny po anglicky sú tie isté ako v Londýne (`voice/en/`).
 
+### Dillí (N4)
+
+Súbory sú `.wav` v `voice/sk/`: `dest_del` (Letíme do Dillí.), `land_del` (V Dillí svieti slnko.), `sou_del` (Slon z Dillí.). Pokyny po hindsky sú v tabuľke nižšie (`voice/hi/`).
+
 ### Suveníry (S1, album a výplata)
 
 Súbory sú `.wav` (nie mp3), názov `sou_<mesto>.wav` a `alb_*.wav`.
@@ -158,6 +162,7 @@ Súbory sú `.wav` (nie mp3), názov `sou_<mesto>.wav` a `alb_*.wav`.
 | `sou_dxb`, `sou_mct`, `sou_sll` | Vysoký mrakodrap z Dubaja. · Truhlička s kadidlom z Maskatu. · Palma s kokosom zo Salály. |
 | `sou_kef`, `sou_goh` (N2) | Papuchalk z Reykjavíku. · Ľadový medveď z Nuuku. |
 | `sou_nyc` (N3) | Socha slobody z New Yorku. |
+| `sou_del` (N4) | Slon z Dillí. |
 | `alb_new`, `alb_silver`, `alb_gold` | Máš nový suvenír! · Teraz máš strieborný suvenír! · Teraz máš zlatý suvenír! |
 | `alb_shelf`, `alb_open`, `alb_missing` | Celá polička je plná! · Toto sú tvoje suveníry. · Toto ešte nemáme. Musíme tam doletieť. |
 | `lvl_up`, `deco_open` (S2, úroveň pilota) | Si ešte lepší pilot! · Toto sú tvoje ozdoby na letisko. |
@@ -166,7 +171,7 @@ Súbory sú `.wav` (nie mp3), názov `sou_<mesto>.wav` a `alb_*.wav`.
 | `st_build_up` (S4b, zdvih stavby, ktorá sa dá vylepšiť) | Toto môžeme vylepšiť! |
 
 ### Pokyny v miestnom jazyku (R4a)
-Keď lietadlo štartuje zo zahraničia (`save.location` mimo Bratislavy), pokyny staníc zaznejú najprv po slovensky a po pauze 400 ms (`airport.json` → `localVoicePauseMs`) v jazyku mesta (`destinations.json` → `lang`). Kľúč `<pokyn>_<lang>` (napr. `st_checkin_fr`), súbor `voice/<lang>/<pokyn>.mp3`. Bez súboru zaznie len slovenská veta. Nápoveda po nečinnosti je len slovenská. Jazyky: en (Londýn, Dublin, New York), de (Berlín, Zürich), fr (Paríž), it (Rím), es (Madrid), pt (Lisabon), nl (Amsterdam), sv (Štokholm), el (Atény), tr (Istanbul), fi (Helsinki), is (Reykjavík). Nuuk má len slovenské pokyny.
+Keď lietadlo štartuje zo zahraničia (`save.location` mimo Bratislavy), pokyny staníc zaznejú najprv po slovensky a po pauze 400 ms (`airport.json` → `localVoicePauseMs`) v jazyku mesta (`destinations.json` → `lang`). Kľúč `<pokyn>_<lang>` (napr. `st_checkin_fr`), súbor `voice/<lang>/<pokyn>.mp3`. Bez súboru zaznie len slovenská veta. Nápoveda po nečinnosti je len slovenská. Jazyky: en (Londýn, Dublin, New York), de (Berlín, Zürich), fr (Paríž), it (Rím), es (Madrid), pt (Lisabon), nl (Amsterdam), sv (Štokholm), el (Atény), tr (Istanbul), fi (Helsinki), is (Reykjavík), hi (Dillí). Nuuk má len slovenské pokyny.
 
 | Súbor (v `assets/audio/`) | Čo má hlas povedať |
 |---|---|
@@ -176,6 +181,13 @@ Keď lietadlo štartuje zo zahraničia (`save.location` mimo Bratislavy), pokyny
 | `voice/is/st_gate.wav` | Opnaðu hliðið. |
 | `voice/is/st_boarding.wav` | Dragðu stigann að flugvélinni. |
 | `voice/is/st_takeoff.wav` | Dragðu stöngina upp. |
+| `voice/hi/st_checkin.wav` (N4) | अपना टिकट दिखाओ। |
+| `voice/hi/st_bags.wav` | सूटकेस पट्टे पर रखो। |
+| `voice/hi/st_security.wav` | हवाई जहाज़ में क्या नहीं जा सकता? उसे टोकरी में डालो। |
+| `voice/hi/st_gate.wav` | गेट खोलो। |
+| `voice/hi/st_boarding.wav` | सीढ़ी को हवाई जहाज़ के पास खींचो। |
+| `voice/hi/st_bridge.wav` | जेट ब्रिज को हवाई जहाज़ के पास खींचो। |
+| `voice/hi/st_takeoff.wav` | लीवर को ऊपर खींचो। |
 | `voice/en/st_checkin.mp3` | Show your ticket. |
 | `voice/en/st_bags.mp3` | Put the suitcases on the belt. |
 | `voice/en/st_security.mp3` | What doesn't belong on the plane? Put it in the bin. |

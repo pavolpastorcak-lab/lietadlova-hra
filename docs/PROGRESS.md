@@ -264,6 +264,12 @@
   - Rozpočet: najviac 61 743 z 62 246 trojuholníkov (Albatros) a 22 vykreslení (Vrábček večer v daždi). Ručné snímky: `--only=letiska5` (`MESTA=nyc`) a `--only=album-vzhlad`.
   - Pred commitom: 53 testov v Node. Celý robot (`--seed=11`, `--jobs=7`, 508,2 s, strop 540 s) 93 z 93. `prechod-verzie` z v100 (9b08f6e): save 11 bez zmeny, zvuky 341 z 341, rozletená cesta dokončená bez siete, štart z cache 694 → 700 ms. Po celom behu dostal `atlantik-bez3d` kontrolu s lietadlom v New Yorku (plochá mapa bez špendlíka, let domov), prešiel sám.
   - NEOTESTOVANÉ: tablet, hlasy uchom, skutočné GitHub Pages.
+- **Úloha N4: Dillí, veľké letisko** (balík 7, 2027-01-01, `CACHE_VERSION` v104, save bez zmeny)
+  - Nové mesto Dillí (`del`, slnko, hindčina, mierne pásmo s okrovou zemou), len na glóbuse; z Bratislavy pri dolete 2600 cez Moskvu a Astanu. Indická vlajka, domy s plochou strechou a palmy (bez mrakodrapov), brána Červenej pevnosti, terminál z pieskovca s lomenými oknami a dvoma altánkami, rukáv 3. stupňa, suvenír slon na novej poličke `dialky` na druhej strane albumu, pokyny staníc aj po hindsky, 10 hlasov.
+  - Rozhodnuté pri programovaní (schválil architekt): na streche sú 2 veľké čhatrí namiesto 4 (drobné sa z domovského pohľadu nedali prečítať), chobot slona je jeden zahnutý diel, nohy sa hore zužujú do brucha, stromov 180 (pri 200 prekročili strop trojuholníkov), brána v noci svieti kupolkami a lemom oblúka. Poloha 28,57 / 77,1. Polička `dialky` má zatiaľ len Dillí (N5 k nemu pridá Keňu a obrys Maldív).
+  - Rozpočet: najviac 61 040 z 62 246 trojuholníkov a 22 vykreslení (Vrábček večer v daždi); slon 640 trojuholníkov zo 700, smalt 22 %. Tempo `bezny.all` 545 → 540 letov, test sa nemenil. Ručné snímky: `--only=letiska5` (`MESTA=del`) a `--only=album-vzhlad`.
+  - Pred commitom: 53 testov v Node. Celý robot (`--seed=11`, `--jobs=7`, 512,5 s) 92 z 93: `album` čakal, že na strane 2 je na mieste Paríža zo strany 1 prázdno, teraz je tam Dillí; po úprave testu prešiel sám (1 z 1), celý robot znova nebežal. `prechod-verzie` z v100 (9b08f6e): save 11 bez zmeny, zvuky 351 z 351, rozletená cesta dokončená bez siete, štart z cache 716 → 715 ms.
+  - NEOTESTOVANÉ: tablet, hlasy uchom (hindské texty neoveril rodený hovorca), skutočné GitHub Pages.
 
 ## Ďalšie nápady syna (nerealizované)
 - **v1.5:** počasie počas letu, mraky sa menia z malých bielych na tmavo sivé búrkové (napr. let do Londýna, kde prší).

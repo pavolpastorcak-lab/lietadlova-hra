@@ -12,10 +12,10 @@ const shot = async (game, name) => {
   mkdirSync(OUT, { recursive: true });
   writeFileSync(join(OUT, `${name}.png`), await game.screenshot());
 };
-const CITIES = 'ber zur ams par rim ath ist tun lon dub mad lis sto fin mos alg rak cai tbs gyd ast uln dxb mct sll kef goh nyc'.split(' ');
+const CITIES = 'ber zur ams par rim ath ist tun lon dub mad lis sto fin mos alg rak cai tbs gyd ast uln dxb mct sll kef goh nyc del'.split(' ');
 const all = (n) => Object.fromEntries(CITIES.map((c) => [c, n]));
 // Rozohraný: plná bronzová polica (juh), plná zlatá (arábia), zvyšok rôzne a prázdny.
-const SOME = { ber: 1, par: 3, rim: 1, ath: 3, ist: 1, tun: 6, lon: 6, lis: 1, fin: 3, alg: 1, ast: 1, dxb: 6, mct: 6, sll: 6, kef: 1, goh: 3, nyc: 6 };
+const SOME = { ber: 1, par: 3, rim: 1, ath: 3, ist: 1, tun: 6, lon: 6, lis: 1, fin: 3, alg: 1, ast: 1, dxb: 6, mct: 6, sll: 6, kef: 1, goh: 3, nyc: 6, del: 3 };
 
 const state = (game) => game.run((R) => R.scene().robotState());
 const ready = (game, key) => until(game, (R, k) => R.scene()?.sys.settings.key === k && !!R.scene().robotState().ready, key, key);
@@ -56,7 +56,7 @@ export async function albumVzhlad(game, ctx) {
   await game.pause(900);
   ctx.log(`  detail: ${JSON.stringify((await state(game)).drawn)}`);
   await shot(game, 'album-detail');
-  for (const city of ['kef', 'goh', 'nyc']) {   // figúrky druhej strany zblízka v troch stupňoch
+  for (const city of ['kef', 'goh', 'nyc', 'del']) {   // figúrky druhej strany zblízka v troch stupňoch
     for (const [tier, n] of [['bronz', 1], ['striebro', 3], ['zlato', 6]]) {
       await turn(game, await openAlbum(game, { [city]: n }));
       const page = await state(game);
@@ -96,7 +96,7 @@ export async function albumVzhlad(game, ctx) {
   await openAlbum(game, SOME);
   await game.run((R) => {
     const S = R.scene().cfg.souvenirs;
-    S.collections.push({ id: 'dialky', cities: ['lon', 'rim', 'dxb'], tiers: [1, 2, 6] });
+    S.collections.find((c) => c.id === 'dialky').cities.push('rim', 'dxb');
   });
   await restart(game, 'Album');
   await ready(game, 'Album');

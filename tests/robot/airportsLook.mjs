@@ -1,5 +1,5 @@
-// Ručné snímky veľkých cudzích letísk (K4, N3): node tests/robot/run.mjs --only=letiska5
-// Londýn, Paríž, Amsterdam, Istanbul, Dubaj a New York (mestá: MESTA=ams,ist): letisko v troch oknách, večer, nástup rukávom (Lastovička) aj schodmi (Vrábček), uvoľňovanie,
+// Ručné snímky veľkých cudzích letísk (K4, N3, N4): node tests/robot/run.mjs --only=letiska5
+// Londýn, Paríž, Amsterdam, Istanbul, Dubaj, New York a Dillí (mestá: MESTA=ams,ist): letisko v troch oknách, večer, nástup rukávom (Lastovička) aj schodmi (Vrábček), uvoľňovanie,
 // vzlet, pristátie, vlajky a výplata. Snímka „slnko“ je vynútená len na pozretie (v Londýne a Paríži v hre vždy prší).
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -12,13 +12,13 @@ import { boardingState } from './play.mjs';
 import { select } from './globeRoute.mjs';
 import { save5 } from './saves.mjs';
 
-const CITIES = (process.env.MESTA || 'lon,par,ams,ist,dxb,nyc').split(',');
+const CITIES = (process.env.MESTA || 'lon,par,ams,ist,dxb,nyc,del').split(',');
 
 const OUT = join(dirname(fileURLToPath(import.meta.url)), 'out');
 const WINDOWS = [[1280, 800], [1600, 720], [1024, 900]];
 const SEATS = { zelene: 4, modre: 6, cervene: 10 };   // iný počet by hra zahodila ako neplatný záznam
 export const airportsSave = save5({
-  coins: 50, fuel: 2000, unlocked: ['bts', 'lon', 'par', 'ams', 'ist', 'dxb', 'cai', 'kef', 'goh', 'nyc'], owned: ['zelene', 'modre', 'cervene'],
+  coins: 50, fuel: 2000, unlocked: ['bts', 'lon', 'par', 'ams', 'ist', 'dxb', 'cai', 'kef', 'goh', 'nyc', 'mct', 'del'], owned: ['zelene', 'modre', 'cervene'],
   planes: { zelene: { capacity: 0, range: 3, engine: 0 }, modre: { capacity: 0, range: 1, engine: 0 }, cervene: { capacity: 0, range: 0, engine: 0 } },
 });
 
@@ -59,16 +59,24 @@ const standing = (game) => game.run((R) => {
   const g = R.scene().world.buildings.terminal.geometry;
   return g.userData.own ? g.drawRange.count !== g.userData.own : null;
 });
-// New York: z Bratislavy sa naň priamo nedá, letí sa z Nuuku červeným s doletom 3 200 a späť do Nuuku (najbližšie mesto).
-// Trasa na glóbuse: Bratislava – Reykjavík – Nuuk – New York.
-async function route(game, ctx) {
-  const planes = { ...airportsSave.planes, cervene: { capacity: 0, range: 2, engine: 0 } };
-  await game.goto({}, { ...airportsSave, location: 'bts', activePlane: 'cervene', fuel: 3200, planes });
+// Mestá, kam sa z Bratislavy priamo nedá: odkiaľ sa pri snímke príletu letí (a kam späť), ktorým lietadlom a s akou
+// nádržou. New York z Nuuku a Dillí z Maskatu sú zároveň najbližšie mestá.
+const FAR = {
+  dxb: { origin: 'cai', plane: 'modre', fuel: 2600 },
+  nyc: { origin: 'goh', back: 'goh', plane: 'cervene', fuel: 3200, route: true },
+  del: { origin: 'mct', back: 'mct', plane: 'modre', fuel: 2600, route: true },
+};
+const backFrom = (city) => FAR[city]?.back || 'bts';
+const wider = (plane) => ({ ...airportsSave.planes, [plane]: { capacity: 0, range: 2, engine: 0 } });
+// Trasa na glóbuse z Bratislavy (so zastávkami). Po výbere sa glóbusom nehýbe, inak by sa odrezala vlajka.
+async function route(game, ctx, city) {
+  const { plane, fuel } = FAR[city];
+  await game.goto({}, { ...airportsSave, location: 'bts', activePlane: plane, fuel, planes: wider(plane) });
   await waitScene(game, 'Map');
   await game.pause(900);
-  ctx.check(await select(game, 'nyc'), 'New York sa dá z Bratislavy pri 3 200 km vybrať');
+  ctx.check(await select(game, city), `${city} sa dá z Bratislavy pri ${fuel} km vybrať`);
   await game.pause(1500);
-  await windows(game, 'nyc-globus-trasa');
+  await windows(game, `${city}-globus-trasa`);
 }
 // Podvečer a noc natvrdo podľa dennej fázy (0 deň, 0,5 podvečer, 1 noc).
 const light = (game, phase) => game.run((R, p) => {
@@ -133,13 +141,12 @@ async function looks(game, ctx, city) {
 export async function letiska5(game, ctx) {
   for (const city of CITIES) {
     await looks(game, ctx, city);
-    if (city === 'nyc') await route(game, ctx);
+    if (FAR[city]?.route) await route(game, ctx, city);
     await game.goto({ kvalita: '1' }, { ...airportsSave, location: city });
     await port(game);
     // Odlet z mesta: rukáv (Lastovička) a schody (Vrábček), potom uvoľňovanie a vzlet.
     for (const [plane, ramp] of [['zelene', 'schody'], ['modre', 'rukav']]) {
-      const back = city === 'nyc' ? 'goh' : 'bts';
-      let st = await board(game, city, city, back, plane);
+      let st = await board(game, city, city, backFrom(city), plane);
       ctx.check((await standing(game)) === false, `${city} ${ramp}: pri nástupe stojaci rukáv nevidno`);
       ctx.check(st.kind === (ramp === 'rukav' ? 'bridge' : 'stairs'), `${city} ${plane}: ${st.kind}`);
       await game.pause(700);
@@ -159,7 +166,7 @@ export async function letiska5(game, ctx) {
     await goHome(game);
     await port(game);
     ctx.check((await standing(game)) === true, `${city}: po nástupe rukáv zase stojí`);
-    await board(game, city, city, city === 'nyc' ? 'goh' : 'bts', 'modre');
+    await board(game, city, city, backFrom(city), 'modre');
     const st = await phase(game, 'stairs');
     await game.drag(st.stairs.x, st.stairs.y, st.target.x, st.target.y);
     const gate = await phase(game, 'gate');
@@ -187,19 +194,21 @@ export async function letiska5(game, ctx) {
       return false;
     } });
     // Prílet do mesta: pristátie, vlajky a výplata.
-    // Do Dubaja sa z Bratislavy priamo nedá (4 200 km): letí sa z Káhiry s väčšou nádržou, inak by hra záznam zahodila.
-    const far = city === 'dxb' || city === 'nyc', origin = { dxb: 'cai', nyc: 'goh' }[city] || 'bts';
-    const flies = city === 'nyc' ? 'cervene' : 'modre';
-    const wide = far ? { planes: { ...airportsSave.planes, [flies]: { capacity: 0, range: 2, engine: 0 } } } : {};
-    await game.goto({ kvalita: '1' }, { ...airportsSave, location: origin, ...wide });
+    // Do ďalekého mesta sa letí z najbližšieho s väčšou nádržou, inak by hra záznam zahodila.
+    const far = FAR[city], origin = far?.origin || 'bts', flies = far?.plane || 'modre';
+    await game.goto({ kvalita: '1' }, { ...airportsSave, location: origin, ...(far && { planes: wider(flies) }) });
     await port(game);
-    await board(game, origin, origin, city, flies, far ? { fuel: city === 'nyc' ? 3200 : 2600 } : {});   // palivo až po načítaní: prevod starého save ho nastaví nanovo
+    await board(game, origin, origin, city, flies, far ? { fuel: far.fuel } : {});   // palivo až po načítaní: prevod starého save ho nastaví nanovo
     await drive(game, ctx, { to: 'Hangar', hook: async (scene) => {
       if (scene === 'Touchdown3d') {
         const at = await game.run((R) => R.scene().robotState?.());
         if (at?.live && !at.cloud) await snap(at.stand?.active ? 'stojisko' : at.state === 'brake' ? 'brzdenie' : 'pristatie', 600);
       }
-      if (scene === 'Landing3d' && (await game.run((R) => R.scene().robotState?.()))?.shown) await snap('vlajky', 1200);   // vlajky už vyšli na stožiare
+      if (scene === 'Landing3d') {
+        const at = await game.run((R) => R.scene().robotState?.());
+        if (at?.shown) await snap('vlajky', 1200);   // vlajky už vyšli na stožiare
+        if (at?.label) await snap('krajina', 500);   // názov krajiny aj v jej jazyku
+      }
       if (scene === 'Payout3d') await snap('vyplata', 1100);
       return false;
     } });

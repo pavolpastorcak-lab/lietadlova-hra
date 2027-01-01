@@ -73,5 +73,8 @@
   "sou_goh": {"file":"voice/sk/sou_goh.wav","text":"Ľadový medveď z Nuuku."},
   "dest_nyc": {"file":"voice/sk/dest_nyc.wav","text":"Letíme do New Yorku."},
   "land_nyc": {"file":"voice/sk/land_nyc.wav","text":"V New Yorku svieti slnko."},
-  "sou_nyc": {"file":"voice/sk/sou_nyc.wav","text":"Socha slobody z New Yorku."}
+  "sou_nyc": {"file":"voice/sk/sou_nyc.wav","text":"Socha slobody z New Yorku."},
+  "dest_del": {"file":"voice/sk/dest_del.wav","text":"Letíme do Dillí."},
+  "land_del": {"file":"voice/sk/land_del.wav","text":"V Dillí svieti slnko."},
+  "sou_del": {"file":"voice/sk/sou_del.wav","text":"Slon z Dillí."}
 }

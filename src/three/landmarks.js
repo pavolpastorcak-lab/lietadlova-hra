@@ -2,6 +2,7 @@
 // data/port/places.json → cities.<id>.landmark = { kind, x, z }. Neznáme alebo pokazené dáta = bez dominanty.
 import * as THREE from './three.js';
 import { heightAt } from './terrain.js';
+import { cupola, pointed } from './roofs.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const sq = (r, y, cx = 0, cz = 0) => [V(cx - r, y, cz + r), V(cx + r, y, cz + r), V(cx + r, y, cz - r), V(cx - r, y, cz - r)];
@@ -148,6 +149,45 @@ function liberty(g) {
   });
 }
 
+// Dillí: brána Červenej pevnosti z červeného pieskovca. Veľký lomený oblúk, dve osemhranné veže s altánkami,
+// nad bránou rad siedmich bielych kupoliek a cimburie po stranách. V noci jemne podsvietená.
+function redfort(g) {
+  const red = '#c4503a', deep = '#9c3a2c', cream = '#f6e2bd', white = '#fff6e4', dark = '#4a2420', lit = { glow: 0.3 }, trim = { glow: 0.6 };
+  g.box(35, 1.6, 11.4, deep, { y: 0.6 });
+  for (const s of [-1, 1]) {   // bočné múry
+    g.box(8, 13, 7, red, { x: s * 13.4, y: 7.9, ...lit });
+    g.box(8.3, 0.8, 7.3, cream, { x: s * 13.4, y: 14.6, ...trim });
+    for (let k = 0; k < 4; k++) g.box(1.3, 1.6, 1, red, { x: s * (10.4 + k * 2), y: 15.8, z: 3, ...lit });
+    for (const x of [13.2, 15.8]) {
+      pointed(g, s * x, 4, 1, 4.4, 3.52, cream, lit);
+      pointed(g, s * x, 4, 0.65, 3.9, 3.54, dark, { glow: 0.5 });
+    }
+  }
+  // Stredná brána s oblúkom a dverami.
+  g.box(13, 22, 8, red, { y: 12.4, ...lit });
+  g.box(13.6, 1.1, 8.6, cream, { y: 23.9, ...trim });
+  pointed(g, 0, 1.4, 5, 18, 4.02, cream, { glow: 0.8 });
+  pointed(g, 0, 1.4, 3.9, 16.4, 4.04, deep, lit);
+  pointed(g, 0, 1.4, 2.4, 8, 4.06, dark, { glow: 0.9 });
+  for (let k = -3; k <= 3; k++) {   // rad kupoliek nad bránou
+    g.box(1.1, 1.6, 1.1, cream, { x: k * 1.85, y: 25.2, z: 3.2, ...trim });
+    cupola(g, k * 1.85, 26, 3.2, 0.95, 1.8, 6, white, { glow: 0.9 });
+  }
+  for (const s of [-1, 1]) {   // veže s altánkami
+    const at = { x: s * 8.6, z: 2.2 };
+    g.cyl(3.4, 3, 28, 8, red, { ...at, y: 15, ...lit });
+    for (const y of [12, 21]) g.cyl(3.6, 3.6, 0.7, 8, cream, { ...at, y, ...trim });
+    g.cyl(3.2, 4.1, 1, 8, cream, { ...at, y: 29.3, ...trim });
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      g.box(0.55, 3.8, 0.55, cream, { x: at.x + Math.cos(a) * 2.5, y: 31.7, z: at.z + Math.sin(a) * 2.5, ...trim });
+    }
+    g.cyl(4, 2.7, 0.9, 8, deep, { ...at, y: 34, ...lit });
+    cupola(g, at.x, 34.4, at.z, 3, 4.2, 8, white, { glow: 0.9 });
+    g.cyl(0.35, 0.02, 2, 4, '#ffd23f', { ...at, y: 39.4, glow: 0.8 });
+  }
+}
+
 /** w, d, h = kváder pre kameru a test letovej dráhy; flat = pol strany rovného terénu pod stavbou. */
 export const LANDMARKS = {
   clock: { w: 12, d: 12, h: 50, flat: 20, draw: clock },
@@ -156,6 +196,7 @@ export const LANDMARKS = {
   mosque: { w: 31, d: 16, h: 38, flat: 22, draw: mosque },
   sail: { w: 24, d: 12, h: 54, flat: 14, draw: sail },
   liberty: { w: 20, d: 20, h: 52, flat: 20, draw: liberty },
+  redfort: { w: 36, d: 13, h: 41, flat: 22, draw: redfort },
 };
 
 const valid = (at) => (at && LANDMARKS[at.kind] && Number.isFinite(at.x) && Number.isFinite(at.z) ? LANDMARKS[at.kind] : null);

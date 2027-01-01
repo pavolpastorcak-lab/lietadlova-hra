@@ -1,12 +1,12 @@
 // Druhá strana (N2): šípka a potiahnutie prstom, ťuk berie len bunky otvorenej strany.
 export async function albumPages(game, check, state) {
-  const first = await state(game), old = first.cells.find((c) => c.city === 'par');
+  const first = await state(game);
   check(first.page === 0 && first.pages === 2 && first.arrows.length === 1 && first.arrows[0].dir === 1 && first.arrows[0].size >= 96,
     `album má ${first.pages} strany, šípka ďalej ${first.arrows[0]?.size} px`);
   await game.tap(first.arrows[0].x, first.arrows[0].y);
   await game.pause(300);
   let s = await state(game);
-  check(s.page === 1 && s.cells.map((c) => c.city).join() === 'kef,goh,nyc' && s.arrows.length === 1 && s.arrows[0].dir === -1 && !s.decor,
+  check(s.page === 1 && s.cells.map((c) => c.city).join() === 'kef,goh,nyc,del' && s.arrows.length === 1 && s.arrows[0].dir === -1 && !s.decor,
     `šípka: strana 2 s mestami ${s.cells.map((c) => c.city).join(', ')}`);
   const marks = await game.run(() => document.querySelectorAll('.albumArrow').length);
   check(marks === 1 && s.drawn.calls <= 20, `strana 2: jedna šípka, ${s.drawn.calls} vykreslení, ${s.drawn.triangles} trojuholníkov`);
@@ -17,9 +17,12 @@ export async function albumPages(game, check, state) {
     check(off < 1, `strana 2 ${w}×${h}: dosky sedia pod figúrkami (odchýlka ${off.toFixed(1)} px)`);
   }
   const spoken = (await state(game)).said.length;
+  // Miesto bunky zo strany 1, kde na strane 2 nič nie je: tej najďalej od všetkých buniek otvorenej strany.
+  const gap = (c) => Math.min(...s.cells.map((d) => Math.hypot(c.x - d.x, c.y - d.y)));
+  const old = first.cells.reduce((a, b) => (gap(b) > gap(a) ? b : a));
   await game.tap(old.x, old.y);
   s = await state(game);
-  check(!s.open && s.said.length === spoken, 'ťuk na miesto Paríža na strane 2 nič neotvorí');
+  check(!s.open && s.said.length === spoken, `ťuk na miesto mesta ${old.city} zo strany 1 na strane 2 nič neotvorí`);
   await game.tap(s.cells[0].x, s.cells[0].y);
   await game.pause(300);
   s = await state(game);

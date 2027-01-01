@@ -168,6 +168,61 @@ function wings(g, pal, { hw, D, f, top }) {
   }
 }
 
+/** Lomený oblúk čelom k +z: plocha od y0, pol šírky half, výška h (5 trojuholníkov). */
+export function pointed(g, cx, y0, half, h, z, color, o = {}) {
+  const p = [[-1, 0], [1, 0], [1, 0.58], [0.62, 0.85], [0, 1], [-0.62, 0.85], [-1, 0.58]]
+    .map(([k, j]) => V(cx + k * half, y0 + j * h, z));
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(
+    p.slice(2).flatMap((v, i) => [p[0], p[i + 1], v]).flatMap((v) => [v.x, v.y, v.z]), 3));
+  return g.add(geo, color, o);
+}
+
+const around = (x, y, z, r, n, a0 = 0) => Array.from({ length: n }, (_, i) => {
+  const a = a0 + (i / n) * Math.PI * 2;
+  return V(x + Math.cos(a) * r, y, z - Math.sin(a) * r);
+});
+
+/** Indická kupolka so špicou: spodok v y, polomer r, výška h (4 × n trojuholníkov). */
+export function cupola(g, x, y, z, r, h, n, color, o = {}) {
+  return g.loft([around(x, y, z, r * 0.92, n), around(x, y + h * 0.5, z, r * 0.86, n), around(x, y + h, z, 0.05, n)], color, o);
+}
+
+const DOME = '#fff6e4';
+
+// Dillí: plochá strecha s dvoma veľkými altánkami (čhatrí) a portálom s lomeným oblúkom, okná haly majú lomený vrch.
+// Strop terminálu dovolí na strechu a oblúky asi 355 trojuholníkov, preto sú altánky dva, nie štyri drobné.
+function chhatri(g, pal, { hw, D, f, top }) {
+  const y = top + 0.6, z = f - 3, r = 2.9, post = 2.5, h = 2.7;
+  g.box(hw + 2.4, 0.6, D + 1.2, pal.trim, { y: top + 0.3 });
+  for (const x of [-10.4, 10.4]) {
+    for (const [sx, sz] of [[-1, 1], [1, 1], [-1, -1], [1, -1]]) {
+      const foot = (at) => around(x + sx * r * 0.82, at, z + sz * r * 0.82, 0.38, 4);
+      g.loft([foot(y), foot(y + post)], pal.trim);
+    }
+    // Rímsa je štvorec rovno so stĺpikmi (vrcholy v rohoch).
+    const eave = (at, k) => around(x, at, z, r * k * Math.SQRT2, 4, Math.PI / 4);
+    g.loft([eave(y + post, 1.18), eave(y + post + 0.55, 0.92)], pal.roof, { capEnd: true });
+    cupola(g, x, y + post + 0.55, z, r * 0.9, h, 8, DOME, { glow: 0.3 });
+    g.cyl(0.3, 0, 1.1, 4, '#ffc928', { x, y: y + post + h + 1, z, glow: 0.6 });
+  }
+  // Portál v strede: nad ním stojí ikona lietadla.
+  const zp = f - 0.35;
+  g.box(8.4, 3.8, 1.2, pal.wall, { y: y + 1.9, z: zp - 0.6 });
+  g.box(9.4, 0.55, 1.8, pal.trim, { y: y + 4.05, z: zp - 0.6 });
+  pointed(g, 0, y, 2.9, 3.6, zp + 0.02, pal.trim);
+  pointed(g, 0, y, 2.2, 3.1, zp + 0.05, pal.glass, { glow: GLOW });
+  // Lomené vrchy deviatich okien haly (okná sú z terminal.js, od x0 po šírke w po výšku 6.8 nad top).
+  const x0 = -hw / 2 + 0.6, w = (hw - 1.2) / 9, y1 = top - 0.18, zw = f - 0.02;
+  for (let i = 0; i < 9; i++) {
+    for (const s of [-1, 1]) {
+      const edge = x0 + w * (i + (s < 0 ? 0 : 1)), mid = x0 + w * (i + 0.5);
+      const a = V(edge, y1, zw), b = V(edge, y1 - 2.3, zw), c = V(edge - s * w * 0.18, y1 - 0.95, zw), m = V(mid, y1, zw);
+      if (s < 0) quad(g, a, b, c, m, pal.wall); else quad(g, a, m, c, b, pal.wall);
+    }
+  }
+}
+
 /** top = o koľko je vrch strechy nad hornou hranou stien (dnešný oblúk má 3.6). */
 export const ROOFS = {
   arch: { top: ARCH.rise + ARCH.t + ARCH.rib, draw: arch },
@@ -176,4 +231,5 @@ export const ROOFS = {
   domes: { top: 6.4, draw: domes },
   wave: { top: 4.7, draw: wave },
   wings: { top: 6.4, draw: wings },
+  chhatri: { top: 7.6, draw: chhatri },
 };
