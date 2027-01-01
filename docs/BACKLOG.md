@@ -2072,11 +2072,14 @@ Dve časti, plán naraz: **K4a** základ, dva typy a prvé dve mestá, **K4b** o
 **Snímky:** ako N3.
 
 ## [ ] N5: Keňa a Maldivy (balík 7, Sonnet)
-**Čo syn uvidí:** v Keni savanu s akáciami a v diaľke zasneženú horu, prípadne pár zvierat ďaleko od dráhy. Na Maldivách malé letisko na ostrovčeku, dookola tyrkysové more, palmy a domčeky nad vodou.
-- Maldivy v `land.json` nie sú: na glóbus pridať malý ostrovček kódom alebo dátami (nie sťahovať súbor), `globe.test` ho musí poznať. Pri pristátí a vzlete nad more žiadna diera ani kopec cez dráhu.
-- Zvieratá sú na radosť: nikdy na dráhe, neutekajú pred lietadlom ani sa im nič nestane.
-- Anglické pokyny v Nairobi sú hotové. Dokončí poličku `dialky` (žirafa, korytnačka).
-**Snímky:** ako N2, oba suveníry, polička.
+**Rozhodol Paľo (2027-01-01):** Maldivy syn vidí už teraz, ale doletí tam až hydroplánom (balík 8).
+**Čo syn uvidí:** v Keni savanu s akáciami, v diaľke zasneženú horu a zopár zvierat ďaleko od dráhy. Na glóbuse Maldivy so zámkom a malým hydroplánom; po ťuknutí väčší hydroplán a hlas „Na Maldivy letí hydroplán. Ten ešte nemáme.“
+- Dôvod zámku je v dátach (`needs: "hydroplan"`), nie v kóde podľa mesta. Žiadne dnešné lietadlo tam nedoletí ani cez zastávku, Maldivy nie sú ani najbližšie mesto zadarmo, ani zastávka. Hra nespadne, ani keby bola poloha `mle`.
+- Maldivy v `land.json` nie sú: na glóbus pridať malý ostrovček kódom alebo dátami (nie sťahovať súbor), `globe.test` ho musí poznať.
+- Letisko, krajina a pristátie na Maldivách, aj hlasy `dest_mle`, `land_mle`, `sou_mle` (hotové v `assets-raw/voice-b7/vybrane/sk/`), prídu až v balíku 8.
+- Zvieratá v Keni sú na radosť: nikdy na dráhe, neutekajú pred lietadlom ani sa im nič nestane. Anglické pokyny v Nairobi sú hotové.
+- Polička `dialky`: slon, žirafa a korytnačka ako obrys, dokončí sa až v balíku 8. Testy „všetko dosiahnuteľné“ a tempo počítajú len s dostupnými mestami.
+**Snímky:** Nairobi ako N2, žirafa v troch kovoch, polička s obrysom korytnačky, glóbus s Maldivami a ťuknutie na ne.
 
 ## [ ] N7: Tankovať aj na krátky let (balík 7, Sonnet, pred N6)
 **Rozhodol Paľo (2027-01-01):** syn zistil, že s prázdnou nádržou lieta na krátke lety. Odteraz treba palivo aj do najbližšieho mesta. Keď nemá dosť mincí, chýbajúce palivo dostane zadarmo. Domov do Bratislavy sa dá letieť vždy.
@@ -2088,17 +2091,27 @@ Dve časti, plán naraz: **K4a** základ, dva typy a prvé dve mestá, **K4b** o
 **Snímky:** glóbus s prázdnou nádržou (najbližšie mesto s kvapkou, Bratislava voľná), letisko na zastávke s tankovaním.
 
 ## [ ] N6: Ozdoby za nové poličky, tempo a prechod (balík 7, Sonnet)
-**Čo syn uvidí:** keď polička `atlantik` alebo `dialky` stúpne, dostane nový druh ozdoby na letisko: spolu šesť (návrh: iglu, snehuliak, žltý taxík; žirafa, slon, slnečník s lehátkom). Umiestni si ju ako ostatné ozdoby.
+**Čo syn uvidí:** keď polička `atlantik` stúpne, dostane nový druh ozdoby na letisko. Umiestni si ju ako ostatné ozdoby. V N6 tri za `atlantik` (návrh: iglu, snehuliak, žltý taxík). Tri za `dialky` (návrh: slon, žirafa, slnečník s lehátkom) prídu v balíku 8 s Maldivami, dovtedy sa neukazujú.
 - Ozdoba sa pripíše práve raz na stupeň, v tom istom zápise ako výplata (`trip.settle`), aj spätne, ak stupeň už mal pred touto verziou. Ukáže sa v oslave poličky a v albume. Save s migráciou, ak treba. Každá najviac 200 trojuholníkov, `flightClear` musí prejsť na všetkých miestach.
 - **Tempo:** `tempo.test` a `pilotTempo.test` s novými mestami a ozdobami, hranice z balíka 5 ostávajú. Dnes: prvá stavba 9 až 13 letov, najdlhšie čakanie na niečo nové 8 letov aj s úrovňami.
 - **Prechod zo zverejnenej v100:** `prechod-verzie` a všetky `prechod-*` z v100 (9b08f6e) na túto verziu, save 11 s plnými poličkami, rozletenou cestou, rozrobeným odbavením, zálohou a bez siete. Nič získané sa nestratí.
-**Snímky:** všetkých šesť ozdôb deň a noc, oslava, album, krabica ozdôb.
+**Snímky:** všetky nové ozdoby deň a noc, oslava, album, krabica ozdôb.
 
 ## [ ] Balík 8: lietadlá a vystupovanie (nápady syna, rozsah vybral Paľo 2027-01-01)
 Ide po zverejnení balíka 7. Zadania a strop kreditov ešte nie sú: architekt ich navrhne a Paľo schváli celý balík.
 - **Tri nové lietadlá:** obrie dvojposchodové (veľa cestujúcich, veľký dolet), nadzvukové (najrýchlejšie v hre) a hydroplán (pristáva na vode, napr. Maldivy). Drahšie než červené (3500), s veľkým doletom do New Yorku bez zastávky.
 - **Vystupovanie po pristátí:** len v cieli cesty, nie na zastávkach. Syn pritiahne schody alebo rukáv, otvorí bránu a cestujúci vyjdú (ako nástup, `scenes/Boarding.js`, opačne), pred výplatou. Odhad 20 až 30 s navyše.
 - **Preveriť pri pláne:** dolet nad 3200 mení trasy a zastávky (`routes.plan`), kapacita haly a nástupu, rozpočet trojuholníkov veľkého lietadla, voda a miesto na pristátie hydroplánu, `owned` v staršej hre (ARCHITECTURE, „Nové lietadlá“), tempo.
+- **Hydroplán má kolesá aj plaváky:** z Bratislavy vzlietne z dráhy a v cieli pristane na vode pri móle. Otvorí Maldivy (`needs: "hydroplan"`), dokončí poličku `dialky` a jej tri ozdoby.
+- **Ciele len pre hydroplán (Paľo 2027-01-01: aspoň 5 ďalších, aj jazerá alebo niečo známe).** Návrh architekta, Paľo ešte neschválil; km sú vzdušnou čiarou z Bratislavy:
+  - **Jazero Bled, Slovinsko** (310 km): ostrovček s kostolíkom a hrad na skale, suvenír drevená loďka. Blízko, prvý let na vodu.
+  - **Loch Ness, Škótsko** (1765 km, od Dublinu 445): hrad pri jazere a priateľská Nessie, ktorá občas vykukne, suvenír Nessie.
+  - **Geirangerfjord, Nórsko** (1670 km, od Štokholmu 640): vysoké skaly a vodopády, suvenír vikingská loď.
+  - **Viktóriino jazero, Uganda** (5549 km, najbližšie Salála 3030, Nairobi bude bližšie): hrochy pri brehu, suvenír hroch.
+  - **Vancouver, Kanada** (8529 km, od New Yorku 3906): skutočný prístav hydroplánov, hory a veľryba, suvenír veľryba.
+  - **Bora Bora, Tichý oceán** (16 352 km, od Vancouveru 7841): tyrkysová lagúna a domčeky nad vodou. Len ak dolet a zastávky dovolia.
+  - **V zálohe:** Bajkal (nerpa, od Ulanbátaru 470 km), jazero Como (od Zürichu 188 km). Obe majú vlajku, ktorú hra už má, v kvíze vlajok treba pozor na dve správne odpovede.
+- **Hydroplán ako samostatný balík?** Hydroplán, šesť vodných cieľov a dve ďalšie lietadlá je na jeden balík veľa, pri návrhu rozdeliť.
 
 ## Odložené nápady
 - **Suveníry do zbierky** (namiesto albumu pohľadníc): originálny suvenír ako odmena za vzdialenú destináciu. Neskôr, treba kresby alebo Magnific.
