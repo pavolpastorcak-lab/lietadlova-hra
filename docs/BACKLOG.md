@@ -2015,7 +2015,7 @@ Dve časti, plán naraz: **K4a** základ, dva typy a prvé dve mestá, **K4b** o
 **Snímky:** päť miest, deň, noc a ich počasie, nástup, pristátie, výplata.
 
 ## [ ] Balík 7: nové destinácie (schválil Paľo 2027-01-01)
-**Poradie:** N1 opravy → N2 Island a Grónsko → N3 New York → N4 Dillí → N5 Keňa a Maldivy → N6 ozdoby, tempo a prechod. Po jednej, plán vždy najprv architektovi (N1 stačí jednou vetou).
+**Poradie:** N1 opravy → N2 Island a Grónsko → N3 New York → N4 Dillí → N5 Keňa a Maldivy → N7 palivo → N6 ozdoby, tempo a prechod. Po jednej, plán vždy najprv architektovi (N1 stačí jednou vetou).
 **Rozhodol Paľo:** 6 miest na dvoch nových poličkách; veľké letiská New York a Dillí; za stupeň novej poličky nový druh ozdoby; hlasy slovensky v dvoch verziách na výber, navyše pokyny po islandsky a hindsky; **strop 500 kreditov**, len hlasy. Hviezdička pri lete zozadu sa už nezopakovala, nič sa nemení.
 
 | id | Mesto (`name`) | krajina, vlajka | `lang` | `geo` (letisko) | počasie | suvenír | polička |
@@ -2078,6 +2078,15 @@ Dve časti, plán naraz: **K4a** základ, dva typy a prvé dve mestá, **K4b** o
 - Anglické pokyny v Nairobi sú hotové. Dokončí poličku `dialky` (žirafa, korytnačka).
 **Snímky:** ako N2, oba suveníry, polička.
 
+## [ ] N7: Tankovať aj na krátky let (balík 7, Sonnet, pred N6)
+**Rozhodol Paľo (2027-01-01):** syn zistil, že s prázdnou nádržou lieta na krátke lety. Odteraz treba palivo aj do najbližšieho mesta. Keď nemá dosť mincí, chýbajúce palivo dostane zadarmo. Domov do Bratislavy sa dá letieť vždy.
+- **Dosiahnuteľnosť sa nemení:** najbližšie mesto je ďalej dostupné, aj keď je za doletom (Ulanbátar, Astana). `routes.plan`, `legal`, `skipFree` a `routesKept.test` bez zmeny. Mení sa len palivo: `economy.pinState` a `routes.legFuel` (najbližšie mesto: potrebné km, najviac plná nádrž). Do Bratislavy ostáva 0.
+- **Nikdy neuviazne:** pri priamom lete bez cesty dnes `economy.refuel` bez `need` nedá nič zadarmo. Kto nemá dosť mincí na úsek do najbližšieho mesta, dostane ťukom na nádrž presne chýbajúce km zadarmo (pravidlo ako `need` na ceste so zastávkami). Platí pre 0 mincí, málo mincí aj dolet 900. Mesto ďalej ako najbližšie sa zadarmo netankuje.
+- Ťuk na mesto s kvapkou: dnešné `st_fuel_need` a rozblikaná nádrž, na glóbuse aj plochej mape, tlačidlo cesty na letisku ukáže tankovanie. Žiadny nový hlas ani text.
+- **Prechod:** rozletená cesta z v100, ktorej ďalší úsek bol zadarmo, sa po aktualizácii dá dokončiť (natankovať alebo zadarmo). Save bez zmeny.
+- Node test: z každého mesta, každé lietadlo a stupeň doletu, prázdna nádrž a 0, 5 a veľa mincí: vždy sa dá pokračovať. Upraviť `trip`, `shortcut`, `tempo`, `pilotTempo` a scenáre robota; prvá stavba a čakania v tempe ostanú v hraniciach.
+**Snímky:** glóbus s prázdnou nádržou (najbližšie mesto s kvapkou, Bratislava voľná), letisko na zastávke s tankovaním.
+
 ## [ ] N6: Ozdoby za nové poličky, tempo a prechod (balík 7, Sonnet)
 **Čo syn uvidí:** keď polička `atlantik` alebo `dialky` stúpne, dostane nový druh ozdoby na letisko: spolu šesť (návrh: iglu, snehuliak, žltý taxík; žirafa, slon, slnečník s lehátkom). Umiestni si ju ako ostatné ozdoby.
 - Ozdoba sa pripíše práve raz na stupeň, v tom istom zápise ako výplata (`trip.settle`), aj spätne, ak stupeň už mal pred touto verziou. Ukáže sa v oslave poličky a v albume. Save s migráciou, ak treba. Každá najviac 200 trojuholníkov, `flightClear` musí prejsť na všetkých miestach.
@@ -2085,10 +2094,11 @@ Dve časti, plán naraz: **K4a** základ, dva typy a prvé dve mestá, **K4b** o
 - **Prechod zo zverejnenej v100:** `prechod-verzie` a všetky `prechod-*` z v100 (9b08f6e) na túto verziu, save 11 s plnými poličkami, rozletenou cestou, rozrobeným odbavením, zálohou a bez siete. Nič získané sa nestratí.
 **Snímky:** všetkých šesť ozdôb deň a noc, oslava, album, krabica ozdôb.
 
-## Nápady od syna (2027-01-01, čakajú na rozhodnutie Paľa)
-- **Prázdna nádrž:** syn zistil, že aj bez paliva lieta na krátke lety. Nie je to chyba, ale poistka z R3b (`economy.pinState`, `routes.legFuel`): Bratislava a najbližšie mesto sú vždy zadarmo, aby neuviazol.
-- **Nové lietadlá:** po nových mestách (New York) chce ďalšie lietadlá, aby mal na čo zbierať mince. Dnes sú tri, najdrahšie stojí 3500, dolet najviac 3200 km.
-- **Vystupovanie po pristátí:** pritiahnuť schody alebo rukáv, otvoriť bránu a cestujúci vystúpia (ako nástup, `scenes/Boarding.js`, opačne), pred výplatou.
+## [ ] Balík 8: lietadlá a vystupovanie (nápady syna, rozsah vybral Paľo 2027-01-01)
+Ide po zverejnení balíka 7. Zadania a strop kreditov ešte nie sú: architekt ich navrhne a Paľo schváli celý balík.
+- **Tri nové lietadlá:** obrie dvojposchodové (veľa cestujúcich, veľký dolet), nadzvukové (najrýchlejšie v hre) a hydroplán (pristáva na vode, napr. Maldivy). Drahšie než červené (3500), s veľkým doletom do New Yorku bez zastávky.
+- **Vystupovanie po pristátí:** len v cieli cesty, nie na zastávkach. Syn pritiahne schody alebo rukáv, otvorí bránu a cestujúci vyjdú (ako nástup, `scenes/Boarding.js`, opačne), pred výplatou. Odhad 20 až 30 s navyše.
+- **Preveriť pri pláne:** dolet nad 3200 mení trasy a zastávky (`routes.plan`), kapacita haly a nástupu, rozpočet trojuholníkov veľkého lietadla, voda a miesto na pristátie hydroplánu, `owned` v staršej hre (ARCHITECTURE, „Nové lietadlá“), tempo.
 
 ## Odložené nápady
 - **Suveníry do zbierky** (namiesto albumu pohľadníc): originálny suvenír ako odmena za vzdialenú destináciu. Neskôr, treba kresby alebo Magnific.
