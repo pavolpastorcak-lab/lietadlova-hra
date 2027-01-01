@@ -119,13 +119,13 @@ function checkPuzzles(list, flights, errors) {
 }
 
 // Voliteľná búrka v lete: destinations[].flightWeather + sprites.fx.storm (ak ju niektoré mesto používa).
-// Mapy: každé mesto má aspoň jednu mapu z sprites.json → maps, s číselným x, y.
+// Mapy: maps z sprites.json → maps s číselným x, y. Prázdne {} = mesto len na glóbuse (na plochej mape nie je).
 function checkMaps(dests, sprites, errors) {
   const known = (sprites && sprites.maps) || {};
   if (!Object.keys(known).length) errors.push('sprites: chýba "maps"');
   (dests || []).forEach((d) => {
-    const ks = d.maps && typeof d.maps === 'object' ? Object.keys(d.maps) : [];
-    if (!ks.length) errors.push(`destinations ${d.id}: "maps" musí mať aspoň jednu mapu`);
+    if (!d.maps || typeof d.maps !== 'object') errors.push(`destinations ${d.id}: chýba "maps" (aj prázdne {})`);
+    const ks = Object.keys(d.maps || {});
     ks.forEach((m) => {
       const p = d.maps[m];
       if (!known[m]) errors.push(`destinations ${d.id}: mapa "${m}" nie je v sprites.json → maps`);

@@ -111,7 +111,7 @@ export class World {
 
   /** Pripraví programy grafiky dopredu a nakreslí jednu snímku so všetkými lietadlami, vlajkou a počasím. */
   async warm() {
-    const extra = [this.flag?.mesh, this.precip?.mesh].filter(Boolean);
+    const extra = [this.flag?.mesh, this.precip?.mesh, this.steam].filter(Boolean);
     const shown = extra.map((m) => m.visible);
     for (const m of extra) m.visible = true;
     const seen = this.hero.planes.map((p) => [p.g.visible, p.shadow.visible]);

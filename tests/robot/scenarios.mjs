@@ -19,6 +19,8 @@ import { albumVzhlad } from './albumLook.mjs';
 import { album, albumCas, albumSave } from './album.mjs';
 import { letiskoMesta, placesSave } from './places.mjs';
 import { letiska5, airportsSave } from './airportsLook.mjs';
+import { atlantik, atlantikSave } from './atlantikLook.mjs';
+import { atlantikBez3d } from './atlantikBez3d.mjs';
 import { kutik, zaloha, backupSave } from './parent.mjs';
 import { hlasitost } from './volume.mjs';
 import { prestavka, prestavkaRodic, restStore, parentStore, parentSave } from './rest.mjs';
@@ -149,6 +151,8 @@ export const SCENARIOS = [
   { name: 'album-vzhlad', manual: true, weight: 40, save: portSave, run: albumVzhlad },
   { name: 'letisko-mesta', short: true, weight: 120, save: placesSave, run: letiskoMesta },
   { name: 'letiska5', manual: true, short: true, weight: 150, limitSec: 600, save: airportsSave, run: letiska5 },
+  { name: 'atlantik-bez3d', short: true, weight: 20, save: { ...atlantikSave, location: 'kef' }, block: ['*vendor/three/*'], run: atlantikBez3d },
+  { name: 'atlantik', manual: true, short: true, weight: 150, limitSec: 600, save: atlantikSave, run: atlantik },
   { name: 'globus', weight: 55, save: globeSave, run: globus },
   { name: 'globus-cas', weight: 5, save: globeSave, run: globusCas, alone: true },
   { name: 'globus-hranice', weight: 30, save: globeSave, run: globusHranice },

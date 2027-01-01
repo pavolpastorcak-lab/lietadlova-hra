@@ -89,6 +89,44 @@
         "grass": ["#d6c264", "#cfb95b", "#dbc970"], "grassMow": ["#cab356", "#d8c56b"], "hill": ["#c3a953", "#ceb45d", "#b69b48"],
         "leafRound": ["#9aa04e", "#a9ad5a"]
       }
+    },
+    "sopka": {
+      "shape": {
+        "hills": 0.3, "mountains": 0.25, "fields": false, "lakes": [], "snowLine": 32, "rockLine": 11,
+        "sea": { "angle": 180, "dist": 215 },
+        "peaks": [
+          { "x": -115, "z": -265, "h": 88, "r": 125, "cap": 60, "crater": 12 },
+          { "x": 230, "z": -180, "h": 68, "r": 90, "cap": 46, "crater": 9 }
+        ]
+      },
+      "trees": { "count": 24, "mix": { "pine": 0.6, "round": 0.4 }, "alley": "pine" },
+      "geyser": [{ "x": -136, "z": -96 }, { "x": 150, "z": -95 }],
+      "clouds": false,
+      "pal": {
+        "grass": ["#93a95c", "#8aa055", "#9db164"], "grassMow": ["#87a052", "#98ae60"], "hill": ["#7b8a52", "#87955a", "#6f7f4a"],
+        "rock": ["#4d5260", "#5b606d"], "snow": "#f6f9ff", "sand": "#5d5a60", "crater": "#473b40", "craterIn": "#231d22",
+        "leafRound": ["#6f8a46", "#7d9850"], "water": "#2f86b8", "waterLight": "#7fc2de",
+        "houseWall": ["#f4f1ea", "#e8e4da", "#f2d9b0"], "houseRoof": ["#c73f34", "#2f6fa8", "#b23a31"]
+      }
+    },
+    "lad": {
+      "shape": {
+        "hills": 0.5, "mountains": 0.65, "fields": false, "lakes": [{ "x": 200, "z": -185, "r": 55 }, { "x": -60, "z": 120, "r": 24 }], "snowLine": 26, "rockLine": 12,
+        "sea": {
+          "angle": 180, "dist": 188,
+          "floes": [
+            [-222, -30, 9], [-248, -96, 12, 7], [-232, 34, 7], [-268, -12, 11], [-228, -140, 8], [-300, -68, 16, 12],
+            [-258, 70, 9], [-218, 96, 6], [-290, 30, 7], [-250, -178, 10, 6], [-212, -76, 4.5],
+            [188, -172, 13, 11], [214, -206, 9, 7], [172, -204, 7], [226, -168, 8], [196, -146, 6, 4],
+            [-66, 117, 6, 3.5], [-50, 126, 4], [-71, 128, 3.5], [-52, 111, 3]
+          ]
+        }
+      },
+      "trees": { "count": 0, "mix": { "pine": 1 }, "alley": "pine" },
+      "pal": {
+        "ice": "#fbfdff", "rock": ["#6c7488", "#7d8599"],
+        "houseWall": ["#d8453c", "#f2b630", "#2f7fc4", "#3f9e6a", "#d8453c", "#2f7fc4"]
+      }
     }
   },
 

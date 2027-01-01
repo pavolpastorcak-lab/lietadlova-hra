@@ -64,5 +64,11 @@
   "dest_tbs": {"file":"voice/sk/dest_tbs.mp3","text":"Letíme do Tbilisi."},
   "land_tbs": {"file":"voice/sk/land_tbs.mp3","text":"V Tbilisi svieti slnko."},
   "dest_gyd": {"file":"voice/sk/dest_gyd.mp3","text":"Letíme do Baku."},
-  "land_gyd": {"file":"voice/sk/land_gyd.mp3","text":"V Baku svieti slnko."}
+  "land_gyd": {"file":"voice/sk/land_gyd.mp3","text":"V Baku svieti slnko."},
+  "dest_kef": {"file":"voice/sk/dest_kef.wav","text":"Letíme do Reykjavíku."},
+  "land_kef": {"file":"voice/sk/land_kef.wav","text":"V Reykjavíku prší."},
+  "sou_kef": {"file":"voice/sk/sou_kef.wav","text":"Papuchalk z Reykjavíku."},
+  "dest_goh": {"file":"voice/sk/dest_goh.wav","text":"Letíme do Nuuku."},
+  "land_goh_snow": {"file":"voice/sk/land_goh_snow.wav","text":"V Nuuku sneží."},
+  "sou_goh": {"file":"voice/sk/sou_goh.wav","text":"Ľadový medveď z Nuuku."}
 }

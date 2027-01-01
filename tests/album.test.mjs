@@ -32,9 +32,9 @@ const disk = () => JSON.parse(store.get(KEY));
 const reload = () => { save.lockWrites(false); save.load(all); };
 const visits = () => disk().album.visits;
 
-// 1) Dáta: 7 zbierok = všetky mestá okrem Bratislavy, každé raz; prahy rastú od prvej návštevy.
+// 1) Dáta: 8 zbierok = všetky mestá okrem Bratislavy, každé raz; prahy rastú od prvej návštevy.
 const listed = cfg.collections.flatMap((c) => c.cities);
-assert.equal(cfg.collections.length, 7);
+assert.equal(cfg.collections.length, 8);
 assert.deepEqual([...listed].sort(), all.destinations.map((d) => d.id).filter((id) => id !== 'bts').sort());
 assert.equal(new Set(listed).size, listed.length);
 assert.deepEqual([T.length, T[0], T[0] < T[1] && T[1] < T[2]], [3, 1, true]);
@@ -177,12 +177,35 @@ for (const city of listed) assert.ok(flags[all.destinations.find((d) => d.id ===
 const math = await import('../src/three/souvenirs/math.js');
 math.check(look, cfg);
 const sheet = math.layout(look, cfg);
-assert.deepEqual([sheet.shelves.length, sheet.cells.length], [7, 25]);
+assert.deepEqual([sheet.shelves.length, sheet.cells.length, sheet.pages], [8, 27, 2]);
+assert.deepEqual(sheet.shelves.filter((s) => s.page === 1).map((s) => s.id), ['atlantik'], 'Island a Grónsko sú na druhej strane');
 for (const [i, c] of sheet.cells.entries()) {
   assert.ok(c.x >= 0 && c.y >= 0 && c.x + c.w <= 1280 && c.y + c.h <= 800, `bunka ${c.city} v obraze`);
   assert.ok(c.w >= 96 && c.h >= 96, `bunka ${c.city} dosť veľká pre prst`);
-  for (const d of sheet.cells.slice(i + 1)) assert.ok(!(c.x < d.x + d.w && d.x < c.x + c.w && c.y < d.y + d.h && d.y < c.y + c.h), `${c.city} × ${d.city}`);
+  for (const d of sheet.cells.slice(i + 1).filter((x) => x.page === c.page)) assert.ok(!(c.x < d.x + d.w && d.x < c.x + c.w && c.y < d.y + d.h && d.y < c.y + c.h), `${c.city} × ${d.city}`);
 }
 assert.throws(() => math.check({ ...look, button: {} }, cfg));
+// Šípky listovania: dosť veľké, mimo poličiek svojej strany, ozdôb aj domčeka, na obraze.
+const apart = (a, b) => !(a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h);
+const homeButton = { x: 15, y: 15, w: 110, h: 110 };
+assert.deepEqual([0, 1].map((page) => math.arrows(look, page, 2).map((a) => a.dir)), [[1], [-1]]);
+assert.deepEqual(math.arrows(look, 0, 1), [], 'jedna strana šípku nemá');
+for (const page of [0, 1]) for (const a of math.arrows(look, page, 2)) {
+  assert.ok(a.w >= 96 && a.x >= 0 && a.x + a.w <= 1280, 'šípka dosť veľká a na obraze');
+  const taken = [homeButton, ...sheet.shelves.filter((s) => s.page === page).map((s) => ({ x: s.x - 8, y: s.y, w: s.w + 16, h: s.h })),
+    ...(page === 0 ? [math.decorLayout(look, ['a']).box] : [])];
+  assert.ok(taken.every((box) => apart(a, box)), `šípka na strane ${page + 1} nič neprekrýva`);
+}
+// Druhá strana, keď bude plná (2 poličky po 3 mestá, napr. po N3 a N5): len skúšobné dáta, v hre nie sú.
+const filled = { ...cfg, collections: [...cfg.collections.filter((c) => c.id !== 'atlantik'),
+  { id: 'atlantik', cities: ['kef', 'goh', 'x1'] }, { id: 'dialky', cities: ['x2', 'x3', 'x4'] }] };
+const two = math.layout(look, filled), second = two.cells.filter((c) => c.page === 1);
+assert.deepEqual([two.pages, second.length, new Set(second.map((c) => c.y)).size], [2, 6, 2]);
+assert.ok(second[0].w >= 1.4 * sheet.cells[0].w && second[0].unit >= 1.4 * look.sheet.unit, 'druhá strana má väčšie bunky');
+for (const [i, c] of second.entries()) {
+  assert.ok(c.x >= 0 && c.y >= 0 && c.x + c.w <= 1280 && c.y + c.h <= 800, `plná strana 2: ${c.city} v obraze`);
+  assert.ok([homeButton, ...math.arrows(look, 1, 2)].every((box) => apart(box, { x: c.x - 8, y: c.y, w: c.w + 16, h: c.h })), `plná strana 2: ${c.city} mimo šípky a domova`);
+  for (const d of second.slice(i + 1)) assert.ok(apart(c, d), `plná strana 2: ${c.city} × ${d.city}`);
+}
 
 console.log('OK: album — pravidlá, raz za úsek, save 6→7, pokazený záznam, záloha, dáta, modely, hlasy a rozloženie.');

@@ -16,21 +16,37 @@ export function check(cfg, souvenirs) {
   // prahy poličky: tri rastúce počty návštev od 1
   need((souvenirs?.collections || []).every((c) => !c.tiers || (c.tiers.length === 3 && c.tiers[0] === 1 && c.tiers[1] > 1 && c.tiers[2] > c.tiers[1])), 'collections[].tiers');
   need(Array.isArray(souvenirs.collections), 'collections');
-  const placed = cfg.sheet.columns.flatMap((c) => c.shelves);
+  const placed = (cfg.sheet.pages || []).flat().flatMap((c) => c.shelves);
+  nums(cfg.sheet.arrow, 'sheet.arrow', ['right', 'left', 'y', 'size', 'swipe']);
   souvenirs.collections.forEach((c) => need(Array.isArray(c.cities) && placed.includes(c.id), `polica pre ${c.id}`));
 }
 
-/** { shelves: [{ id, cities, x, y, w, h }], cells: [{ city, shelf, x, y, w, h }] } v herných px. */
+/** { shelves: [{ id, cities, page, x, y, w, h, unit, foot, mark, flag, k }], cells: [{ city, shelf, page, … }], pages }
+ *  v herných px. Stĺpec môže mať vlastnú veľkosť (cell, row, unit, foot, mark, flag; k = jeho mierka). Má ľavý okraj x
+ *  alebo stred center, hore top alebo stred na výšku middle. Polička bez zbierky v dátach sa vynechá a prázdna strana
+ *  na konci nie je. */
 export function layout(cfg, souvenirs) {
-  const { cell: [w, h], top, row, columns } = cfg.sheet, shelves = [], cells = [];
-  columns.forEach((column) => column.shelves.forEach((id, i) => {
-    const cities = souvenirs.collections.find((c) => c.id === id)?.cities;
-    if (!cities) return;
-    const shelf = { id, cities, x: column.x, y: top + i * row, w: w * cities.length, h };
-    shelves.push(shelf);
-    cities.forEach((city, k) => cells.push({ city, shelf: id, x: shelf.x + k * w, y: shelf.y, w, h }));
+  const S = cfg.sheet, shelves = [], cells = [];
+  const of = (id) => souvenirs.collections.find((c) => c.id === id)?.cities;
+  S.pages.forEach((columns, page) => columns.forEach((column) => {
+    const K = { ...S, ...column }, [w, h] = K.cell, ids = column.shelves.filter(of);
+    const size = { unit: K.unit, foot: K.foot, mark: K.mark, flag: K.flag, k: K.unit / S.unit };
+    const top = column.middle != null ? column.middle - ((ids.length - 1) * K.row + h) / 2 : K.top;
+    ids.forEach((id, i) => {
+      const cities = of(id);
+      const x = column.center != null ? column.center - (w * cities.length) / 2 : column.x;
+      const shelf = { id, cities, page, x, y: top + i * K.row, w: w * cities.length, h, ...size };
+      shelves.push(shelf);
+      cities.forEach((city, k) => cells.push({ city, shelf: id, page, x: shelf.x + k * w, y: shelf.y, w, h, ...size }));
+    });
   }));
-  return { shelves, cells };
+  return { shelves, cells, pages: Math.max(0, ...shelves.map((s) => s.page)) + 1 };
+}
+
+/** Šípka listovania na strane `page`: { x, y, w, h, dir } (stred x, y; dir 1 = ďalšia, -1 = späť). Jedna strana = žiadne. */
+export function arrows(cfg, page, pages) {
+  const A = cfg.sheet.arrow, box = (cx, dir) => ({ x: cx - A.size / 2, y: A.y - A.size / 2, w: A.size, h: A.size, dir });
+  return [...(page + 1 < pages ? [box(A.right, 1)] : []), ...(page > 0 ? [box(A.left, -1)] : [])];
 }
 
 /** Polička ozdôb (S2): vonkajší rám a bunky v poradí ids, herné px. Rám je ako pri poličkách o 8 px širší z oboch strán. */

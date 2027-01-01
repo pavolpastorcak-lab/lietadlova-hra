@@ -90,8 +90,8 @@ assert.equal(shadows, 2, 'tiene sa prepočítajú len pri zmene');
 // pod stropom; vykreslení nie je viac ako bez K4 (Node ráta aj neviditeľné, strop 22 stráži robot v prehliadači).
 const before = structuredClone(cfg);
 for (const id of big) { delete before.cities[id].terminal; delete before.cities[id].landmark; }   // mrakodrapy a more ostanú
-function world(id, conf = cfg) {
-  const place = { ...spec(id, 'rain', conf), standing: conf === cfg ? boarding.bridge.cities[id] : 0 };
+function world(id, conf = cfg, sky = 'rain') {
+  const place = { ...spec(id, sky, conf), standing: conf === cfg ? boarding.bridge.cities[id] || 0 : 0 };
   paintMaterials(pal);
   const w = { layout, pal, place, scene: new THREE.Scene(), opt: {}, coins: false, anims: { add() {} },
     day: { sun: { position: new THREE.Vector3(60, 90, 40), target: { position: new THREE.Vector3() } } },
@@ -138,6 +138,24 @@ for (const id of big) {
   if (towers) for (let x = towers.x0; x <= towers.x1; x += 4) for (const dz of [-12, -6, 0, 4]) level(x, towers.z + dz, 'mrakodrap');
   const apart = box.x + box.w / 2 < town.x0 - 4 || box.x - box.w / 2 > town.x1 + 4 || box.z + box.d / 2 < town.z0 - 4 || box.z - box.d / 2 > town.z1 + 4;
   assert.ok(apart, `${id}: dominanta zasahuje do domov mestečka`);
+}
+
+// Nové miesta (N2): Island (dážď, gejzír) a Grónsko (sneh, kryhy) sa zmestia do toho istého rozpočtu.
+// Gejzír = jediné vykreslenie navyše; kryhy sú v sieti zeme.
+for (const [id, sky, extraDraws] of [['kef', 'rain', 1], ['goh', 'snow', 0]]) {
+  const bare = structuredClone(cfg);
+  delete bare.types[cities.find((d) => d.id === id).place].geyser;
+  const w = world(id, cfg, sky), old = world(id, bare, sky);
+  assert.equal(!!w.steam?.visible, extraDraws > 0, `${id}: para gejzíru`);
+  const seen = planes.map((p, i) => {
+    w.hero.show(i);
+    old.hero.show(i);
+    const t = census(w.scene) + FLAG_TRIS + BROWSER_EXTRA, d = draws(w.scene) + FLAG_AND_RAIN;
+    assert.ok(t <= limit.triangles, `${id} ${p.id}: ${t} trojuholníkov (strop ${limit.triangles})`);
+    assert.equal(d, draws(old.scene) + FLAG_AND_RAIN + extraDraws, `${id} ${p.id}: vykreslenia`);
+    return `${p.id} ${t}/${d}`;
+  });
+  rows.push(`${id}: ${seen.join(', ')}`);
 }
 uniforms.night.value = 0;
 

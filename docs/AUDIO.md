@@ -135,6 +135,10 @@ Zvuky v hre (4c), všetky v `assets/audio/sfx/`, hlasitosť je v `data/voice/sfx
 
 Zdroj pravdy sú súbory v `data/voice/` (tam sú tie isté texty; od v101, predtým jeden `data/voice.json`). Ak chceš text zmeniť, zmeň ho v oboch miestach, alebo napíš mne.
 
+### Island a Grónsko (N2)
+
+Súbory sú `.wav` v `voice/sk/`: `dest_kef` (Letíme do Reykjavíku.), `land_kef` (V Reykjavíku prší.), `dest_goh` (Letíme do Nuuku.), `land_goh_snow` (V Nuuku sneží.). Islandské texty pokynov nižšie sedia s nahrávkami, rodený hovorca ich neoveril.
+
 ### Suveníry (S1, album a výplata)
 
 Súbory sú `.wav` (nie mp3), názov `sou_<mesto>.wav` a `alb_*.wav`.
@@ -148,6 +152,7 @@ Súbory sú `.wav` (nie mp3), názov `sou_<mesto>.wav` a `alb_*.wav`.
 | `sou_alg`, `sou_rak`, `sou_cai` | Ťava z Alžíru. · Lampáš z Marakéša. · Pyramída z Káhiry. |
 | `sou_tbs`, `sou_gyd`, `sou_ast`, `sou_uln` | Hlinený džbán z Tbilisi. · Ohnivé veže z Baku. · Veža so zlatou guľou z Astany. · Jurta z Ulanbátaru. |
 | `sou_dxb`, `sou_mct`, `sou_sll` | Vysoký mrakodrap z Dubaja. · Truhlička s kadidlom z Maskatu. · Palma s kokosom zo Salály. |
+| `sou_kef`, `sou_goh` (N2) | Papuchalk z Reykjavíku. · Ľadový medveď z Nuuku. |
 | `alb_new`, `alb_silver`, `alb_gold` | Máš nový suvenír! · Teraz máš strieborný suvenír! · Teraz máš zlatý suvenír! |
 | `alb_shelf`, `alb_open`, `alb_missing` | Celá polička je plná! · Toto sú tvoje suveníry. · Toto ešte nemáme. Musíme tam doletieť. |
 | `lvl_up`, `deco_open` (S2, úroveň pilota) | Si ešte lepší pilot! · Toto sú tvoje ozdoby na letisko. |
@@ -156,10 +161,16 @@ Súbory sú `.wav` (nie mp3), názov `sou_<mesto>.wav` a `alb_*.wav`.
 | `st_build_up` (S4b, zdvih stavby, ktorá sa dá vylepšiť) | Toto môžeme vylepšiť! |
 
 ### Pokyny v miestnom jazyku (R4a)
-Keď lietadlo štartuje zo zahraničia (`save.location` mimo Bratislavy), pokyny staníc zaznejú najprv po slovensky a po pauze 400 ms (`airport.json` → `localVoicePauseMs`) v jazyku mesta (`destinations.json` → `lang`). Kľúč `<pokyn>_<lang>` (napr. `st_checkin_fr`), súbor `voice/<lang>/<pokyn>.mp3`. Bez súboru zaznie len slovenská veta. Nápoveda po nečinnosti je len slovenská. Jazyky: en (Londýn, Dublin), de (Berlín, Zürich), fr (Paríž), it (Rím), es (Madrid), pt (Lisabon), nl (Amsterdam), sv (Štokholm), el (Atény), tr (Istanbul), fi (Helsinki).
+Keď lietadlo štartuje zo zahraničia (`save.location` mimo Bratislavy), pokyny staníc zaznejú najprv po slovensky a po pauze 400 ms (`airport.json` → `localVoicePauseMs`) v jazyku mesta (`destinations.json` → `lang`). Kľúč `<pokyn>_<lang>` (napr. `st_checkin_fr`), súbor `voice/<lang>/<pokyn>.mp3`. Bez súboru zaznie len slovenská veta. Nápoveda po nečinnosti je len slovenská. Jazyky: en (Londýn, Dublin), de (Berlín, Zürich), fr (Paríž), it (Rím), es (Madrid), pt (Lisabon), nl (Amsterdam), sv (Štokholm), el (Atény), tr (Istanbul), fi (Helsinki), is (Reykjavík). Nuuk má len slovenské pokyny.
 
 | Súbor (v `assets/audio/`) | Čo má hlas povedať |
 |---|---|
+| `voice/is/st_checkin.wav` (N2) | Sýndu miðann þinn. |
+| `voice/is/st_bags.wav` | Settu töskurnar á bandið. |
+| `voice/is/st_security.wav` | Hvað má ekki fara í flugvélina? Settu það í körfuna. |
+| `voice/is/st_gate.wav` | Opnaðu hliðið. |
+| `voice/is/st_boarding.wav` | Dragðu stigann að flugvélinni. |
+| `voice/is/st_takeoff.wav` | Dragðu stöngina upp. |
 | `voice/en/st_checkin.mp3` | Show your ticket. |
 | `voice/en/st_bags.mp3` | Put the suitcases on the belt. |
 | `voice/en/st_security.mp3` | What doesn't belong on the plane? Put it in the bin. |

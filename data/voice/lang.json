@@ -68,5 +68,11 @@
   "st_security_fi": {"file":"voice/fi/st_security.mp3","text":"Mikä ei kuulu lentokoneeseen? Laita se koriin."},
   "st_gate_fi": {"file":"voice/fi/st_gate.mp3","text":"Avaa portti."},
   "st_boarding_fi": {"file":"voice/fi/st_boarding.mp3","text":"Vedä portaat koneen luo."},
-  "st_takeoff_fi": {"file":"voice/fi/st_takeoff.mp3","text":"Vedä vipu ylös."}
+  "st_takeoff_fi": {"file":"voice/fi/st_takeoff.mp3","text":"Vedä vipu ylös."},
+  "st_checkin_is": {"file":"voice/is/st_checkin.wav","text":"Sýndu miðann þinn."},
+  "st_bags_is": {"file":"voice/is/st_bags.wav","text":"Settu töskurnar á bandið."},
+  "st_security_is": {"file":"voice/is/st_security.wav","text":"Hvað má ekki fara í flugvélina? Settu það í körfuna."},
+  "st_gate_is": {"file":"voice/is/st_gate.wav","text":"Opnaðu hliðið."},
+  "st_boarding_is": {"file":"voice/is/st_boarding.wav","text":"Dragðu stigann að flugvélinni."},
+  "st_takeoff_is": {"file":"voice/is/st_takeoff.wav","text":"Dragðu stöngina upp."}
 }

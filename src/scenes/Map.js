@@ -109,11 +109,11 @@ export default class MapScene extends Phaser.Scene {
     if (!(args && args.switched)) fx.dropPins(this, drops);
   }
 
-  // Ktorá mapa sa otvorí: zvolená glóbusom, inak tá, na ktorej stojí lietadlo (mesto len na `svet` → svet).
+  // Ktorá mapa sa otvorí: zvolená glóbusom, inak tá, na ktorej stojí lietadlo (mesto len na `svet` alebo bez miesta na mape → svet).
   pickView(args, here) {
     if (args && args.view) return args.view;
     const d = data.destination(here);
-    return d && d.maps.europa ? 'europa' : d ? Object.keys(d.maps)[0] : 'europa';
+    return !d || d.maps.europa ? 'europa' : Object.keys(d.maps)[0] || 'svet';
   }
 
   // Stav špendlíka podľa paliva: open = ako dnes, needFuel = priesvitný + kvapka, locked = priesvitnejší, sivý so zámkom.

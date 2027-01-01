@@ -64,6 +64,8 @@ function heights(dest) {
     const a = m.geometry.attributes.position;
     for (let i = 0; i < a.count; i++) if (a.getY(i) > 0.8) put(a.getX(i) + m.position.x, a.getY(i), a.getZ(i) + m.position.z);
   }
+  // Kryhy a ľadové hory na mori (N2) sú súčasť terénu, nie vecí: kamera ani lietadlo do nich nesmú vojsť.
+  for (const [x, z, r, h = 0.9] of w.place.shape?.sea?.floes || []) for (let i = -r; i <= r; i += 1) for (let k = -r; k <= r; k += 1) if (i * i + k * k <= r * r) put(x + i, h - 0.7, z + k);
   const f = w.place.flag;
   if (f) for (let x = -f.height * f.aspect; x <= f.height * f.aspect; x += 1) put(f.x + x, f.mast, f.z);
   const s = cfg.sock;

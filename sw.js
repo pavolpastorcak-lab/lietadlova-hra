@@ -1,7 +1,7 @@
 // Service worker: offline-first. Všetky cesty relatívne k umiestneniu sw.js (podpriečinok na GitHub Pages).
 // CACHE_VERSION zvýš pri KAŽDEJ zmene cachovaného súboru. Nový asset doplň do PRECACHE.
 
-const CACHE_VERSION = 'v101';
+const CACHE_VERSION = 'v102';
 const CACHE_NAME = `lietadla-${CACHE_VERSION}`;
 
 const PRECACHE = [
@@ -21,7 +21,7 @@ const PRECACHE = [
   './src/systems/rest.js',
   './src/systems/pending.js',
   './src/systems/trip.js', './src/systems/tripData.js', './src/systems/album.js', './src/systems/albumData.js', './src/systems/pilot.js', './src/systems/pilotData.js', './src/systems/builds.js', './src/systems/buildData.js', './src/systems/terminal.js', './src/three/souvenirs/shape.js', './src/three/souvenirs/materials.js', './src/three/souvenirs/math.js', './src/three/souvenirs/stock.js', './src/three/souvenirs/shelves.js', './src/three/souvenirs/decor.js', './src/three/souvenirs/lawn.js', './src/ui/decorCount.js',
-  './src/systems/album3d.js', './src/ui/albumMarks.js', './src/ui/albumButton.js', './src/ui/pilotBadge.js', './src/scenes/Album.js', './src/scenes/payout/souvenir.js', './src/scenes/payout/queue.js', './src/scenes/payout/levelUp.js', './src/scenes/payout/dock.js', './src/scenes/payout/shelfPanel.js', './src/ui/confetti.js', './src/systems/audio.js',
+  './src/systems/album3d.js', './src/ui/albumMarks.js', './src/ui/albumArrows.js', './src/ui/albumButton.js', './src/ui/pilotBadge.js', './src/scenes/Album.js', './src/scenes/payout/souvenir.js', './src/scenes/payout/queue.js', './src/scenes/payout/levelUp.js', './src/scenes/payout/dock.js', './src/scenes/payout/shelfPanel.js', './src/ui/confetti.js', './src/systems/audio.js',
   './src/systems/voiceLocal.js',
   './src/systems/economy.js',
   './src/systems/routes.js',
@@ -140,7 +140,7 @@ const PRECACHE = [
   './data/icons.json',
   // 3D letisko (domov): Three, moduly sveta a dáta
   './vendor/three/three.module.min.js', './vendor/three/three.core.min.js',
-  './src/three/bridge.js', './src/three/buildings.js', './src/three/terminal.js', './src/three/roofs.js', './src/three/landmarks.js', './src/three/standing.js', './src/three/foreign.js', './src/three/builds.js', './src/three/camera.js',
+  './src/three/bridge.js', './src/three/buildings.js', './src/three/terminal.js', './src/three/roofs.js', './src/three/landmarks.js', './src/three/geyser.js', './src/three/standing.js', './src/three/foreign.js', './src/three/builds.js', './src/three/camera.js',
   './src/three/cars.js', './src/three/day.js', './src/three/fx.js', './src/three/geo.js',
   './src/three/ground.js', './src/three/hero.js', './src/three/input.js', './src/three/material.js',
   './src/three/nature.js', './src/three/parking.js', './src/three/path.js', './src/three/perf.js',

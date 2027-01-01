@@ -13,6 +13,9 @@ export function checkPlaces(store, errors) {
   (store.destinations || []).forEach((d) => {
     if (!cfg.types[d.place]) errors.push(`destinations ${d.id}: neznámy typ okolia "${d.place}" (port/places.json)`);
   });
+  Object.entries(cfg.types).forEach(([id, t]) => {
+    if (t.geyser && ![t.geyser].flat().every((p) => Number.isFinite(p?.x) && Number.isFinite(p?.z))) e(`types.${id}.geyser: chýba x, z`);
+  });
   const ids = new Set((store.destinations || []).map((d) => d.id));
   Object.keys(cfg.cities || {}).forEach((id) => { if (!ids.has(id)) e(`cities: neznáme mesto "${id}"`); });
 }

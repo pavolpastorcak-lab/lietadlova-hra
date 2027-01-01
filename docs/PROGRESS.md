@@ -250,6 +250,13 @@
   - Rozhodnuté pri programovaní: hĺbka bubliny sa berie z `terminal.icon.z`, v Istanbule `iconY` 13,6 → 15,8, aby hrot neležal na ikone. Text logu „chýba v voice.json“ v `audio.js` ostal, záznam letu z v70 si ho pamätá.
   - Pred commitom: 54 testov v Node, celý robot 92 z 92 za 490,5 s (`--seed=11`, `--jobs=7`, strop 540 s), `prechod-verzie` z v100 (9b08f6e): save 11 bez zmeny, zvuky 326 z 326, rozletená cesta dokončená bez siete, štart z cache 709 → 727 ms; `vypadok-hlasy` z v66: sieť pretrhnutá pri 100 z 326 hlasov, v66 ostala celá, druhý pokus dotiahol zvyšných 226. Snímky `tests/robot/out/ikona-mesto-*`.
   - NEOTESTOVANÉ: tablet, skutočné GitHub Pages, ostatné ručné prechody z v66 (`vypadok-subory`, `vypadok-prva`, `zmes-*`, `prechod-*` okrem `prechod-verzie`).
+- **Úloha N2: Island a Grónsko, druhá strana albumu** (balík 7, 2027-01-01, `CACHE_VERSION` v102, save bez zmeny)
+  - Nové mestá Reykjavík (`kef`, sopka, gejzír, dážď) a Nuuk (`goh`, ľad, kryhy, sneh celý rok), len na glóbuse (plochá mapa ich nemá). Vlajky, suveníry papuchalk a ľadový medveď, polička `atlantik` (prahy 1, 2, 6), 12 hlasov (nový priečinok `voice/is/`).
+  - Album má druhú stranu: šípka alebo potiahnutie prstom, vlastná veľkosť bunky (1,5×, `data/port/album.json` → `sheet.pages`). Unesie dve poličky po tri mestá.
+  - Rozhodnuté pri programovaní (schválil architekt): na Islande sú vypnuté oblaky (inak by para gejzíra bola nad 22 vykreslení); pridaná druhá sopka, druhý gejzír, zátoka s kryhami a jazierko, aby ich bolo vidno za letu; v Nuuku má pristátie pre sneh vždy vietor 1. Pri pristátí je za priblížením more s plážou, tak ako pri Dubaji a Maskate, dráhu nezakrýva (kryhy sú v kontrole `landing3d.test`).
+  - Islandské texty pokynov sedia s nahrávkami (porovnal architekt), rodený hovorca ich neoveril.
+  - Pred commitom: 53 testov v Node. Celý robot (`--seed=11`, `--jobs=7`, 512,5 s) 90 z 93: tri kontroly čakali staré počty (26 miest) a starú západnú medzu glóbusu (teraz po Nuuk, −67°); po úprave testov prešli tie tri 3 z 3, celý robot znova nebežal. `prechod-verzie` z v100 (9b08f6e): save 11 bez zmeny, zvuky 338 z 338, rozletená cesta dokončená bez siete, štart z cache 714 → 727 ms. Najviac 22 vykreslení (Vrábček večer v oboch nových mestách). Ručné snímky: `--only=atlantik` (`CAST=letisko,let,globus`) a `--only=album-vzhlad`.
+  - NEOTESTOVANÉ: tablet, hlasy uchom, skutočné GitHub Pages.
 
 ## Ďalšie nápady syna (nerealizované)
 - **v1.5:** počasie počas letu, mraky sa menia z malých bielych na tmavo sivé búrkové (napr. let do Londýna, kde prší).

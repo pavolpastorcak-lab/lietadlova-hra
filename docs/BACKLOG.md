@@ -2048,7 +2048,7 @@ Dve časti, plán naraz: **K4a** základ, dva typy a prvé dve mestá, **K4b** o
 - **Poistka trás:** Node test, ktorý stráži, že pridanie mesta nezmení dnešné trasy (uložené trasy všetkých dvojíc pri doletoch 900 až 3200 ako dáta testu alebo odtlačok).
 **Snímky:** Istanbul s bublinou v oknách 1280 × 800, 1024 × 900 a 1600 × 720, jedno iné veľké mesto na porovnanie.
 
-## [ ] N2: Island a Grónsko, druhá strana albumu (balík 7, Sonnet)
+## [x] N2: Island a Grónsko, druhá strana albumu (balík 7, Sonnet)
 **Čo syn uvidí:** na glóbuse pribudne Reykjavík a Nuuk. Na Islande stojí za letiskom zasnežená sopka a gejzír, z ktorého občas vyjde para. V Grónsku je ľad a sneh celý rok, more s kryhami a farebné drevené domčeky. Domov si privezie papuchalka a ľadového medveďa. Album má druhú stranu s novou poličkou.
 - **Album:** prvá strana je plná (7 poličiek a ozdoby). Druhá strana na veľkú šípku alebo potiahnutie prstom, bez textu, do 20 vykreslení. Poličke `atlantik` ukázať aj tretie miesto (New York) ako obrys až v N3, polička v N2 má dve mestá. Pripraviť miesto pre obe nové poličky. Prahy `tiers` nových poličiek navrhnúť podľa testu tempa.
 - **Stupeň už hotovej poličky sa pridaním mesta v N3 nesmie znížiť** ani stratiť už získanú vec.

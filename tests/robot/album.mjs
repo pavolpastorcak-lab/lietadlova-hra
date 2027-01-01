@@ -1,7 +1,8 @@
-// Album suvenírov (S1): tlačidlo na letisku v troch oknách, album (tieň, získaný, otáčanie, domček, pamäť),
+// Album suvenírov (S1): tlačidlo na letisku v troch oknách, album (tieň, získaný, otáčanie, druhá strana, domček, pamäť),
 // predstavenie vo výplate (nový suvenír, zaplnená polička, vyšší stupeň, ťuk ho preskočí, mince sa dajú zbierať)
 // a v album-cas skutočný čas, o ktorý sa odchod z výplaty predĺži (najviac 5 s).
 import { atPort } from './pending.mjs';
+import { albumPages } from './albumPages.mjs';
 import { timed, until } from './drive.mjs';
 import { portSave } from './port.mjs';
 import { celebrations, payoutPlaces } from './pilot.mjs';
@@ -93,6 +94,7 @@ async function inside(game, check) {
   await game.tap(1150, 400);
   s = await state(game);
   check(!s.open, 'ťuk vedľa zavrel zväčšený suvenír');
+  await albumPages(game, check, state);
   const memory = s.drawn;
   for (let i = 0; i < 4; i++) {
     await game.tap(70, 70);

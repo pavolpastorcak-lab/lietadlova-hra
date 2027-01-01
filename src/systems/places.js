@@ -45,5 +45,6 @@ export function spec(cfg, pal, dest, weather) {
     // Veľké cudzie letisko (K4): tvar terminálu (three/terminal.js, roofs.js) a dominanta za mestom (landmarks.js).
     ...(own.terminal && { terminal: own.terminal }),
     ...(own.landmark && { landmark: own.landmark }),
+    ...(own.geyser && { geyser: own.geyser }),   // Island (N2): three/geyser.js
   };
 }

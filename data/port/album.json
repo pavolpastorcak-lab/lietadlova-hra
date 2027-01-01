@@ -13,15 +13,20 @@
   ],
   "view": { "fov": 26, "tilt": 16, "far": 3.4, "y": 0.47, "yaw": -35 },
   "sheet": {
-    "cell": [150, 190], "top": 14, "row": 193,
-    "columns": [{ "x": 140, "shelves": ["stred", "juh", "zapad", "azia"] }, { "x": 775, "shelves": ["sever", "pust", "arabia"] }],
+    "cell": [140, 190], "top": 14, "row": 193,
+    "pages": [
+      [{ "x": 140, "shelves": ["stred", "juh", "zapad", "azia"] }, { "x": 736, "shelves": ["sever", "pust", "arabia"] }],
+      [{ "center": 640, "middle": 385, "cell": [210, 285], "row": 297, "unit": 148, "foot": 209, "mark": 255, "flag": 60,
+         "shelves": ["atlantik", "dialky"] }]
+    ],
+    "arrow": { "right": 1222, "left": 58, "y": 400, "size": 100, "swipe": 150 },
     "unit": 99, "foot": 139, "mark": 170, "flag": 40,
     "colors": {
       "back": "#f4e6c4", "panel": "#fdf6e3", "board": "#d9a866", "edge": "#b98446",
       "tiers": ["#ffd3ae", "#d8e6fb", "#fff4c4"], "goldFrame": "#eaa81c", "missing": "#c9b895", "veil": "#fdf3da"
     },
     "detail": { "x": 640, "y": 560, "unit": 340, "spinSec": 7, "drag": 0.012, "marks": 660 },
-    "decor": { "x": 775, "y": 593, "w": 450, "h": 190, "cols": 6, "unit": 60, "foot": 68,
+    "decor": { "x": 736, "y": 593, "w": 420, "h": 190, "cols": 6, "unit": 60, "foot": 68,
       "lawn": "#c4e59b", "edge": "#7fb24e", "dash": "#ffffff", "radius": 34 }
   },
   "button": { "size": 112, "margin": 18, "armMs": 700 },

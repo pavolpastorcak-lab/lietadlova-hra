@@ -3,11 +3,11 @@
 import * as data from './data.js';
 import * as season from '../ui/season.js';
 
-// 'sun' | 'rain' | 'snow'. Sneh len v sezóne (season.snowIn), inak destinations.weather.
+// 'sun' | 'rain' | 'snow'. Sneh v sezóne (season.snowIn) alebo celoročne (destinations.weather 'snow'), inak dážď a slnko.
 export function at(cityId) {
   if (season.snowIn(cityId)) return 'snow';
   const d = data.destination(cityId);
-  return d && d.weather === 'rain' ? 'rain' : 'sun';
+  return d && (d.weather === 'rain' || d.weather === 'snow') ? d.weather : 'sun';
 }
 
 // Hlas po pristátí: pri snehu `land_<id>_snow` („V Zürichu sneží.“), inak `land_<id>`.

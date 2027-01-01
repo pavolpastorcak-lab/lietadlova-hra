@@ -8,6 +8,7 @@ import { addGround, addStrip } from './ground.js';
 import { tower, radar, hangar } from './buildings.js';
 import { terminalGeo } from './standing.js';
 import { addLandmark, landmarkFlat } from './landmarks.js';
+import { addGeyser, geyserFlats, setSteam } from './geyser.js';
 import { addLamps, addProps } from './nature.js';
 import { addTrees } from './flora.js';
 import { addTown, addTowers } from './homes.js';
@@ -27,8 +28,8 @@ export function* buildScenery(w) {
     return m;
   };
   reseed(); // to isté mesto vyzerá zakaždým rovnako
-  const mark = landmarkFlat(P.landmark);   // pod dominantou je rovina bez stromov
-  const shape = mark ? { ...P.shape, mark } : P.shape;
+  const mark = landmarkFlat(P.landmark), marks = geyserFlats(P.geyser);   // pod dominantou a gejzírmi je rovina bez stromov
+  const shape = mark || marks.length ? { ...P.shape, ...(mark && { mark }), marks } : P.shape;
   // Zem tieň len prijíma, veci na nej ho aj vrhajú
   const ground = makeTerrain(L, pal, shape);
   addGround(ground, L, pal);
@@ -40,16 +41,18 @@ export function* buildScenery(w) {
   const things = new Geo();
   const houses = addTown(things, L, pal, P.homes);
   const extra = new Geo(); // polovica stromov zvlášť: úsporný režim ju skryje
-  addTrees(things, L, pal, houses, extra, P.trees, [shape?.flat, shape?.mark], P.shape?.strip);
+  addTrees(things, L, pal, houses, extra, P.trees, [shape?.flat, shape?.mark, ...(shape?.marks || [])], P.shape?.strip);
   yield;
   addLamps(things, L, pal, lights, pools);
   addProps(things, L, pal);
   runwayLights(things, L, pal, lights);
   if (P.towers) addTowers(things, pal, P.towers);
   addLandmark(things, P.landmark);
+  addGeyser(things, P.geyser);
   if (P.flag) mast(things, P.flag, pal);
   mesh('things', things.build());
   w.extraTrees = mesh('extra', extra.build());
+  setSteam(w, P.geyser);
   yield;
 
   const place = (name, geo, p) => { const m = mesh(name, geo); m.position.set(p.x, 0, p.z); return m; };

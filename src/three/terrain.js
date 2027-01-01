@@ -35,13 +35,13 @@ export function heightAt(x, z) {
     if (S.dunes) h += up * S.dunes * Math.abs(Math.sin(x * 0.06 + z * 0.025 + 5 * noise(x * 0.01, z * 0.01)));
     for (const p of S.peaks || []) { // štíty: kužele s nerovným povrchom
       const k = 1 - Math.hypot(x - p.x, z - p.z) / p.r;
-      if (k > 0) h = Math.max(h, up * p.h * k ** 1.2 * (0.84 + 0.32 * noise(x * 0.055, z * 0.055)));
+      if (k > 0) h = Math.max(h, up * Math.min(p.h * k ** 1.2 * (0.84 + 0.32 * noise(x * 0.055, z * 0.055)), p.cap ?? Infinity)); // cap = zrezaný vrchol (sopka)
     }
     // Príletový koridor: v osi dráhy ostáva údolie, aby lietadlo nešlo cez kopec.
     const side = Math.abs(z - L.runway.z);
     h *= 1 - 0.85 * smooth2(70, 25, side) * (1 - smooth(260, 380, Math.abs(x)));
   }
-  for (const f2 of [S.flat, S.mark, S.strip && pad(S.strip)]) { // rovina pod mrakodrapmi, dominantou a druhou dráhou
+  for (const f2 of [S.flat, S.mark, S.strip && pad(S.strip), ...(S.marks || [])]) { // rovina pod mrakodrapmi, dominantou a druhou dráhou
     if (f2) h *= smooth(0, 30, Math.hypot(Math.max(f2.x0 - x, x - f2.x1, 0), Math.max(f2.z0 - z, z - f2.z1, 0)));
   }
   for (const k of lakes()) {
@@ -92,6 +92,7 @@ export function makeTerrain(layout, pal, shape) {
     g.disc(k.x, k.z, k.r * 1.35, -0.75, pal.waterLight, 26, { s: [1, 0.8, 1] });
     g.disc(k.x, k.z, k.r * 0.86, -0.68, pal.water, 22, { s: [1, 0.78, 1] });
   }
+  for (const p of S.peaks || []) if (p.crater) crater(g, p, pal);
   if (S.sea) sea(g, S.sea, pal);
   return g;
 }
@@ -103,6 +104,17 @@ function sea(g, s, pal) {
     g.rect(-14, -640, 8, 640, -0.72, pal.waterLight);
     g.rect(8, -640, 520, 640, -0.72, pal.water);
   });
+  for (const [x, z, r, h = 0.9] of s.floes || []) { // kryhy a ľadové hory: [x, z, polomer, výška]
+    g.disc(x, z, r * 1.25, -0.62, pal.waterLight, 7);
+    g.cyl(r, r * (h > 2 ? 0.2 : 0.84), h, 6, pal.ice, { x, y: -0.7 + h / 2, z, ry: x + z });
+  }
+}
+
+/** Kráter na zrezanom vrchole: nízky tmavý val (aj zdola vidno, že je to sopka) a tmavé dno. Pokojný, nič z neho nejde. */
+function crater(g, p, pal) {
+  const y = heightAt(p.x, p.z), r = p.crater;
+  g.cyl(r * 1.7, r, 4.2, 11, pal.crater, { x: p.x, y: y + 0.1, z: p.z });   // nízky: kamera letiska sa smie priblížiť na 4 m nad kopec
+  g.disc(p.x, p.z, r * 0.75, y + 2.35, pal.craterIn, 11);
 }
 
 function colorFor(x, y, z, pal, low) {

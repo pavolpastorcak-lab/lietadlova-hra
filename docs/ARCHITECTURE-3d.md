@@ -104,3 +104,6 @@ tlačidlo vylepšenia).
   (`budget.draws`). Scéna ho preto vytvára až po prvej snímke, keď je skryté všetko, čo sa nekreslí. Kruhy svetla pod
   lampami sa cez deň nekreslia (`scenery.js`, `material.visible`), vo všetkých scénach s letiskom.
 - **Testy:** `tests/strip.test.mjs`, robot `stavba` (stojí, rozbehne sa, kladivko ho skryje) a `letisko-mesta` (len doma).
+
+## Sever: Island a Grónsko (N2)
+- **Okolie:** `types.sopka` (štíty s `cap` a `crater`, `geyser` = bod alebo zoznam → `three/geyser.js`: jazierka v sieti vecí, para jedno vykreslenie) a `types.lad` (`sea.floes`, zátoka = jazero s kryhami). Kamera vzletu a pristátia hľadí na +x: čo tam má byť vidno, musí stáť vpredu (x > 130). Mesto bez `maps` je len na glóbuse.

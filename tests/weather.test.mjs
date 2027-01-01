@@ -17,7 +17,7 @@ const cfg = fxData.weather.flight, rampSec = fxData.storm.rampSec;
 
 // Sneh v sezóne: bts, ber, zur, ast, uln; dážď ostáva dažďom; mimo sezóny len dáta mesta.
 const snowy = dests.filter((d) => weather.at(d.id) === 'snow').map((d) => d.id).sort();
-assert.deepEqual(snowy, ['ast', 'ber', 'bts', 'uln', 'zur']);
+assert.deepEqual(snowy, ['ast', 'ber', 'bts', 'goh', 'uln', 'zur']);   // goh sneží celý rok
 assert.equal(weather.at('lon'), 'rain');
 assert.equal(weather.at('rim'), 'sun');
 assert.equal(weather.at(undefined), 'sun');
@@ -29,6 +29,7 @@ for (const id of snowy) {
 globalThis.location.search = '?season=none';
 assert.equal(weather.at('bts'), 'sun');
 assert.equal(weather.landVoice('zur'), 'land_zur');
+assert.deepEqual([weather.at('goh'), weather.landVoice('goh'), weather.at('kef')], ['snow', 'land_goh_snow', 'rain'], 'Nuuk sneží aj mimo sezóny');
 
 // Sila počasia: p=0 je presne počasie odletu, p=1 presne počasie cieľa, rovnaký druh bez prerušenia.
 const KINDS = ['sun', 'rain', 'snow'];

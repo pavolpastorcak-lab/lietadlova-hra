@@ -176,13 +176,13 @@ export async function letisko(game, ctx) {
   ctx.log(`  pamäť po 10 prechodoch: ${JSON.stringify(after)}`);
   check(JSON.stringify(before) === JSON.stringify(after), `10× na glóbus a späť: ${JSON.stringify(before)} → ${JSON.stringify(after)}`);
   check(idle === 0, `na glóbuse sa letisko nekreslí (snímok navyše: ${idle})`);
-  check(await game.run(() => document.querySelectorAll('#port').length === 1 && document.querySelectorAll('#globe').length === 1
+  check(await game.run((R) => document.querySelectorAll('#port').length === 1 && document.querySelectorAll('#globe').length === 1
     && [...document.querySelectorAll('canvas')].filter((c) => !c.closest('.icon, #globe, #hangar')).length === 2
     && [...document.querySelectorAll('.icon canvas')].filter((c) => !c.closest('#globe, #hangar, .trip')).length === 4   // otočiť, minca, album a kladivko
     && document.querySelectorAll('#port .trip canvas').length === 2   // tlačidlo cesty: nádrž a lietadlo, vlajka len počas cesty
-    && document.querySelectorAll('#globe .mark').length === 26
+    && document.querySelectorAll('#globe .mark').length === R.mods.data.get('destinations').length
     && document.querySelectorAll('#hangar').length === 1 && getComputedStyle(document.querySelector('#hangar')).display === 'none'),
-    'na stránke sú stále len dve 3D/2D plátna, jedna vrstva glóbusu a 26 značiek a jedna skrytá vrstva hangára');
+    'na stránke sú stále len dve 3D/2D plátna, jedna vrstva glóbusu, značka každého mesta a jedna skrytá vrstva hangára');
 
   // 120 Hz: kreslí sa každá druhá snímka, čas animácií ide ako hodiny. Skrytá stránka čas neposunie skokom.
   const hz = await world(game, (w) => {
