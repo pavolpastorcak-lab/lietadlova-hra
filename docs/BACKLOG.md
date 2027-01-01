@@ -1973,7 +1973,7 @@ Od prázdneho save skutočným hraním, bez vložených mincí, po kúpu a posta
 **Postup:** najprv krátky plán architektovi. Potom testy a **zoznam nájdených chýb s príčinou architektovi, hru zatiaľ nemeniť.** Opravy až po jeho súhlase.
 **Hotovo:** commit s testami (hra bez zmeny, `CACHE_VERSION` ostáva v94). Ak bude oprava hry: zvlášť commit, v95, `PRECACHE`, Node test na opravu, celý robot raz (do 540 s) a overený prechod v94 → v95 so save z v94 (syn hrá testovaciu adresu). PROGRESS, ARCHITECTURE časť 7 (ako scenáre pustiť), BACKLOG `[x]`. Bez pushu, `docs/STATE.md` nemeniť.
 
-## [x] Balík 6: väčšie letisko (schválil Paľo 2026-12-31) — naprogramované (v100), čaká na test na tablete
+## [x] Balík 6: väčšie letisko (schválil Paľo 2026-12-31) — hotové (v100), tablet OK 2027-01-01, čaká na „zverejni“
 **Poradie:** K1 rukáv a parkovisko → K2 väčší terminál → K3 druhá runway → K4 veľké cudzie letiská (K4a, K4b). Po jednej, plán vždy najprv architektovi.
 **Rozhodol Paľo:** strop **500 kreditov** (len hlasy a zvuky); parkovisko zarába 1, 2 a 3 mince podľa podoby; rukáv v Bratislave slúži až po postavení mosta; väčší terminál odomkne úroveň pilota a postaví sa za mince, každý stupeň dá k výplate 1 mincu; druhá runway je len na pohľad; veľké budú Londýn, Paríž, Amsterdam, Istanbul a Dubaj. Upozornenie na prázdnu nádrž nevybral, nové mestá sú stále až vo finále.
 **Spoločné pre K1 až K4**
