@@ -63,11 +63,6 @@ function everything(s, data) {
   Object.assign(s, { location: 'uln', fuel: 0, coins: 0, pilot: { level: 40, step: 1 }, unlocked: data.get('destinations').map((d) => d.id) });
 }
 
-const toGlobe = async (game) => {
-  const b = await game.run((R) => R.mods.data.get('port/game').mapButton);
-  await game.tap(b.x, b.y);
-  await waitScene(game, 'Map');
-};
 const withBackup = (game, arg) => game.run(async (R, text) => {
   const backup = await import(new URL('./src/systems/backup.js', location.href).href);
   if (text === null) return backup.create().text;
@@ -123,7 +118,7 @@ export async function v100Stav(game, ctx) {
   ctx.check(Object.entries(shelves).every(([id, t]) => t === (['atlantik', 'dialky'].includes(id) ? 0 : 3)), `staré poličky ostali zlaté, nové sú prázdne: ${JSON.stringify(shelves)}`);
   await goOffline(game, ctx);
   await openPort(game);
-  await toGlobe(game);
+  await waitScene(game, 'Map');   // ťukne na lietadlo; na mieste tlačidla z mapy má letisko album
   const near = await game.run((R) => ({ to: R.mods.routes.nearest('uln'), km: R.mods.routes.km('uln', R.mods.routes.nearest('uln')), tank: R.mods.data.get('economy').fuel.tank }));
   await game.tap(near.tank.x, near.tank.y);
   await game.pause(2500);
