@@ -1,9 +1,10 @@
 // Prechod zo zverejnenej v100 (9b08f6e, save 11) na dnešný priečinok v stavoch, ktoré richSave v prechod-verzie nemá.
 // Ručné, po častiach: --only=v100-stav,v100-usek,v100-odbavenie (bohatý save s cestou v zastávke: prechod-verzie
 // s PRECHOD_ZAKLAD=9b08f6e). v100-stav: plné poličky, stavby, ozdoby, prázdna nádrž v najvzdialenejšom meste,
-// záloha z v100. v100-usek: ďalší úsek cesty bol vo v100 zadarmo a dieťa nemá palivo ani mince.
+// záloha z v100, postavený terminál (oba stupne, porovná sa aj nakreslená sieť). v100-usek: ďalší úsek cesty bol vo v100 zadarmo a dieťa nemá palivo ani mince.
 // v100-odbavenie: rozrobené odbavenie. Všetky dohrávajú bez siete.
-import { drive, flight, waitScene } from './drive.mjs';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { drive, flight, until, waitScene } from './drive.mjs';
 import { PLAYERS } from './play.mjs';
 import { NEXT, button, press } from './stops.mjs';
 import { NEW_CACHE, cacheNames, diff, goOffline, oldTree, openPort, saved, settled, storage, switchToNew, takeover } from './prechodStary.mjs';
@@ -58,6 +59,7 @@ function everything(s, data) {
   for (const it of B.items) { s.build.open[it.id] = 3; s.build.got[it.id] = 3; s.build.spots[it.at || big.shift()] = it.id; }
   s.decor = Object.fromEntries(data.get('economy').pilot.decor.map((id) => [id, 2]));
   data.get('economy').pilot.decor.forEach((id, i) => { s.build.spots[small[i]] = id; });
+  s.terminal = B.terminal.stages.length;   // najvyšší stupeň tak, ako ho ukladá terminal.buy
   Object.assign(s, { location: 'uln', fuel: 0, coins: 0, pilot: { level: 40, step: 1 }, unlocked: data.get('destinations').map((d) => d.id) });
 }
 
@@ -74,13 +76,45 @@ const withBackup = (game, arg) => game.run(async (R, text) => {
   return file.ok ? backup.restore(file) : file.error;
 }, arg);
 
+// Zmení v save len to, čo dostane, a otvorí letisko, kde lietadlo stojí.
+const move = async (game, patch) => {
+  await game.run((R, p) => { Object.assign(R.mods.save.get(), p); R.mods.save.save(); }, patch);
+  await openPort(game);
+};
+
+// Domovské letisko, ako je naozaj nakreslené: odtlačok vrcholov a farieb siete terminálu a siete vecí (stavby, ozdoby).
+async function drawn(game) {
+  await until(game, (R) => !!R.scene().construction && !!R.scene().world?.buildings?.terminal, null, 'domovské letisko so stavaním');
+  return game.run((R) => {
+    const w = R.scene().world;
+    const print = ({ geometry: g }) => {
+      let h = 0x811c9dc5;
+      for (const name of ['position', 'color']) for (const v of g.attributes[name]?.array || []) h = Math.imul(h ^ Math.round(v * 100), 0x01000193);
+      g.computeBoundingBox();
+      return `${g.attributes.position.count} vrcholov, výška ${g.boundingBox.max.y.toFixed(1)}, ${(h >>> 0).toString(16)}`;
+    };
+    return { terminal: print(w.buildings.terminal), things: print(w.meshes.things) };
+  });
+}
+
 export async function v100Stav(game, ctx) {
   await installed(game, ctx);
-  const old = await prepare(game, everything);
+  await prepare(game, everything);
+  const seen = {};
+  let low, lowBackup;
+  for (const stage of [1, 2]) {
+    await move(game, { location: 'bts', terminal: stage });
+    seen[stage] = await drawn(game);
+    if (stage === 1) { low = saved(await storage(game)); lowBackup = await withBackup(game, null); }
+  }
+  ctx.check(seen[1].terminal !== seen[2].terminal, `v100 kreslí stupeň terminálu 1 (${seen[1].terminal}) a 2 (${seen[2].terminal}) inak`);
+  await move(game, { location: 'uln' });
+  const old = saved(await storage(game));
   const backup = await withBackup(game, null);
-  ctx.check(old.location === 'uln' && old.fuel === 0 && old.coins === 0 && Object.keys(old.build.got).length === 7 && Object.keys(old.bestStars).length === 25,
-    `v100: ${Object.keys(old.album.visits).length} miest v albume, ${Object.keys(old.build.got).length} stavieb, Ulanbátar, nádrž aj mince prázdne`);
+  ctx.check(old.location === 'uln' && old.fuel === 0 && old.coins === 0 && Object.keys(old.build.got).length === 7 && Object.keys(old.bestStars).length === 25 && old.terminal === 2,
+    `v100: terminál ${old.terminal}, ${Object.keys(old.album.visits).length} miest v albume, ${Object.keys(old.build.got).length} stavieb, Ulanbátar, nádrž aj mince prázdne`);
   await upgrade(game, ctx);
+  ctx.check(saved(await storage(game)).terminal === 2, 'po prechode ostal stupeň terminálu 2');
   const shelves = await game.run((R) => {
     const { data, save } = R.mods, S = data.get('souvenirs');
     return import(new URL('./src/systems/album.js', location.href).href)
@@ -104,6 +138,24 @@ export async function v100Stav(game, ctx) {
   await openPort(game);
   const back = diff(old, saved(await storage(game)));
   ctx.check(!back.length, `po obnove je save ako vo v100 (${back.join('; ') || 'bez rozdielov'})`);
+
+  await move(game, { location: 'bts' });   // ručne v teste: lietadlo domov, nech je vidno stavby z v100
+  for (const stage of [2, 1]) {
+    if (stage === 1) {
+      ctx.check(await withBackup(game, lowBackup) === true, 'záloha z v100 so stupňom 1 sa dá obnoviť');
+      await openPort(game);
+      const other = diff(low, saved(await storage(game)));
+      ctx.check(!other.length && saved(await storage(game)).terminal === 1, `save so stupňom 1 je ako vo v100 (${other.join('; ') || 'bez rozdielov'})`);
+    }
+    const now = await drawn(game);
+    ctx.check(now.terminal === seen[stage].terminal, `stupeň ${stage}: terminál sa kreslí ako vo v100 (${now.terminal})`);
+    ctx.check(now.things === seen[stage].things, `stupeň ${stage}: stavby a ozdoby na letisku ako vo v100 (${now.things} / v100 ${seen[stage].things})`);
+    if (stage === 2) {
+      const out = new URL('./out/', import.meta.url);
+      mkdirSync(out, { recursive: true });
+      writeFileSync(new URL('v100-terminal.png', out), await game.screenshot());
+    }
+  }
 }
 
 export async function v100Usek(game, ctx) {

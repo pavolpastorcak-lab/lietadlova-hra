@@ -290,6 +290,7 @@
   - Zo zverejnenej v100 (9b08f6e) sa po aktualizácii do save nič nepripíše (žiadne z piatich miest v nej nie je). Prechody: `v100-stav` (všetko získané, celý save bez rozdielu, dotankovanie zadarmo a let bez siete, obnova zálohy), `v100-usek` (rozletená cesta s úsekom, ktorý bol vo v100 zadarmo), `v100-odbavenie` (rozrobené odbavenie), `prechod-verzie` (zvuky 355 z 355, štart z cache 692 → 701 ms); štyri prechody z v66 nezmenené. Všetko prešlo, hru netreba opravovať.
   - Kontrola „terminál poskočí“ v `letisko` si pamätá najväčšiu zmenu mierky od ťuku (pod záťažou občas padala).
   - Pred commitom: 56 testov v Node (55 v `tests/` vrátane nového `gifts.test` a `proto3d/tests/pan.test.mjs`); celý robot 93 z 93 za 499,3 s (`--seed=11 --limit=12`, `--jobs=7`); ručný `ozdoby` (snímky, rozpočet, album v troch oknách).
+  - Doplnený `v100-stav` s postaveným terminálom (len test): stupeň 2 cez aktualizáciu, stupeň 1 cez obnovu zálohy z v100; save bez rozdielu a sieť terminálu aj stavieb a ozdôb na domovskom letisku má rovnaký odtlačok vrcholov a farieb ako vo v100.
   - NEOTESTOVANÉ: tablet (čitateľnosť ozdôb a karty, ťuk na tiene v albume), hlasy uchom, skutočné GitHub Pages.
 
 ## Ďalšie nápady syna (nerealizované)
