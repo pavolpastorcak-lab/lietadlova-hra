@@ -2091,7 +2091,7 @@ Dve časti, plán naraz: **K4a** základ, dva typy a prvé dve mestá, **K4b** o
 **Snímky:** glóbus s prázdnou nádržou (najbližšie mesto s kvapkou, Bratislava voľná), letisko na zastávke s tankovaním.
 
 ## [ ] N6: Ozdoby za nové poličky, tempo a prechod (balík 7, Sonnet)
-**Čo syn uvidí:** keď polička `atlantik` stúpne, dostane nový druh ozdoby na letisko. Umiestni si ju ako ostatné ozdoby. V N6 tri za `atlantik` (návrh: iglu, snehuliak, žltý taxík). Tri za `dialky` (návrh: slon, žirafa, slnečník s lehátkom) prídu v balíku 8 s Maldivami, dovtedy sa neukazujú.
+**Čo syn uvidí (zmenil Paľo 2027-01-01):** za PRVÚ NÁVŠTEVU nového mesta dostane nový druh ozdoby na letisko, nie za stupeň poličky. Umiestni si ju ako ostatné ozdoby. Reykjavík snehuliak, Nuuk iglu, New York žltý taxík, Dillí slon, Nairobi žirafa. Slnečník s lehátkom za Maldivy príde v balíku 8, dovtedy sa neukazuje.
 - Ozdoba sa pripíše práve raz na stupeň, v tom istom zápise ako výplata (`trip.settle`), aj spätne, ak stupeň už mal pred touto verziou. Ukáže sa v oslave poličky a v albume. Save s migráciou, ak treba. Každá najviac 200 trojuholníkov, `flightClear` musí prejsť na všetkých miestach.
 - **Tempo:** `tempo.test` a `pilotTempo.test` s novými mestami a ozdobami, hranice z balíka 5 ostávajú. Dnes: prvá stavba 9 až 13 letov, najdlhšie čakanie na niečo nové 8 letov aj s úrovňami.
 - **Prechod zo zverejnenej v100:** `prechod-verzie` a všetky `prechod-*` z v100 (9b08f6e) na túto verziu, save 11 s plnými poličkami, rozletenou cestou, rozrobeným odbavením, zálohou a bez siete. Nič získané sa nestratí.
