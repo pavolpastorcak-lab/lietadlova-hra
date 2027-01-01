@@ -2085,6 +2085,11 @@ Dve časti, plán naraz: **K4a** základ, dva typy a prvé dve mestá, **K4b** o
 - **Prechod zo zverejnenej v100:** `prechod-verzie` a všetky `prechod-*` z v100 (9b08f6e) na túto verziu, save 11 s plnými poličkami, rozletenou cestou, rozrobeným odbavením, zálohou a bez siete. Nič získané sa nestratí.
 **Snímky:** všetkých šesť ozdôb deň a noc, oslava, album, krabica ozdôb.
 
+## Nápady od syna (2027-01-01, čakajú na rozhodnutie Paľa)
+- **Prázdna nádrž:** syn zistil, že aj bez paliva lieta na krátke lety. Nie je to chyba, ale poistka z R3b (`economy.pinState`, `routes.legFuel`): Bratislava a najbližšie mesto sú vždy zadarmo, aby neuviazol.
+- **Nové lietadlá:** po nových mestách (New York) chce ďalšie lietadlá, aby mal na čo zbierať mince. Dnes sú tri, najdrahšie stojí 3500, dolet najviac 3200 km.
+- **Vystupovanie po pristátí:** pritiahnuť schody alebo rukáv, otvoriť bránu a cestujúci vystúpia (ako nástup, `scenes/Boarding.js`, opačne), pred výplatou.
+
 ## Odložené nápady
 - **Suveníry do zbierky** (namiesto albumu pohľadníc): originálny suvenír ako odmena za vzdialenú destináciu. Neskôr, treba kresby alebo Magnific.
 - **Želania cestujúcich:** zatiaľ nie. Ak by každý zo 6 cestujúcich chcel inam, rozhodovanie je pre 6-ročného ťažké; systém treba najprv doladiť (napr. jedno spoločné želanie na let).
