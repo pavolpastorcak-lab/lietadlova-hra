@@ -1,10 +1,10 @@
 // Stavby na jazere: kostolík na ostrovčeku, hrad na skale, zrúcanina (W3), vodopád, dedinka (style red/hut)
-// a oddychujúce hrochy (W4). Miesto z dát (data/port/water.json → water.marks [{kind, x, z, ry, s, style}]),
-// kresba tu; W5 pridá len ďalšie druhy.
+// oddychujúce hrochy (W4), totem a tulene (W5). Miesto z dát (data/port/water.json → water.marks [{kind, x, z, ry, s, style}]),
+// kresba tu.
 // Idú do siete `things`, teda nestoja vykreslenie navyše.
 
 import * as THREE from './three.js';
-import { hippo } from './creatures.js';
+import { hippo, seal } from './creatures.js';
 
 const ROCK = ['#9ea3ab', '#8f949d'], GRASS = '#6fae4c', BUSH = '#3f8a47';
 
@@ -95,7 +95,7 @@ function falls(g, pal) {
   for (const [x, y, z, r] of [[-19, 21, -4, 3], [-24, 12, 1, 2.6], [18, 28, -6, 3], [23, 14, 0, 2.8], [-9.5, 27, 2, 2], [10, 14, 7, 2.2], [-6, 38.6, -7, 2.4], [6, 38.6, -8, 2.2], [-14, 1, 8, 2.8], [15, 1, 8, 2.6]]) bush(g, x, y - 0.6, z, r);
 }
 
-// červené domčeky s bielymi oknami (fjord) alebo okrúhle chatky so slamenou strechou (Uganda)
+// červené domčeky s bielymi oknami (fjord), okrúhle chatky so slamenou strechou (Uganda) alebo zrubové domy (Bajkal)
 function village(g, pal, water, m) {
   g.cyl(15.5, 13, 2.2, 12, m.style === 'hut' ? '#cdb886' : ROCK[1], { y: 0.4, jitter: 0.07 });
   g.cyl(13.8, 12.5, 1.2, 12, pal.grass[0], { y: 1.9, jitter: 0.04 });
@@ -109,13 +109,16 @@ function village(g, pal, water, m) {
         g.box(0.8, 0.8, 0.3, '#3d3340', { x: 1.8, y: 2.2, z: 2.4, ry: 0.65, glow: 0.9 });
         return;
       }
-      g.box(6.4, 4.4, 5, '#c8443a', { y: 2.2 });
-      roof(g, 0, 4.4, 0, 7.2, 6, 2.6, water.roof);
+      const wood = m.style === 'wood', z = wood ? 2.6 : 2.5;
+      g.box(6.4, 4.4, 5, wood ? '#b57f45' : '#c8443a', { y: 2.2 });
+      if (wood) for (const h of [0.9, 2.1, 3.3]) g.box(6.7, 0.22, 5.2, '#7a5236', { y: h });   // zruby
+      roof(g, 0, 4.4, 0, 7.2, 6, wood ? 3.2 : 2.6, water.roof);
       for (const k of [-1.9, 1.9]) {
-        g.box(1.5, 1.6, 0.25, '#ffffff', { x: k, y: 2.4, z: 2.5 });
-        g.box(0.95, 1.05, 0.3, '#5a6f8a', { x: k, y: 2.4, z: 2.52, glow: 0.9 });
+        g.box(1.5, 1.6, 0.25, '#ffffff', { x: k, y: 2.4, z });
+        g.box(0.95, 1.05, 0.3, '#5a6f8a', { x: k, y: 2.4, z: z + 0.02, glow: 0.9 });
+        if (wood) g.box(2.1, 0.4, 0.3, '#ffffff', { x: k, y: 3.45, z: z + 0.04 });   // vyrezávaná rímsa nad oknom
       }
-      g.box(1.4, 2.4, 0.3, '#ffffff', { y: 1.2, z: 2.52 });
+      g.box(1.4, 2.4, 0.3, wood ? '#6f4a30' : '#ffffff', { y: 1.2, z: z + 0.02 });
     }, s);
   }
   for (const [x, z, r] of [[-12, 4, 1.7], [11, 5, 2], [4, -9, 2.2], [-3, -10, 1.8]]) bush(g, x, 2, z, r);
@@ -126,6 +129,49 @@ function hippos(g) {
   for (const [x, z, ry, s, deep] of [[-4, -1, 0.7, 0.95, 0.9], [6, 4, 2.5, 0.65, 0.6]]) g.at(x, -deep, z, ry, () => hippo(g, 0), s);
 }
 
+// dva tulene, ktoré oddychujú na skalách (Bajkal)
+function seals(g) {
+  for (const [x, z, ry, s] of [[-4, -1, -0.5, 0.9], [7, 3.5, -1.15, 0.68]]) {
+    g.ball(6 * s, 0, ROCK[0], { x, y: 0.2, z, s: [1.2, 0.4, 1], jitter: 0.1 });
+    g.at(x, 2.7 * s, z, ry, () => seal(g, 0), s * 0.8);
+  }
+}
+
+// totem na ostrovčeku so smrekmi (Vancouver): veselé tváre nad sebou a navrchu vták s roztiahnutými krídlami
+function totem(g, pal) {
+  const WOOD = '#b85c34', SEA = '#2f9fa0', SUN = '#f0bf4a', INK = '#3a2a24';
+  g.cyl(13, 11, 2.2, 12, ROCK[1], { y: 0.4, jitter: 0.07 });
+  g.cyl(11.5, 10.4, 1.2, 12, pal.grass[0], { y: 1.9, jitter: 0.04 });
+  const eyes = (y, z, k = 0.95) => {
+    for (const s of [-1, 1]) {
+      g.ball(0.72, 0, '#ffffff', { x: s * k, y, z });
+      g.ball(0.36, 0, INK, { x: s * k, y, z: z + 0.6 });
+    }
+  };
+  [WOOD, SEA, WOOD].forEach((color, i) => {
+    const y = 2.4 + i * 5.4;
+    g.cyl(2.3, 2.3, 5, 10, color, { y: y + 2.5 });
+    g.cyl(2.55, 2.55, 0.45, 10, INK, { y: y + 5.2 });
+    eyes(y + 3.5, 2.05);
+    g.cyl(0.8, 0.1, 1.5, 6, i === 1 ? WOOD : SUN, { y: y + 2.3, z: 2.8, rx: Math.PI / 2 });
+    g.box(2.6, 0.55, 0.6, i === 1 ? '#ffffff' : INK, { y: y + 1, z: 2.1 });
+  });
+  const top = 18.6;
+  for (const s of [-1, 1]) {
+    g.box(7, 1.8, 0.9, SUN, { x: s * 4.4, y: top + 0.4, rz: s * 0.24 });
+    g.box(5, 1.2, 1, SEA, { x: s * 4.6, y: top - 0.9, rz: s * 0.24 });
+    g.box(3, 0.9, 1.1, WOOD, { x: s * 4.2, y: top - 1.9, rz: s * 0.24 });
+  }
+  g.ball(2.2, 1, WOOD, { y: top + 2 });
+  eyes(top + 2.6, 1.75, 0.85);
+  g.cyl(0.9, 0.05, 2.4, 6, SUN, { y: top + 1.4, z: 3, rx: Math.PI / 2 });
+  for (const [x, z, h] of [[-8, -3, 10], [8.2, -4, 12], [-7, 5.5, 6.5]]) {
+    g.cyl(0.45, 0.4, 1.6, 6, '#6f4a30', { x, y: 3, z });
+    g.cyl(h * 0.3, 0.05, h, 7, '#2c5e40', { x, y: 3.6 + h / 2, z, jitter: 0.05 });
+  }
+  for (const [x, z, r] of [[7, 5, 1.8], [-3, -8, 2], [4, 8, 1.4]]) bush(g, x, 2, z, r);
+}
+
 // kvádre pre kameru (aby cez stavbu nepreletela): šírka, hĺbka, výška
 const KINDS = {
   islandChurch: { draw: islandChurch, w: 26, d: 24, h: 27 },
@@ -134,6 +180,8 @@ const KINDS = {
   falls: { draw: falls, w: 50, d: 24, h: 41 },
   village: { draw: village, w: 30, d: 24, h: 12 },
   hippos: { draw: hippos, w: 24, d: 16, h: 5 },
+  totem: { draw: totem, w: 26, d: 22, h: 24 },
+  seals: { draw: seals, w: 24, d: 18, h: 8 },
 };
 
 const valid = (list) => (Array.isArray(list) ? list : []).filter((m) => m && KINDS[m.kind] && Number.isFinite(m.x) && Number.isFinite(m.z));

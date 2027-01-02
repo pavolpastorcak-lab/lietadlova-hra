@@ -155,7 +155,8 @@ for (const [name, row] of Object.entries(table)) {
   assert.ok(row.big <= 65, `${name}: ${row.big} letov bez veľkej veci`);
 }
 // W2a: jedno mesto navyše posunulo bežného hráča zo 611 na 643 letov; doladenie tempa je úloha W6.
-assert.ok(table.bezny.all >= 420 && table.bezny.all <= 660, `bežný hráč má všetko po ${table.bezny.all} letoch`);
+// W5: Vancouver a Bajkal (fjordy majú zlatý stupeň od 4 návštev) na 674; hranica je dočasne 690, aj to doladí W6.
+assert.ok(table.bezny.all >= 420 && table.bezny.all <= 690, `bežný hráč má všetko po ${table.bezny.all} letoch`);
 // Terminál (K2): prvý stupeň stihne aj slabý, druhý bežný hráč skôr, než má celú zbierku. Slabý, čo kupuje vždy
 // najlacnejšiu vec, sa k druhému dostane až po 720 letoch (2500 je nad najdrahšou stavbou).
 assert.ok(table.slaby.t1 <= 165, `slabý hráč má prvý stupeň terminálu po ${table.slaby.t1} letoch`);

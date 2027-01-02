@@ -2151,7 +2151,7 @@ Id nesmú kolidovať s dnešnými. Názov poličky `fjordy` je len kľúč, text
 **Čo syn uvidí:** fjord s vysokými skalami a vodopádmi, jazero v Afrike s hrochmi pri brehu.
 - Nová polička `fjordy` (tretie miesto Vancouver príde vo W5). Suveníry, vlajky, kvíz, pokyny po nórsky (`st_*_no`).
 
-## [ ] W5: Vancouver a Bajkal (balík 8, Sonnet)
+## [x] W5: Vancouver a Bajkal (balík 8, Sonnet)
 **Čo syn uvidí:** prístav hydroplánov s mrakodrapmi, horami a veľrybou, a jazero Bajkal s tuleňmi.
 - Obe poličky sa doplnia na tri miesta. Kvíz s ruskou vlajkou. Cesta do Vancouveru z New Yorku a späť domov bez uviaznutia.
 

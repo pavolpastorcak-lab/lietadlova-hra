@@ -57,7 +57,8 @@ export function* buildScenery(w) {
   const extra = new Geo(); // polovica stromov zvlášť: úsporný režim ju skryje
   if (wet) {
     waterThings(things, extra, L, pal, wet, lights);
-    if (lake) addTrees(things, L, pal, [], extra, P.trees);
+    if (lake) addTrees(things, L, pal, [], extra, P.trees, [P.shape.flat]);
+    if (P.towers) addTowers(things, pal, P.towers);   // Vancouver (W5): mesto za jazerom
     addMarks(things, wet.marks, pal, wet);
   } else {
     const houses = addTown(things, L, pal, P.homes);

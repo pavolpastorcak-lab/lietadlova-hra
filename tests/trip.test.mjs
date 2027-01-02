@@ -37,7 +37,7 @@ const MCT = ['bts', 'tbs', 'mct'], SLL = ['bts', 'tbs', 'dxb', 'sll'];
 const near = Object.fromEntries(ids.map((a) => [a, routes.nearest(a)]));
 const from = (range) => ids.filter((id) => id !== 'bts' && !routes.plan('bts', range, cfg.maxStops).has(id)).length;
 assert.equal(cfg.maxStops, 2);
-assert.deepEqual([from(3200), from(2600), from(900)], [5, 7, 24], 'z Bratislavy: pri 3 200 km len päť vodných miest nie (treba hydroplán), pri 2 600 km ani New York a Nairobi, pri 900 km 22 miest nie');
+assert.deepEqual([from(3200), from(2600), from(900)], [7, 9, 26], 'z Bratislavy: pri 3 200 km len sedem vodných miest nie (treba hydroplán), pri 2 600 km ani New York a Nairobi, pri 900 km 22 miest nie');
 assert.deepEqual([routes.plan('bts', 2600, 2).get('mct'), routes.plan('bts', 2600, 2).get('sll')], [MCT, SLL]);
 assert.equal(routes.plan('bts', 2600, 0).has('mct'), false, 'limit zastávok je z dát, nie z kódu');
 

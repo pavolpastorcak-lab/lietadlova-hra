@@ -95,6 +95,12 @@
   "dest_vik": {"file":"voice/sk/dest_vik.wav","text":"Letíme na Viktóriino jazero."},
   "land_vik": {"file":"voice/sk/land_vik.wav","text":"Na Viktóriinom jazere svieti slnko."},
   "sou_vik": {"file":"voice/sk/sou_vik.wav","text":"Hroch z Viktóriinho jazera."},
+  "dest_van": {"file":"voice/sk/dest_van.wav","text":"Letíme do Vancouveru."},
+  "land_van": {"file":"voice/sk/land_van.wav","text":"Vo Vancouveri prší."},
+  "sou_van": {"file":"voice/sk/sou_van.wav","text":"Veľryba z Vancouveru."},
+  "dest_baj": {"file":"voice/sk/dest_baj.wav","text":"Letíme na Bajkal."},
+  "land_baj": {"file":"voice/sk/land_baj.wav","text":"Na Bajkale svieti slnko."},
+  "sou_baj": {"file":"voice/sk/sou_baj.wav","text":"Tuleň z Bajkalu."},
   "need_water": {"file":"voice/sk/need_water.wav","text":"Sem letí len hydroplán. Ten ešte nemáme."},
   "use_hydro": {"file":"voice/sk/use_hydro.wav","text":"Sem letí hydroplán. Vyber si ho v hangári."},
   "need_hydro": {"file":"voice/sk/need_hydro.wav","text":"Na Maldivy letí hydroplán. Ten ešte nemáme."}

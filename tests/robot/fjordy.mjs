@@ -40,7 +40,10 @@ const creatureUp = (game) => game.run((R) => !!R.scene().world.creature?.visible
 const airport = (game) => game.run((R) => !!R.scene().world && !R.scene().world.beforeRender);
 
 // Skutočný prílet z Bratislavy: kvíz s vlajkami nad letiskom → výplata → letisko. Po ňom musí zvieratko do 6 s vykuknúť.
-async function arrive(game, ctx, from, at, sky) {
+// Správna vlajka a podobná, ktorú kvíz pri nej nesmie ponúknuť.
+const FLAGS = { vik: ['flag_ug', 'flag_de'], van: ['flag_ca', 'flag_at'], baj: ['flag_ru', 'flag_sk'] };
+
+export async function arrive(game, ctx, from, at, sky) {
   await game.goto({ stoj: '1' }, lake(from));
   await atPort(game);
   await game.run((R, o) => { const s = R.scene(); s.live = false; s.scene.start('Landing', o); }, { from, to: at, passengers: 8, smiles: 3, stars: 2, skyTo: sky });
@@ -48,7 +51,7 @@ async function arrive(game, ctx, from, at, sky) {
   const q = await game.run((R) => R.scene().robotState());
   await shot(game, `${at}-kviz`);
   const right = q.flags.find((f) => f.right);
-  ctx.check(at !== 'vik' || (right.key === 'flag_ug' && !q.flags.some((f) => f.key === 'flag_de')), `kvíz ${at}: ${q.flags.map((f) => f.key).join(', ')}`);
+  ctx.check(!FLAGS[at] || (right.key === FLAGS[at][0] && !q.flags.some((f) => f.key === FLAGS[at][1])), `kvíz ${at}: ${q.flags.map((f) => f.key).join(', ')}`);
   await game.tap(right.x, right.y);
   await waitFor(game, (R) => !!R.scene().robotState().done, null, 'správna vlajka', 15000);
   await game.pause(1500);   // po odpovedi sa dá pokračovať až o chvíľu
@@ -193,7 +196,7 @@ async function album(game, ctx) {
   await shot(game, 'album');
   await listen(game);
   const s = await game.run((R) => R.scene().robotState());
-  ctx.check(s.page === 2 && s.cells.map((c) => c.city).join() === 'bled,ness,gei,vik', `album strana 3: ${s.cells.map((c) => c.city).join(', ')}`);
+  ctx.check(s.page === 2 && s.cells.map((c) => c.city).join() === 'bled,ness,baj,gei,vik,van', `album strana 3: ${s.cells.map((c) => c.city).join(', ')}`);
   for (const c of s.cells.filter((x) => x.city === 'gei' || x.city === 'vik')) {
     await game.tap(c.x, c.y);
     await game.pause(900);

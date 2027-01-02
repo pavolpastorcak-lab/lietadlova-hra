@@ -180,7 +180,7 @@ for (const city of listed) assert.ok(flags[all.destinations.find((d) => d.id ===
 const math = await import('../src/three/souvenirs/math.js');
 math.check(look, cfg);
 const sheet = math.layout(look, cfg);
-assert.deepEqual([sheet.shelves.length, sheet.cells.length, sheet.pages], [11, 35, 3]);
+assert.deepEqual([sheet.shelves.length, sheet.cells.length, sheet.pages], [11, 37, 3]);
 assert.deepEqual(sheet.shelves.filter((s) => s.page === 2).map((s) => s.id), ['jazera', 'fjordy'], 'Bled, Loch Ness, Geiranger a Viktóriino jazero sú na tretej strane');
 assert.deepEqual(sheet.shelves.filter((s) => s.page === 1).map((s) => s.id), ['atlantik', 'dialky'], 'Island, Grónsko, New York, Dillí, Nairobi a Maldivy sú na druhej strane (plná: 6 políčok)');
 for (const [i, c] of sheet.cells.entries()) {

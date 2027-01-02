@@ -81,7 +81,7 @@ export async function albumPages(game, check, state) {
   await game.tap(arrow(s, 1).x, arrow(s, 1).y);
   await game.pause(400);
   s = await state(game);
-  check(s.page === 2 && s.cells.map((c) => c.city).join() === 'bled,ness,gei,vik' && s.arrows.length === 1 && s.arrows[0].dir === -1 && s.drawn.calls <= 20,
+  check(s.page === 2 && s.cells.map((c) => c.city).join() === 'bled,ness,baj,gei,vik,van' && s.arrows.length === 1 && s.arrows[0].dir === -1 && s.drawn.calls <= 20,
     `strana 3: ${s.cells.map((c) => c.city).join(', ')}, ${s.drawn.calls} vykreslení, ${s.drawn.triangles} trojuholníkov`);
   await until(game, (R) => !R.scene().asking, null, 'predošlá veta dohrala', 20000);
   await game.tap(s.cells[0].x, s.cells[0].y);

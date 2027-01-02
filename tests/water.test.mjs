@@ -15,18 +15,19 @@ const [data, save, economy, routes, backup] = await Promise.all(['data', 'save',
 const { pickLevel } = await import('../src/scenes/apron/pick.js');
 data.collect({ cache: { json: { get: json } } });
 const all = Object.fromEntries(['planes', 'flights', 'economy', 'destinations'].map((k) => [k, data.get(k)]));
+const top = (p) => p.range[p.range.length - 1].value;
 const [, , cervene, hydro] = all.planes, stops = all.economy.trip.maxStops, ids = all.destinations.map((d) => d.id);
 
 // 1) Maldivy sú otvorené, majú typ okolia s vodou a hlasy.
 const mle = data.destination('mle'), places = data.get('port/places');
 const wet = all.destinations.filter((d) => d.needs), wetIds = wet.map((d) => d.id), types = wet.map((d) => places.types[d.place].water);
-assert.deepEqual([wetIds, mle.place], [['mle', 'bled', 'ness', 'gei', 'vik'], 'maldivy']);
+assert.deepEqual([wetIds, mle.place], [['mle', 'bled', 'ness', 'gei', 'vik', 'van', 'baj'], 'maldivy']);
 for (const d of wet) assert.deepEqual([d.closed, d.needs, d.needVoice, d.needVoiceOwned], [undefined, 'water', 'need_water', 'use_hydro'], d.id);
 assert.ok(!json('port/places').types.bled && json('port/water').types.bled, 'jazerá sú v data/port/water.json');
 const water = places.types.maldivy.water;
 assert.ok(water.draft > 0 && water.level < 0);
 const said = wetIds.flatMap((id) => [`dest_${id}`, `land_${id}`, `sou_${id}`]);
-// Slovinské a nórske stanovištia (Uganda hovorí anglicky).
+// Slovinské a nórske stanovištia (Uganda a Kanada hovoria anglicky, na Bajkale sa po rusky nahrávky nerobili).
 const slovene = ['sl', 'no'].flatMap((lang) => ['checkin', 'bags', 'security', 'gate', 'boarding_water', 'takeoff'].map((k) => `st_${k}_${lang}`));
 for (const key of [...said, ...slovene, 'need_water', 'use_hydro', 'st_boarding_water', 'st_boarding_water_en', 'st_stand_water', 'st_land_steer_water', 'st_water_only']) {
   const v = data.get('voice')[key];
@@ -168,7 +169,7 @@ for (const d of wet.filter((x) => x.id !== 'mle')) {
 
 // Stavby na brehu majú kvádre pre kameru (world.solids), na mori žiadne navyše.
 const { solids } = await import('../src/three/world.js'), houses = [];
-for (const [type, ids] of [['bled', ['islandChurch', 'cliffCastle']], ['ness', ['ruin']], ['gei', ['falls', 'falls', 'village']], ['vik', ['village', 'village', 'hippos']]]) {
+for (const [type, ids] of [['bled', ['islandChurch', 'cliffCastle']], ['ness', ['ruin']], ['gei', ['falls', 'falls', 'village']], ['vik', ['village', 'village', 'hippos']], ['van', ['totem', 'towers']], ['baj', ['village', 'seals']]]) {
   const list = solids(houses, places.types[type]);
   assert.deepEqual(list.map((s) => s.id), ids, type);
   for (const { box: b } of list) assert.ok([b.min.x, b.min.z, b.max.x, b.max.y, b.max.z].every(Number.isFinite) && b.min.x < b.max.x && b.min.z < b.max.z && b.max.y >= 5, `${type}: kváder`);
@@ -176,7 +177,7 @@ for (const [type, ids] of [['bled', ['islandChurch', 'cliffCastle']], ['ness', [
 assert.equal(solids(houses, places.types.maldivy), houses);
 
 // Zvieratká (W4): spoločné pravidlo z dát — vykukujú aj v noci, prvýkrát pár sekúnd po príchode.
-for (const id of ['ness', 'vik']) {
+for (const id of ['ness', 'vik', 'van', 'baj']) {
   const c = places.types[id].water.creature;
   assert.ok(c.night === true && c.firstSec > 0 && c.firstSec <= 3, `${id}: pravidlo zvieratiek`);
 }
@@ -222,5 +223,27 @@ for (const [tx, tz] of targets) {
   }
 }
 assert.deepEqual(blind.slice(0, 5), [], 'stena fjordu nezakrýva mólo ani bójky a kamera do nej nevojde');
+
+// Vancouver a Bajkal (W5): z Bratislavy sa do Vancouveru nedá, z New Yorku s najväčšou nádržou priamo; na Bajkal vedie
+// cesta od prvej nádrže. Kvíz neponúkne dve skoro rovnaké vlajky. Mrakodrapy stoja na suchu.
+for (const r of hydro.range) {
+  assert.equal(routes.plan('bts', r.value, stops, hydro).has('van'), false, `do Vancouveru z Bratislavy pri ${r.value}`);
+  assert.ok(routes.plan('bts', r.value, stops, hydro).has('baj'), `na Bajkal pri ${r.value}`);
+}
+assert.ok(routes.km('nyc', 'van') <= top(hydro));
+assert.deepEqual(routes.plan('nyc', top(hydro), stops, hydro).get('van'), ['nyc', 'van']);
+const { buildOptions } = await import('../src/scenes/landing/rules.js');
+for (const [id, banned] of [['baj', ['flag_sk', 'flag_si']], ['van', ['flag_at']], ['mos', ['flag_sk', 'flag_si']]]) {
+  let n = 1;
+  const rng = () => (n = (n * 48271) % 2147483647) / 2147483647, flag = data.destination(id).flag;
+  for (let i = 0; i < 400; i++) {
+    const keys = buildOptions(data.destination(id), all.destinations, all.economy.quiz, rng);
+    assert.ok(keys.filter((k) => k === flag).length === 1 && !keys.some((k) => banned.includes(k)), `kvíz ${id}: ${keys}`);
+  }
+}
+const town = places.types.van;
+terrain.setTerrain(layout, town.shape);
+assert.ok(town.towers.x1 - town.towers.x0 > 100);
+for (let x = town.towers.x0; x <= town.towers.x1; x += 4) for (const dz of [-11, 0, 2]) assert.equal(terrain.inShore(x, town.towers.z + dz), false, `mrakodrap vo vode ${x}`);
 
 console.log('OK: voda — zlý save bez strát, z vody len hydroplán, voda nie je zastávka.');

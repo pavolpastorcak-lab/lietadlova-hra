@@ -62,7 +62,7 @@ export const summon = (game) => game.run((R) => { Object.assign(R.scene().world.
 
 export async function pier(game, ctx, at) {
   const own = await scenery(game);
-  ctx.check(!own.land && !own.radar && own.level < 0 && (at === 'ness' || at === 'vik' || !own.nessie), `${at}: letisko na vode bez autobusov a radaru (${JSON.stringify(own)})`);
+  ctx.check(!own.land && !own.radar && own.level < 0 && (!['bled', 'gei'].includes(at) || !own.nessie), `${at}: letisko na vode bez autobusov a radaru (${JSON.stringify(own)})`);
   await budget(game, ctx, `${at}, mólo za dňa`);
   await shot(game, `${at}-den`);
   if (extra) {
@@ -240,7 +240,7 @@ async function album(game, ctx) {
   await game.pause(400);
   await listen(game);
   const s = await game.run((R) => R.scene().robotState());
-  ctx.check(s.page === 2 && s.cells.map((c) => c.city).join() === 'bled,ness,gei,vik', `album strana 3: ${s.cells.map((c) => c.city).join(', ')}`);
+  ctx.check(s.page === 2 && s.cells.map((c) => c.city).join() === 'bled,ness,baj,gei,vik,van', `album strana 3: ${s.cells.map((c) => c.city).join(', ')}`);
   for (const c of s.cells.slice(0, 2)) {
     await game.tap(c.x, c.y);
     await game.pause(900);

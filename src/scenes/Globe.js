@@ -192,8 +192,8 @@ export default class Globe extends Phaser.Scene {
   }
 
   // Priblíži sa tak, aby sa vlajky miest rozišli.
-  split(ids) {
-    const to = splitView(this.cities, ids, control.z, this.zMax, this.cfg.zoom.cluster, this.cfg.markers);
+  split(ids, z = control.z) {
+    const to = splitView(this.cities, ids, z, this.zMax, this.cfg.zoom.cluster, this.cfg.markers);
     control.flyTo(to.view, to.z);
   }
 
@@ -202,6 +202,27 @@ export default class Globe extends Phaser.Scene {
     this.sel.clear();
     this.draw(16);
     if (!this.level[i]) this.split([i]);
+  }
+
+  // Vodné mesto, kam dolet stačí z iného mesta (Vancouver z New Yorku): najbližšie také mesto, kam sa dá dostať, alebo -1.
+  stopover(i) {
+    const plane = economy.activePlane(), range = economy.planeRange(plane), to = this.cities[i].id;
+    let best = -1, near = Infinity;
+    this.cities.forEach((c, n) => {
+      if (c.needs || !this.zones[n].route) return;
+      const km = routes.km(c.id, to);
+      if (km <= range && km < near) { best = n; near = km; }
+    });
+    return best;
+  }
+
+  // Nadskočí mesto, z ktorého sa tam letí; keď ho nevidno, glóbus sa najprv otočí na obe.
+  point(i, n) {
+    const p = this.pts[n], seen = this.level[n] !== null && p.z >= this.cfg.markers.limbTap
+      && p.x > 0 && p.x < innerWidth && p.y > 0 && p.y < innerHeight;
+    if (seen) { layer.marks.bounce(n); return; }
+    this.split([i, n], Math.min(control.z, this.cfg.zoom.open) / this.cfg.zoom.cluster);
+    this.time.delayedCall(700, () => layer.marks.bounce(n));
   }
 
   pick(i, x, y) {
@@ -225,6 +246,8 @@ export default class Globe extends Phaser.Scene {
     }
     if (state === 'locked') {                       // nádrž nad mestom: treba väčší dolet
       layer.marks.shake(i);
+      const via = d.needs ? this.stopover(i) : -1;
+      if (via >= 0) { this.point(i, via); return; }   // dolet stačí, len odinakiaľ
       if (layer.marks.tankHint(i)) {
         this.hint?.remove(false);
         this.hint = this.time.delayedCall(1500, () => layer.marks.dropHint());

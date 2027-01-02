@@ -252,7 +252,7 @@ export async function globus(game, ctx) {
   // Medze: dá sa roztočiť aj k Amerike, po pustení sa vráti k okraju; sever ostáva hore.
   for (const [name, dir, edge] of [['vlavo', 1, cfg.lonMin], ['vpravo', -1, cfg.lonMax]]) {
     await look(game, 25, 40, cfg.zoom.globe);
-    for (let i = 0; i < 8 && dir * ((await steer(game)).lon - edge) > -30; i++) await turnGlobe(game, dir * 250, 0);   // po krokoch, nie za odvrátenú stranu
+    for (let i = 0; i < 24 && dir * ((await steer(game)).lon - edge) > -22; i++) await turnGlobe(game, dir * 90, 0);   // po malých krokoch: s Vancouverom ostáva cez Tichý oceán len ~100°, za polovicou sa vracia k druhému okraju
     const out = await steer(game);
     await shot(game, `${name}-za-medzou`);
     await game.pause(5000);

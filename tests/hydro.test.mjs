@@ -31,7 +31,7 @@ assert.ok(json('parent').planeNames.hydro && json('port/landing').visitor.byPlan
 // (porovnanie so zatvorenými).
 assert.deepEqual([mle.needs, mle.closed, mle.needVoice], ['water', undefined, 'need_water']);
 const wet = all.destinations.filter((d) => d.needs), isWet = (id) => wet.some((d) => d.id === id);
-assert.deepEqual(wet.map((d) => d.id), ['mle', 'bled', 'ness', 'gei', 'vik']);
+assert.deepEqual(wet.map((d) => d.id), ['mle', 'bled', 'ness', 'gei', 'vik', 'van', 'baj']);
 wet.forEach((d) => { d.closed = true; });
 assert.deepEqual(planes.map((p) => routes.flyable('mle', p)), [false, false, false, false]);
 const ids = all.destinations.map((d) => d.id);
@@ -91,6 +91,7 @@ assert.ok(way.slice(0, -1).every((id) => !data.destination(id).needs), 'zastávk
 assert.equal(routes.plan('bts', 2600, stops, hydro).has('vik'), false);
 assert.deepEqual(routes.plan('bts', 4000, stops, hydro).get('vik'), ['bts', 'cai', 'vik']);
 assert.deepEqual(routes.plan('bts', 2600, stops, hydro).get('gei'), ['bts', 'gei'], 'fjord hneď po kúpe');
+assert.deepEqual([2600, 4000].map((r) => routes.plan('bts', r, stops, hydro).get('baj')), [['bts', 'mos', 'ast', 'baj'], ['bts', 'ast', 'baj']], 'Bajkal');
 store.set(save.KEY, JSON.stringify({ ...structuredClone(bought), planes: { ...want.planes, hydro: { capacity: 0, range: 1, engine: 0 } }, location: 'bts', fuel: 3200, coins: 1000 }));
 save.load(all);
 assert.equal(economy.planeRange(hydro), 3200);

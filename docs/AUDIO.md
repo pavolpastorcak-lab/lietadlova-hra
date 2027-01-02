@@ -183,6 +183,8 @@ Súbory sú `.wav`: mestá v `voice/sk/`, nórske pokyny v `voice/no/`. Na Vikt�
 |---|---|
 | `dest_gei`, `land_gei`, `sou_gei` | Letíme do fjordu Geiranger. · Vo fjorde Geiranger svieti slnko. · Vikingská loď z fjordu Geiranger. |
 | `dest_vik`, `land_vik`, `sou_vik` | Letíme na Viktóriino jazero. · Na Viktóriinom jazere svieti slnko. · Hroch z Viktóriinho jazera. |
+| `dest_van`, `land_van`, `sou_van` | Letíme do Vancouveru. · Vo Vancouveri prší. · Veľryba z Vancouveru. |
+| `dest_baj`, `land_baj`, `sou_baj` | Letíme na Bajkal. · Na Bajkale svieti slnko. · Tuleň z Bajkalu. |
 | `st_checkin_no`, `st_bags_no`, `st_security_no` | Vis billetten din. · Legg koffertene på båndet. · Hva kan ikke være med på flyet? Legg det i kurven. |
 | `st_gate_no`, `st_boarding_water_no`, `st_takeoff_no` | Åpne porten. · Dra landgangen bort til flyet. · Dra spaken opp. |
 
