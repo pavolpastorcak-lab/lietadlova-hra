@@ -19,6 +19,8 @@ const cfg = fxData.weather.flight, rampSec = fxData.storm.rampSec;
 const snowy = dests.filter((d) => weather.at(d.id) === 'snow').map((d) => d.id).sort();
 assert.deepEqual(snowy, ['ast', 'ber', 'bts', 'goh', 'uln', 'zur']);   // goh sneží celý rok
 assert.equal(weather.at('lon'), 'rain');
+// Na vodných miestach nesneží (W3): Bled leží dosť na severe, ale ostáva slnečný a Loch Ness daždivý.
+assert.deepEqual(['bled', 'ness', 'mle'].map((id) => weather.at(id)), ['sun', 'rain', 'sun']);
 assert.equal(weather.at('rim'), 'sun');
 assert.equal(weather.at(undefined), 'sun');
 for (const id of snowy) {

@@ -82,5 +82,11 @@
   "st_gate_hi": {"file":"voice/hi/st_gate.wav","text":"गेट खोलो।"},
   "st_boarding_hi": {"file":"voice/hi/st_boarding.wav","text":"सीढ़ी को हवाई जहाज़ के पास खींचो।"},
   "st_bridge_hi": {"file":"voice/hi/st_bridge.wav","text":"जेट ब्रिज को हवाई जहाज़ के पास खींचो।"},
-  "st_takeoff_hi": {"file":"voice/hi/st_takeoff.wav","text":"लीवर को ऊपर खींचो।"}
+  "st_takeoff_hi": {"file":"voice/hi/st_takeoff.wav","text":"लीवर को ऊपर खींचो।"},
+  "st_checkin_sl": {"file":"voice/sl/st_checkin.wav","text":"Pokaži vozovnico."},
+  "st_bags_sl": {"file":"voice/sl/st_bags.wav","text":"Položi kovčke na trak."},
+  "st_security_sl": {"file":"voice/sl/st_security.wav","text":"Kaj ne sodi na letalo? Daj v koš."},
+  "st_gate_sl": {"file":"voice/sl/st_gate.wav","text":"Odpri vrata."},
+  "st_boarding_water_sl": {"file":"voice/sl/st_boarding_water.wav","text":"Potegni most do letala."},
+  "st_takeoff_sl": {"file":"voice/sl/st_takeoff.wav","text":"Potegni ročico gor."}
 }

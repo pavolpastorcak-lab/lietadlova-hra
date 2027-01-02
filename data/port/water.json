@@ -1,0 +1,31 @@
+{
+  "types": {
+    "bled": {
+      "water": { "level": -0.35, "draft": 1.18, "spray": "#f2fdff", "light": "#8fd8d0", "stripe": "#55bcc0", "wood": "#b9824f", "woodDark": "#8a5a36", "roof": "#b5523c", "shed": "#e8d2a6", "shedRoof": "#b5523c", "shore": "#c9bd92", "isle": "pine",
+        "hutRoof": "gable", "tower": "belfry", "stone": "#efe3c8", "islands": [], "palms": [],
+        "huts": [[-74, -52, 0.5], [-63, -65, -0.3]],
+        "boats": [[-45, -10, 0.9], [62, -17, -0.6], [-30, -66, 0.2]],
+        "marks": [{ "kind": "islandChurch", "x": -114, "z": -94 }, { "kind": "cliffCastle", "x": 18, "z": -114 }] },
+      "shape": { "hills": 0.75, "mountains": 0.65, "fields": false, "lakes": [], "snowLine": 44, "rockLine": 30,
+        "shore": { "x": -10, "z": -15, "rx": 190, "rz": 140, "low": 0.3 },
+        "peaks": [{ "x": -170, "z": -305, "h": 66, "r": 110 }, { "x": -5, "z": -335, "h": 60, "r": 115 }, { "x": 165, "z": -295, "h": 62, "r": 105 }] },
+      "trees": { "count": 170, "mix": { "pine": 0.45, "round": 0.55 }, "alley": false },
+      "pal": { "water": "#2f9fa8", "waterLight": "#8fd8d0", "sand": "#d9cfa6",
+        "grass": ["#86c45c", "#7dbb55", "#8fcc66"], "hill": ["#63a64c", "#6db155", "#579444"], "leaf": ["#2f7a45", "#388a4e"] }
+    },
+    "ness": {
+      "water": { "level": -0.35, "draft": 1.18, "spray": "#e8f4f8", "light": "#4f7d8c", "stripe": "#3f6a7c", "wood": "#9a6f4c", "woodDark": "#6f4a30", "roof": "#4d5560", "shed": "#9aa0a6", "shedRoof": "#4d5560", "shore": "#8b8a78", "isle": "pine",
+        "hutRoof": "gable", "islands": [], "palms": [],
+        "huts": [[-74, -52, 0.5], [78, -50, -0.6]],
+        "boats": [[62, -17, -0.6], [-30, -66, 0.2]],
+        "marks": [{ "kind": "ruin", "x": -114, "z": -94 }],
+        "creature": { "kind": "nessie", "x": -42.2, "z": -8, "s": 1.2, "everySec": 18, "upSec": 8 } },
+      "shape": { "hills": 1, "mountains": 0.65, "fields": false, "lakes": [], "snowLine": 999, "rockLine": 24,
+        "shore": { "x": -10, "z": -15, "rx": 190, "rz": 140, "low": 0.3 } },
+      "trees": { "count": 150, "mix": { "pine": 0.8, "round": 0.2 }, "alley": false },
+      "pal": { "water": "#2d5266", "waterLight": "#4f7d8c", "sand": "#8b8a78",
+        "grass": ["#5f8f4c", "#578648", "#689755"], "hill": ["#5b7a4a", "#726a58", "#7c6272"], "rock": ["#6d7280", "#7e8492"],
+        "leaf": ["#2f5a3c", "#376848"], "leafRound": ["#5c7f45", "#6a8a4c"] }
+    }
+  }
+}

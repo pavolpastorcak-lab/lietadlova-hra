@@ -24,11 +24,11 @@ export function active(date = new Date()) {
   return activeOn(date);
 }
 
-// Sneží v meste, ak je sezóna, leží dosť na severe a v dátach tam neprší (dážď ostáva dažďom).
+// Sneží v meste, ak je sezóna, leží dosť na severe a v dátach tam neprší (dážď ostáva dažďom). Na vode (needs) nikdy.
 export function snowIn(cityId) {
   if (!active()) return false;
   const d = data.destination(cityId);
-  return !!d && !!d.geo && d.geo.lat >= cfg().snow.minLat && d.weather !== 'rain';
+  return !!d && !!d.geo && d.geo.lat >= cfg().snow.minLat && d.weather !== 'rain' && !d.needs;
 }
 
 // Kufor č. i je darček? Zhruba `share` kufrov (aspoň jeden pri 4 kufroch), rovnomerne rozložené, bez náhody.

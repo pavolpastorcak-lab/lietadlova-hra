@@ -27,23 +27,26 @@ assert.deepEqual(planes.filter((p) => p.water).map((p) => p.id), ['hydro']);
 assert.deepEqual([hydro.cost, hydro.capacity.map((c) => c.value), hydro.range.map((r) => r.value)], [5000, [8, 10, 12], [2600, 3200, 4000]]);
 assert.ok(json('parent').planeNames.hydro && json('port/landing').visitor.byPlane.hydro);
 
-// 2) Maldivy (W2a) dosiahne len hydroplán a ostatné trasy ich otvorenie nemení (porovnanie so zatvorenými).
+// 2) Vodné miesta (Maldivy, od W3 aj Bled a Loch Ness) dosiahne len hydroplán a ostatné trasy ich otvorenie nemení
+// (porovnanie so zatvorenými).
 assert.deepEqual([mle.needs, mle.closed, mle.needVoice], ['water', undefined, 'need_water']);
-mle.closed = true;
+const wet = all.destinations.filter((d) => d.needs), isWet = (id) => wet.some((d) => d.id === id);
+assert.deepEqual(wet.map((d) => d.id), ['mle', 'bled', 'ness']);
+wet.forEach((d) => { d.closed = true; });
 assert.deepEqual(planes.map((p) => routes.flyable('mle', p)), [false, false, false, false]);
 const ids = all.destinations.map((d) => d.id);
 const ways = () => planes.flatMap((p) => p.range.flatMap((r) => ids.map((from) =>
-  [...routes.plan(from, r.value, stops, p).entries()].filter(([to]) => to !== 'mle').map(([to, way]) => `${p.id}:${r.value}:${from}>${to}=${way}`).join())));
+  [...routes.plan(from, r.value, stops, p).entries()].filter(([to]) => !isWet(to)).map(([to, way]) => `${p.id}:${r.value}:${from}>${to}=${way}`).join())));
 const before = ways();
-delete mle.closed;
+wet.forEach((d) => { delete d.closed; });
 assert.deepEqual(planes.map((p) => routes.flyable('mle', p)), [false, false, false, true]);
 assert.equal(routes.plan('sll', top(cervene), stops, cervene).has('mle'), false);
 assert.deepEqual(routes.plan('sll', hydro.range[0].value, stops, hydro).get('mle'), ['sll', 'mle'], 'zo Salály hneď po kúpe');
 assert.equal(ids.some((from) => routes.plan(from, top(cervene), stops, cervene).has('mle')), false);
-assert.deepEqual(ways(), before, 'ostatné trasy otvorenie Maldív nemení');
+assert.deepEqual(ways(), before, 'ostatné trasy otvorenie vodných miest nemení');
 
 // 3) Save 11 s celým postupom, presne ako ho zapisuje v107: po načítaní je iná len verzia a pribudne prázdny hydroplán.
-const cities = ids.filter((id) => id !== 'mle');
+const cities = ids.filter((id) => !isWet(id));
 const full = {
   saveVersion: 11, coins: 4321,
   planes: { zelene: { capacity: 2, range: 5, engine: 1 }, modre: { capacity: 2, range: 2, engine: 1 }, cervene: { capacity: 2, range: 2, engine: 1 } },

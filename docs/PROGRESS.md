@@ -318,6 +318,23 @@
   - NEOTESTOVANÉ: tablet, skutočné GitHub Pages. Doladenie vĺn a peny nebolo v rozsahu. Loďky a slnečníky sú vidno na letisku, pri pristátí a vo výplate; pri nástupe, na ploche, pri vzlete a v úspornom režime sa sieť `extra` skrýva.
   - **Pre W3 až W5:** ostrovy za vrátami hangára majú palmy napevno, pre jazerá a fjordy treba v dátach prepínač palmy / smreky (`three/hangar/room.js` → `islet`; farba brehu sa už dá dať cez `water.shore`). Chatky, loďky a slnečníky sa pridávajú v `places.json → types.<typ>.water`. Polička `jazera` alebo `fjordy` v `souvenirs.json` sama ukáže 3. stranu albumu.
 
+- **Úloha W3: Bled a Loch Ness, polička jazera** (balík 8, 2027-01-02, `CACHE_VERSION` v111, save bez zmeny 12)
+  - Syn: s hydroplánom sa dá letieť na Bled (kostolík na ostrove, hrad na skale, zvonica) a na Loch Ness (zrúcanina, dážď a Nessie, ktorá sa raz za čas vynorí). Skutočné jazero s brehom, kopcami a stromami. Na Blede sú pokyny aj po slovinsky, z každého jazera je suvenír na novej poličke (3. strana albumu).
+  - Rozhodol architekt: stupeň poličky sa do save neukladá (balík 8 sa zverejní až po W5 a W6); na vodných miestach nikdy nesneží; podobné vlajky (SK, SI, RU a dve britské) sa v kvíze neponúkajú spolu; Nessie v noci a pri prestávke spí; typy jazier sú v `data/port/water.json`.
+  - Rozhodnuté pri programovaní: značka Bledu na glóbuse je o 0,16° južnejšie než mesto (46,2), aby sa Bratislava nezmenšila na bodku; Loch Ness má krajinu `gb_sct` so škótskou vlajkou; Bled má nižšie štíty, aby kamera nebola pod terénom; prahy poličky 1, 2, 6.
+  - Tempo: „všetko“ bežný hráč 643 → 628 po letoch (strop testu 660, ceny bez zmeny).
+  - Glóbus (schválil architekt): zamknuté vodné miesto už neberie vlajku susedom, odznak hydroplánu uhne vľavo.
+  - Namerané (vykreslenia / trojuholníky, strop 22 / 62 246): mólo Bled 15 / 43 852, Loch Ness 17 / 42 211, najviac v slučke 18 vykreslení a 46 812 trojuholníkov. Suché miesta a Maldivy pred a po: rovnaké počty a obraz v rámci šumu, hangáre do 0,073 % (rozdiel v karte vybratého lietadla nevysvetlený).
+  - Pred commitom: 57 testov v Node. Celý robot (`--seed=11`, `--jobs=7`, `--limit=12`) 95 z 95 za 539,4 s (strop 570 s). Prechody zo zverejnenej v107 (`PRECHOD_ZAKLAD=14a2ef6`) 4 z 4: `prechod-verzie` (save 11 → 12, iný rozdiel žiadny, zvuky 377 z 377, štart z cache 730 → 723 ms), `v100-stav`, `v100-usek`, `v100-odbavenie`.
+  - NEOTESTOVANÉ: tablet, skutočné GitHub Pages. Stranu odznaku hydroplánu na glóbuse nestráži automatický test, overená je len snímkou. Druhá polička na 3. strane albumu príde vo W4.
+  - **Ako pridať vodné miesto (W4, W5):**
+    - Typ okolia: `data/port/water.json → types.<typ>` (`water`, `shape`, `trees`, `pal`). Jazero s brehom má `shape.shore`; bez neho je to more ako na Maldivách. Voliteľné: `hutRoof`, `tower: "belfry"`, `isle: "pine"`, `huts`, `boats`, `islands`, `palms`, `marks`, `creature`.
+    - Mesto a obsah: `destinations.json` (`needs: "water"`, `needIcon`, `needVoice`, `needVoiceOwned`, `place`, `geo`), `flags.json`, podobné vlajky do `economy.json → quiz.alike`, suvenír a polička v `souvenirs.json`, model v `data/souvenirs/models-c.json` (najviac 700 trojuholníkov), hlasy v `data/voice/cities.json` a miestne pokyny v `voice/lang.json`, nový dátový súbor do `sw.js` a vyššia `CACHE_VERSION`.
+    - Nová stavba: ďalší druh v `three/shoreMarks.js → KINDS` (`draw`, `w`, `d`, `h` = kváder pre kameru). Nové zviera (hroch, veľryba, tuleň): `three/creatures.js → KINDS`, hlava do +x, y = 0 je hladina; vidno ho len na letisku a vo výplate, nie v noci, +1 vykreslenie.
+    - Glóbus: pozri otvorenie a najväčšie priblíženie (`globe.test`, robot `globus`). Bled musel ísť o 0,16° na juh, aby Bratislave ostala vlajka. Viktóriino jazero je pri Nairobi, treba ho preveriť. Nové miesto nesmie zmeniť doterajšie trasy (`routesKept.test`).
+    - Kamera a zábery: vysoké štíty môžu dostať kameru pod terén; vlajka krajiny na letisku vie zakryť stavbu (zrúcanina a kostolík šli na x = −114); zviera nesmie zasahovať do móla, lávky a dráhy (`water.test`). Vždy pozri snímky (`--only=jazera`, vzor `tests/robot/jazera.mjs`).
+    - Testy s počtami miest a poličiek: `album`, `route`, `trip`, `hydro`, `water`, `weather`, `arrival`, `places`, robot `albumPages.mjs`; po pridaní miest over aj tempo. Sneh na vode nepadá sám od seba (`needs`).
+
 ## Ďalšie nápady syna (nerealizované)
 - **v1.5:** počasie počas letu, mraky sa menia z malých bielych na tmavo sivé búrkové (napr. let do Londýna, kde prší).
 

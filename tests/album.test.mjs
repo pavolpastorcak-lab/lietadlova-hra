@@ -34,14 +34,14 @@ const visits = () => disk().album.visits;
 
 // 1) Dáta: 9 zbierok = všetky mestá okrem Bratislavy, každé raz; prahy rastú od prvej návštevy.
 const listed = cfg.collections.flatMap((c) => c.cities);
-assert.equal(cfg.collections.length, 9);
+assert.equal(cfg.collections.length, 10);
 assert.deepEqual([...listed].sort(), all.destinations.map((d) => d.id).filter((id) => id !== 'bts').sort());
 assert.equal(new Set(listed).size, listed.length);
 assert.deepEqual([T.length, T[0], T[0] < T[1] && T[1] < T[2]], [3, 1, true]);
 
 // Figúrky: najviac 700 trojuholníkov s podstavcom, smalt najviac štvrtina plochy figúrky, zmestia sa do bunky.
 const { buildSouvenir } = await import('../src/three/souvenirs/shape.js');
-const look = json('port/album'), recipes = { ...json('souvenirs/models-a'), ...json('souvenirs/models-b') };
+const look = json('port/album'), recipes = { ...json('souvenirs/models-a'), ...json('souvenirs/models-b'), ...json('souvenirs/models-c') };
 assert.deepEqual(Object.keys(recipes).sort(), [...listed].sort(), 'model pre každé mesto');
 const area = (g) => {
   const p = g?.attributes.position.array || [];
@@ -180,7 +180,8 @@ for (const city of listed) assert.ok(flags[all.destinations.find((d) => d.id ===
 const math = await import('../src/three/souvenirs/math.js');
 math.check(look, cfg);
 const sheet = math.layout(look, cfg);
-assert.deepEqual([sheet.shelves.length, sheet.cells.length, sheet.pages], [9, 31, 2]);
+assert.deepEqual([sheet.shelves.length, sheet.cells.length, sheet.pages], [10, 33, 3]);
+assert.deepEqual(sheet.shelves.filter((s) => s.page === 2).map((s) => s.id), ['jazera'], 'Bled a Loch Ness sú na tretej strane (fjordy pribudnú vo W5)');
 assert.deepEqual(sheet.shelves.filter((s) => s.page === 1).map((s) => s.id), ['atlantik', 'dialky'], 'Island, Grónsko, New York, Dillí, Nairobi a Maldivy sú na druhej strane (plná: 6 políčok)');
 for (const [i, c] of sheet.cells.entries()) {
   assert.ok(c.x >= 0 && c.y >= 0 && c.x + c.w <= 1280 && c.y + c.h <= 800, `bunka ${c.city} v obraze`);
@@ -208,8 +209,8 @@ for (const page of [0, 1]) for (const a of math.arrows(look, page, 2)) {
     ...(page === 0 ? [math.decorLayout(look, ['a']).box] : [])];
   assert.ok(taken.every((box) => apart(a, box)), `šípka na strane ${page + 1} nič neprekrýva`);
 }
-// 12 ozdôb (W6): dnešné poličky a dve budúce (jazera, fjordy) na tretej strane. Len skúšobné dáta, v hre nie sú.
-const w6 = { ...cfg, collections: [...cfg.collections, { id: 'jazera', cities: ['x1', 'x2', 'x3'] }, { id: 'fjordy', cities: ['x4', 'x5', 'x6'] }],
+// 12 ozdôb (W6): dnešné poličky a tretia strana plná (jazera a fjordy po 3 mestá). Len skúšobné dáta, v hre nie sú.
+const w6 = { ...cfg, collections: [...cfg.collections.filter((c) => c.id !== 'jazera'), { id: 'jazera', cities: ['x1', 'x2', 'x3'] }, { id: 'fjordy', cities: ['x4', 'x5', 'x6'] }],
   gifts: { ...cfg.gifts, ...Object.fromEntries([1, 2, 3, 4, 5, 6].map((i) => [`x${i}`, `o${i}`])) } };
 const big = math.layout(look, w6), lawns = math.giftLayout(look, w6, big.shelves);
 assert.deepEqual([big.pages, lawns.cells.length, lawns.cells.filter((c) => c.page === 1).length, lawns.cells.filter((c) => c.page === 2).length], [3, 12, 6, 6]);
@@ -224,7 +225,7 @@ for (let page = 0; page < 3; page++) {
 }
 
 // Druhá strana, keď bude plná (2 poličky po 3 mestá, napr. po N3 a N5): len skúšobné dáta, v hre nie sú.
-const filled = { ...cfg, collections: [...cfg.collections.filter((c) => c.id !== 'atlantik' && c.id !== 'dialky'),
+const filled = { ...cfg, collections: [...cfg.collections.filter((c) => c.id !== 'atlantik' && c.id !== 'dialky' && c.id !== 'jazera'),
   { id: 'atlantik', cities: ['kef', 'goh', 'x1'] }, { id: 'dialky', cities: ['x2', 'x3', 'x4'] }] };
 const two = math.layout(look, filled), second = two.cells.filter((c) => c.page === 1);
 assert.deepEqual([two.pages, second.length, new Set(second.map((c) => c.y)).size], [2, 6, 2]);

@@ -1,7 +1,7 @@
 // Stromy: smrek, listnáč, palma, cyprus, akácia. Rastú v hájikoch mimo letiska, pri ceste k terminálu je aleja.
 import * as THREE from './three.js';
 import { Geo } from './geo.js';
-import { heightAt, lakes } from './terrain.js';
+import { heightAt, lakes, inShore } from './terrain.js';
 import { rand, pick, range, noise } from './util.js';
 
 function pine(g, x, z, s, pal) {
@@ -102,14 +102,15 @@ export function addTrees(g, L, pal, houses, extra = g, cfg = null, flat = null, 
     const x = Math.cos(a) * r; const z = Math.sin(a) * r;
     if (noise(x * 0.028 + 11, z * 0.028 + 5) < 0.52 || !ok(x, z)) continue; // rastú v hájikoch
     const y = heightAt(x, z);
-    if (y > (cfg?.treeLine ?? 38) || y < -0.3) continue;   // treeLine: v savane nerastú stromy na hore
+    if (y > (cfg?.treeLine ?? 38) || y < -0.3 || inShore(x, z)) continue;   // treeLine: v savane nerastú stromy na hore; ani v jazere
     const s = range(0.9, 1.6) * (r > 150 ? 1.35 : 1);
     const to = cleared(x, z) ? bin : n % 2 ? extra : g;
     const tree = cfg?.mix ? mixed(cfg.mix) : (noise(x * 0.02, z * 0.02 + 50) > 0.5 ? pine : round);
     tree(to, x, z, s, pal);
     n++;
   }
-  // Aleja pri ceste k terminálu
+  // Aleja pri ceste k terminálu (na vode žiadna: alley false)
+  if (cfg?.alley === false) return;
   const alley = KINDS[cfg?.alley] || round;
   for (let x = -30; x <= 14; x += 6.5) alley(g, x, -39.9 - 9.2, 0.62, pal);
   for (let z = -32; z < 8; z += 7) alley(g, -40 + 6, z, 0.62, pal);

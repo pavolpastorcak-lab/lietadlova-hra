@@ -18,10 +18,11 @@ import { Perf, MIN_FRAME } from './perf.js';
 import { compiled } from './compiled.js';
 import { terminalGeo, showStanding } from './standing.js';
 import { landmarkBox } from './landmarks.js';
+import { markBoxes } from './shoreMarks.js';
 
 /** Prekážky pre kameru: budovy letiska, dominanta mesta a rad mrakodrapov ako jeden blok, aby cez ne nepreletela. */
 export function solids(houses, place) {
-  const T = place?.towers, M = landmarkBox(place?.landmark), out = [...houses];
+  const T = place?.towers, M = landmarkBox(place?.landmark), out = [...houses, ...markBoxes(place?.water?.marks)];
   if (M) out.push({ id: 'landmark', box: { min: { x: M.x - M.w / 2, z: M.z - M.d / 2 }, max: { x: M.x + M.w / 2, z: M.z + M.d / 2, y: M.h } } });
   if (T) {
     const max = { x: T.x1 + 2, z: T.z + 8, y: T.h[1] + (T.spire ? 14 : 0) };
@@ -219,6 +220,7 @@ export class World {
     this.clouds.material.emissive.copy(this.day.cur.hemiSky); // spodok mrakov má farbu oblohy
     this.flag?.update(time, cam);
     this.precip?.update(this.rig.now);
+    this.swim?.(time);   // tvor na jazere (creatures.js)
     this.day.sky.mesh.position.copy(cam.position);
     this.beforeRender?.(dt);   // nástup vonku (scenes/Boarding.js) tu hýbe svojimi vecami a skryje to, čo nekreslí
     this.renderer.render(this.scene, cam);

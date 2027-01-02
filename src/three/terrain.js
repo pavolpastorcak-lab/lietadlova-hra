@@ -6,6 +6,7 @@ import { noise, smooth, pick, rand, clamp, lerp } from './util.js';
 
 let L;
 let S = {};
+const BED = -3;   // dno jazera: len kreslená sieť, heightAt tam vracia 0
 
 /** Nastaví sa pred každou stavbou: heightAt používa terén, stromy, domy, kamera aj dráha letu. */
 export function setTerrain(layout, shape) { L = layout; S = shape || {}; }
@@ -19,6 +20,10 @@ export function seaDepth(x, z) {
   const a = S.sea.angle * Math.PI / 180;
   return x * Math.cos(a) + z * Math.sin(a) + (noise(x * 0.03 + 5, z * 0.03 + 9) - 0.5) * 24 - S.sea.dist;
 }
+
+/** Je bod na jazere (S.shore {x, z, rx, rz, low} = elipsa brehu)? Tam heightAt vracia 0 a zem sa kreslí pod hladinou. */
+export const inShore = (x, z) => !!S.shore && shoreAt(x, z) < 1;
+const shoreAt = (x, z) => Math.hypot((x - S.shore.x) / S.shore.rx, (z - S.shore.z) / S.shore.rz);
 
 /** Výška terénu v bode. Používa ju aj kamera (aby nešla pod zem) a stromy. */
 export function heightAt(x, z) {
@@ -50,6 +55,10 @@ export function heightAt(x, z) {
   }
   const sea = seaDepth(x, z);
   if (sea > -90) h = lerp(h * (1 - smooth(-90, -12, sea) * 0.85), -4, smooth(-6, 7, sea));
+  if (S.shore) {   // vodné miesto: jazero je rovné ako mólo, kopce sa dvíhajú až za brehom, na strane kamery ostávajú nízke
+    const s = S.shore, out = (shoreAt(x, z) - 1) * Math.sqrt(s.rx * s.rz);
+    h = out <= 0 ? 0 : Math.max(0, h) * smooth(0, 70, out) * lerp(1, s.low ?? 1, smooth(-20, 100, z - s.z));
+  }
   return h;
 }
 const pad = (s) => ({ x0: s.x0 - 16, x1: s.x1 + 16, z0: s.z - 20, z1: s.z + 20 });
@@ -66,13 +75,14 @@ export function makeTerrain(layout, pal, shape) {
     if (!pts.has(key)) {
       const x = (i + (rand() - 0.5) * 0.55) * cell;
       const z = (j + (rand() - 0.5) * 0.55) * cell;
-      pts.set(key, new THREE.Vector3(x, heightAt(x, z) - 0.02, z));
+      pts.set(key, new THREE.Vector3(x, inShore(x, z) ? BED : heightAt(x, z) - 0.02, z));
     }
     return pts.get(key);
   };
   const pos = [];
   const cols = [];
   const tri = (a, b, c) => {
+    if (a.y === BED && b.y === BED && c.y === BED) return;   // dno jazera pod hladinou netreba kresliť
     const x = (a.x + b.x + c.x) / 3; const y = (a.y + b.y + c.y) / 3; const z = (a.z + b.z + c.z) / 3;
     pos.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z);
     cols.push(colorFor(x, y, z, pal, Math.min(a.y, b.y, c.y)));

@@ -108,6 +108,12 @@ function islet(g, x, r, z, y, sea) {
   for (const [dx, k] of [[-0.4, 0.2], [0.05, 0.28], [0.45, 0.18]]) {
     g.add(new THREE.CircleGeometry(r * k, 12, 0, Math.PI), sea.palm[1], { x: x + dx * r, y: y + r * 0.18, z: z + 0.75 });
   }
+  if (sea.isle === 'pine') {   // jazerá: namiesto palmy tri smreky
+    for (const [dx, k] of [[-0.25, 1], [0.15, 1.35], [0.55, 0.85]]) {
+      for (const [up, w] of [[0.25, 0.34], [0.47, 0.26]]) g.add(new THREE.CircleGeometry(r * w * k, 3, Math.PI / 2), sea.leaf[0], { x: x + dx * r, y: y + r * up * k + 0.2, z: z + 0.9 });
+    }
+    return;
+  }
   const h = 2 + r * 0.45, top = x + r * 0.2 + h * 0.16;
   g.add(new THREE.PlaneGeometry(0.4, h), sea.woodDark, { x: x + r * 0.2 + h * 0.08, y: y + r * 0.2 + h / 2, z: z + 0.8, rz: -0.16 });
   for (const a of [0.2, 0.9, 2.25, 2.95]) {

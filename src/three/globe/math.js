@@ -64,6 +64,7 @@ export function box(p, level, m, marks) {
 const cross = (a, b, gap) => a.x0 < b.x1 + gap && b.x0 < a.x1 + gap && a.y0 < b.y1 + gap && b.y0 < a.y1 + gap;
 
 const FREE = 2;   // od tohto ranku („tu stojíš" a voľné mestá) chce mesto aspoň malú vlajku
+const SOFT = -1;   // zamknuté vodné miesto: nikomu neprekáža, vlajku má len keď je preň voľné miesto
 const HERE = 3;   // rank miesta, kde lietadlo stojí; ako bodka nikomu neprekáža (nedá sa doň letieť, má krúžok)
 
 /**
@@ -74,7 +75,7 @@ export function ranks(cities, states, here) {
   const at = unit(cities[here].geo.lon, cities[here].geo.lat);
   return cities.map((c, i) => {
     if (i === here) return HERE;
-    if (states[i] !== 'open') return states[i] === 'needFuel' ? 1 : 0;
+    if (states[i] !== 'open') return states[i] === 'needFuel' ? 1 : c.needs ? SOFT : 0;
     const dot = unit(c.geo.lon, c.geo.lat).reduce((sum, v, n) => sum + v * at[n], 0);
     return 3 + 1 / (2 + Math.acos(clamp(dot, -1, 1)));
   });
@@ -84,7 +85,7 @@ export function ranks(cities, states, here) {
 // najprv tá s nižším `rank`; voľné mesto však neskončí ako bodka, kým sused ešte môže zmenšiť veľkú vlajku.
 function fit(points, m, marks, gap) {
   const level = points.map((p) => p.top ?? 2);   // zamknuté mesto najviac malá vlajka
-  const aside = (i) => !level[i] && points[i].rank === HERE;
+  const aside = (i) => !level[i] && (points[i].rank === HERE || points[i].rank === SOFT);
   for (let again = true; again;) {
     again = false;
     for (let i = 0; i < points.length; i++) {
@@ -103,6 +104,13 @@ function fit(points, m, marks, gap) {
       }
     }
   }
+  points.forEach((p, i) => {   // vodné miesto dostane malú vlajku, keď sa zmestí; veľkú vlajku suseda zmenší, len ak mu to pomôže
+    if (p.rank !== SOFT || level[i]) return;
+    const mine = box(p, 1, m, marks), hit = points.map((q, j) => j).filter((j) => j !== i && cross(mine, box(points[j], level[j], m, marks), gap));
+    if (!hit.every((j) => level[j] === 2 && !cross(mine, box(points[j], 1, m, marks), gap))) return;
+    hit.forEach((j) => { level[j] = 1; });
+    level[i] = 1;
+  });
   return level;
 }
 
@@ -126,7 +134,7 @@ export function openZoom(cities, rank, view, k, w, h, zoom, marks) {
   const look = (z) => {
     const pts = cities.map((c) => project(c.geo, view, z * k, w, h));
     const seen = pts.map((p, i) => i).filter((i) => pts[i].z > marks.limbTap);
-    const lv = levels(seen.map((i) => ({ ...pts[i], rank: rank[i], top: rank[i] ? 2 : 1 })), m, marks);
+    const lv = levels(seen.map((i) => ({ ...pts[i], rank: rank[i], top: rank[i] > 0 ? 2 : 1 })), m, marks);
     return { flag: (i) => lv[seen.indexOf(i)] > 0, inside: (i) => inside(pts[i]) };
   };
   const free = cities.map((c, i) => i).filter((i) => rank[i] > HERE).sort((a, b) => rank[b] - rank[a]);

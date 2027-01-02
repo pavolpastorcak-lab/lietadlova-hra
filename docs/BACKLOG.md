@@ -2142,9 +2142,10 @@ Id nesmú kolidovať s dnešnými. Názov poličky `fjordy` je len kľúč, text
 - Prepnutie lietadla na vode, prázdna nádrž na vode, cesta cez vodné aj pozemné miesta, rozrobený let: navrhnúť a otestovať.
 **Snímky:** priblíženie, dosadnutie, mólo deň, súmrak a noc, nástup, vzlet, výplata, glóbus.
 
-## [ ] W3: Bled a Loch Ness (balík 8, Sonnet)
+## [x] W3: Bled a Loch Ness (balík 8, Sonnet)
+**Stav (2027-01-02):** hotové (v111). Detaily a návod na ďalšie vodné miesto v `docs/PROGRESS.md`.
 **Čo syn uvidí:** Bled s ostrovčekom, kostolíkom a hradom na skale, hneď vedľa domova. Loch Ness s hradom a priateľskou Nessie, ktorá občas vykukne.
-- Nová polička `jazera` na druhej strane albumu (tretie miesto Bajkal príde vo W5), prahy podľa tempa, pribudnutie miesta nesmie znížiť stupeň. Suveníry, vlajky, kvíz, pokyny po slovinsky (`st_*_sl`).
+- Nová polička `jazera` na tretej strane albumu (tretie miesto Bajkal príde vo W5), prahy podľa tempa; stupeň poličky sa do save neukladá (rozhodol architekt: balík 8 sa zverejní až po W5 a W6, syn tretie mesto dostane v rovnakom vydaní). Suveníry, vlajky, kvíz, pokyny po slovinsky (`st_*_sl`).
 
 ## [ ] W4: Geirangerfjord a Viktóriino jazero (balík 8, Sonnet)
 **Čo syn uvidí:** fjord s vysokými skalami a vodopádmi, jazero v Afrike s hrochmi pri brehu.

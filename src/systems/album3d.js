@@ -3,7 +3,7 @@
 // Ozdoby letiska (S2) majú vlastné čítanie: pokazené recepty vypnú len ich, album ostane.
 import * as port3d from './port3d.js';
 
-const FILES = { album3d: 'port/album', souvenirs: 'souvenirs', souvenirs_a: 'souvenirs/models-a', souvenirs_b: 'souvenirs/models-b' };
+const FILES = { album3d: 'port/album', souvenirs: 'souvenirs', souvenirs_a: 'souvenirs/models-a', souvenirs_b: 'souvenirs/models-b', souvenirs_c: 'souvenirs/models-c' };
 let cfg = null, registered = false;
 
 export function queueLoad(scene) {
@@ -12,8 +12,8 @@ export function queueLoad(scene) {
 
 export function collect(scene) {
   try {
-    const [album, souvenirs, a, b] = Object.keys(FILES).map((key) => JSON.parse(scene.cache.text.get(key)));
-    cfg = { album, souvenirs, models: { ...a, ...b }, decor: decorRecipes(scene) };
+    const [album, souvenirs, ...models] = Object.keys(FILES).map((key) => JSON.parse(scene.cache.text.get(key)));
+    cfg = { album, souvenirs, models: Object.assign({}, ...models), decor: decorRecipes(scene) };
   } catch (error) {
     fail(error);
   }

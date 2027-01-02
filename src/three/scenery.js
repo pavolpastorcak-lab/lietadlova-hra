@@ -5,6 +5,8 @@ import { Geo } from './geo.js';
 import { worldMat, uniforms, Lights } from './material.js';
 import { makeTerrain, setTerrain } from './terrain.js';
 import { FLAT, waterSurface, waterThings, waterHouses } from './water.js';
+import { addMarks } from './shoreMarks.js';
+import { setCreature } from './creatures.js';
 import { addGround, addStrip } from './ground.js';
 import { tower, radar, hangar } from './buildings.js';
 import { terminalGeo } from './standing.js';
@@ -33,10 +35,15 @@ export function* buildScenery(w) {
   const mark = landmarkFlat(P.landmark), marks = [...geyserFlats(P.geyser), ...animalFlats(P.animals)];   // pod dominantou, gejzírmi a zvieratami je rovina bez stromov
   const shape = mark || marks.length ? { ...P.shape, ...(mark && { mark }), marks } : P.shape;
   const wet = P.water && L.pier ? P.water : null;   // letisko na vode (water.js) namiesto krajiny a plôch
+  const lake = wet && !!P.shape?.shore;   // jazero: okolo hladiny skutočný breh, kopce a stromy (more má len rovinu)
   // Zem tieň len prijíma, veci na nej ho aj vrhajú
-  if (wet) {
+  if (lake) {
+    const ground = makeTerrain(L, pal, P.shape);
+    waterSurface(L, pal, wet, ground, true);
+    mesh('ground', ground.build(), false);
+  } else if (wet) {
     setTerrain(L, FLAT);
-    mesh('ground', waterSurface(L, pal, wet), false);
+    mesh('ground', waterSurface(L, pal, wet).build(), false);
   } else {
     const ground = makeTerrain(L, pal, shape);
     addGround(ground, L, pal);
@@ -48,8 +55,11 @@ export function* buildScenery(w) {
   const lights = []; const pools = [];
   const things = new Geo();
   const extra = new Geo(); // polovica stromov zvlášť: úsporný režim ju skryje
-  if (wet) waterThings(things, extra, L, pal, wet, lights);
-  else {
+  if (wet) {
+    waterThings(things, extra, L, pal, wet, lights);
+    if (lake) addTrees(things, L, pal, [], extra, P.trees);
+    addMarks(things, wet.marks, pal, wet);
+  } else {
     const houses = addTown(things, L, pal, P.homes);
     addTrees(things, L, pal, houses, extra, P.trees, [shape?.flat, shape?.mark, ...(shape?.marks || [])], P.shape?.strip);
     yield;
@@ -65,6 +75,7 @@ export function* buildScenery(w) {
   mesh('things', things.build());
   w.extraTrees = mesh('extra', extra.build());
   setSteam(w, P.geyser);
+  setCreature(w, wet?.creature, wet?.level);
   yield;
 
   const place = (name, geo, p) => { const m = mesh(name, geo); m.position.set(p.x, 0, p.z); return m; };

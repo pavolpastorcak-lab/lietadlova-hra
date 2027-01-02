@@ -2,6 +2,7 @@
 import { checkPort } from './portData.js';
 import { checkBuilds } from './buildData.js';
 import { checkPlaces } from './placeData.js';
+import { withTypes } from './places.js';
 import { checkFlagData } from './flagData.js';
 import { checkIconData } from './iconData.js';
 import * as voiceData from './voiceData.js';
@@ -31,7 +32,8 @@ const warnedLang = new Set();
 
 // Čítajú sa ako text: chýbajúci ani pokazený súbor nesmie zhodiť hru (letisko bude mierne a bez vlajky, resp. bez stavieb).
 const PLACES = 'port/places';
-const SOFT = [PLACES, 'port/builds', 'souvenirs', 'decor/models', 'planeArt'];
+const WATER = 'port/water';   // vodné miesta mimo places.json (W3): typy sa pridajú k typom letísk
+const SOFT = [PLACES, WATER, 'port/builds', 'souvenirs', 'decor/models', 'planeArt'];
 
 export function queueLoad(scene) {
   KEYS.forEach((k) => scene.load.json(k, `./data/${k}.json`));
@@ -66,6 +68,7 @@ export function collect(scene) {
   const errors = [];
   KEYS.forEach((k) => { if (store[k] == null) errors.push(`${k}.json sa nenačítal`); });
   SOFT.forEach((k) => { store[k] = readSoft(scene, k); if (store[k] == null) console.warn(`[data] ${k}.json sa nenačítal`); });
+  store[PLACES] = withTypes(store[PLACES], store[WATER]);
   checkPlaces(store, errors);
   checkItems('destinations', store.destinations, REQUIRED.destinations, errors);
   checkItems('planes', store.planes, REQUIRED.planes, errors);

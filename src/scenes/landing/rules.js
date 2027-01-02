@@ -18,12 +18,13 @@ export function countryLabel(dest) {
 // Čisté zloženie možností: správna + (options-1) rôznych iných vlajok, zamiešané.
 export function buildOptions(dest, dests, quiz, rng = Math.random, has = () => true) {
   const right = dest.flag;
+  const alike = (quiz.alike || []).find((g) => g.includes(right)) || [right];   // podobná vlajka sa k správnej neponúkne
   const pool = [];
-  const add = (k) => { if (k && k !== right && has(k) && !pool.includes(k)) pool.push(k); };   // vlajka bez kresby sa neponúka
+  const add = (k) => { if (k && !alike.includes(k) && has(k) && !pool.includes(k)) pool.push(k); };   // vlajka bez kresby sa neponúka
   (dests || []).forEach((d) => add(d.flag));
   const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const extra = [];
-  (quiz.extraFlags || []).forEach((k) => { if (k !== right && has(k) && !pool.includes(k) && !extra.includes(k)) extra.push(k); });
+  (quiz.extraFlags || []).forEach((k) => { if (!alike.includes(k) && has(k) && !pool.includes(k) && !extra.includes(k)) extra.push(k); });
   const need = Math.max(1, quiz.options) - 1;
   const wrong = shuffle(pool).slice(0, need);
   if (wrong.length < need) wrong.push(...shuffle(extra).slice(0, need - wrong.length));

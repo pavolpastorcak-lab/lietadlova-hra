@@ -13,7 +13,7 @@ import { World, solids } from '../src/three/world.js';
 import * as THREE from '../src/three/three.js';
 
 const json = (f) => JSON.parse(readFileSync(new URL(`../data/${f}.json`, import.meta.url), 'utf8'));
-const cfg = json('port/places'); const pal = json('port/palette'); const layout = json('port/layout');
+const cfg = places.withTypes(json('port/places'), json('port/water')); const pal = json('port/palette'); const layout = json('port/layout');
 const cities = json('destinations'); const models = json('port/models');
 const bts = cities.find((d) => d.id === 'bts');
 const spec = (dest, sky = 'sun') => places.spec(cfg, pal, dest, sky);

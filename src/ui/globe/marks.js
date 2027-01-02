@@ -69,6 +69,10 @@ function build(layer, icons, def, lat, needs) {
 // Kde sedí odznak (kvapka, zámok) pri ktorej veľkosti značky.
 const BADGE = { 2: [34, -146, 30], 1: [20, -66, 22], 0: [-9, -24, 18] };
 const SEA = { 2: [24, -180, 82], 1: [12, -100, 72], 0: [-4, -52, 50] };   // odznak hydroplánu je väčší: má byť vidno, čo to je
+const FLAG = { 2: [52, -139, -61], 1: [34, -56, -4], 0: [18, -18, 18] };   // vlajka či bodka [pol šírky, horná, dolná hrana]
+const cross = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+// Obdĺžnik na obrazovke z miery v značke: m.x, m.y = mesto, m.scale = mierka okna, m.small = zmenšenie bodky.
+const rect = (m, x0, y0, x1, y1) => { const k = m.scale * m.small; return [m.x + x0 * k, m.y + y0 * k, m.x + x1 * k, m.y + y1 * k]; };
 
 export function createMarks(parent, icons, flags, cities) {
   const layer = add(parent, 'div', { className: 'gm' });
@@ -98,6 +102,7 @@ export function createMarks(parent, icons, flags, cities) {
     place(i, x, y, scale, level, alpha, far) {
       const m = list[i];
       const now = alpha > 0 ? `${x.toFixed(1)},${y.toFixed(1)},${scale.toFixed(3)},${level},${alpha.toFixed(2)},${far.toFixed(2)}` : '';
+      Object.assign(m, { x, y, scale });
       if (now === m.last) return;
       m.last = now;
       if (!now) { m.node.style.display = 'none'; return; }
@@ -114,9 +119,21 @@ export function createMarks(parent, icons, flags, cities) {
       const [left, top, width] = BADGE[level];
       const transform = `translate(${left * small}px, ${top * small}px) scale(${(width / 24) * small})`;
       for (const b of Object.values(m.badge)) b.parentNode.style.transform = transform;
-      if (!m.sea) return;
-      const [sx, sy, sw] = SEA[level];
-      m.sea.parentNode.style.transform = `translate(${sx * small}px, ${sy * small}px) scale(${(sw / 24) * small})`;
+    },
+    /** Odznak hydroplánu sedí vpravo od mesta; keď by tam zakryl inú vlajku alebo lietadlo a vľavo nie, prejde vľavo. */
+    seaBadges(plane) {
+      const shown = list.filter((m) => m.last);
+      for (const m of shown) {
+        if (!m.sea) continue;
+        const [sx, sy, sw] = SEA[m.level], mirror = -sx - sw;
+        const hit = (x) => {
+          const badge = rect(m, x, sy, x + sw, sy + sw);
+          return (plane && cross(badge, plane))
+            || shown.some((o) => o !== m && cross(badge, rect(o, -FLAG[o.level][0], FLAG[o.level][1], FLAG[o.level][0], FLAG[o.level][2])));
+        };
+        const x = hit(sx) && !hit(mirror) ? mirror : sx;
+        m.sea.parentNode.style.transform = `translate(${x * m.small}px, ${sy * m.small}px) scale(${(sw / 24) * m.small})`;
+      }
     },
     shake(i) {
       list[i].inner.animate([{ transform: 'translateX(-9px)' }, { transform: 'translateX(9px)' }], { duration: 60, iterations: 6, direction: 'alternate' });

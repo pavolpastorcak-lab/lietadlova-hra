@@ -149,7 +149,7 @@ export default class Globe extends Phaser.Scene {
     const line = this.sel.step(w, h), stops = this.sel.route;
     if (stops) this.level = this.sel.levels(pts, seen, m, this.level, w, h);
     else {
-      const lv = levels(seen.map((i) => ({ ...pts[i], rank: this.rank[i], top: this.rank[i] ? 2 : 1 })), m, M, seen.map((i) => this.level[i]));
+      const lv = levels(seen.map((i) => ({ ...pts[i], rank: this.rank[i], top: this.rank[i] > 0 ? 2 : 1 })), m, M, seen.map((i) => this.level[i]));
       this.level = this.cities.map(() => null);
       seen.forEach((i, n) => { this.level[i] = lv[n]; });
     }
@@ -163,7 +163,9 @@ export default class Globe extends Phaser.Scene {
     const view = globe.scene3d(), P = this.cfg.plane, at = pts[this.hereAt];
     view.set(control.view, control.s, w, h);
     view.showBorders(control.z / this.cfg.zoom.open);
-    view.placePlane(at.z > M.limbTap ? { x: at.x, y: at.y + P.below * m * far } : null, P.length * m * far, w, h);
+    const plane = at.z > M.limbTap ? { x: at.x, y: at.y + P.below * m * far } : null, len = P.length * m * far;
+    view.placePlane(plane, len, w, h);
+    layer.marks.seaBadges(plane && [plane.x - len / 2, plane.y - len / 3, plane.x + len / 2, plane.y + len / 3]);
     view.setRoute(line, k, w, h);
     view.render();
     this.world.perf.tick(ms, true);   // len meria: glóbus nesmie znížiť kvalitu letiska

@@ -5,6 +5,7 @@ import * as THREE from './three.js';
 import { Geo } from './geo.js';
 import { rand, range, reseed } from './util.js';
 import { palm } from './flora.js';
+import { inShore } from './terrain.js';
 
 const TOP = 0.12;   // horná hrana móla = výška betónu, takže cestujúci, vlajky a mince stoja ako na pevnine
 /** Rovina bez kopcov a jazier pre heightAt (kamera a dráha letu). */
@@ -13,11 +14,11 @@ export const FLAT = { hills: 0, mountains: 0, fields: false, lakes: [] };
 const onDeck = (decks, x, z, m = 0) => decks.some(([x0, z0, x1, z1]) => x > x0 - m && x < x1 + m && z > z0 - m && z < z1 + m);
 
 /** Hladina, plytčiny pri ostrovoch a vlnky: jedna sieť, aj zblízka je vidno, že je to voda. */
-export function waterSurface(L, pal, water) {
-  const g = new Geo(), y = water.level, P = L.pier;
+export function waterSurface(L, pal, water, g = new Geo(), lake = false) {
+  const y = water.level, P = L.pier;
   reseed();
   g.disc(0, 0, 470, y, pal.water, 48);
-  for (const [x, z, r] of P.islands) {
+  for (const [x, z, r] of water.islands || P.islands) {
     g.disc(x, z, r * 1.7, y + 0.02, water.light, 22);
     g.disc(x, z, r * 1.18, y + 0.04, pal.waterLight, 20);
   }
@@ -29,9 +30,9 @@ export function waterSurface(L, pal, water) {
   for (let i = 0; i < 520; i++) {
     const near = i < 360, x = range(-1, 1) * (near ? 130 : 300), z = range(-1, 1) * (near ? 100 : 260) + 10;
     const w = range(1.1, 2.4), color = rand() < 0.55 ? water.stripe : water.light;
-    if (!onDeck(P.decks, x, z, 3)) wave(x, z, w, color);
+    if (!onDeck(P.decks, x, z, 3) && (!lake || inShore(x, z))) wave(x, z, w, color);   // na jazere len po breh
   }
-  return g.build();
+  return g;
 }
 
 /** Móla na koloch. */
@@ -53,7 +54,8 @@ function hut(g, [x, z, ry], pal, water) {
   g.at(x, 0, z, ry, () => {
     deck(g, [-3.2, -3, 3.2, 3], pal, water);
     g.box(4, 2.4, 3.6, pal.wall, { y: TOP + 1.2 });
-    g.cyl(3.7, 0.15, 2.3, 4, water.roof, { y: TOP + 3.5, ry: Math.PI / 4 });
+    if (water.hutRoof === 'gable') gable(g, 0, TOP + 2.4, 0, 4.8, 4.4, 1.9, water.roof);
+    else g.cyl(3.7, 0.15, 2.3, 4, water.roof, { y: TOP + 3.5, ry: Math.PI / 4 });
     g.box(1, 1.6, 0.15, water.woodDark, { y: TOP + 0.8, z: 1.82 });
     g.box(0.8, 0.8, 0.15, pal.glassDark, { x: 1.3, y: TOP + 1.4, z: 1.82, glow: 0.9 });
   });
@@ -104,11 +106,11 @@ export function waterThings(g, extra, L, pal, water, lights) {
   // ozdoby miesta (len z dát typu): v úspornom režime sa skryjú
   for (const b of water.boats || []) boat(extra, b, pal, water);
   (water.umbrellas || []).forEach((u, i) => umbrella(extra, u, water.umbrella[i % water.umbrella.length], pal, water));
-  for (const [x, z, r] of P.islands) {
+  for (const [x, z, r] of water.islands || P.islands) {
     g.cyl(r * 1.04, r * 0.86, 0.9, 16, pal.sand, { x, y: y + 0.25, z });
     for (let i = 0; i < 4; i++) g.ball(range(1.2, 2.2), 0, pal.palm[i % pal.palm.length], { x: x + range(-0.5, 0.5) * r, y: y + 0.9, z: z + range(-0.45, 0.45) * r, s: [1, 0.6, 1] });
   }
-  P.palms.forEach(([x, z, h], i) => palm(i % 3 === 2 ? extra : g, x, z, h / 6, pal));
+  (water.palms || P.palms).forEach(([x, z, h], i) => palm(i % 3 === 2 ? extra : g, x, z, h / 6, pal));
   for (const [x, z] of P.lamps) {
     g.cyl(0.16, 0.12, 2.6, 6, water.woodDark, { x, y: TOP + 1.3, z });
     g.ball(0.34, 0, pal.lamp, { x, y: TOP + 2.75, z, glow: 2 });
@@ -139,14 +141,33 @@ function house(L, pal, water) {
   return g.build();
 }
 
-// Maják namiesto veže (bez radaru).
+// Maják namiesto veže (bez radaru); water.tower 'belfry' = kamenná zvonica s hodinami (Bled).
 function lighthouse(L, pal, water) {
   const g = new Geo(), H = L.pier.lighthouse, T = L.tower, x = H.x - T.x, z = H.z - T.z;
+  if (water.tower === 'belfry') return belfry(g, x, z, pal, water);
   for (let i = 0; i < 5; i++) g.cyl(3.4 - i * 0.34, 3.06 - i * 0.34, 3, 12, i & 1 ? water.shedRoof : pal.wall, { x, y: TOP + 1.5 + i * 3, z });
   g.cyl(2.6, 2.6, 0.5, 12, water.woodDark, { x, y: TOP + 15.2, z });
   g.cyl(1.4, 1.4, 2.4, 10, pal.lamp, { x, y: TOP + 16.6, z, glow: 1 });
   g.cyl(2.1, 0.1, 1.8, 12, water.shedRoof, { x, y: TOP + 18.7, z });
   g.box(1.2, 2.2, 0.2, water.woodDark, { x, y: TOP + 1.1, z: z + 3.3 });
+  return g.build();
+}
+
+function belfry(g, x, z, pal, water) {
+  const stone = water.stone || pal.wall;
+  g.box(5.4, 14, 5.4, stone, { x, y: TOP + 7, z });
+  g.box(6, 0.6, 6, water.woodDark, { x, y: TOP + 14.2, z });
+  g.box(4.6, 3.6, 4.6, stone, { x, y: TOP + 16.3, z });
+  g.cyl(4.4, 0.05, 5.5, 4, water.roof, { x, y: TOP + 20.8, z, ry: Math.PI / 4 });
+  g.ball(0.45, 0, pal.coin, { x, y: TOP + 23.9, z });
+  for (const ry of [0, Math.PI / 2, -Math.PI / 2]) g.at(x, 0, z, ry, () => {
+    g.cyl(1.35, 1.35, 0.15, 14, pal.trim, { y: TOP + 11.6, z: 2.76, rx: Math.PI / 2 });   // ciferník s ručičkami
+    g.box(0.18, 0.95, 0.1, water.woodDark, { y: TOP + 12, z: 2.9 });
+    g.box(0.65, 0.18, 0.1, water.woodDark, { x: 0.26, y: TOP + 11.6, z: 2.9 });
+    g.box(1.5, 2.2, 0.12, water.woodDark, { y: TOP + 16.2, z: 2.32 });   // okno so zvonom
+    g.ball(0.55, 0, pal.coin, { y: TOP + 16.1, z: 2.3 });
+  });
+  g.box(1.6, 2.6, 0.2, water.woodDark, { x, y: TOP + 1.3, z: z + 2.75 });
   return g.build();
 }
 

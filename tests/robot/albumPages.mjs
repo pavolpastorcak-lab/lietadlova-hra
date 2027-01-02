@@ -1,4 +1,4 @@
-// Druhá strana (N2): šípka a potiahnutie prstom, ťuk berie len bunky otvorenej strany.
+// Druhá a tretia strana (N2, W3): šípky a potiahnutie prstom, ťuk berie len bunky otvorenej strany.
 import { timed, until } from './drive.mjs';
 import { atPort } from './pending.mjs';
 
@@ -33,15 +33,16 @@ export async function giftVisit(game, check, { owe, takeAll, gone, state, ready 
 
 export async function albumPages(game, check, state) {
   const first = await state(game);
-  check(first.page === 0 && first.pages === 2 && first.arrows.length === 1 && first.arrows[0].dir === 1 && first.arrows[0].size >= 96,
+  check(first.page === 0 && first.pages === 3 && first.arrows.length === 1 && first.arrows[0].dir === 1 && first.arrows[0].size >= 96,
     `album má ${first.pages} strany, šípka ďalej ${first.arrows[0]?.size} px`);
   await game.tap(first.arrows[0].x, first.arrows[0].y);
   await game.pause(300);
   let s = await state(game);
-  check(s.page === 1 && s.cells.map((c) => c.city).join() === 'kef,goh,nyc,del,nbo,mle' && s.arrows.length === 1 && s.arrows[0].dir === -1 && !s.decor,
+  const arrow = (st, dir) => st.arrows.find((a) => a.dir === dir);
+  check(s.page === 1 && s.cells.map((c) => c.city).join() === 'kef,goh,nyc,del,nbo,mle' && s.arrows.length === 2 && !!arrow(s, 1) && !!arrow(s, -1) && !s.decor,
     `šípka: strana 2 s mestami ${s.cells.map((c) => c.city).join(', ')}`);
   const marks = await game.run(() => document.querySelectorAll('.albumArrow').length);
-  check(marks === 1 && s.drawn.calls <= 20, `strana 2: jedna šípka, ${s.drawn.calls} vykreslení, ${s.drawn.triangles} trojuholníkov`);
+  check(marks === 2 && s.drawn.calls <= 20, `strana 2: dve šípky, ${s.drawn.calls} vykreslení, ${s.drawn.triangles} trojuholníkov`);
   for (const [w, h] of [[1024, 900], [1600, 720], [1280, 800]]) {
     await game.viewport(w, h);
     await game.pause(400);
@@ -76,6 +77,19 @@ export async function albumPages(game, check, state) {
   s = await state(game);
   check(s.gifts.length === 6 && s.gifts.every((g) => g.n === 0) && !s.open && s.said.filter((k) => k === 'alb_missing').length === told + 1,
     `strana 2: ${s.gifts.length} tieňov ozdôb, ťuk na snehuliaka: ${s.said.at(-1)}`);
+  // Tretia strana (W3): jazerá, len šípka späť; bez hydroplánu tieň loďky povie, že tam letí hydroplán.
+  await game.tap(arrow(s, 1).x, arrow(s, 1).y);
+  await game.pause(400);
+  s = await state(game);
+  check(s.page === 2 && s.cells.map((c) => c.city).join() === 'bled,ness' && s.arrows.length === 1 && s.arrows[0].dir === -1 && s.drawn.calls <= 20,
+    `strana 3: ${s.cells.map((c) => c.city).join(', ')}, ${s.drawn.calls} vykreslení, ${s.drawn.triangles} trojuholníkov`);
+  await until(game, (R) => !R.scene().asking, null, 'predošlá veta dohrala', 20000);
+  await game.tap(s.cells[0].x, s.cells[0].y);
+  await game.pause(300);
+  s = await state(game);
+  check(!s.open && s.said.at(-1) === 'need_water', `ťuk na tieň loďky z Bledu: ${s.said.at(-1)}`);
+  await game.tap(arrow(s, -1).x, arrow(s, -1).y);
+  await game.pause(300);
   await game.drag(300, 500, 700, 500);
   await game.pause(300);
   s = await state(game);
@@ -84,7 +98,7 @@ export async function albumPages(game, check, state) {
   await game.pause(300);
   s = await state(game);
   check(s.page === 1 && !s.open, 'potiahnutie doľava: strana 2, nič sa neotvorilo');
-  await game.tap(s.arrows[0].x, s.arrows[0].y);
+  await game.tap(arrow(s, -1).x, arrow(s, -1).y);
   await game.pause(300);
   check((await state(game)).page === 0, 'šípka späť: strana 1');
 }

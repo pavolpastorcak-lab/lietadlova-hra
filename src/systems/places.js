@@ -13,6 +13,9 @@ function merge(base, over) {
   return out;
 }
 
+/** places.json doplnený o typy z data/port/water.json (typy s rovnakým menom má prednosť places.json). */
+export const withTypes = (cfg, more) => (cfg?.types && more?.types ? { ...cfg, types: { ...more.types, ...cfg.types } } : cfg);
+
 /** Typ okolia mesta; neznámy alebo chýbajúci = predvolený (mierne). */
 export function typeOf(cfg, dest) {
   const types = (cfg && cfg.types) || {};

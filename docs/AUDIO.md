@@ -165,6 +165,16 @@ Súbory sú `.wav` v `voice/sk/` (anglická lávka v `voice/en/`). Do cache idú
 | `st_stand_water` | Nájdi mólo číslo. |
 | `st_boarding_water`, `st_boarding_water_en` | Pritiahni lávku k lietadlu. · Pull the gangway to the plane. |
 
+### Bled a Loch Ness (W3)
+
+Súbory sú `.wav` v `voice/sk/`, slovinské pokyny v `voice/sl/`. Na Loch Ness sú pokyny po anglicky tie isté ako v Londýne.
+
+| Názov súboru | Čo má hlas povedať |
+|---|---|
+| `dest_bled`, `land_bled`, `sou_bled` | Letíme na jazero Bled. · Na jazere Bled svieti slnko. · Drevená loďka z jazera Bled. |
+| `dest_ness`, `land_ness`, `sou_ness` | Letíme na Loch Ness. · Na Loch Ness prší. · Nessie z jazera Loch Ness. |
+| `st_checkin_sl`, `st_bags_sl`, `st_security_sl`, `st_gate_sl`, `st_boarding_water_sl`, `st_takeoff_sl` | Po slovinsky to isté, čo slovenský pokyn: lístok, kufre na pás, čo nepatrí do lietadla, brána, lávka, vzlet. |
+
 ### Suveníry (S1, album a výplata)
 
 Súbory sú `.wav` (nie mp3), názov `sou_<mesto>.wav` a `alb_*.wav`.
@@ -355,3 +365,4 @@ Všetky kľúče z `data/voice/` majú súbor. Hlasové zástupky sú TTS, kým 
 - **Dávka 26 (2026-12-31, balík 6, K1 a K2):** `st_bridge` (verzia C) a `st_term_level` (verzia A), vybral Paľo na stránke `assets-raw/hlasy-balik6.html`. V hre WAV.
 - **Dávka 27 (2026-12-31, balík 6, K4):** veta o rukáve po anglicky, francúzsky, holandsky a turecky (`st_bridge_en/fr/nl/tr`). Hlasy ako v dávke 8 (en 29, fr 147, nl 139, tr 203), `eleven_v4`, 68 kreditov, verzia A, vybral Paľo na stránke `assets-raw/hlasy-rukav-jazyky.html`. V hre WAV. Po arabsky (Dubaj) veta nie je, zaznie len slovenská.
 - **Dávka 28 (2027-01-02, balík 8, W2a):** 7 nahrávok k vode a mólu (`need_water`, `use_hydro`, `st_water_only`, `st_land_steer_water`, `st_stand_water`, `st_boarding_water` sk aj en), Katarína a pre angličtinu hlas z dávky 8, `eleven_v4`; Paľo vybral všade verziu A (`hlasy-balik8.html`, `hlasy-molo.html`), celé hlasy balíka 8 (aj mestá a lávky pre ďalšie časti) stáli spolu 430 kreditov, originály v `assets-raw/voice-b8/vybrane/`. K nim `dest_mle`, `land_mle`, `sou_mle` z `assets-raw/voice-b7/vybrane/sk/`. Slovinská a nórska lávka patria k W3 a W4.
+- **Dávka 29 (2027-01-02, balík 8, W3):** 12 nahrávok pre Bled a Loch Ness (3 + 3 mestá po slovensky, 6 pokynov po slovinsky). Kredity sú v súčte dávky 28, vybraté súbory z `assets-raw/voice-b8/vybrane/`.

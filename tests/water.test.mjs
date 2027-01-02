@@ -1,4 +1,4 @@
-// Maldivy a voda (W2a): pokazený save nič nestratí, z vody vzlietne len hydroplán, voda nikdy nie je zastávka
+// Vodné miesta (W2a Maldivy, W3 Bled a Loch Ness): pokazený save nič nestratí, z vody vzlietne len hydroplán, voda nikdy nie je zastávka
 // a móla sedia pod všetkým, čo na nich stojí. Spustenie: node tests/water.test.mjs
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -18,11 +18,16 @@ const all = Object.fromEntries(['planes', 'flights', 'economy', 'destinations'].
 const [, , cervene, hydro] = all.planes, stops = all.economy.trip.maxStops, ids = all.destinations.map((d) => d.id);
 
 // 1) Maldivy sú otvorené, majú typ okolia s vodou a hlasy.
-const mle = data.destination('mle'), places = json('port/places');
-assert.deepEqual([mle.closed, mle.needs, mle.place, mle.needVoice, mle.needVoiceOwned], [undefined, 'water', 'maldivy', 'need_water', 'use_hydro']);
+const mle = data.destination('mle'), places = data.get('port/places');
+const wet = all.destinations.filter((d) => d.needs), wetIds = wet.map((d) => d.id), types = wet.map((d) => places.types[d.place].water);
+assert.deepEqual([wetIds, mle.place], [['mle', 'bled', 'ness'], 'maldivy']);
+for (const d of wet) assert.deepEqual([d.closed, d.needs, d.needVoice, d.needVoiceOwned], [undefined, 'water', 'need_water', 'use_hydro'], d.id);
+assert.ok(!json('port/places').types.bled && json('port/water').types.bled, 'jazerá sú v data/port/water.json');
 const water = places.types.maldivy.water;
 assert.ok(water.draft > 0 && water.level < 0);
-for (const key of ['dest_mle', 'land_mle', 'sou_mle', 'need_water', 'use_hydro', 'st_boarding_water', 'st_boarding_water_en', 'st_stand_water', 'st_land_steer_water', 'st_water_only']) {
+const said = wetIds.flatMap((id) => [`dest_${id}`, `land_${id}`, `sou_${id}`]);
+const slovene = ['checkin', 'bags', 'security', 'gate', 'boarding_water', 'takeoff'].map((k) => `st_${k}_sl`);
+for (const key of [...said, ...slovene, 'need_water', 'use_hydro', 'st_boarding_water', 'st_boarding_water_en', 'st_stand_water', 'st_land_steer_water', 'st_water_only']) {
   const v = data.get('voice')[key];
   assert.ok(v, key);
   assert.ok(readFileSync(new URL(`../assets/audio/${v.file}`, import.meta.url)).length > 1000, `súbor ${v.file}`);
@@ -71,13 +76,16 @@ for (const plane of all.planes) {
   for (const from of ids) {
     for (const r of plane.range) {
       for (const [to, way] of routes.plan(from, r.value, stops, plane)) {
-        assert.ok(way.slice(1, -1).every((c) => c !== 'mle'), `${plane.id} ${from}>${to}: ${way}`);
+        assert.ok(way.slice(1, -1).every((c) => !wetIds.includes(c)), `${plane.id} ${from}>${to}: ${way}`);
       }
     }
   }
 }
-assert.equal(ids.some((from) => routes.legal(from, 'mle', 0, hydro)), false, 'ani ako najbližšie mesto za doletom');
-for (const to of ids) assert.equal(pickLevel('mle', to), null, `uvoľňovanie na vode ${to}`);
+for (const id of wetIds) {
+  assert.equal(ids.some((from) => routes.legal(from, id, 0, hydro)), false, `${id}: ani ako najbližšie mesto za doletom`);
+  for (const to of ids) assert.equal(pickLevel(id, to), null, `uvoľňovanie na vode ${id} ${to}`);
+}
+for (const w of types) assert.deepEqual([w.level, w.draft], [water.level, water.draft], 'všetky vodné miesta majú rovnakú hladinu a ponor (móla sú spoločné)');
 
 // 5) Móla: pod vlajkami, mincami, bránou, cestou k lietadlu aj zaparkovanou lávkou; plaváky na ne nenarazia.
 const layout = json('port/layout'), decks = layout.pier.decks, shape = json('port/models').find((m) => m.id === 'kacica');
@@ -126,5 +134,44 @@ for (const [list, r] of [[water.huts, 4.4], [water.boats, 4.7]]) {
   }
 }
 for (const [x, z] of water.umbrellas) assert.ok(isle(x, z, 1, 0.9) && isle(x + 5, z + 0.9, 0, 1), `slnečník s lehátkom ${x},${z} stojí na piesku`);
+
+// 6) Jazerá (W3): na jazere je výška presne 0 ako na rovine mora (kamera, let, splash sa nemenia), inde nikdy pod 0;
+// móla, stojiská, bójky, stavby a Nessie ležia na jazere a žiadny strom v ňom nestojí. Maldivy breh nemajú.
+assert.equal(places.types.maldivy.shape.shore, undefined);
+const terrain = await import('../src/three/terrain.js'), flora = await import('../src/three/flora.js');
+const { Geo } = await import('../src/three/geo.js'), stand = layout.stand, pal = json('port/palette');
+for (const d of wet.filter((x) => x.id !== 'mle')) {
+  const T = places.types[d.place], w = T.water;
+  terrain.setTerrain(layout, T.shape);
+  for (let x = -430; x <= 430; x += 8) for (let z = -430; z <= 430; z += 8) {
+    const h = terrain.heightAt(x, z);
+    assert.ok(terrain.inShore(x, z) ? h === 0 : h >= 0, `${d.id}: výška ${h} pri ${x},${z}`);
+  }
+  const on = [...decks.flatMap(([x0, z0, x1, z1]) => [[x0, z0], [x1, z0], [x0, z1], [x1, z1]]), [stand.x, stand.noseZ],
+    [layout.pier.buoys.x0, layout.runway.z + 8], [layout.pier.buoys.x1, layout.runway.z + 8], ...w.huts, ...w.boats, ...w.marks.map((m) => [m.x, m.z])];
+  if (w.creature) on.push([w.creature.x, w.creature.z]);
+  for (const [x, z] of on) assert.ok(terrain.inShore(x, z), `${d.id}: ${x},${z} je na jazere`);
+  for (const [list, r] of [[w.huts, 4.4], [w.boats, 4.7], [w.marks.map((m) => [m.x, m.z]), 16]]) {
+    for (const [x, z] of list) {
+      assert.ok(!decks.some(([x0, z0, x1, z1]) => x + r > x0 && x - r < x1 && z + r > z0 && z - r < z1), `${d.id}: mólo × ${x},${z}`);
+      assert.ok(z + r < -4, `${d.id}: ${x},${z} je za mólom, mimo bójok a ciest lietadiel`);
+    }
+  }
+  const c = w.creature;
+  if (c) assert.ok(!decks.some(([x0, z0, x1, z1]) => c.x + 8 * (c.s ?? 1) > x0 && c.x - 11 * (c.s ?? 1) < x1 && c.z + 7 * (c.s ?? 1) > z0 && c.z - 7 * (c.s ?? 1) < z1) && c.z < layout.taxiway.z - 14 && c.x < layout.apron.x0 - 8, `${d.id}: Nessie mimo móla a ciest lietadiel`);
+  const g = new Geo(), extra = new Geo();
+  flora.addTrees(g, layout, { ...pal, ...T.pal }, [], extra, T.trees);
+  assert.ok(g.p.length + extra.p.length > 1000, `${d.id}: stromy na brehu`);
+  for (const list of [g.p, extra.p]) for (let i = 0; i < list.length; i += 3) assert.ok(Math.hypot((list[i] - T.shape.shore.x) / T.shape.shore.rx, (list[i + 2] - T.shape.shore.z) / T.shape.shore.rz) > 0.94, `${d.id}: strom vo vode ${list[i]},${list[i + 2]}`);
+}
+
+// Stavby na brehu majú kvádre pre kameru (world.solids), na mori žiadne navyše.
+const { solids } = await import('../src/three/world.js'), houses = [];
+for (const [type, ids] of [['bled', ['islandChurch', 'cliffCastle']], ['ness', ['ruin']]]) {
+  const list = solids(houses, places.types[type]);
+  assert.deepEqual(list.map((s) => s.id), ids, type);
+  for (const { box: b } of list) assert.ok([b.min.x, b.min.z, b.max.x, b.max.y, b.max.z].every(Number.isFinite) && b.min.x < b.max.x && b.min.z < b.max.z && b.max.y > 10, `${type}: kváder`);
+}
+assert.equal(solids(houses, places.types.maldivy), houses);
 
 console.log('OK: voda — zlý save bez strát, z vody len hydroplán, voda nie je zastávka.');

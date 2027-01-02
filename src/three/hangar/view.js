@@ -64,7 +64,7 @@ class HangarView {
   /** Výhľad za vrátami podľa miesta, kde hangár stojí (water = blok miesta, alebo nič). Sieť sa prestaví len pri zmene. */
   outlook(water, pal) {
     const sea = water ? { water: pal.water, light: water.light, stripe: water.stripe, wood: water.wood, woodDark: water.woodDark, roof: water.roof,
-      wall: pal.wall, sand: water.shore || pal.sand, palm: pal.palm } : null;
+      wall: pal.wall, sand: water.shore || pal.sand, palm: pal.palm, leaf: pal.leaf, isle: water.isle } : null;
     const key = JSON.stringify(sea);
     if (key === this.seen) return;
     this.seen = key;
