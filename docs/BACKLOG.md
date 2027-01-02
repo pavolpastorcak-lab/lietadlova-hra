@@ -2014,7 +2014,7 @@ Dve časti, plán naraz: **K4a** základ, dva typy a prvé dve mestá, **K4b** o
 - Vlajka, okolie, počasie, uvoľňovanie cesty, pristátie, výplata a zastávka fungujú ako dnes. Rozpočet zvlášť pre každé z piatich.
 **Snímky:** päť miest, deň, noc a ich počasie, nástup, pristátie, výplata.
 
-## [ ] Balík 7: nové destinácie (schválil Paľo 2027-01-01)
+## [x] Balík 7: nové destinácie (schválil Paľo 2027-01-01)
 **Poradie:** N1 opravy → N2 Island a Grónsko → N3 New York → N4 Dillí → N5 Keňa a Maldivy → N7 palivo → N6 ozdoby, tempo a prechod. Po jednej, plán vždy najprv architektovi (N1 stačí jednou vetou).
 **Rozhodol Paľo:** 6 miest na dvoch nových poličkách; veľké letiská New York a Dillí; za stupeň novej poličky nový druh ozdoby; hlasy slovensky v dvoch verziách na výber, navyše pokyny po islandsky a hindsky; **strop 500 kreditov**, len hlasy. Hviezdička pri lete zozadu sa už nezopakovala, nič sa nemení.
 
@@ -2097,21 +2097,66 @@ Dve časti, plán naraz: **K4a** základ, dva typy a prvé dve mestá, **K4b** o
 - **Prechod zo zverejnenej v100:** `prechod-verzie` a všetky `prechod-*` z v100 (9b08f6e) na túto verziu, save 11 s plnými poličkami, rozletenou cestou, rozrobeným odbavením, zálohou a bez siete. Nič získané sa nestratí.
 **Snímky:** všetky nové ozdoby deň a noc, oslava, album, krabica ozdôb.
 
-## [ ] Balík 8: lietadlá a vystupovanie (nápady syna, rozsah vybral Paľo 2027-01-01)
-Ide po zverejnení balíka 7. Zadania a strop kreditov ešte nie sú: architekt ich navrhne a Paľo schváli celý balík.
-- **Tri nové lietadlá:** obrie dvojposchodové (veľa cestujúcich, veľký dolet), nadzvukové (najrýchlejšie v hre) a hydroplán (pristáva na vode, napr. Maldivy). Drahšie než červené (3500), s veľkým doletom do New Yorku bez zastávky.
+## [ ] Balík 8: hydroplán a vodné ciele (schválil Paľo 2027-01-02)
+**Poradie:** W1 hydroplán → W2 voda a Maldivy → W3 Bled a Loch Ness → W4 Geirangerfjord a Viktóriino jazero → W5 Vancouver a Bajkal → W6 ozdoby, tempo a prechod. Po jednej, plán vždy najprv architektovi.
+**Rozhodol Paľo (2. 1.):** najprv hydroplán, vystupovanie a veľké lietadlá sú balík 9; okrem Maldív, Bledu a Loch Ness všetky štyri ponúknuté ciele (spolu sedem vodných); cena hydroplánu okolo 5000 mincí, presné číslo podľa tempa; hlasy slovensky v dvoch verziách na výber, navyše pokyny po slovinsky a nórsky; **strop 500 kreditov**, len hlasy.
+
+| id | Miesto (`name`) | krajina, vlajka | `lang` | `geo` (voda) | suvenír (návrh) | polička | ozdoba (návrh) |
+|---|---|---|---|---|---|---|---|
+| `mle` | Maldivy | už v hre | – | 4.19, 73.53 | morská korytnačka (hotová) | `dialky` | slnečník s lehátkom |
+| `bled` | Bled | Slovenia / Slovenija, si | sl | 46.36, 14.09 | drevená loďka | `jazera` | zvonica s kostolíkom |
+| `ness` | Loch Ness | Scotland, škótska vlajka | en | 57.32, −4.42 | priateľská Nessie | `jazera` | Nessie v jazierku |
+| `baj` | Bajkal | Russia / Россия, ru | – | 51.85, 104.87 | tuleň nerpa | `jazera` | tuleň s loptou |
+| `gei` | Geirangerfjord | Norway / Norge, no | no | 62.10, 7.09 | vikingská loď | `fjordy` | vodopád na skale |
+| `vik` | Viktóriino jazero | Uganda, ug | en | 0.05, 32.50 | hroch | `fjordy` | hroch |
+| `van` | Vancouver | Canada, ca | en | 49.29, −123.11 | veľryba | `fjordy` | totem s orlom |
+
+Id nesmú kolidovať s dnešnými. Názov poličky `fjordy` je len kľúč, text sa neukazuje. Vlajku Ruska má už Moskva: kvíz vlajok nesmie mať dve správne odpovede (Omán s dvoma mestami už v hre je, použiť to isté pravidlo).
+**Vzdialenosti:** najbližšie mesto k Bledu je Bratislava 310 km, k Loch Ness Dublin 448, k Bajkalu Ulanbátar 466, ku Geirangeru Štokholm 646, k Viktóriinmu jazeru Nairobi 516, k Maldivám Salála 2556, k Vancouveru New York 3906 (Nuuk 4380). Hydroplán preto potrebuje najvyšší dolet aspoň 4000; do Vancouveru sa letí ako samostatná cesta z New Yorku.
+
+**Spoločné pre W1 až W6**
+- **Syn hrá ostrú verziu v107 (save 11) od 2. 1. 2027.** Nič získané sa nestratí, hotová polička ani stavba neklesne. Zmena save len s migráciou, Node testom a zálohou.
+- **Platia všetky spoločné pravidlá balíka 7:** kódom a v `data/`, žiadne obrázky, bez 3D hra beží ďalej, plochá mapa bez miesta nespadne, 22 vykreslení a 62 246 trojuholníkov, žiadne časovače ani tresty, robot do 540 s, „Hotovo pre každú“. Ručný prechod je z v107.
+- **Nikdy neuviaznuť.** Lietadlo stojace na vode, prázdna nádrž, 0 mincí, rozletená cesta, obnovená záloha: vždy sa dá pokračovať aj vrátiť domov. Na vodnom mieste sa nedá prepnúť na lietadlo, ktoré z vody nevzlietne.
+- **Trasy ostatných lietadiel sa nezmenia** (`routesKept` bez zmeny odtlačku): vodný cieľ nie je pre ne cieľom ani zastávkou ani najbližším mestom.
+- **Voda je pokojná a bezpečná:** žiadne potopenie, búrka ani nebezpečné zviera. Nessie a hroch sú priateľskí.
+- **Hlasy** dodá architekt do `assets-raw/voice-b8/vybrane/`, vyberá Paľo. Úloha na ne nečaká. Hotové z balíka 7: `dest_mle`, `land_mle`, `sou_mle`, `need_hydro`.
+
+## [ ] W1: Hydroplán v hangári, na letisku a v lete (balík 8, Sonnet)
+**Čo syn uvidí:** v hangári pribudne štvrté lietadlo s plavákmi aj kolesami. Našetrí si naň, kúpi ho, vylepší a lieta s ním do všetkých dnešných miest.
+- **Najprv** rozdeliť `src/systems/data.js` (298 riadkov) bez zmeny správania.
+- Lietadlo ako dáta v `data/planes.json` (`water: true`), model kódom vo vzhľade ostatných, podobný značke hydroplánu, ktorú syn už pozná z glóbusu. Cena okolo 5000, kapacita a vylepšenia podľa tempa, najvyšší dolet aspoň 4000.
+- Všetky scény, kde lietadlo vystupuje: hangár a výber, letisko, tlačenie, nástup po schodoch, vzlet, let, pristátie na dráhe, výplata, prestávka, glóbus, kabína a prístroje, záložné 2D sprity.
+- Pravidlo „kam smiem“ podľa lietadla (`routes.flyable`): vodné miesta zatiaľ zamknuté pre všetkých, pravidlo pripraviť tak, aby W2 len otvoril dáta. Hláška `need_hydro` nesmie klamať, keď ho syn už má.
+- Posúdiť zvýšenie `SAVE_VERSION` (ARCHITECTURE, „Nové lietadlá“).
+**Snímky:** hangár so štyrmi lietadlami v troch oknách, letisko deň a noc, nástup, vzlet, let, pristátie, výplata, glóbus.
+
+## [ ] W2: Pristátie na vode, mólo a Maldivy (balík 8, Sonnet)
+**Čo syn uvidí:** hydroplán pristane na vode, spraví vlny a penu a dopláva k mólu. Prvý cieľ sú Maldivy s palmami, chatkami nad vodou a tyrkysovým morom.
+- Vodné miesto namiesto letiska: mólo, domček, hladina. Pristátie a vzlet rovnakým ovládaním ako na dráhe, len na vode. Zastávka, tankovanie, nástup po móle, odlet, výplata, vlajka, album. Typ miesta v dátach, aby W3 až W5 pridávali len údaje a okolie.
+- Maldivy sa otvoria pre hydroplán, polička `dialky` sa dá dokončiť, slnečník s lehátkom za prvú návštevu.
+- Prepnutie lietadla na vode, prázdna nádrž na vode, cesta cez vodné aj pozemné miesta, rozrobený let: navrhnúť a otestovať.
+**Snímky:** priblíženie, dosadnutie, mólo deň, súmrak a noc, nástup, vzlet, výplata, glóbus.
+
+## [ ] W3: Bled a Loch Ness (balík 8, Sonnet)
+**Čo syn uvidí:** Bled s ostrovčekom, kostolíkom a hradom na skale, hneď vedľa domova. Loch Ness s hradom a priateľskou Nessie, ktorá občas vykukne.
+- Nová polička `jazera` na druhej strane albumu (tretie miesto Bajkal príde vo W5), prahy podľa tempa, pribudnutie miesta nesmie znížiť stupeň. Suveníry, vlajky, kvíz, pokyny po slovinsky (`st_*_sl`).
+
+## [ ] W4: Geirangerfjord a Viktóriino jazero (balík 8, Sonnet)
+**Čo syn uvidí:** fjord s vysokými skalami a vodopádmi, jazero v Afrike s hrochmi pri brehu.
+- Nová polička `fjordy` (tretie miesto Vancouver príde vo W5). Suveníry, vlajky, kvíz, pokyny po nórsky (`st_*_no`).
+
+## [ ] W5: Vancouver a Bajkal (balík 8, Sonnet)
+**Čo syn uvidí:** prístav hydroplánov s mrakodrapmi, horami a veľrybou, a jazero Bajkal s tuleňmi.
+- Obe poličky sa doplnia na tri miesta. Kvíz s ruskou vlajkou. Cesta do Vancouveru z New Yorku a späť domov bez uviaznutia.
+
+## [ ] W6: Ozdoby vodných miest, tempo a prechod (balík 8, Sonnet)
+- Šesť ozdôb za prvú návštevu (tabuľka), miesta v albume, krabica. Tempo so štvrtým lietadlom a siedmimi miestami, cena hydroplánu dolaďená podľa výpočtu.
+- **Prechod zo zverejnenej v107:** `prechod-verzie`, `v100-*` prerobené na základ v107, save 11 so všetkým získaným, rozletená cesta, rozrobené odbavenie, záloha, bez siete.
+
+## [ ] Balík 9: vystupovanie, obrie a nadzvukové lietadlo (rozsah vybral Paľo, zadania ešte nie sú)
 - **Vystupovanie po pristátí:** len v cieli cesty, nie na zastávkach. Syn pritiahne schody alebo rukáv, otvorí bránu a cestujúci vyjdú (ako nástup, `scenes/Boarding.js`, opačne), pred výplatou. Odhad 20 až 30 s navyše.
-- **Preveriť pri pláne:** dolet nad 3200 mení trasy a zastávky (`routes.plan`), kapacita haly a nástupu, rozpočet trojuholníkov veľkého lietadla, voda a miesto na pristátie hydroplánu, `owned` v staršej hre (ARCHITECTURE, „Nové lietadlá“), tempo.
-- **Hydroplán má kolesá aj plaváky:** z Bratislavy vzlietne z dráhy a v cieli pristane na vode pri móle. Otvorí Maldivy (`needs: "hydroplan"`), dokončí poličku `dialky` a jej tri ozdoby.
-- **Ciele len pre hydroplán (Paľo 2027-01-01: aspoň 5 ďalších, aj jazerá alebo niečo známe).** Návrh architekta, Paľo ešte neschválil; km sú vzdušnou čiarou z Bratislavy:
-  - **Jazero Bled, Slovinsko** (310 km): ostrovček s kostolíkom a hrad na skale, suvenír drevená loďka. Blízko, prvý let na vodu.
-  - **Loch Ness, Škótsko** (1765 km, od Dublinu 445): hrad pri jazere a priateľská Nessie, ktorá občas vykukne, suvenír Nessie.
-  - **Geirangerfjord, Nórsko** (1670 km, od Štokholmu 640): vysoké skaly a vodopády, suvenír vikingská loď.
-  - **Viktóriino jazero, Uganda** (5549 km, najbližšie Salála 3030, Nairobi bude bližšie): hrochy pri brehu, suvenír hroch.
-  - **Vancouver, Kanada** (8529 km, od New Yorku 3906): skutočný prístav hydroplánov, hory a veľryba, suvenír veľryba.
-  - **Bora Bora, Tichý oceán** (16 352 km, od Vancouveru 7841): tyrkysová lagúna a domčeky nad vodou. Len ak dolet a zastávky dovolia.
-  - **V zálohe:** Bajkal (nerpa, od Ulanbátaru 470 km), jazero Como (od Zürichu 188 km). Obe majú vlajku, ktorú hra už má, v kvíze vlajok treba pozor na dve správne odpovede.
-- **Hydroplán ako samostatný balík?** Hydroplán, šesť vodných cieľov a dve ďalšie lietadlá je na jeden balík veľa, pri návrhu rozdeliť.
+- **Obrie dvojposchodové** (veľa cestujúcich) a **nadzvukové** (najrýchlejšie), drahšie než hydroplán, do New Yorku bez zastávky. Preveriť kapacitu haly a nástupu, rozpočet trojuholníkov, `routes.plan` pri veľkom dolete.
 
 ## Odložené nápady
 - **Suveníry do zbierky** (namiesto albumu pohľadníc): originálny suvenír ako odmena za vzdialenú destináciu. Neskôr, treba kresby alebo Magnific.
