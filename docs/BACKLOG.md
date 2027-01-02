@@ -2111,6 +2111,9 @@ Dve časti, plán naraz: **K4a** základ, dva typy a prvé dve mestá, **K4b** o
 | `vik` | Viktóriino jazero | Uganda, ug | en | 0.05, 32.50 | hroch | `fjordy` | hroch |
 | `van` | Vancouver | Canada, ca | en | 49.29, −123.11 | veľryba | `fjordy` | totem s orlom |
 
+**Počasie (podľa nahratých viet):** Loch Ness a Vancouver dážď, ostatné slnko.
+**Vety:** „Letíme na jazero Bled / na Loch Ness / na Bajkal / do fjordu Geiranger / na Viktóriino jazero / do Vancouveru.“; „Na jazere Bled svieti slnko.“, „Na Loch Ness prší.“, „Na Bajkale svieti slnko.“, „Vo fjorde Geiranger svieti slnko.“, „Na Viktóriinom jazere svieti slnko.“, „Vo Vancouveri prší.“; suveníry „Drevená loďka z jazera Bled.“, „Nessie z jazera Loch Ness.“, „Tuleň z Bajkalu.“, „Vikingská loď z fjordu Geiranger.“, „Hroch z Viktóriinho jazera.“, „Veľryba z Vancouveru.“
+
 Id nesmú kolidovať s dnešnými. Názov poličky `fjordy` je len kľúč, text sa neukazuje. Vlajku Ruska má už Moskva: kvíz vlajok nesmie mať dve správne odpovede (Omán s dvoma mestami už v hre je, použiť to isté pravidlo).
 **Vzdialenosti:** najbližšie mesto k Bledu je Bratislava 310 km, k Loch Ness Dublin 448, k Bajkalu Ulanbátar 466, ku Geirangeru Štokholm 646, k Viktóriinmu jazeru Nairobi 516, k Maldivám Salála 2556, k Vancouveru New York 3906 (Nuuk 4380). Hydroplán preto potrebuje najvyšší dolet aspoň 4000; do Vancouveru sa letí ako samostatná cesta z New Yorku.
 
