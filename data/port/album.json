@@ -16,8 +16,10 @@
     "cell": [140, 190], "top": 14, "row": 193,
     "pages": [
       [{ "x": 140, "shelves": ["stred", "juh", "zapad", "azia"] }, { "x": 736, "shelves": ["sever", "pust", "arabia"] }],
-      [{ "center": 640, "middle": 385, "cell": [210, 285], "row": 297, "unit": 148, "foot": 209, "mark": 255, "flag": 60,
-         "shelves": ["atlantik", "dialky"] }]
+      [{ "center": 490, "middle": 385, "cell": [210, 285], "row": 297, "unit": 148, "foot": 209, "mark": 255, "flag": 60,
+         "shelves": ["atlantik", "dialky"] }],
+      [{ "center": 490, "middle": 385, "cell": [210, 285], "row": 297, "unit": 148, "foot": 209, "mark": 255, "flag": 60,
+         "shelves": ["jazera", "fjordy"] }]
     ],
     "arrow": { "right": 1222, "left": 58, "y": 400, "size": 100, "swipe": 150 },
     "unit": 99, "foot": 139, "mark": 170, "flag": 40,

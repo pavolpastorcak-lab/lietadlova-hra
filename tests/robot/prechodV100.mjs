@@ -28,6 +28,12 @@ const unexpected = (lines) => {
   return lines.filter((l) => !allowed.has(l));
 };
 
+// Ozdoba mesta, ktorá po starej verzii pribudla (slnečník za Maldivy): príde, len ak ho starý save už navštívil.
+const gifted = (old) => {
+  const had = oldJson('souvenirs').gifts || {}, now = JSON.parse(source(ROOT, 'data/souvenirs.json')).gifts;
+  return Object.entries(now).filter(([city]) => !had[city] && old.album?.visits?.[city] >= 1).map(([, id]) => `lietadla.save.decor.${id}: (nie je) → 1`);
+};
+
 async function installed(game, ctx) {
   await waitScene(game, 'Port');
   await settled(game, `${oldName()} sa nenainštalovala`);
@@ -43,10 +49,10 @@ async function upgrade(game, ctx) {
   install.release();
   await takeover(game);
   await openPort(game);
-  const names = await cacheNames(game), all = played(diff(before, await storage(game))), changed = unexpected(all);
+  const names = await cacheNames(game), all = played(diff(before, await storage(game))), gifts = gifted(saved(before)), changed = unexpected(all).filter((l) => !gifts.includes(l));
   changed.forEach((l) => ctx.log(`    NEČAKANÝ ROZDIEL ${l}`));
-  ctx.check(names.join() === NEW_CACHE && !changed.length && migration().every((l) => all.includes(l)),
-    `po prechode cache ${names.join(', ')}, uložený stav: ${all.length - changed.length} rozdielov z migrácie, iných ${changed.length}`);
+  ctx.check(names.join() === NEW_CACHE && !changed.length && [...migration(), ...gifts].every((l) => all.includes(l)),
+    `po prechode cache ${names.join(', ')}, uložený stav: ${all.length - changed.length - gifts.length} rozdielov z migrácie, nové ozdoby ${gifts.length}, iných ${changed.length}`);
   return before;
 }
 
@@ -162,7 +168,7 @@ export async function v100Stav(game, ctx) {
   await openPort(game);
   ctx.check(await withBackup(game, backup) === true, `záloha z ${oldName()} sa v novej verzii dá obnoviť`);
   await openPort(game);
-  const back = unexpected(diff(old, saved(await storage(game))));
+  const back = unexpected(diff(old, saved(await storage(game)))).filter((l) => !gifted(old).includes(`lietadla.save.${l}`));
   ctx.check(!back.length, `po obnove je save ako vo ${oldName()} (${back.join('; ') || 'bez rozdielov'})`);
 
   await move(game, { location: 'bts' });   // ručne v teste: lietadlo domov, nech je vidno stavby z v100
@@ -170,7 +176,7 @@ export async function v100Stav(game, ctx) {
     if (stage === 1) {
       ctx.check(await withBackup(game, lowBackup) === true, `záloha z ${oldName()} so stupňom 1 sa dá obnoviť`);
       await openPort(game);
-      const other = unexpected(diff(low, saved(await storage(game))));
+      const other = unexpected(diff(low, saved(await storage(game)))).filter((l) => !gifted(low).includes(`lietadla.save.${l}`));
       ctx.check(!other.length && saved(await storage(game)).terminal === 1, `save so stupňom 1 je ako vo ${oldName()} (${other.join('; ') || 'bez rozdielov'})`);
     }
     const now = await drawn(game);

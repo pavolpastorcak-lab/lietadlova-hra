@@ -31,9 +31,9 @@ const disk = () => JSON.parse(store.get(save.KEY));
 const owned = { ...save5({ coins: 500 }), saveVersion: 10, decor: { lampa: 1 },
   build: { open: { lights: 1 }, got: { lights: 1 }, spots: { lights: 'lights' } } };
 
-assert.deepEqual(album.gifts, { kef: 'snehuliak', goh: 'iglu', nyc: 'taxik', del: 'slon', nbo: 'zirafa' });
+assert.deepEqual(album.gifts, { kef: 'snehuliak', goh: 'iglu', nyc: 'taxik', del: 'slon', nbo: 'zirafa', mle: 'slnecnik' });
 for (const city of Object.keys(album.gifts)) assert.ok(all.destinations.some((d) => d.id === city), city);
-const visited = { ...owned, album: { visits: { kef: 3, nbo: 1, mle: 1, par: 2 } }, decor: { lampa: 2 }, build: undefined };
+const visited = { ...owned, album: { visits: { kef: 3, nbo: 1, par: 2 } }, decor: { lampa: 2 }, build: undefined };
 let g = start(visited);
 assert.equal(builds.sync(g, cfg, album), true);
 assert.deepEqual(g.decor, { lampa: 2, snehuliak: 1, zirafa: 1 });
@@ -53,6 +53,12 @@ assert.equal(builds.stock(g, cfg).decor.snehuliak, undefined);
 assert.equal(builds.store(g, cfg, small), true);
 builds.sync(g, cfg, album);
 assert.deepEqual([g.decor.snehuliak, builds.stock(g, cfg).decor.snehuliak], [1, 1]);
+// Maldivy pred W2b (testovacia v109): slnečník príde spätne, práve jeden, druhé otvorenie nič nemení.
+g = start({ ...owned, saveVersion: 12, album: { visits: { mle: 4, nbo: 1 }, kept: {} }, decor: { zirafa: 1 }, build: { open: {}, got: {}, spots: {} } });
+assert.equal(builds.sync(g, cfg, album), true);
+assert.deepEqual(g.decor, { zirafa: 1, slnecnik: 1 });
+assert.equal(builds.sync(g, cfg, album), false);
+assert.deepEqual(g.decor, { zirafa: 1, slnecnik: 1 });
 // výplata prvého úseku do mesta (aj zastávka): ozdoba je v tom istom zápise; druhá návšteva nič nepridá
 g = start({ ...owned, album: { visits: {} }, decor: {} });
 const land = (to) => { save.get().due = { from: 'bts', to, passengers: 6, smiles: 3, stars: 2 }; writes = 0; assert.ok(trip.settle()); };

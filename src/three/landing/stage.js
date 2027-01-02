@@ -116,13 +116,14 @@ export function createStage(world, cfg, opt) {
       made = {
         flaps: parts.flaps(P, plane.wing, cfg.parts.flapAngle), guide: parts.guide(cfg.guide, runway.z, ground), yoke: control(kind, cfg.controls),
         sock: parts.sock(cfg.sock, [1, 0.6, 0.12][run.level]), pads: parts.pads(S, cfg.pads, opt.nums),
-        visitor: visitor(opt.other, world.pal, cfg.visitor, hero.wet ? { under: hero.wet.level + 0.06 - ground, sea: { line: hero.wet.level - ground, spray: hero.wet.spray } } : undefined),
+        visitor: visitor(opt.other, world.pal, cfg.visitor, hero.wet ? { under: hero.wet.level + 0.06 - ground, sea: { line: hero.wet.level - ground, spray: hero.wet.spray, water: (world.place.pal || world.pal).water, night: world.night } } : undefined),
       };
       made.visitor.position.set(S.xs[opt.busy], ground, cfg.visitor.z + made.visitor.userData.mid);
       made.pads.position.y = padY();   // na vode ležia čísla na hladine
       plane.g.add(made.flaps);
       world.scene.add(made.guide, made.yoke, made.sock, made.pads, made.visitor);
-      world.clouds.visible = world.extraTrees.visible = false;   // mraky sú nad kamerou, polovica stromov v hájikoch nechýba
+      world.clouds.visible = false;   // mraky sú nad kamerou
+      world.extraTrees.visible = !!hero.wet && !world.lite;   // polovica stromov v hájikoch nechýba; na vode sú to loďky a slnečníky
       world.lights.mesh.visible = world.night > 0.05;
       place(run, 0, 0);
       world.beforeRender = () => aim(run);

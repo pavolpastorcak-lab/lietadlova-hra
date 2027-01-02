@@ -2134,8 +2134,8 @@ Id nesmú kolidovať s dnešnými. Názov poličky `fjordy` je len kľúč, text
 - Posúdiť zvýšenie `SAVE_VERSION` (ARCHITECTURE, „Nové lietadlá“).
 **Snímky:** hangár so štyrmi lietadlami v troch oknách, letisko deň a noc, nástup, vzlet, let, pristátie, výplata, glóbus.
 
-## [ ] W2: Pristátie na vode, mólo a Maldivy (balík 8, Sonnet)
-**Stav (2027-01-02):** W2a hotová (v109): celá slučka na vode a otvorené Maldivy, detaily v `docs/PROGRESS.md`. Ostáva W2b: slnečník s lehátkom za prvú návštevu a album, bohatšie okolie Maldív, doladenie vĺn a peny, hangár na Maldivách s morom a mólom za dverami (ak nepridá vykreslenie). Drobnosti z W2a: v `hero.afloat` zahodiť starú sieť s penou pred novou (dnes ostane v pamäti po každej návšteve vody), tieň cudzieho hydroplánu na vode je sivý (má byť ako náš).
+## [x] W2: Pristátie na vode, mólo a Maldivy (balík 8, Sonnet)
+**Stav (2027-01-02):** hotové. W2a (v109): celá slučka na vode a otvorené Maldivy. W2b (v110): slnečník a album pre 12 ozdôb, hangár na vode, chatky, loďky a slnečníky, uvoľnenie peny a tieň hydroplánu. Doladenie vĺn a peny nebolo v rozsahu W2b, ktorý určil architekt. Detaily v `docs/PROGRESS.md`.
 **Čo syn uvidí:** hydroplán pristane na vode, spraví vlny a penu a dopláva k mólu. Prvý cieľ sú Maldivy s palmami, chatkami nad vodou a tyrkysovým morom.
 - Vodné miesto namiesto letiska: mólo, domček, hladina. Pristátie a vzlet rovnakým ovládaním ako na dráhe, len na vode. Zastávka, tankovanie, nástup po móle, odlet, výplata, vlajka, album. Typ miesta v dátach, aby W3 až W5 pridávali len údaje a okolie.
 - Maldivy sa otvoria pre hydroplán, polička `dialky` sa dá dokončiť, slnečník s lehátkom za prvú návštevu.

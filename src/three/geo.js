@@ -19,9 +19,10 @@ export class Geo {
   }
 
   /** Všetko pridané vo fn bude posunuté a otočené. */
-  at(x, y, z, ry, fn) {
+  at(x, y, z, ry, fn, k = 1) {
     const old = this.base.clone();
     this.base.multiply(tmp.makeRotationY(ry).setPosition(x, y, z));
+    if (k !== 1) this.base.scale({ x: k, y: k, z: k });
     fn(this);
     this.base.copy(old);
     return this;

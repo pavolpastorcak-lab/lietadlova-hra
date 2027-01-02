@@ -68,13 +68,13 @@ export async function albumPages(game, check, state) {
   await game.pause(300);
   s = await state(game);
   check(!s.open && s.said.at(-1) === 'need_water', `ťuk na tieň korytnačky: ${s.said.at(-1)}`);
-  // Ozdoby za mestá (N6): päť tieňov pri poličkách, ťuk na neznámu povie, že ju ešte nemá.
+  // Ozdoby za mestá (N6, W2b): šesť tieňov pri poličkách, ťuk na neznámu povie, že ju ešte nemá.
   await until(game, (R) => !R.scene().asking, null, 'predošlá veta dohrala', 20000);
   const snow = s.gifts.find((g) => g.city === 'kef'), told = s.said.filter((k) => k === 'alb_missing').length;
   await game.tap(snow.x, snow.y);
   await game.pause(300);
   s = await state(game);
-  check(s.gifts.length === 5 && s.gifts.every((g) => g.n === 0) && !s.open && s.said.filter((k) => k === 'alb_missing').length === told + 1,
+  check(s.gifts.length === 6 && s.gifts.every((g) => g.n === 0) && !s.open && s.said.filter((k) => k === 'alb_missing').length === told + 1,
     `strana 2: ${s.gifts.length} tieňov ozdôb, ťuk na snehuliaka: ${s.said.at(-1)}`);
   await game.drag(300, 500, 700, 500);
   await game.pause(300);

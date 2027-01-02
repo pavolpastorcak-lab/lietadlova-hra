@@ -18,6 +18,7 @@ export async function hangarView(world, cfg, card) {
     view.thumbs = view.takeThumbs(card);
     built = view;
   }
+  built.outlook(world.hero.wet, world.place?.pal || world.pal);   // farby mora sú v palete miesta
   return built;
 }
 
@@ -34,6 +35,7 @@ class HangarView {
     this.room = new THREE.Mesh(roomGeometry(cfg.room), lambert);
     this.props = new THREE.Mesh(propsGeometry(cfg.props), lambert);
     this.outside = new THREE.Mesh(outsideGeometry(cfg.outside, cfg.room), new THREE.MeshBasicMaterial({ vertexColors: true }));
+    this.seen = 'null';   // postavený výhľad na zemi
     this.set = new THREE.Group();   // hangár okolo; mení veľkosť so vzdialenosťou kamery
     this.set.add(this.room, this.props, this.outside);
     this.scene.add(this.set);
@@ -57,6 +59,17 @@ class HangarView {
     this.planes = world.hero.planes.map((hero) => this.plane(hero, mat, shade));
     this.now = null;
     this.use(0);
+  }
+
+  /** Výhľad za vrátami podľa miesta, kde hangár stojí (water = blok miesta, alebo nič). Sieť sa prestaví len pri zmene. */
+  outlook(water, pal) {
+    const sea = water ? { water: pal.water, light: water.light, stripe: water.stripe, wood: water.wood, woodDark: water.woodDark, roof: water.roof,
+      wall: pal.wall, sand: water.shore || pal.sand, palm: pal.palm } : null;
+    const key = JSON.stringify(sea);
+    if (key === this.seen) return;
+    this.seen = key;
+    this.outside.geometry.dispose();
+    this.outside.geometry = outsideGeometry(this.cfg.outside, this.cfg.room, sea);
   }
 
   /** hero = lietadlo letiska; nové sú len siete, geometrie sú tie isté. */

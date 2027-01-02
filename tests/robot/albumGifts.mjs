@@ -1,5 +1,5 @@
 // Ručné snímky a merania ozdôb za nové mestá (N6): node tests/robot/run.mjs --only=ozdoby  (CAST=letisko,plne,vyplata,album)
-// letisko = päť ozdôb zblízka cez deň a v noci, plne = letisko so všetkým (strop vykreslení a trojuholníkov),
+// letisko = šesť ozdôb zblízka cez deň a v noci, plne = letisko so všetkým (strop vykreslení a trojuholníkov),
 // vyplata = karta ozdoby (aj so stupňom poličky), album = strana 2 s tieňmi aj získanými a krabica ozdôb.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -14,7 +14,7 @@ import { save5 } from './saves.mjs';
 const OUT = join(dirname(fileURLToPath(import.meta.url)), 'out');
 const PARTS = (process.env.CAST || 'letisko,plne,vyplata,album').split(',');
 const WINDOWS = [[1280, 800], [1024, 900], [1600, 720]];
-const GIFTS = { kef: 'snehuliak', goh: 'iglu', nyc: 'taxik', del: 'slon', nbo: 'zirafa' };
+const GIFTS = { kef: 'snehuliak', goh: 'iglu', nyc: 'taxik', del: 'slon', nbo: 'zirafa', mle: 'slnecnik' };
 const VISITED = Object.fromEntries(Object.keys(GIFTS).map((city) => [city, 1]));
 
 export const giftSave = save5({
@@ -22,7 +22,7 @@ export const giftSave = save5({
   album: { visits: {}, kept: {} }, pilot: { level: 40, step: 1 }, decor: {}, build: { open: {}, got: {}, spots: {} },
 });
 const near = { ...giftSave, album: { visits: VISITED, kept: {} },
-  build: { open: {}, got: {}, spots: { s1: 'snehuliak', s2: 'iglu', s4: 'taxik', s5: 'slon', s7: 'zirafa' } } };
+  build: { open: {}, got: {}, spots: { s1: 'snehuliak', s2: 'iglu', s4: 'taxik', s5: 'slon', s7: 'zirafa', s8: 'slnecnik' } } };
 
 const shot = async (game, name) => {
   mkdirSync(OUT, { recursive: true });
@@ -52,7 +52,7 @@ async function airport(game, ctx) {
   ctx.check(Object.values(GIFTS).every((id) => got[id] === 1), `za prvé návštevy je v zásobe po jednej: ${JSON.stringify(got)}`);
   const spots = await game.run((R) => {
     const cfg = R.mods.data.get('port/builds');
-    return ['s1', 's2', 's4', 's5', 's7'].map((id) => cfg.spots.find((p) => p.id === id));
+    return ['s1', 's2', 's4', 's5', 's7', 's8'].map((id) => cfg.spots.find((p) => p.id === id));
   });
   const home = await game.run((R) => ({ ...R.scene().world.rig.goal }));
   for (const [phase, time] of [[0, 'den'], [1, 'noc']]) {
@@ -70,7 +70,7 @@ async function airport(game, ctx) {
 }
 
 // Všetky stavby v tretej podobe, terminál na druhom stupni a 14 ozdôb: najťažšie pred N6 (14× balóny, 192 troj.) alebo
-// päť mestských a zvyšok balóny.
+// mestské a zvyšok balóny.
 const fullSpots = (game, withGifts) => game.run((R, on) => {
   const s = R.mods.save.get(), B = R.mods.data.get('port/builds');
   const gifts = on ? Object.values(R.mods.data.get('souvenirs').gifts) : [];
@@ -155,7 +155,7 @@ async function pages(game, ctx) {
     await game.pause(400);
     s = await game.run((R) => R.scene().robotState());
     const have = Object.keys(GIFTS).filter((c) => visits[c]).length;
-    ctx.check(s.page === 1 && s.gifts.length === 5 && s.gifts.filter((g) => g.n > 0).length === have && s.drawn.calls <= 20,
+    ctx.check(s.page === 1 && s.gifts.length === 6 && s.gifts.filter((g) => g.n > 0).length === have && s.drawn.calls <= 20,
       `album strana 2 (${name}): ${s.gifts.length} miest pre ozdoby, ${have} získaných, ${s.drawn.calls} vykreslení`);
   }
   // Krabica ozdôb na letisku: mestské ozdoby sú prvé.
@@ -167,7 +167,7 @@ async function pages(game, ctx) {
   await game.tapElement('#port .build button[data-tab="decor"]');
   await game.pause(600);
   const kinds = await game.run(() => [...document.querySelectorAll('#port .build .tray button[data-kind="decor"]')].map((n) => n.dataset.id));
-  ctx.check(kinds.slice(0, 5).join() === Object.values(GIFTS).join(), `krabica: mestské ozdoby sú prvé (${kinds.join(', ')})`);
+  ctx.check(kinds.slice(0, 6).join() === Object.values(GIFTS).join(), `krabica: mestské ozdoby sú prvé (${kinds.join(', ')})`);
   for (const [w, h] of WINDOWS) {
     await game.viewport(w, h);
     await game.pause(500);

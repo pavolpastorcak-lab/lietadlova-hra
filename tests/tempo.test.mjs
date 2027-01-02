@@ -140,7 +140,7 @@ function measure(ev) {
 const median = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
 
 const table = {};
-console.log('hráč  | 1. stavba | polovica stavieb | terminál 1 | terminál 2 | všetko | najdlhšie čakanie na veľkú vec | aj s úrovňami | 1. ozdoba mesta | všetkých 5');
+console.log('hráč  | 1. stavba | polovica stavieb | terminál 1 | terminál 2 | všetko | najdlhšie čakanie na veľkú vec | aj s úrovňami | 1. ozdoba mesta | všetky ozdoby miest');
 for (const [name, player] of Object.entries(PLAYERS)) {
   const runs = [1, 2, 3, 4, 5, 6, 7].map((seed) => measure(play(player, seed)));
   const row = table[name] = Object.fromEntries(Object.keys(runs[0]).map((k) => [k, median(runs.map((x) => x[k]))]));

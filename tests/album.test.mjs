@@ -188,9 +188,9 @@ for (const [i, c] of sheet.cells.entries()) {
   for (const d of sheet.cells.slice(i + 1).filter((x) => x.page === c.page)) assert.ok(!(c.x < d.x + d.w && d.x < c.x + c.w && c.y < d.y + d.h && d.y < c.y + c.h), `${c.city} × ${d.city}`);
 }
 assert.throws(() => math.check({ ...look, button: {} }, cfg));
-// Miesta ozdôb (N6): strana 2 vpravo od poličiek, Maldivy prázdne, dosť veľké pre prst, nič neprekrývajú.
+// Miesta ozdôb (N6, W2b): strana 2 vpravo od poličiek, dosť veľké pre prst, nič neprekrývajú.
 const side = math.giftLayout(look, cfg, sheet.shelves);
-assert.deepEqual(side.cells.map((c) => `${c.city}:${c.id}:${c.page}`), ['kef:snehuliak:1', 'goh:iglu:1', 'nyc:taxik:1', 'del:slon:1', 'nbo:zirafa:1']);
+assert.deepEqual(side.cells.map((c) => `${c.city}:${c.id}:${c.page}`), ['kef:snehuliak:1', 'goh:iglu:1', 'nyc:taxik:1', 'del:slon:1', 'nbo:zirafa:1', 'mle:slnecnik:1']);
 assert.equal(side.boxes.length, 2);
 for (const b of side.boxes) {
   assert.ok(b.x >= 0 && b.x + b.w <= 1280 && b.y >= 0 && b.y + b.h <= 800, 'trávnik ozdôb v obraze');
@@ -208,6 +208,21 @@ for (const page of [0, 1]) for (const a of math.arrows(look, page, 2)) {
     ...(page === 0 ? [math.decorLayout(look, ['a']).box] : [])];
   assert.ok(taken.every((box) => apart(a, box)), `šípka na strane ${page + 1} nič neprekrýva`);
 }
+// 12 ozdôb (W6): dnešné poličky a dve budúce (jazera, fjordy) na tretej strane. Len skúšobné dáta, v hre nie sú.
+const w6 = { ...cfg, collections: [...cfg.collections, { id: 'jazera', cities: ['x1', 'x2', 'x3'] }, { id: 'fjordy', cities: ['x4', 'x5', 'x6'] }],
+  gifts: { ...cfg.gifts, ...Object.fromEntries([1, 2, 3, 4, 5, 6].map((i) => [`x${i}`, `o${i}`])) } };
+const big = math.layout(look, w6), lawns = math.giftLayout(look, w6, big.shelves);
+assert.deepEqual([big.pages, lawns.cells.length, lawns.cells.filter((c) => c.page === 1).length, lawns.cells.filter((c) => c.page === 2).length], [3, 12, 6, 6]);
+for (let page = 0; page < 3; page++) {
+  const frames = big.shelves.filter((s) => s.page === page).map((s) => ({ x: s.x - 8, y: s.y, w: s.w + 16, h: s.h }));
+  const grass = lawns.boxes.filter((b) => b.page === page);
+  for (const b of grass) assert.ok(b.x >= 0 && b.x + b.w <= 1280 && b.y >= 0 && b.y + b.h <= 800 && frames.every((f) => apart(b, f)), `strana ${page + 1}: trávnik v obraze a mimo poličiek`);
+  const arrows = math.arrows(look, page, 3);
+  assert.equal(arrows.length, page === 1 ? 2 : 1);
+  for (const a of arrows) assert.ok([homeButton, ...frames, ...grass, ...(page === 0 ? [math.decorLayout(look, ['a']).box] : [])].every((box) => apart(a, box)), `strana ${page + 1}: šípka nič neprekrýva`);
+  assert.ok([...frames, ...grass].every((box) => apart(homeButton, box)), `strana ${page + 1}: domček voľný`);
+}
+
 // Druhá strana, keď bude plná (2 poličky po 3 mestá, napr. po N3 a N5): len skúšobné dáta, v hre nie sú.
 const filled = { ...cfg, collections: [...cfg.collections.filter((c) => c.id !== 'atlantik' && c.id !== 'dialky'),
   { id: 'atlantik', cities: ['kef', 'goh', 'x1'] }, { id: 'dialky', cities: ['x2', 'x3', 'x4'] }] };

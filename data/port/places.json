@@ -128,7 +128,10 @@
       }
     },
     "maldivy": {
-      "water": { "level": -0.35, "draft": 1.18, "spray": "#f2fdff", "light": "#86e2dc", "stripe": "#54cfd8", "wood": "#b9824f", "woodDark": "#8a5a36", "roof": "#c99a4a", "shed": "#6fb7d6", "shedRoof": "#e0705a" },
+      "water": { "level": -0.35, "draft": 1.18, "spray": "#f2fdff", "light": "#86e2dc", "stripe": "#54cfd8", "wood": "#b9824f", "woodDark": "#8a5a36", "roof": "#c99a4a", "shed": "#6fb7d6", "shedRoof": "#e0705a",
+        "huts": [[-74, -52, 0.5], [-63, -65, -0.3], [78, -50, -0.6]],
+        "boats": [[-45, -10, 0.9], [62, -17, -0.6], [6, -60, 0.2]],
+        "umbrellas": [[-28, -62], [-41, -64], [30, -62], [46, -65], [-91, -9], [96, -24]], "umbrella": ["#f0474d", "#ffd23f", "#ff8a5c"] },
       "shape": { "hills": 0, "mountains": 0, "fields": false, "lakes": [] },
       "trees": { "count": 0, "mix": { "palm": 1 } },
       "pal": { "water": "#1fb5c9", "waterLight": "#8fe6e0", "sand": "#fff0cc", "palm": ["#1f9a45", "#2fae50"] }

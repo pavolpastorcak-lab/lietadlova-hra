@@ -59,6 +59,27 @@ function hut(g, [x, z, ry], pal, water) {
   });
 }
 
+/** Loďka (dóni): trup po čiaru ponoru, paluba a strieška na dvoch tyčkách. */
+function boat(g, [x, z, ry], pal, water) {
+  g.at(x, water.level, z, ry, () => {
+    g.ball(1, 1, water.wood, { y: 0.15, s: [3.1, 0.75, 1.15] });
+    g.box(4.2, 0.18, 1.5, pal.wall, { y: 0.72 });
+    for (const s of [-1, 1]) g.cyl(0.08, 0.08, 1.5, 4, water.woodDark, { x: s * 0.9, y: 1.5 });
+    g.box(2.5, 0.16, 1.7, water.shedRoof, { y: 2.3 });
+    g.box(0.25, 1.1, 0.35, water.woodDark, { x: 3, y: 0.85, rz: -0.45 });
+  }, 1.4);
+}
+
+/** Slnečník s lehátkom na piesku ostrova (vrch pláže je 0,7 nad hladinou). */
+function umbrella(g, [x, z], color, pal, water) {
+  g.at(x, water.level + 0.7, z, 0, () => {
+    g.cyl(0.14, 0.12, 2.6, 5, pal.trim, { y: 1.3 });
+    g.cyl(2.2, 0.1, 1, 8, color, { y: 2.9 });
+    g.box(2.4, 0.22, 1, water.wood, { x: 2, y: 0.35, z: 0.6 });
+    g.box(0.9, 0.2, 1, color, { x: 3.2, y: 0.72, z: 0.6, rz: 0.7 });
+  }, 1.5);
+}
+
 /** Bójky vyznačujú pásmo na pristátie (miesto dráhy); v noci svietia. Pri rolovaní k dráhe ostáva medzera. */
 function buoys(g, L, pal, lights) {
   const B = L.pier.buoys, z0 = L.runway.z, gaps = L.taxiway.connectors;
@@ -79,7 +100,10 @@ export function waterThings(g, extra, L, pal, water, lights) {
   const P = L.pier, y = water.level;
   reseed();
   for (const d of P.decks) deck(g, d, pal, water);
-  for (const h of P.huts) hut(g, h, pal, water);
+  for (const h of [...P.huts, ...(water.huts || [])]) hut(g, h, pal, water);
+  // ozdoby miesta (len z dát typu): v úspornom režime sa skryjú
+  for (const b of water.boats || []) boat(extra, b, pal, water);
+  (water.umbrellas || []).forEach((u, i) => umbrella(extra, u, water.umbrella[i % water.umbrella.length], pal, water));
   for (const [x, z, r] of P.islands) {
     g.cyl(r * 1.04, r * 0.86, 0.9, 16, pal.sand, { x, y: y + 0.25, z });
     for (let i = 0; i < 4; i++) g.ball(range(1.2, 2.2), 0, pal.palm[i % pal.palm.length], { x: x + range(-0.5, 0.5) * r, y: y + 0.9, z: z + range(-0.45, 0.45) * r, s: [1, 0.6, 1] });

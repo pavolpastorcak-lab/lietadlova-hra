@@ -58,7 +58,13 @@ export class Hero {
   }
   /** Trup s penou okolo plavákov (na vode, kým sa dotýka hladiny): tá istá sieť, žiadne vykreslenie navyše. */
   afloat(k) {
-    if (k.sea !== this.wet) { k.sea = this.wet; k.foamed = merge([k.dry, floatFoam(k.P, this.wet.level - this.floor, this.wet.spray)]); }
+    if (k.sea !== this.wet) {
+      k.sea = this.wet;
+      k.foamed?.dispose();   // sieť z predošlého vodného miesta
+      const foam = floatFoam(k.P, this.wet.level - this.floor, this.wet.spray);
+      k.foamed = merge([k.dry, foam]);
+      foam.dispose();
+    }
     return k.foamed;
   }
   /** Poloha dverí vo svete, keď lietadlo stojí na mieste (kvôli nástupnému rukávu). */

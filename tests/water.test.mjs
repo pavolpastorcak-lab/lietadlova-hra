@@ -115,4 +115,16 @@ for (const [x, z] of [[layout.stand.x, zs], ...landing.xs.map((x) => [x, landing
   assert.deepEqual(hit, [], `plaváky v móle pri x ${x}`);
 }
 
+// Okolie Maldív (W2b): chatky a loďky stoja na vode mimo móla, pristávacieho pásma, rolovania a stojísk; slnečníky na ostrove.
+const L = layout, isle = (x, z, r, k) => L.pier.islands.some(([ix, iz, ir]) => Math.hypot(x - ix, z - iz) < ir * k - r);
+assert.ok(water.huts.length && water.boats.length && water.umbrellas.length && water.umbrella.length);
+for (const [list, r] of [[water.huts, 4.4], [water.boats, 4.7]]) {
+  for (const [x, z] of list) {
+    assert.ok(!L.pier.decks.some(([x0, z0, x1, z1]) => x + r > x0 && x - r < x1 && z + r > z0 && z - r < z1), `mólo × ${x},${z}`);
+    assert.ok(z + r < -4, `${x},${z} je za mólom, mimo bójok a ciest lietadiel`);
+    assert.ok(!L.pier.islands.some(([ix, iz, ir]) => Math.hypot(x - ix, z - iz) < ir * 1.05 + r), `ostrov × ${x},${z}`);
+  }
+}
+for (const [x, z] of water.umbrellas) assert.ok(isle(x, z, 1, 0.9) && isle(x + 5, z + 0.9, 0, 1), `slnečník s lehátkom ${x},${z} stojí na piesku`);
+
 console.log('OK: voda — zlý save bez strát, z vody len hydroplán, voda nie je zastávka.');

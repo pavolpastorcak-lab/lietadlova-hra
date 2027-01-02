@@ -102,8 +102,48 @@ export function propsGeometry(P) {
   return g.build();
 }
 
-/** Čo sa kreslí bez svetla: výhľad za vrátami (obloha, mraky, kopce, kus dráhy) a svietiace lampy. */
-export function outsideGeometry(O, R) {
+// Ostrov na obzore: plochá pláž, kríky a jedna palma (zvislé plochy pred oblohou).
+function islet(g, x, r, z, y, sea) {
+  g.add(new THREE.CircleGeometry(r, 24, 0, Math.PI), sea.sand, { x, y: y - 0.25, z: z + 0.6, s: [1, 0.26, 1] });
+  for (const [dx, k] of [[-0.4, 0.2], [0.05, 0.28], [0.45, 0.18]]) {
+    g.add(new THREE.CircleGeometry(r * k, 12, 0, Math.PI), sea.palm[1], { x: x + dx * r, y: y + r * 0.18, z: z + 0.75 });
+  }
+  const h = 2 + r * 0.45, top = x + r * 0.2 + h * 0.16;
+  g.add(new THREE.PlaneGeometry(0.4, h), sea.woodDark, { x: x + r * 0.2 + h * 0.08, y: y + r * 0.2 + h / 2, z: z + 0.8, rz: -0.16 });
+  for (const a of [0.2, 0.9, 2.25, 2.95]) {
+    g.add(new THREE.CircleGeometry(h * 0.34, 10), sea.palm[0], { x: top + Math.cos(a) * h * 0.24, y: y + r * 0.2 + h + Math.sin(a) * h * 0.14, z: z + 0.9, rz: a > 1.57 ? a - Math.PI : a, s: [1, 0.3, 1] });
+  }
+}
+
+// Vodné miesto: hladina s vlnkami, ostrovy, chatka na koloch a mólo hneď za vrátami. Farby z miesta (places.json).
+function seaView(g, O, R, sea, wide) {
+  const S = O.sea, z = O.z, y0 = R.back - 1;
+  flat(g, wide, y0 - z, sea.water, 0, 0.005, (z + y0) / 2);
+  S.waves.forEach(([x, wz, w], i) => flat(g, w, 0.35, i % 2 ? sea.stripe : sea.light, x, 0.012, wz));
+  // more až po obzor (zvislý pás, ako obloha nad ním), v ňom vlnky; ostrovy ležia na obzore
+  const H = S.horizon;
+  g.add(new THREE.PlaneGeometry(wide, H), sea.water, { y: H / 2, z: z + 0.45 });
+  g.add(new THREE.PlaneGeometry(wide, 0.18), sea.light, { y: H - 0.09, z: z + 0.5 });
+  S.ripples.forEach(([x, y, w], i) => g.add(new THREE.PlaneGeometry(w, 0.16), i % 2 ? sea.stripe : sea.light, { x, y, z: z + 0.55 }));
+  S.islands.forEach(([x, r]) => islet(g, x, r, z, H, sea));
+  const [hx, hs] = S.hut, foot = H * 0.45;
+  for (const s of [-1, 1]) g.add(new THREE.PlaneGeometry(0.22, 0.9), sea.woodDark, { x: hx + s * hs * 0.4, y: foot + 0.45, z: z + 0.9 });
+  g.add(new THREE.PlaneGeometry(hs, hs * 0.65), sea.wall, { x: hx, y: foot + 0.9 + hs * 0.325, z: z + 0.9 });
+  g.add(new THREE.PlaneGeometry(hs * 0.22, hs * 0.38), sea.woodDark, { x: hx, y: foot + 0.9 + hs * 0.19, z: z + 1 });
+  g.add(new THREE.CircleGeometry(hs * 0.82, 3, Math.PI / 2), sea.roof, { x: hx, y: foot + 0.9 + hs * 0.65 + hs * 0.41 * 0.75, z: z + 1, s: [1.05, 0.75, 1] });
+  // mólo pozdĺž vrát a z neho prst k obzoru, so škárami a kolmi
+  const [fx, fw] = S.finger, edge = y0 - S.dock, end = z + 4;
+  flat(g, wide, S.dock, sea.wood, 0, 0.03, y0 - S.dock / 2);
+  flat(g, fw, edge - end, sea.wood, fx, 0.03, (edge + end) / 2);
+  flat(g, wide, 0.3, sea.woodDark, 0, 0.04, edge + 0.15);
+  for (let x = -wide / 2 + S.plank; x < wide / 2; x += S.plank) flat(g, 0.14, S.dock, sea.woodDark, x, 0.04, y0 - S.dock / 2);
+  for (let pz = end + S.plank; pz < edge; pz += S.plank) flat(g, fw, 0.14, sea.woodDark, fx, 0.04, pz);
+  for (const s of [-1, 1]) for (const pz of [end + 0.4, edge - 0.4]) g.box(0.6, 1.5, 0.6, sea.woodDark, { x: fx + (s * fw) / 2, y: 0.6, z: pz });
+}
+
+/** Čo sa kreslí bez svetla: výhľad za vrátami a svietiace lampy. Na zemi obloha, mraky, kopce a kus dráhy; na vodnom
+ *  mieste (sea = farby z places.json) more, ostrovy a mólo. Vždy jedna sieť. */
+export function outsideGeometry(O, R, sea = null) {
   const g = new Geo(), wide = R.door.w * 1.7, z = O.z;
   const bands = 6, top = R.door.h + 10, mix = new THREE.Color(), low = new THREE.Color(O.sky[0]), high = new THREE.Color(O.sky[1]);
   for (let i = 0; i < bands; i++) {
@@ -114,10 +154,11 @@ export function outsideGeometry(O, R) {
       g.add(new THREE.CircleGeometry(r * s, 16), O.cloud, { x: x + dx * s, y: y + dy * s, z: z + 0.3 });
     }
   }
-  for (const [x, r] of O.hills) g.add(new THREE.CircleGeometry(r, 24, 0, Math.PI), O.hill, { x, y: -2, z: z + 0.6 });
   for (let bz = R.back + 6; bz < R.front; bz += R.beams.every) {
     for (const x of R.beams.lampX) g.box(4.4, 1.3, 2, R.colors.lamp, { x, y: R.height - 3.4, z: bz });
   }
+  if (sea) { seaView(g, O, R, sea, wide); return g.build(); }
+  for (const [x, r] of O.hills) g.add(new THREE.CircleGeometry(r, 24, 0, Math.PI), O.hill, { x, y: -2, z: z + 0.6 });
   flat(g, wide, R.back - z - 1, O.grass, 0, 0.005, (z + R.back - 1) / 2);
   flat(g, wide, 6, O.runway, 0, 0.02, R.back - 9);
   for (let x = -wide / 2 + 4; x < wide / 2; x += 9) flat(g, 4, 0.5, O.line, x, 0.03, R.back - 9);
