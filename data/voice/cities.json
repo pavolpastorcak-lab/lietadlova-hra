@@ -89,6 +89,12 @@
   "dest_ness": {"file":"voice/sk/dest_ness.wav","text":"Letíme na Loch Ness."},
   "land_ness": {"file":"voice/sk/land_ness.wav","text":"Na Loch Ness prší."},
   "sou_ness": {"file":"voice/sk/sou_ness.wav","text":"Nessie z jazera Loch Ness."},
+  "dest_gei": {"file":"voice/sk/dest_gei.wav","text":"Letíme do fjordu Geiranger."},
+  "land_gei": {"file":"voice/sk/land_gei.wav","text":"Vo fjorde Geiranger svieti slnko."},
+  "sou_gei": {"file":"voice/sk/sou_gei.wav","text":"Vikingská loď z fjordu Geiranger."},
+  "dest_vik": {"file":"voice/sk/dest_vik.wav","text":"Letíme na Viktóriino jazero."},
+  "land_vik": {"file":"voice/sk/land_vik.wav","text":"Na Viktóriinom jazere svieti slnko."},
+  "sou_vik": {"file":"voice/sk/sou_vik.wav","text":"Hroch z Viktóriinho jazera."},
   "need_water": {"file":"voice/sk/need_water.wav","text":"Sem letí len hydroplán. Ten ešte nemáme."},
   "use_hydro": {"file":"voice/sk/use_hydro.wav","text":"Sem letí hydroplán. Vyber si ho v hangári."},
   "need_hydro": {"file":"voice/sk/need_hydro.wav","text":"Na Maldivy letí hydroplán. Ten ešte nemáme."}

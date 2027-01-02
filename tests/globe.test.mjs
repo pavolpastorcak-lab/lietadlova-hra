@@ -156,4 +156,14 @@ const pair = (gap) => math.levels([{ x: 0, y: 0 }, { x: 2 * M.big[0] + gap, y: 0
 assert.deepEqual(pair(M.hys / 2), [1, 1]);
 assert.deepEqual(pair(M.hys + 1), [2, 2]);
 
+// Odznak vodného miesta: od zakrytia uhne hneď, späť ide až keď je napravo miesta s rezervou.
+const side = (room, left, was) => math.seaSide((l, gap) => (l ? left : room) < gap || (l ? left : room) < 0, was, M.hys);   // room, left = voľné px
+assert.equal(side(1, 50, false), false);
+assert.equal(side(-1, 50, false), true);
+assert.equal(side(1, 50, true), true);   // tesne voľno: neprehodí sa späť
+assert.equal(side(M.hys + 1, 50, true), false);
+assert.equal(side(-1, -1, false), false);   // zakryté obe: ostáva, kde bol
+assert.equal(side(-1, -1, true), true);
+assert.equal(side(1, -1, true), false);
+
 console.log(`OK: glóbus, ${cities.length} miest, ${polys.length} pevnín, najväčší zoom ${Math.round(zMax)}`);

@@ -2147,7 +2147,7 @@ Id nesmú kolidovať s dnešnými. Názov poličky `fjordy` je len kľúč, text
 **Čo syn uvidí:** Bled s ostrovčekom, kostolíkom a hradom na skale, hneď vedľa domova. Loch Ness s hradom a priateľskou Nessie, ktorá občas vykukne.
 - Nová polička `jazera` na tretej strane albumu (tretie miesto Bajkal príde vo W5), prahy podľa tempa; stupeň poličky sa do save neukladá (rozhodol architekt: balík 8 sa zverejní až po W5 a W6, syn tretie mesto dostane v rovnakom vydaní). Suveníry, vlajky, kvíz, pokyny po slovinsky (`st_*_sl`).
 
-## [ ] W4: Geirangerfjord a Viktóriino jazero (balík 8, Sonnet)
+## [x] W4: Geirangerfjord a Viktóriino jazero (balík 8, Sonnet)
 **Čo syn uvidí:** fjord s vysokými skalami a vodopádmi, jazero v Afrike s hrochmi pri brehu.
 - Nová polička `fjordy` (tretie miesto Vancouver príde vo W5). Suveníry, vlajky, kvíz, pokyny po nórsky (`st_*_no`).
 

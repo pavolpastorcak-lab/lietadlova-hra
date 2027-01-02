@@ -158,8 +158,8 @@ assert.equal(hasQuiz({ id: 'bts', flag: 'flag_sk' }, () => true), false);
 assert.equal(countryLabel({ countryName: { intl: 'France', local: 'France' } }), 'France');
 const dests = json('destinations');
 for (const d of dests) assert.equal(new Set(buildOptions(d, dests, Q)).size, Q.options, `možnosti pre ${d.id}`);
-// Podobné vlajky (W3: SK/SI/RU a dve britské) sa k sebe nikdy neponúknu, ani z jednej strany.
-assert.deepEqual(Q.alike, [['flag_sk', 'flag_si', 'flag_ru'], ['flag_gb', 'flag_gb_sct']]);
+// Podobné vlajky (W3: SK/SI/RU a dve britské; W4: Nórsko/Island a Uganda/Nemecko) sa k sebe nikdy neponúknu, ani z jednej strany.
+assert.deepEqual(Q.alike, [['flag_sk', 'flag_si', 'flag_ru'], ['flag_gb', 'flag_gb_sct'], ['flag_no', 'flag_is'], ['flag_ug', 'flag_de']]);
 for (const d of dests) for (let n = 0; n < 200; n++) {
   const o = buildOptions(d, dests, Q), group = Q.alike.find((g) => g.includes(d.flag));
   assert.equal(new Set(o).size, Q.options, `${d.id}: dosť možností`);

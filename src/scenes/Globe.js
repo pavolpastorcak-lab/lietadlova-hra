@@ -165,7 +165,7 @@ export default class Globe extends Phaser.Scene {
     view.showBorders(control.z / this.cfg.zoom.open);
     const plane = at.z > M.limbTap ? { x: at.x, y: at.y + P.below * m * far } : null, len = P.length * m * far;
     view.placePlane(plane, len, w, h);
-    layer.marks.seaBadges(plane && [plane.x - len / 2, plane.y - len / 3, plane.x + len / 2, plane.y + len / 3]);
+    layer.marks.seaBadges(plane && [plane.x - len / 2, plane.y - len / 3, plane.x + len / 2, plane.y + len / 3], M.hys * m);
     view.setRoute(line, k, w, h);
     view.render();
     this.world.perf.tick(ms, true);   // len meria: glóbus nesmie znížiť kvalitu letiska

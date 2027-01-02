@@ -20,13 +20,14 @@ const [, , cervene, hydro] = all.planes, stops = all.economy.trip.maxStops, ids 
 // 1) Maldivy sú otvorené, majú typ okolia s vodou a hlasy.
 const mle = data.destination('mle'), places = data.get('port/places');
 const wet = all.destinations.filter((d) => d.needs), wetIds = wet.map((d) => d.id), types = wet.map((d) => places.types[d.place].water);
-assert.deepEqual([wetIds, mle.place], [['mle', 'bled', 'ness'], 'maldivy']);
+assert.deepEqual([wetIds, mle.place], [['mle', 'bled', 'ness', 'gei', 'vik'], 'maldivy']);
 for (const d of wet) assert.deepEqual([d.closed, d.needs, d.needVoice, d.needVoiceOwned], [undefined, 'water', 'need_water', 'use_hydro'], d.id);
 assert.ok(!json('port/places').types.bled && json('port/water').types.bled, 'jazerá sú v data/port/water.json');
 const water = places.types.maldivy.water;
 assert.ok(water.draft > 0 && water.level < 0);
 const said = wetIds.flatMap((id) => [`dest_${id}`, `land_${id}`, `sou_${id}`]);
-const slovene = ['checkin', 'bags', 'security', 'gate', 'boarding_water', 'takeoff'].map((k) => `st_${k}_sl`);
+// Slovinské a nórske stanovištia (Uganda hovorí anglicky).
+const slovene = ['sl', 'no'].flatMap((lang) => ['checkin', 'bags', 'security', 'gate', 'boarding_water', 'takeoff'].map((k) => `st_${k}_${lang}`));
 for (const key of [...said, ...slovene, 'need_water', 'use_hydro', 'st_boarding_water', 'st_boarding_water_en', 'st_stand_water', 'st_land_steer_water', 'st_water_only']) {
   const v = data.get('voice')[key];
   assert.ok(v, key);
@@ -148,7 +149,7 @@ for (const d of wet.filter((x) => x.id !== 'mle')) {
     assert.ok(terrain.inShore(x, z) ? h === 0 : h >= 0, `${d.id}: výška ${h} pri ${x},${z}`);
   }
   const on = [...decks.flatMap(([x0, z0, x1, z1]) => [[x0, z0], [x1, z0], [x0, z1], [x1, z1]]), [stand.x, stand.noseZ],
-    [layout.pier.buoys.x0, layout.runway.z + 8], [layout.pier.buoys.x1, layout.runway.z + 8], ...w.huts, ...w.boats, ...w.marks.map((m) => [m.x, m.z])];
+    [layout.pier.buoys.x0, layout.runway.z + 8], [layout.pier.buoys.x1, layout.runway.z + 8], ...w.huts, ...w.boats, ...w.marks.map((m) => [m.x, m.kind === 'falls' ? m.z + 10.4 * (m.s ?? 1) : m.z])];   // vodopád sa zadnou polovicou opiera o stenu
   if (w.creature) on.push([w.creature.x, w.creature.z]);
   for (const [x, z] of on) assert.ok(terrain.inShore(x, z), `${d.id}: ${x},${z} je na jazere`);
   for (const [list, r] of [[w.huts, 4.4], [w.boats, 4.7], [w.marks.map((m) => [m.x, m.z]), 16]]) {
@@ -167,11 +168,59 @@ for (const d of wet.filter((x) => x.id !== 'mle')) {
 
 // Stavby na brehu majú kvádre pre kameru (world.solids), na mori žiadne navyše.
 const { solids } = await import('../src/three/world.js'), houses = [];
-for (const [type, ids] of [['bled', ['islandChurch', 'cliffCastle']], ['ness', ['ruin']]]) {
+for (const [type, ids] of [['bled', ['islandChurch', 'cliffCastle']], ['ness', ['ruin']], ['gei', ['falls', 'falls', 'village']], ['vik', ['village', 'village', 'hippos']]]) {
   const list = solids(houses, places.types[type]);
   assert.deepEqual(list.map((s) => s.id), ids, type);
-  for (const { box: b } of list) assert.ok([b.min.x, b.min.z, b.max.x, b.max.y, b.max.z].every(Number.isFinite) && b.min.x < b.max.x && b.min.z < b.max.z && b.max.y > 10, `${type}: kváder`);
+  for (const { box: b } of list) assert.ok([b.min.x, b.min.z, b.max.x, b.max.y, b.max.z].every(Number.isFinite) && b.min.x < b.max.x && b.min.z < b.max.z && b.max.y >= 5, `${type}: kváder`);
 }
 assert.equal(solids(houses, places.types.maldivy), houses);
+
+// Zvieratká (W4): spoločné pravidlo z dát — vykukujú aj v noci, prvýkrát pár sekúnd po príchode.
+for (const id of ['ness', 'vik']) {
+  const c = places.types[id].water.creature;
+  assert.ok(c.night === true && c.firstSec > 0 && c.firstSec <= 3, `${id}: pravidlo zvieratiek`);
+}
+// Fjord (W4): strmé steny len na vzdialenej strane; pri osi dráhy ostáva voda a do 70 m od nej sa stena nedvíha.
+const { shape: fjord } = places.types.gei, { wall, ...open } = fjord.shore, z0 = layout.runway.z;
+assert.ok(wall >= 30);
+const profile = (shape) => {
+  terrain.setTerrain(layout, shape);
+  const out = [];
+  for (let x = -430; x <= 430; x += 6) for (let z = z0 - 70; z <= z0 + 70; z += 5) out.push(terrain.heightAt(x, z));
+  return out;
+};
+assert.deepEqual(profile(fjord), profile({ ...fjord, shore: open }), 'stena nie je pri dráhe');
+terrain.setTerrain(layout, fjord);
+for (let x = -262; x <= 250; x += 4) for (const z of [z0 - 8, z0, z0 + 8]) assert.equal(terrain.heightAt(x, z), 0, `prílet a vzlet po vode ${x},${z}`);
+assert.ok([-200, -100, 0, 100, 200].every((x) => terrain.heightAt(x, -210) > 22), 'stena za jazerom');
+// Kamera za stenou (otočenie, krajný posun, každé oddialenie): stojisko aj bójky ostávajú vidno
+// a stena kameru ani nenadvihne (world.floorAt drží 4 m nad terénom).
+const cam = layout.camera;
+const pitchAt = (d) => {
+  const t = cam.pitchByDist; let i = 1;
+  while (i < t.length - 1 && d > t[i][0]) i++;
+  const [d0, p0] = t[i - 1], [d1, p1] = t[i];
+  return p0 + (p1 - p0) * Math.min(1, Math.max(0, (d - d0) / (d1 - d0)));
+};
+const seen = [[layout.stand.x, 3, layout.stand.noseZ], [layout.pier.buoys.x0, 1, z0 + 8], [layout.pier.buoys.x1, 1, z0 + 8]], blind = [];
+const xs = [cam.pan.x0, -50, 0, 50, cam.pan.x1], targets = [[cam.home.x, cam.home.z], ...xs.map((x) => [x, cam.pan.z0]), ...xs.map((x) => [x, -45])];
+for (const [tx, tz] of targets) {
+  for (let dist = cam.minDist; dist <= cam.maxDist; dist += 5) {
+    for (let n = 0; n < 32; n++) {
+      for (const fit of [0.92, 1.15]) {   // 0,92 = široký displej, 1,15 = užšie okno (camera.resize)
+        const yaw = n * Math.PI / 16, pitch = Math.max(pitchAt(dist), cam.minPitch), d = dist * fit;
+        const ex = tx + Math.sin(yaw) * Math.cos(pitch) * d, ez = tz + Math.cos(yaw) * Math.cos(pitch) * d;
+        const ey = 3 + Math.sin(pitch) * d, where = `cieľ ${tx},${tz} yaw ${n} dist ${dist} fit ${fit}`;
+        if (ey < terrain.heightAt(ex, ez) + 4) blind.push(`${where}: kamera v stene`);
+        for (const [x, y, z] of seen) {
+          for (let k = 0.04; k < 1; k += 0.02) {
+            if (ey + (y - ey) * k < terrain.heightAt(ex + (x - ex) * k, ez + (z - ez) * k)) { blind.push(`${where} → ${x},${z}`); break; }
+          }
+        }
+      }
+    }
+  }
+}
+assert.deepEqual(blind.slice(0, 5), [], 'stena fjordu nezakrýva mólo ani bójky a kamera do nej nevojde');
 
 console.log('OK: voda — zlý save bez strát, z vody len hydroplán, voda nie je zastávka.');

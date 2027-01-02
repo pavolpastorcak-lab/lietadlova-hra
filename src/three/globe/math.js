@@ -114,6 +114,14 @@ function fit(points, m, marks, gap) {
   return level;
 }
 
+/** Na ktorej strane mesta sedí odznak vodného miesta (true = vľavo); hit(vľavo, medzera) = niečo zakrýva. Od zakrytia
+ *  uhne hneď, späť doprava ide až keď je tam miesta o gap viac, aby pri pomalom otáčaní nepreskakoval. */
+export function seaSide(hit, wasLeft, gap) {
+  const right = hit(false, 0), left = hit(true, 0);
+  if (!wasLeft) return right && !left;
+  return hit(false, gap) && !(left && !right);
+}
+
 /** Úrovne s rezervou: hore sa ide až keď je miesta o marks.hys viac, aby značky pri pomalom otáčaní neblikali. */
 export function levels(points, m, marks, prev = []) {
   const now = fit(points, m, marks, 0), roomy = fit(points, m, marks, marks.hys * m);

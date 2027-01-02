@@ -5,5 +5,5 @@
   "pilot": { "gaps": [2, 3, 4, 5, 6, 7, 8],
     "decor": ["balony", "zahon", "lavicka", "strom", "fontanka", "lampa", "stoziar", "socha", "smerovnik", "stol", "kvetinac", "plot"] },
   "quiz": { "options": 4, "tipFirstTry": 5, "extraFlags": ["flag_at", "flag_cz", "flag_pl", "flag_hu"],
-    "alike": [["flag_sk", "flag_si", "flag_ru"], ["flag_gb", "flag_gb_sct"]],
+    "alike": [["flag_sk", "flag_si", "flag_ru"], ["flag_gb", "flag_gb_sct"], ["flag_no", "flag_is"], ["flag_ug", "flag_de"]],
     "flagW": 220, "gap": 50, "y": 430, "gapMs": 300, "maxWaitMs": 5000, "idleMs": 8000, "tapAfterMs": 800 } }

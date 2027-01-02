@@ -1,6 +1,10 @@
-// Stavby na jazere (W3): kostolík na ostrovčeku, hrad na skale, zrúcanina na výbežku. Miesto z dát
-// (data/port/water.json → water.marks [{kind, x, z, ry, s}]), kresba tu; W4 a W5 pridajú len ďalšie druhy.
+// Stavby na jazere: kostolík na ostrovčeku, hrad na skale, zrúcanina (W3), vodopád, dedinka (style red/hut)
+// a oddychujúce hrochy (W4). Miesto z dát (data/port/water.json → water.marks [{kind, x, z, ry, s, style}]),
+// kresba tu; W5 pridá len ďalšie druhy.
 // Idú do siete `things`, teda nestoja vykreslenie navyše.
+
+import * as THREE from './three.js';
+import { hippo } from './creatures.js';
 
 const ROCK = ['#9ea3ab', '#8f949d'], GRASS = '#6fae4c', BUSH = '#3f8a47';
 
@@ -63,17 +67,79 @@ function ruin(g, pal) {
   for (const [x, z, r] of [[-11, -5, 2.4], [10, -6, 2.8], [3, 7, 1.6], [-8, 8, 1.8]]) bush(g, x, 2.8, z, r);
 }
 
+// Prúd vody po skale: body [výška, z, šírka] zhora dolu, vždy kúsok pred stenou.
+const FLOW = [[39, -9, 7], [39, 0.5, 7.5], [27.4, 1.2, 8.5], [27.4, 4.7, 9], [14.4, 5.6, 10], [14.4, 9.3, 10.5], [0.3, 10.4, 12.5]];
+function ribbon(g, dx, k, lift, color) {
+  for (let i = 1; i < FLOW.length; i++) {
+    const [[y0, z0, w0], [y1, z1, w1]] = [FLOW[i - 1], FLOW[i]];
+    const a = [dx - (w0 * k) / 2, y0 + lift, z0 + lift], b = [dx + (w0 * k) / 2, y0 + lift, z0 + lift];
+    const c = [dx - (w1 * k) / 2, y1 + lift, z1 + lift], d = [dx + (w1 * k) / 2, y1 + lift, z1 + lift];
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute([...a, ...c, ...d, ...a, ...d, ...b], 3));
+    g.add(geo, color, { glow: 0.3 });
+  }
+}
+
+function falls(g, pal) {
+  const rock = pal.rock, hill = pal.hill || pal.grass;
+  const cliff = (r0, r1, h, color, x, y, z, sx = 1.5) => g.cyl(r0, r1, h, 8, color, { x, y: y + h / 2, z, ry: Math.PI / 8, s: [sx, 1, 0.8], jitter: 0.1 });
+  cliff(13, 11.5, 14, rock[0], 0, 0, 0);   // široká stena v troch stupňoch
+  cliff(10.5, 9.5, 13, rock[1] || rock[0], 0, 14, -3);
+  cliff(8, 7, 11, rock[0], 0, 27, -5.5);
+  cliff(10, 6.5, 21, hill[0], -18, 0, -5, 1.2);   // zelené plecia splývajú so svahom
+  cliff(10, 6, 28, hill[1] || hill[0], 17, 0, -7, 1.2);
+  cliff(7, 6.5, 1.2, pal.grass[0], 0, 37.6, -5.5);
+  ribbon(g, 0, 1, 0, '#f4fbff');
+  ribbon(g, 1.4, 0.22, 0.12, '#c9ecf6');
+  for (const [x, z, r] of [[-7, 11.5, 2.4], [-3.2, 12.8, 3], [1, 13.6, 3.2], [5, 12.4, 2.8], [8.4, 11.2, 2], [-1, 15.8, 1.6], [3.4, 15.4, 1.5]]) g.ball(r, 1, '#ffffff', { x, y: 0.4, z, s: [1, 0.6, 1], glow: 0.3 });
+  for (const [x, y, z, r] of [[-19, 21, -4, 3], [-24, 12, 1, 2.6], [18, 28, -6, 3], [23, 14, 0, 2.8], [-9.5, 27, 2, 2], [10, 14, 7, 2.2], [-6, 38.6, -7, 2.4], [6, 38.6, -8, 2.2], [-14, 1, 8, 2.8], [15, 1, 8, 2.6]]) bush(g, x, y - 0.6, z, r);
+}
+
+// červené domčeky s bielymi oknami (fjord) alebo okrúhle chatky so slamenou strechou (Uganda)
+function village(g, pal, water, m) {
+  g.cyl(15.5, 13, 2.2, 12, m.style === 'hut' ? '#cdb886' : ROCK[1], { y: 0.4, jitter: 0.07 });
+  g.cyl(13.8, 12.5, 1.2, 12, pal.grass[0], { y: 1.9, jitter: 0.04 });
+  const y = 2.4;
+  for (const [x, z, s, ry] of [[-7.5, -2, 1, 0.25], [1.5, 2.5, 1.15, -0.1], [8.8, -3.5, 0.9, -0.35]]) {
+    g.at(x, y, z, ry, () => {
+      if (m.style === 'hut') {
+        g.cyl(3.1, 2.9, 3.4, 10, '#d9a86a', { y: 1.7 });
+        g.cyl(4.3, 0.1, 4, 10, water.roof, { y: 5.2 });
+        g.box(1.4, 2.2, 0.3, '#6f4a30', { y: 1.1, z: 3 });
+        g.box(0.8, 0.8, 0.3, '#3d3340', { x: 1.8, y: 2.2, z: 2.4, ry: 0.65, glow: 0.9 });
+        return;
+      }
+      g.box(6.4, 4.4, 5, '#c8443a', { y: 2.2 });
+      roof(g, 0, 4.4, 0, 7.2, 6, 2.6, water.roof);
+      for (const k of [-1.9, 1.9]) {
+        g.box(1.5, 1.6, 0.25, '#ffffff', { x: k, y: 2.4, z: 2.5 });
+        g.box(0.95, 1.05, 0.3, '#5a6f8a', { x: k, y: 2.4, z: 2.52, glow: 0.9 });
+      }
+      g.box(1.4, 2.4, 0.3, '#ffffff', { y: 1.2, z: 2.52 });
+    }, s);
+  }
+  for (const [x, z, r] of [[-12, 4, 1.7], [11, 5, 2], [4, -9, 2.2], [-3, -10, 1.8]]) bush(g, x, 2, z, r);
+}
+
+// dva hrochy, ktoré sa nehýbu: z vody trčí chrbát, uši a oči
+function hippos(g) {
+  for (const [x, z, ry, s, deep] of [[-4, -1, 0.7, 0.95, 0.9], [6, 4, 2.5, 0.65, 0.6]]) g.at(x, -deep, z, ry, () => hippo(g, 0), s);
+}
+
 // kvádre pre kameru (aby cez stavbu nepreletela): šírka, hĺbka, výška
 const KINDS = {
   islandChurch: { draw: islandChurch, w: 26, d: 24, h: 27 },
   cliffCastle: { draw: cliffCastle, w: 32, d: 24, h: 34 },
   ruin: { draw: ruin, w: 30, d: 22, h: 20 },
+  falls: { draw: falls, w: 50, d: 24, h: 41 },
+  village: { draw: village, w: 30, d: 24, h: 12 },
+  hippos: { draw: hippos, w: 24, d: 16, h: 5 },
 };
 
 const valid = (list) => (Array.isArray(list) ? list : []).filter((m) => m && KINDS[m.kind] && Number.isFinite(m.x) && Number.isFinite(m.z));
 
 export function addMarks(g, list, pal, water) {
-  for (const m of valid(list)) g.at(m.x, water.level, m.z, m.ry || 0, () => KINDS[m.kind].draw(g, pal, water), m.s ?? 1);
+  for (const m of valid(list)) g.at(m.x, water.level, m.z, m.ry || 0, () => KINDS[m.kind].draw(g, pal, water, m), m.s ?? 1);
 }
 
 export function markBoxes(list) {

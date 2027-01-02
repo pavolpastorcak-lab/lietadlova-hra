@@ -10,7 +10,8 @@ export const uniforms = {
 };
 
 /** own = vlastné hodnoty (3D let má svoju noc, čas aj svetlo); bez nich spoločné hodnoty letiska. */
-export function patch(m, own = uniforms) {
+// skin = glow pod 0,7 svieti vlastnou farbou (zvieratká: v noci ostanú zelené či fialovosivé, oči nad 0,7 ostanú teplé).
+export function patch(m, own = uniforms, skin = false) {
   m.onBeforeCompile = (s) => {
     s.uniforms.uNight = own.night;
     s.uniforms.uWarm = own.warm;
@@ -26,15 +27,16 @@ export function patch(m, own = uniforms) {
       .replace('#include <common>', '#include <common>\nuniform float uNight;\nuniform vec3 uWarm;\nvarying float vGlow;')
       .replace('#include <emissivemap_fragment>', `
         float lit = clamp(vGlow, 0.0, 1.0) * uNight;
-        vec3 lamp = vGlow > 1.5 ? vColor.rgb : uWarm;
+        vec3 lamp = ${skin ? 'vGlow > 1.5 || vGlow < 0.7' : 'vGlow > 1.5'} ? vColor.rgb : uWarm;
         diffuseColor.rgb *= 1.0 - lit * 0.75;
         totalEmissiveRadiance += lamp * lit * (vGlow > 1.5 ? 1.0 : min(vGlow, 1.0));`);
   };
-  m.customProgramCacheKey = () => 'svet';
+  m.customProgramCacheKey = () => (skin ? 'tvor' : 'svet');
   return m;
 }
 
 export const worldMat = patch(new THREE.MeshLambertMaterial({ vertexColors: true }));
+export const creatureMat = patch(new THREE.MeshLambertMaterial({ vertexColors: true }), uniforms, true);
 /** Lesklejší lak pre lietadlá a autá. */
 export const glossMat = patch(new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 45 }));
 

@@ -14,7 +14,10 @@ function merge(base, over) {
 }
 
 /** places.json doplnený o typy z data/port/water.json (typy s rovnakým menom má prednosť places.json). */
-export const withTypes = (cfg, more) => (cfg?.types && more?.types ? { ...cfg, types: { ...more.types, ...cfg.types } } : cfg);
+export const withTypes = (cfg, more) => (cfg?.types && more?.types ? { ...cfg, types: { ...ruled(more), ...cfg.types } } : cfg);
+// more.creature = spoločné pravidlo zvieratiek (v noci vykukujú, prvýkrát po príchode); typ ho smie prepísať
+const ruled = ({ types, creature }) => Object.fromEntries(Object.entries(types).map(([id, t]) => [id,
+  t.water?.creature ? { ...t, water: { ...t.water, creature: { ...creature, ...t.water.creature } } } : t]));
 
 /** Typ okolia mesta; neznámy alebo chýbajúci = predvolený (mierne). */
 export function typeOf(cfg, dest) {

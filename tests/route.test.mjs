@@ -64,7 +64,7 @@ const ranges = [...new Set(json('planes').flatMap((p) => p.range.map((r) => r.va
 for (const c of cities.filter((d) => !d.needs)) for (const r of ranges) for (const way of plan(c.id, r, json('economy').trip.maxStops).values()) if (way.length > 2) trips.set(way.join(), way.map((id) => cities.findIndex((d) => d.id === id)));
 // N5: mesto s `needs` (Maldivy, od W3 aj Bled a Loch Ness) sa nedá dosiahnuť žiadnym lietadlom ani doletom: nie je cieľ, zastávka ani najbližšie mesto.
 const blocked = cities.filter((d) => d.needs).map((d) => d.id);
-assert.deepEqual(blocked, ['mle', 'bled', 'ness']);
+assert.deepEqual(blocked, ['mle', 'bled', 'ness', 'gei', 'vik']);
 for (const c of cities) {
   for (const x of blocked.filter((id) => id !== c.id)) {
     assert.ok(nearest(c.id) !== x && !legal(c.id, x, 99999) && !reachable(c.id, x, 99999) && legFuel([c.id, x], 0, ranges) === null, `${c.id} → ${x}: nedá sa`);

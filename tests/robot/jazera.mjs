@@ -15,52 +15,54 @@ import { advance, hold, put, startLanding, state as landingState, until } from '
 
 const OUT = join(dirname(fileURLToPath(import.meta.url)), 'out');
 const WINDOWS = [[1280, 800], [1024, 900], [1600, 720]];
-const lake = (at, over = {}) => save5({ saveVersion: 12, location: at, coins: 900, owned: ['zelene', 'hydro'], activePlane: 'hydro', fuel: 3200,
+export const lake = (at, over = {}) => save5({ saveVersion: 12, location: at, coins: 900, owned: ['zelene', 'hydro'], activePlane: 'hydro', fuel: 3200,
   planes: { zelene: { capacity: 0, range: 3, engine: 0 }, hydro: { capacity: 0, range: 1, engine: 0 } }, ...over });
 
 export const lakeSave = lake('bled');
-let extra = false;
+let extra = false, prefix = 'jazera';
+/** Fjordy (fjordy.mjs) používajú tie isté pomôcky so svojím menom záberov. */
+export const setup = (name, more = extra) => { prefix = name; extra = more; };
 
-async function shot(game, name) {
+export async function shot(game, name) {
   if (!process.env.ROBOT_SHOTS && !extra) return;
   mkdirSync(OUT, { recursive: true });
-  writeFileSync(join(OUT, `jazera-${name}.png`), await game.screenshot());
+  writeFileSync(join(OUT, `${prefix}-${name}.png`), await game.screenshot());
 }
 
-async function budget(game, ctx, what) {
+export async function budget(game, ctx, what) {
   const c = await cost(game);
   ctx.check(c.calls <= LIMIT.calls && c.triangles <= LIMIT.tris, `${what}: ${c.calls} vykreslení, ${c.triangles} trojuholníkov (strop ${LIMIT.calls} a ${LIMIT.tris})`);
 }
 
-const listen = (game) => game.run(async (R) => { await R.listen(); R.played.length = 0; });
-const heard = (game, keys) => game.run((R, k) => R.played.filter((x) => k.includes(x)), keys);
-const ready = (game, key) => waitFor(game, (R, k) => R.scene()?.sys.settings.key === k && !!R.scene().robotState().ready, key, key);
-const clock = (game, k) => game.run((R, x) => { const d = R.scene().world.day; d.t = x ? d.s.day + d.s.toEvening * x : 0; d.hold = true; d.apply(); }, k);
+export const listen = (game) => game.run(async (R) => { await R.listen(); R.played.length = 0; });
+export const heard = (game, keys) => game.run((R, k) => R.played.filter((x) => k.includes(x)), keys);
+export const ready = (game, key) => waitFor(game, (R, k) => R.scene()?.sys.settings.key === k && !!R.scene().robotState().ready, key, key);
+export const clock = (game, k) => game.run((R, x) => { const d = R.scene().world.day; d.t = x ? d.s.day + d.s.toEvening * x : 0; d.hold = true; d.apply(); }, k);
 
-async function port(game, ctx, at) {
+export async function port(game, ctx, at) {
   await game.goto({ stoj: '1' }, lake(at));
   await atPort(game);
   await game.pause(1200);
 }
 
 // Iné jazero na tej istej stránke: save v pamäti a letisko znova.
-async function move(game, at) {
+export async function move(game, at) {
   await game.run((R, id) => { R.mods.save.get().location = id; R.scene().scene.restart(); }, at);
   await atPort(game);
   await game.pause(900);
 }
 
-const scenery = (game) => game.run((R) => {
+export const scenery = (game) => game.run((R) => {
   const w = R.scene().world;
   return { land: w.land.visible, radar: w.radarBox.visible, level: w.place.water?.level, nessie: !!w.creature?.visible };
 });
 
 // Vynorí Nessie natrvalo (inak ju treba čakať `everySec` sekúnd).
-const summon = (game) => game.run((R) => { Object.assign(R.scene().world.place.water.creature, { everySec: 1e6, upSec: 1e6 }); });
+export const summon = (game) => game.run((R) => { Object.assign(R.scene().world.place.water.creature, { everySec: 1e6, upSec: 1e6 }); });
 
-async function pier(game, ctx, at) {
+export async function pier(game, ctx, at) {
   const own = await scenery(game);
-  ctx.check(!own.land && !own.radar && own.level < 0 && (at === 'ness' || !own.nessie), `${at}: letisko na vode bez autobusov a radaru (${JSON.stringify(own)})`);
+  ctx.check(!own.land && !own.radar && own.level < 0 && (at === 'ness' || at === 'vik' || !own.nessie), `${at}: letisko na vode bez autobusov a radaru (${JSON.stringify(own)})`);
   await budget(game, ctx, `${at}, mólo za dňa`);
   await shot(game, `${at}-den`);
   if (extra) {
@@ -82,7 +84,8 @@ async function nessie(game, ctx) {
   await shot(game, 'ness-nessie');
   await clock(game, 1);
   await game.pause(400);
-  ctx.check(!(await scenery(game)).nessie, 'v noci Nessie spí');
+  ctx.check((await scenery(game)).nessie, 'aj v noci Nessie vykukuje');
+  await shot(game, 'ness-nessie-noc');
   await clock(game, 0);
 }
 
@@ -118,7 +121,7 @@ async function quiz(game, ctx) {
   await shot(game, 'ness-kviz-spravne');
 }
 
-async function boardingPhase(game, phase) {
+export async function boardingPhase(game, phase) {
   for (let i = 0; i < 1200; i++) {
     const s = await boardingState(game);
     if (s.phase === phase) return s;
@@ -237,8 +240,8 @@ async function album(game, ctx) {
   await game.pause(400);
   await listen(game);
   const s = await game.run((R) => R.scene().robotState());
-  ctx.check(s.page === 2 && s.cells.map((c) => c.city).join() === 'bled,ness', `album strana 3: ${s.cells.map((c) => c.city).join(', ')}`);
-  for (const c of s.cells) {
+  ctx.check(s.page === 2 && s.cells.map((c) => c.city).join() === 'bled,ness,gei,vik', `album strana 3: ${s.cells.map((c) => c.city).join(', ')}`);
+  for (const c of s.cells.slice(0, 2)) {
     await game.tap(c.x, c.y);
     await game.pause(900);
     await shot(game, `album-${c.city}-zblizka`);
@@ -267,6 +270,7 @@ async function globe(game, ctx) {
 }
 
 export async function jazera3d(game, ctx) {
+  setup('jazera');
   await atPort(game);
   await game.pause(900);
   await pier(game, ctx, 'bled');

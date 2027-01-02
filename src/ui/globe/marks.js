@@ -2,6 +2,7 @@
 // Rozmery sú v herných jednotkách a celá značka sa mierkou prispôsobí oknu; dotyk nezachytávajú.
 import { add, addIcon } from '../hudParts.js';
 import { renderFlag } from '../flagPaint.js';
+import { seaSide } from '../../three/globe/math.js';
 
 export const MARKS_CSS = `
 .gm { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }   /* značky ostávajú pod HUD */
@@ -70,7 +71,7 @@ function build(layer, icons, def, lat, needs) {
 const BADGE = { 2: [34, -146, 30], 1: [20, -66, 22], 0: [-9, -24, 18] };
 const SEA = { 2: [24, -180, 82], 1: [12, -100, 72], 0: [-4, -52, 50] };   // odznak hydroplánu je väčší: má byť vidno, čo to je
 const FLAG = { 2: [52, -139, -61], 1: [34, -56, -4], 0: [18, -18, 18] };   // vlajka či bodka [pol šírky, horná, dolná hrana]
-const cross = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+const cross = (a, b, gap = 0) => a[0] < b[2] + gap && b[0] < a[2] + gap && a[1] < b[3] + gap && b[1] < a[3] + gap;
 // Obdĺžnik na obrazovke z miery v značke: m.x, m.y = mesto, m.scale = mierka okna, m.small = zmenšenie bodky.
 const rect = (m, x0, y0, x1, y1) => { const k = m.scale * m.small; return [m.x + x0 * k, m.y + y0 * k, m.x + x1 * k, m.y + y1 * k]; };
 
@@ -120,18 +121,20 @@ export function createMarks(parent, icons, flags, cities) {
       const transform = `translate(${left * small}px, ${top * small}px) scale(${(width / 24) * small})`;
       for (const b of Object.values(m.badge)) b.parentNode.style.transform = transform;
     },
-    /** Odznak hydroplánu sedí vpravo od mesta; keď by tam zakryl inú vlajku alebo lietadlo a vľavo nie, prejde vľavo. */
-    seaBadges(plane) {
+    /** Odznak hydroplánu sedí vpravo od mesta; keď by tam zakryl inú vlajku alebo lietadlo a vľavo nie, prejde vľavo.
+     *  hys = rezerva v px pri návrate (ako pri vlajkách). */
+    seaBadges(plane, hys = 0) {
       const shown = list.filter((m) => m.last);
       for (const m of shown) {
         if (!m.sea) continue;
         const [sx, sy, sw] = SEA[m.level], mirror = -sx - sw;
-        const hit = (x) => {
-          const badge = rect(m, x, sy, x + sw, sy + sw);
-          return (plane && cross(badge, plane))
-            || shown.some((o) => o !== m && cross(badge, rect(o, -FLAG[o.level][0], FLAG[o.level][1], FLAG[o.level][0], FLAG[o.level][2])));
+        const hit = (left, gap) => {
+          const x = left ? mirror : sx, badge = rect(m, x, sy, x + sw, sy + sw);
+          return (plane && cross(badge, plane, gap))
+            || shown.some((o) => o !== m && cross(badge, rect(o, -FLAG[o.level][0], FLAG[o.level][1], FLAG[o.level][0], FLAG[o.level][2]), gap));
         };
-        const x = hit(sx) && !hit(mirror) ? mirror : sx;
+        m.seaLeft = seaSide(hit, m.seaLeft, hys);
+        const x = m.seaLeft ? mirror : sx;
         m.sea.parentNode.style.transform = `translate(${x * m.small}px, ${sy * m.small}px) scale(${(sw / 24) * m.small})`;
       }
     },

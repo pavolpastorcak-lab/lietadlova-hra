@@ -1,4 +1,5 @@
 {
+  "creature": { "night": true, "firstSec": 2 },
   "types": {
     "bled": {
       "water": { "level": -0.35, "draft": 1.18, "spray": "#f2fdff", "light": "#8fd8d0", "stripe": "#55bcc0", "wood": "#b9824f", "woodDark": "#8a5a36", "roof": "#b5523c", "shed": "#e8d2a6", "shedRoof": "#b5523c", "shore": "#c9bd92", "isle": "pine",
@@ -26,6 +27,33 @@
       "pal": { "water": "#2d5266", "waterLight": "#4f7d8c", "sand": "#8b8a78",
         "grass": ["#5f8f4c", "#578648", "#689755"], "hill": ["#5b7a4a", "#726a58", "#7c6272"], "rock": ["#6d7280", "#7e8492"],
         "leaf": ["#2f5a3c", "#376848"], "leafRound": ["#5c7f45", "#6a8a4c"] }
+    },
+    "gei": {
+      "water": { "level": -0.35, "draft": 1.18, "spray": "#eef8fb", "light": "#6fc0c4", "stripe": "#2f8f9a", "wood": "#a9744f", "woodDark": "#7a5236", "roof": "#3d4450", "shed": "#c8443a", "shedRoof": "#3d4450", "shore": "#8b8a78", "isle": "pine",
+        "hutRoof": "gable", "islands": [], "palms": [],
+        "huts": [[-74, -52, 0.5], [78, -50, -0.6]],
+        "boats": [[62, -17, -0.6], [-30, -66, 0.2]],
+        "marks": [{ "kind": "falls", "x": -150, "z": -128 }, { "kind": "falls", "x": 32, "z": -136, "s": 0.8 }, { "kind": "village", "style": "red", "x": -30, "z": -116 }] },
+      "shape": { "hills": 0.8, "mountains": 0.5, "fields": false, "lakes": [], "snowLine": 33, "rockLine": 15,
+        "shore": { "x": -10, "z": -15, "rx": 330, "rz": 115, "low": 0.3, "wall": 34, "rise": 130 } },
+      "trees": { "count": 190, "mix": { "pine": 0.85, "round": 0.15 }, "alley": false, "treeLine": 32 },
+      "pal": { "water": "#1f6d7a", "waterLight": "#6fc0c4", "sand": "#8b8a78", "wall": "#c8443a",
+        "grass": ["#62a04a", "#5a9644", "#6cab50"], "hill": ["#3f7a3c", "#4a8643", "#356e36"], "rock": ["#6f7784", "#808893", "#626a75"],
+        "leaf": ["#2a6238", "#337044"], "leafRound": ["#5c9a45", "#6aa84c"] }
+    },
+    "vik": {
+      "water": { "level": -0.35, "draft": 1.18, "spray": "#f2fbff", "light": "#8fd0d8", "stripe": "#d6f1f2", "wood": "#b9824f", "woodDark": "#8a5a36", "roof": "#c99a4b", "shed": "#e8c890", "shedRoof": "#c99a4b", "shore": "#cdb886",
+        "islands": [], "palms": [],
+        "huts": [[-74, -52, 0.5], [-63, -65, -0.3]],
+        "boats": [[62, -17, -0.6], [-30, -66, 0.2]],
+        "marks": [{ "kind": "village", "style": "hut", "x": -78, "z": -136 }, { "kind": "village", "style": "hut", "x": 52, "z": -138 }, { "kind": "hippos", "x": -110, "z": -46 }],
+        "creature": { "kind": "hippo", "x": -42.2, "z": -8, "s": 1.2, "everySec": 18, "upSec": 8 } },
+      "shape": { "hills": 0.2, "mountains": 0.15, "fields": false, "lakes": [], "snowLine": 999, "rockLine": 999,
+        "shore": { "x": -10, "z": -15, "rx": 230, "rz": 150, "low": 0.3 } },
+      "trees": { "count": 130, "mix": { "acacia": 0.8, "round": 0.2 }, "alley": false, "treeLine": 20 },
+      "pal": { "water": "#3b8fa3", "waterLight": "#8fd0d8", "sand": "#d9c48f",
+        "grass": ["#86bf4a", "#7cb544", "#93c952"], "hill": ["#6fa840", "#7fb34a", "#649c3a"],
+        "leaf": ["#3f8f3f", "#4a9a45"], "leafRound": ["#4f9a3f", "#5ea848"] }
     }
   }
 }

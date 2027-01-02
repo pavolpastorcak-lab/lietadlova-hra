@@ -31,7 +31,7 @@ assert.ok(json('parent').planeNames.hydro && json('port/landing').visitor.byPlan
 // (porovnanie so zatvorenými).
 assert.deepEqual([mle.needs, mle.closed, mle.needVoice], ['water', undefined, 'need_water']);
 const wet = all.destinations.filter((d) => d.needs), isWet = (id) => wet.some((d) => d.id === id);
-assert.deepEqual(wet.map((d) => d.id), ['mle', 'bled', 'ness']);
+assert.deepEqual(wet.map((d) => d.id), ['mle', 'bled', 'ness', 'gei', 'vik']);
 wet.forEach((d) => { d.closed = true; });
 assert.deepEqual(planes.map((p) => routes.flyable('mle', p)), [false, false, false, false]);
 const ids = all.destinations.map((d) => d.id);
@@ -82,6 +82,39 @@ save.load(all);
 assert.deepEqual([economy.activePlane().id, economy.needVoice(mle)], ['hydro', 'use_hydro'], 's hydroplánom sa výzva na jeho kúpu neozve');
 const lost = { ...structuredClone(bought), trip: { route: ['bts', 'sll', 'mle'], at: 1, plane: 'cervene', passengers: 8, smiles: 0 }, location: 'sll' };
 assert.equal(backup.read(file(lost), all).save.trip, null, 'cesta na vodu bez plavákov sa zahodí');
+
+// 6) Viktóriino jazero (W4): pri dolete 3200 dve suché zastávky; celá cesta tankovaním, mincami a výplatami.
+const trip = await load('trip');
+const way = routes.plan('bts', 3200, stops, hydro).get('vik');
+assert.deepEqual(way, ['bts', 'cai', 'sll', 'vik']);
+assert.ok(way.slice(0, -1).every((id) => !data.destination(id).needs), 'zastávky sú suché');
+assert.equal(routes.plan('bts', 2600, stops, hydro).has('vik'), false);
+assert.deepEqual(routes.plan('bts', 4000, stops, hydro).get('vik'), ['bts', 'cai', 'vik']);
+assert.deepEqual(routes.plan('bts', 2600, stops, hydro).get('gei'), ['bts', 'gei'], 'fjord hneď po kúpe');
+store.set(save.KEY, JSON.stringify({ ...structuredClone(bought), planes: { ...want.planes, hydro: { capacity: 0, range: 1, engine: 0 } }, location: 'bts', fuel: 3200, coins: 1000 }));
+save.load(all);
+assert.equal(economy.planeRange(hydro), 3200);
+let args = trip.depart({ from: 'bts', to: way[1], route: way, passengers: 10, smiles: 5 }), coins = 1000, paid = 0;
+for (let i = 1; i < way.length; i++) {
+  const km = routes.km(way[i - 1], way[i]), fuel = save.get().fuel;
+  assert.deepEqual([args.from, args.to], [way[i - 1], way[i]]);
+  assert.ok(trip.land({ ...args, smiles: 5, stars: 3 }), `pristátie ${way[i]}`);
+  assert.deepEqual([save.get().location, save.get().fuel], [way[i], Math.max(0, fuel - km)]);
+  const pay = trip.settle().pay.total;
+  coins += pay; paid += pay;
+  assert.equal(save.get().coins, coins, `výplata v ${way[i]}`);
+  if (i === way.length - 1) break;
+  if (trip.step().state === 'fuel') {
+    const got = economy.refuel(hydro, trip.need());
+    assert.ok(got.coins > 0 && got.km > 0, `tankovanie v ${way[i]}`);
+    coins -= got.coins;
+  }
+  assert.equal(save.get().coins, coins);
+  args = trip.leg();
+  assert.ok(args, `z ${way[i]} sa dá letieť ďalej`);
+}
+assert.deepEqual([save.get().trip, save.get().location, paid > 0], [null, 'vik', true]);
+assert.deepEqual([routes.legCost('vik', 'bts', 3200), routes.reachable('vik', 'bts', 0, hydro), routes.nearest('vik', hydro)], [0, true, 'nbo'], 'domov vždy priamo');
 
 // 5) Model: do 3500 trojuholníkov, plaváky dole, kolesá stoja na zemi a pri zdvihnutom nose (0,18 rad) nič neprejde pod ňu.
 const THREE = await import('../src/three/three.js');

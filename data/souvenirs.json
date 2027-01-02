@@ -11,6 +11,7 @@
     { "id": "arabia", "cities": ["dxb", "mct", "sll"], "tiers": [1, 3, 11] },
     { "id": "atlantik", "cities": ["kef", "goh", "nyc"], "tiers": [1, 2, 6] },
     { "id": "dialky", "cities": ["del", "nbo", "mle"], "tiers": [1, 2, 6] },
-    { "id": "jazera", "cities": ["bled", "ness"], "tiers": [1, 2, 6] }
+    { "id": "jazera", "cities": ["bled", "ness"], "tiers": [1, 2, 6] },
+    { "id": "fjordy", "cities": ["gei", "vik"], "tiers": [1, 2, 6] }
   ]
 }

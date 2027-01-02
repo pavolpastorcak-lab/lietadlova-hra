@@ -58,9 +58,13 @@ export function heightAt(x, z) {
   if (S.shore) {   // vodné miesto: jazero je rovné ako mólo, kopce sa dvíhajú až za brehom, na strane kamery ostávajú nízke
     const s = S.shore, out = (shoreAt(x, z) - 1) * Math.sqrt(s.rx * s.rz);
     h = out <= 0 ? 0 : Math.max(0, h) * smooth(0, 70, out) * lerp(1, s.low ?? 1, smooth(-20, 100, z - s.z));
+    if (s.wall && out > 0) h = Math.max(h, wallAt(s, x, z, out));
   }
   return h;
 }
+// Strmé steny fjordu (shore.wall = výška, rise = na koľkých metroch): len na vzdialenej strane jazera, nikdy pri osi dráhy.
+const wallAt = (s, x, z, out) => s.wall * smooth(0, s.rise ?? 50, out) * smooth(0, 60, s.z - z)
+  * smooth(70, 110, Math.abs(z - L.runway.z)) * (0.8 + 0.4 * noise(x * 0.03, z * 0.03));
 const pad = (s) => ({ x0: s.x0 - 16, x1: s.x1 + 16, z0: s.z - 20, z1: s.z + 20 });
 function smooth2(a, b, x) { return a < b ? smooth(a, b, x) : 1 - smooth(b, a, x); }
 

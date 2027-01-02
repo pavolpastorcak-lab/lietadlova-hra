@@ -61,6 +61,7 @@ import { novaStavba } from './novaStavba.mjs';
 import { hydroplan, hydroSave } from './hydro.mjs';
 import { voda, voda3d, wetSave } from './voda.mjs';
 import { jazera, jazera3d, lakeSave } from './jazera.mjs';
+import { fjordy, fjordy3d, fjordSave } from './fjordy.mjs';
 import { baseServer, prechodVerzie } from './prechodVerzie.mjs';
 import { v100Odbavenie, v100Server, v100Stav, v100Usek } from './prechodV100.mjs';
 import { giftSave, ozdoby } from './albumGifts.mjs';
@@ -202,6 +203,8 @@ export const SCENARIOS = [
   { name: 'voda', byName: true, weight: 200, save: wetSave, limitSec: 900, run: voda },
   { name: 'jazera3d', weight: 40, save: lakeSave, run: jazera3d },
   { name: 'jazera', byName: true, weight: 200, save: lakeSave, limitSec: 900, run: jazera },
+  { name: 'fjordy3d', weight: 15, save: fjordSave, run: fjordy3d },
+  { name: 'fjordy', byName: true, weight: 200, save: fjordSave, limitSec: 900, run: fjordy },
   { name: 'hydroplan', byName: true, weight: 200, save: hydroSave, limitSec: 900, run: hydroplan },
   { name: 'nova-stavba', byName: true, weight: 100, save: null, limitSec: 1500, run: novaStavba },
 ];
