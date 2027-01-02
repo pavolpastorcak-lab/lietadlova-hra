@@ -80,5 +80,10 @@
   "dest_nbo": {"file":"voice/sk/dest_nbo.wav","text":"Letíme do Nairobi."},
   "land_nbo": {"file":"voice/sk/land_nbo.wav","text":"V Nairobi svieti slnko."},
   "sou_nbo": {"file":"voice/sk/sou_nbo.wav","text":"Žirafa z Nairobi."},
+  "dest_mle": {"file":"voice/sk/dest_mle.wav","text":"Letíme na Maldivy."},
+  "land_mle": {"file":"voice/sk/land_mle.wav","text":"Na Maldivách svieti slnko."},
+  "sou_mle": {"file":"voice/sk/sou_mle.wav","text":"Morská korytnačka z Maldív."},
+  "need_water": {"file":"voice/sk/need_water.wav","text":"Sem letí len hydroplán. Ten ešte nemáme."},
+  "use_hydro": {"file":"voice/sk/use_hydro.wav","text":"Sem letí hydroplán. Vyber si ho v hangári."},
   "need_hydro": {"file":"voice/sk/need_hydro.wav","text":"Na Maldivy letí hydroplán. Ten ešte nemáme."}
 }

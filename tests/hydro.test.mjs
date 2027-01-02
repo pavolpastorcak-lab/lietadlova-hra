@@ -27,8 +27,9 @@ assert.deepEqual(planes.filter((p) => p.water).map((p) => p.id), ['hydro']);
 assert.deepEqual([hydro.cost, hydro.capacity.map((c) => c.value), hydro.range.map((r) => r.value)], [5000, [8, 10, 12], [2600, 3200, 4000]]);
 assert.ok(json('parent').planeNames.hydro && json('port/landing').visitor.byPlane.hydro);
 
-// 2) Maldivy sú v W1 zatvorené pre všetkých. Po otvorení (W2) ich dosiahne len hydroplán a ostatné trasy sa nemenia.
-assert.deepEqual([mle.needs, mle.closed, mle.needVoice], ['water', true, 'need_hydro']);
+// 2) Maldivy (W2a) dosiahne len hydroplán a ostatné trasy ich otvorenie nemení (porovnanie so zatvorenými).
+assert.deepEqual([mle.needs, mle.closed, mle.needVoice], ['water', undefined, 'need_water']);
+mle.closed = true;
 assert.deepEqual(planes.map((p) => routes.flyable('mle', p)), [false, false, false, false]);
 const ids = all.destinations.map((d) => d.id);
 const ways = () => planes.flatMap((p) => p.range.flatMap((r) => ids.map((from) =>
@@ -40,7 +41,6 @@ assert.equal(routes.plan('sll', top(cervene), stops, cervene).has('mle'), false)
 assert.deepEqual(routes.plan('sll', hydro.range[0].value, stops, hydro).get('mle'), ['sll', 'mle'], 'zo Salály hneď po kúpe');
 assert.equal(ids.some((from) => routes.plan(from, top(cervene), stops, cervene).has('mle')), false);
 assert.deepEqual(ways(), before, 'ostatné trasy otvorenie Maldív nemení');
-mle.closed = true;
 
 // 3) Save 11 s celým postupom, presne ako ho zapisuje v107: po načítaní je iná len verzia a pribudne prázdny hydroplán.
 const cities = ids.filter((id) => id !== 'mle');
@@ -67,7 +67,7 @@ assert.deepEqual(Object.keys(disk).sort(), Object.keys(want).sort());
 for (const key of Object.keys(want)) assert.deepEqual(disk[key], want[key], `save.${key}`);
 assert.equal(store.has(`${save.KEY}.bak`), false);
 assert.deepEqual([economy.activePlane().id, disk.owned.includes('hydro')], ['cervene', false]);
-assert.equal(economy.needVoice(mle), 'need_hydro');
+assert.equal(economy.needVoice(mle), 'need_water');
 
 // 4) Záloha: v107 sa obnoví celá, dnešná s hydroplánom tiež; staršia hra dnešnú odmietne ako novšiu (verzia 12).
 const file = (s) => JSON.stringify({ app: 'lietadla', backupVersion: 1, save: s, extra: {} });
@@ -76,7 +76,7 @@ const bought = { ...structuredClone(want), owned: [...want.owned, 'hydro'], acti
 assert.deepEqual(backup.read(file(structuredClone(bought)), all).save, bought);
 store.set(save.KEY, JSON.stringify(bought));
 save.load(all);
-assert.deepEqual([economy.activePlane().id, economy.needVoice(mle)], ['hydro', null], 's hydroplánom sa výzva na jeho kúpu neozve');
+assert.deepEqual([economy.activePlane().id, economy.needVoice(mle)], ['hydro', 'use_hydro'], 's hydroplánom sa výzva na jeho kúpu neozve');
 const lost = { ...structuredClone(bought), trip: { route: ['bts', 'sll', 'mle'], at: 1, plane: 'cervene', passengers: 8, smiles: 0 }, location: 'sll' };
 assert.equal(backup.read(file(lost), all).save.trip, null, 'cesta na vodu bez plavákov sa zahodí');
 
@@ -101,7 +101,7 @@ assert.ok(raised(wheels) >= -0.1, `zadné kolesá pri vzlete ${raised(wheels)}`)
 assert.ok(raised(body) > 0, `trup a plaváky ostávajú nad zemou ${raised(body)}`);
 
 // 6) Hláška má hlas a lietadlo bez synovej kresby má obrázky z kódu.
-assert.ok(data.get('voice').need_hydro, 'hlas need_hydro');
+assert.ok(data.get('voice').need_water && data.get('voice').use_hydro, 'hlasy k vodnému mestu');
 const art = json('planeArt');
 assert.deepEqual(Object.keys(hydro.art), Object.keys(hydro.sprites));
 Object.values(hydro.art).forEach((name) => assert.ok(art.icons[name], name));

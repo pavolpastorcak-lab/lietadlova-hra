@@ -35,6 +35,27 @@ export function stairsGeo(st, pal) {
   return g.build();
 }
 
+/** Lávka na móle (W2a): dosky zo stredu móla hore k dverám a lano ako zábradlie. Počiatok ako pri schodoch. */
+export function gangGeo(st, pal, water) {
+  const g = new Geo(), o = { glow: LIT };
+  const { run, landing, width, rail, sill } = st;
+  const rise = sill - GROUND, angle = Math.atan2(rise, run), slope = Math.hypot(run, rise), mid = -landing - run / 2, half = (GROUND + sill) / 2;
+  const planks = Math.round(slope / 0.5);
+  for (let i = 0; i < planks; i++) {
+    const k = (i + 0.5) / planks;
+    g.box(slope / planks - 0.06, 0.14, width, i & 1 ? water.wood : pal.paintYellow, { x: -landing - run * (1 - k), y: GROUND + rise * k, rz: angle, ...o });
+  }
+  g.box(landing, 0.16, width, pal.paintYellow, { x: -landing / 2, y: sill - 0.06, ...o });
+  for (const s of [-1, 1]) {
+    const z = s * (width / 2 - 0.07);
+    g.box(slope + 0.1, 0.11, 0.11, pal.accentRed, { x: mid, y: half + rail, z, rz: angle, ...o });
+    g.box(landing, 0.11, 0.11, pal.accentRed, { x: -landing / 2, y: sill + rail, z, ...o });
+    for (const [x, y] of [[-landing - run + 0.1, GROUND], [mid, half], [-landing, sill], [-0.06, sill]]) g.box(0.12, rail, 0.12, water.woodDark, { x, y: y + rail / 2, z, ...o });
+  }
+  g.box(0.5, 0.18, width + 0.3, water.woodDark, { x: -landing - run + 0.25, y: GROUND + 0.06, ...o });   // prah na móle
+  return g.build();
+}
+
 /** Brána na termináli (súradnice sveta) a malý stožiar vlajky (flag = null bez vlajky). gate = null: len stožiar. */
 export function gateGeo(gate, flag, pal) {
   const g = new Geo(), o = { glow: LIT };

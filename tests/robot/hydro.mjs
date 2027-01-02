@@ -1,12 +1,12 @@
 // Hydroplán (W1): karta v hangári (zamknutá, kúpa), obrázky z kódu, letisko, nástup schodmi aj pri postavenom rukáve,
-// vzlet, let, pristátie, výplata a glóbus s Maldivami, k tomu rozpočet večer v daždi a v snehu. Len --only=hydroplan;
-// s ROBOT_SHOTS=1 ukladá out/hydro-*.png. HYDRO=hangar,letisko,nastup,let,pristatie,vyplata,globus = len tieto časti.
+// vzlet, let, pristátie a výplata (Maldivy a glóbus: voda.mjs), k tomu rozpočet večer v daždi a v snehu. Len --only=hydroplan;
+// s ROBOT_SHOTS=1 ukladá out/hydro-*.png. HYDRO=hangar,letisko,nastup,let,pristatie,vyplata = len tieto časti.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { drive, readSave, until as waitFor, waitScene } from './drive.mjs';
 import { hangarSpots } from './shop.mjs';
-import { boardingState, mapPin } from './play.mjs';
+import { boardingState } from './play.mjs';
 import { atPort, goHome, pendingStore, tapIcon } from './pending.mjs';
 import { save5 } from './saves.mjs';
 import { cost } from './hall.mjs';
@@ -239,26 +239,7 @@ async function payoutPart(game, ctx) {
   }
 }
 
-async function globePart(game, ctx) {
-  for (const [what, save] of [['s-hydroplanom', mine({ location: 'sll' })], ['bez-hydroplanu', { ...poor, location: 'sll' }]]) {
-    await game.goto({}, save);
-    await waitScene(game, 'Map');
-    await game.pause(1200);
-    await shot(game, `globus-${what}`);
-    await game.run(async (R) => { await R.listen(); const c = R.scene().steer; c.reset(); c.view = { lon: 73.5, lat: 8 }; c.z = R.scene().cfg.zoom.open; });
-    await game.pause(700);
-    await game.run((R) => { R.played.length = 0; });
-    const at = await mapPin(game, 'mle');
-    await game.tap(at.x, at.y);
-    await game.pause(900);
-    const heard = await game.run((R) => R.played.filter((k) => k.startsWith('need')));
-    ctx.check(at.state === 'locked' && (await game.snap()).scene !== 'Airport' && (what === 'bez-hydroplanu' ? heard.includes('need_hydro') : !heard.length),
-      `Maldivy ${what}: ${at.state}, zaznelo ${heard.join(', ') || 'nič'}`);
-    await shot(game, `globus-${what}-maldivy`);
-  }
-}
-
-const PARTS = { hangar: hangarPart, letisko: portPart, nastup: boardingPart, let: flightPart, pristatie: landingPart, vyplata: payoutPart, globus: globePart };
+const PARTS = { hangar: hangarPart, letisko: portPart, nastup: boardingPart, let: flightPart, pristatie: landingPart, vyplata: payoutPart };
 
 export async function hydroplan(game, ctx) {
   const only = (process.env.HYDRO || '').split(',').filter(Boolean);

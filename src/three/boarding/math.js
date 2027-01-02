@@ -26,13 +26,14 @@ export function check(cfg) {
   }
 }
 
-/** P = model lietadla (data/port/models.json), stand = layout.stand. Dvere vo svete: x, z, prah a horný okraj. */
-export function doorOf(P, stand, cfg) {
+/** P = model lietadla (data/port/models.json), stand = layout.stand, floor = výška, na ktorej lietadlo sedí (na vode
+ *  je ponorené). Dvere vo svete: x, z, prah a horný okraj. */
+export function doorOf(P, stand, cfg, floor = GROUND) {
   const surf = bodySurface(P);
   const t = cfg.planes[P.id].doorT ?? P.door;
   const home = { x: stand.x, z: stand.noseZ + P.length * (P.wing.at + 0.07) };
   const at = surf(t, 1.42);   // lietadlo stojí otočené o pol kruhu: jeho +X je na západ
-  return { t, home, x: home.x - at.x, z: home.z - at.z, sill: GROUND + surf(t, 1.86).y, top: GROUND + surf(t, 1.05).y };
+  return { t, home, x: home.x - at.x, z: home.z - at.z, sill: floor + surf(t, 1.86).y, top: floor + surf(t, 1.05).y };
 }
 
 /** Schody pristavené k dverám: end = horný okraj plošiny, foot = päta; stúpajú na východ (+x). */

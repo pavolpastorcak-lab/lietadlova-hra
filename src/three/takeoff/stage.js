@@ -1,5 +1,7 @@
 // Letisko počas 3D vzletu: lietadlo z hangára na začiatku dráhy, jeho chvenie, kamera a obnova do pôvodného stavu.
 // Poloha sa zapisuje do world.hero pred world.frame(), kamera sa nastaví v world.beforeRender (po rig a pred kreslením).
+// Na vode (W2a) ide lietadlo po hladine medzi bójkami a za plavákmi ostáva biela brázda.
+import * as THREE from '../three.js';
 import { camPose, camShot, toWindow } from './math.js';
 
 /** index = lietadlo v data/planes.json. */
@@ -7,7 +9,8 @@ export function createStage(world, cfg, runway, index) {
   const hero = world.hero, rig = world.rig, cam = rig.cam;
   const P = () => hero.cur.P;
   const nose = () => P().length * (P().wing.at + 0.07);
-  let ground = 0, pose = null, clock = 0;
+  let ground = 0, pose = null, clock = 0, foam = 0;
+  const wake = new THREE.Vector3();
 
   const place = (run, speed, dt) => {
     clock += dt;
@@ -18,6 +21,7 @@ export function createStage(world, cfg, runway, index) {
     hero.bank = Math.sin(clock * 23) * R.roll * on;
     hero.gearK = P().gearFixed ? 1 : run.gear;
     hero.engine = Math.min(1, 0.15 + speed);   // vrtuľa sa točí už na voľnobeh
+    if (hero.wet && on > 0.15 && (foam += dt) > 0.07) { foam = 0; world.fx.puff(wake.set(run.x - P().length * 0.25, 0, runway.z), 3, 0.8 + on, hero.wet.spray); }
     // Dážď a sneh sa držia okolo cieľa rig; bez toho by pri dráhe nepršalo.
     for (const to of [rig.goal, rig.now]) Object.assign(to, { x: run.x, z: runway.z });
   };

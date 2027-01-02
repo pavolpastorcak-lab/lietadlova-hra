@@ -7,6 +7,7 @@ const done = new Map();
 
 // Id levelu pre trasu, alebo null (trasa bez platných `puzzles` hádanku preskočí).
 export function pickLevel(from, to) {
+  if (data.destination(from)?.needs) return null;   // na vode nie je čo uvoľňovať
   const f = routes.flight(from, to);
   const known = new Set((data.get('puzzles') || []).map((p) => p.id));
   const ids = (f && Array.isArray(f.puzzles) ? f.puzzles : []).filter((id) => known.has(id));

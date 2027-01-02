@@ -45,7 +45,9 @@ export default class Touchdown3d extends Phaser.Scene {
     this.smiles = null;
     if (!flight3d.landingReady()) { this.cloud?.remove(); this.scene.start('Touchdown', { ...args, only2d: true }); return; }
     this.cfg = flight3d.landingConfig();
-    this.rules = data.get('airport').landing;
+    const land = data.get('airport').landing, wet = data.destination(args.to).needs;   // na vode iné vety a miesta medzi mólami
+    this.rules = wet ? { ...land, ...land.water } : land;
+    if (wet) this.cfg = { ...this.cfg, stands: { ...this.cfg.stands, ...this.cfg.stands.water } };
     this.wx = weather.at(args.to);
 
     const { world, overlay } = port3d.get();
@@ -73,7 +75,7 @@ export default class Touchdown3d extends Phaser.Scene {
 
     audio.init(data.get('voice'));
     preloadSounds(this.rules, [this.task.n]);
-    this.voices = createVoices((sec) => new Promise((done) => this.time.delayedCall(sec * 1000, done)), () => this.live && !this.gone && !this.leaving, this.cfg.parts.voiceMaxSec);
+    this.voices = createVoices((sec) => new Promise((done) => this.time.delayedCall(sec * 1000, done)), () => this.live && !this.gone && !this.leaving, this.cfg.parts.voiceMaxSec, this.rules.steerVoice);
 
     const off = port3d.onChange((state) => { if (state !== 'ok') this.bail(); });
     const resume = () => { this.last = 0; world.last = 0; world.perf.settle(); };   // po skrytí čas neposkočí
@@ -115,8 +117,9 @@ export default class Touchdown3d extends Phaser.Scene {
     world.wake();
     world.locked = true;
     const index = Math.max(0, data.get('planes').findIndex((p) => p.id === economy.activePlane().id));
-    const other = data.get('port/models').find((m) => m.id === cfg.visitor.byPlane[data.get('planes')[index].id]);
-    this.stage = createStage(world, cfg, { index, time: timeOf(from, to), sky: this.args.skyTo, nums: this.stands.nums, busy: this.stands.busy, other });
+    const guest = world.place.water ? cfg.visitor.water : null;   // pri móle môže stáť len hydroplán
+    const other = data.get('port/models').find((m) => m.id === (guest?.model || cfg.visitor.byPlane[data.get('planes')[index].id]));
+    this.stage = createStage(world, cfg, { index, time: timeOf(from, to), sky: this.args.skyTo, nums: this.stands.nums, busy: this.stands.busy, other: guest ? { ...other, livery: guest.livery } : other });
     this.run = createRun(cfg, {
       level: windLevel(data.destination(to), this.wx), gearFixed: !!world.hero.planes[index].P.gearFixed, runwayZ: this.stage.runwayZ, taxiZ: this.stage.taxiZ,
     });

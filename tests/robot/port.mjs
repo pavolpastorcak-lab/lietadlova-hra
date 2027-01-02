@@ -1,5 +1,5 @@
-// 3D letisko (D1a). `letisko`: hlas, prsty, budovy, hangár, 10× na mapu a späť, meranie, strata kontextu,
-// snímky. `bez-3d`: Three sa nenačíta a hra ide na mapu ako predtým. Snímky (ROBOT_SHOTS=1) idú do tests/robot/out/.
+// 3D letisko (D1a). `letisko`: hlas, prsty, budovy, hangár, 10× na mapu a späť, meranie, strata kontextu, snímky.
+// `bez-3d`: Three sa nenačíta a hra ide na mapu ako predtým. Snímky (ROBOT_SHOTS=1) idú do tests/robot/out/.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -9,8 +9,8 @@ import { badgeAirport, badgeHidden } from './pilot.mjs';
 import { planePoint } from './play.mjs';
 import { hangarSpots } from './shop.mjs';
 import { hydroFlat } from './hydro.mjs';
+import { waterFlat } from './voda.mjs';
 import { save5 } from './saves.mjs';
-
 const OUT = join(dirname(fileURLToPath(import.meta.url)), 'out');
 const PLANES = { zelene: 'vrabcek', modre: 'lastovicka', cervene: 'albatros' };
 const allPlanes = (activePlane) => save5({ coins: 50, activePlane, owned: Object.keys(PLANES) });
@@ -282,7 +282,7 @@ export async function bez3d(game, ctx) {
   const old = await hangarSpots(game);
   ctx.check(await scene(game) === 'Hangar' && !!old.zelene && !!old.cervene && await game.run(() => !document.getElementById('hangar')), 'bez 3D sa otvorí starý hangár s kartami lietadiel');
   await hydroFlat(game, ctx);
-
+  await waterFlat(game, ctx);   // na Maldivách
   // Bez 3D je prestávka kreslená; rodič ju skončí podržaním na mieste mincí.
   await game.run((R) => {
     const now = Date.now();

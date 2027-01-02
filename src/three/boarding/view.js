@@ -58,7 +58,7 @@ export class BoardingView {
       if (own) this.geos.add(geo);
       return m;
     };
-    this.access = add(parts ? parts.arm : stage.stairsGeo(way.st, pal), worldMat);
+    this.access = add(parts ? parts.arm : way.kind === 'gangway' ? stage.gangGeo(way.st, pal, world.place.water) : stage.stairsGeo(way.st, pal), worldMat);
     this.access.frustumCulled = !parts;   // rameno rukáva sa prepisuje na mieste
     this.ghost = add(parts ? parts.ghost : this.access.geometry, mat.ghost, world.scene, !!parts);
     if (!parts) this.ghost.position.set(way.st.end, 0, way.st.z);
@@ -107,10 +107,11 @@ export class BoardingView {
   /** Schody sa posunú, rukáv sa prepíše (otočí sa a vysunie). off = posun od dverí. */
   moveTo(off) {
     const way = this.way;
-    if (way.kind === 'stairs') {
+    if (way.kind !== 'bridge') {
       const st = way.st, x = st.end + off.dx, z = st.z + off.dz, half = (st.run + st.landing) / 2;
       this.access.position.set(x, 0, z);
-      this.shade(MAX, x - half, GROUND + 0.02, z, half + 0.2, st.width / 2 + 0.2);
+      if (way.kind === 'gangway') this.shade(MAX, st.foot + off.dx + 0.4, GROUND + 0.02, z, 0.8, st.width / 2 + 0.2);   // tieň len pri päte na móle
+      else this.shade(MAX, x - half, GROUND + 0.02, z, half + 0.2, st.width / 2 + 0.2);
       return;
     }
     const key = `${off.dx},${off.dz}`;

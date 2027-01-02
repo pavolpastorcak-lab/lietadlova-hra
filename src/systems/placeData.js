@@ -17,6 +17,11 @@ export function checkPlaces(store, errors) {
     if (t.geyser && ![t.geyser].flat().every((p) => Number.isFinite(p?.x) && Number.isFinite(p?.z))) e(`types.${id}.geyser: chýba x, z`);
     if (t.animals && !t.animals.every((p) => Number.isFinite(p?.x) && Number.isFinite(p?.z))) e(`types.${id}.animals: chýba x, z`);
   });
+  (store.destinations || []).forEach((d) => {
+    const w = cfg.types[d.place]?.water;
+    if (!!d.needs !== !!w) errors.push(`destinations ${d.id}: "needs" a typ okolia s "water" musia byť spolu`);
+    if (w && !(w.draft > 0 && w.level < 0)) e(`types.${d.place}.water: chýba draft alebo level`);
+  });
   const ids = new Set((store.destinations || []).map((d) => d.id));
   Object.keys(cfg.cities || {}).forEach((id) => { if (!ids.has(id)) e(`cities: neznáme mesto "${id}"`); });
 }

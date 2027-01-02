@@ -140,7 +140,7 @@ export async function globus(game, ctx) {
   await look(game, 25, 40, cfg.zoom.globe);
   await shot(game, 'cely');
 
-  // Maldivy (N5): zamknuté bez hydroplánu. Ťuk nevyberie mesto, povie prečo a ukáže hydroplán.
+  // Maldivy (W2a): bez hydroplánu zamknuté. Ťuk nevyberie mesto, povie prečo a ukáže hydroplán.
   await look(game, 73.5, 4.2, cfg.zoom.open);
   await game.run((R) => { R.played.length = 0; });
   const island = await mapPin(game, 'mle');
@@ -148,7 +148,7 @@ export async function globus(game, ctx) {
   await game.pause(500);
   await shot(game, 'maldivy');
   const heard = await game.run((R) => ({ said: R.played.filter((k) => !k.startsWith('sfx_')).join(', '), chosen: R.scene().selected }));
-  check(heard.said === 'need_hydro' && !heard.chosen, `ťuk na Maldivy: ${heard.said || 'ticho'}, nič sa nevybralo`);
+  check(heard.said === 'need_water' && !heard.chosen, `ťuk na Maldivy: ${heard.said || 'ticho'}, nič sa nevybralo`);
 
   // Ťah začatý na vlajke otáča glóbus a nič nevyberie.
   await look(game, bts.lon, bts.lat, cfg.zoom.open);

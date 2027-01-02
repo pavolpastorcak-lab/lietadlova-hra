@@ -32,7 +32,7 @@ function fronds(s) {
   return geo;
 }
 
-function palm(g, x, z, s, pal) {
+export function palm(g, x, z, s, pal) {
   const y = heightAt(x, z) - 0.1; const h = 4.6 * s; const lean = 0.8 * s; const c = pick(pal.palm);
   g.at(x, y, z, rand() * 6, () => {
     g.cyl(0.34 * s, 0.2 * s, h, 5, pal.trunk, { x: lean / 2, y: h / 2, rz: -Math.atan2(lean, h) });

@@ -56,8 +56,8 @@ start(save5({ fuel: 3200, owned: ['zelene', 'modre', 'cervene'], activePlane: 'c
 assert.deepEqual([option('mle'), economy.inRange(data.destination('mle'), economy.activePlane())], [{ state: 'locked', route: null }, false]);
 start(far({ trip: { route: ['bts', 'sll', 'mle'], at: 0, plane: 'zelene', passengers: 6, smiles: 0 } }));
 assert.equal(save.get().trip, null, 'cesta na Maldivy v zázname sa zahodí');
-start(far({ location: 'mle' }));
-assert.deepEqual([save.get().location, economy.pinState(data.destination('mle'), economy.activePlane()), economy.pinState(data.destination('bts'), economy.activePlane())], ['mle', 'open', 'open']);
+start(far({ location: 'mle' }));   // na vode bez hydroplánu sa stáť nedá (W2a): hra sa vráti do Bratislavy
+assert.deepEqual([save.get().location, economy.pinState(data.destination('mle'), economy.activePlane()), economy.pinState(data.destination('bts'), economy.activePlane())], ['bts', 'locked', 'open']);
 assert.ok(trip.options(economy.activePlane()).length === ids.length && routes.nearest('mle') !== 'mle');
 
 // 3) Celá cesta s dvoma zastávkami, po každom kroku sa hra zavrie a otvorí.

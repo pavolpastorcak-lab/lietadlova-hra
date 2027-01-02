@@ -4,6 +4,7 @@
   "st_security_en": {"file":"voice/en/st_security.mp3","text":"What doesn't belong on the plane? Put it in the bin."},
   "st_gate_en": {"file":"voice/en/st_gate.mp3","text":"Open the gate."},
   "st_boarding_en": {"file":"voice/en/st_boarding.mp3","text":"Pull the stairs to the plane."},
+  "st_boarding_water_en": {"file":"voice/en/st_boarding_water.wav","text":"Pull the gangway to the plane."},
   "st_bridge_en": {"file":"voice/en/st_bridge.wav","text":"Pull the jet bridge to the plane."},
   "st_takeoff_en": {"file":"voice/en/st_takeoff.mp3","text":"Pull the lever up."},
   "st_checkin_de": {"file":"voice/de/st_checkin.mp3","text":"Zeig dein Ticket."},

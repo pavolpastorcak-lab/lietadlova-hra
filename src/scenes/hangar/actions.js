@@ -12,7 +12,8 @@ export function model(look, bought = null) {
   const s = save.get(), planes = data.get('planes'), active = economy.activePlane();
   const cards = planes.map((p) => {
     const owned = s.owned.includes(p.id);
-    return { id: p.id, price: owned ? null : p.cost, poor: !owned && s.coins < p.cost, active: p.id === active.id, look: p.id === look };
+    return { id: p.id, price: owned ? null : p.cost, poor: !owned && s.coins < p.cost, active: p.id === active.id, look: p.id === look,
+      dry: !economy.canUse(p) };   // na vode sa suché lietadlo nedá ani vybrať, ani kúpiť
   });
   if (look) {
     const p = planes.find((x) => x.id === look);
@@ -54,9 +55,19 @@ export function createActions(scene, layer) {
     audio.play('sfx_upgrade');
   };
 
+  // Na vode: pokojné „nie" bez straty mincí — karta sa zatrasie, poskočí hydroplán a zaznie prečo.
+  const onlyWater = (id) => {
+    if (economy.canUse(data.get('planes').find((p) => p.id === id))) return false;
+    layer.shake(id);
+    const fit = data.get('planes').find((p) => economy.canUse(p) && save.get().owned.includes(p.id));
+    if (fit) layer.hop(fit.id);
+    audio.play('st_water_only');
+    return true;
+  };
+
   return {
     card(id) {
-      if (scene.busy) return;
+      if (scene.busy || onlyWater(id)) return;
       const s = save.get();
       if (!s.owned.includes(id)) {   // cudzie lietadlo len ukáže, kúpi ho až tlačidlo
         if (scene.look === id) return;
@@ -80,7 +91,7 @@ export function createActions(scene, layer) {
     },
 
     buy() {
-      if (scene.busy || !scene.look) return;
+      if (scene.busy || !scene.look || onlyWater(scene.look)) return;
       const id = scene.look, plane = data.get('planes').find((p) => p.id === id);
       if (save.get().coins < plane.cost) { layer.shake('buy'); return; }
       scene.busy = true;

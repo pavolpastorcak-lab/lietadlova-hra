@@ -36,9 +36,16 @@ export function activePlane() {
   return list.find((p) => p.id === save.get().activePlane) || list[0];
 }
 
+// Z vody vzlietne len hydroplán: na vodnom mieste sa suché lietadlo nedá vybrať ani kúpiť, aby hráč neuviazol.
+export function canUse(plane) {
+  const here = data.destination(save.get().location);
+  return !here?.needs || !!plane?.[here.needs];
+}
+
 // Prepne aktívne lietadlo (len zápis save; palivo oreže fuelInfo/load).
 export function setActivePlane(id) {
-  if (!data.get('planes').some((p) => p.id === id)) return false;
+  const plane = data.get('planes').find((p) => p.id === id);
+  if (!plane || !canUse(plane)) return false;
   const s = save.get();
   s.activePlane = id;
   if (!s.owned.includes(id)) s.owned.push(id);
@@ -51,7 +58,7 @@ export function setActivePlane(id) {
 export function buyPlane(id) {
   const p = data.get('planes').find((x) => x.id === id);
   const s = save.get();
-  if (!p || s.owned.includes(id) || s.coins < p.cost) return false;
+  if (!p || !canUse(p) || s.owned.includes(id) || s.coins < p.cost) return false;   // na vode nič neodpočíta
   save.addCoins(-p.cost);
   setActivePlane(id);
   fillTank(p);

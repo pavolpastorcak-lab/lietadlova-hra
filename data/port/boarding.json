@@ -14,6 +14,7 @@
       "albatros": { "park": [-4.5, -3.5], "zone": { "dx": -9, "dz": [-6, 0.4] } }
     }
   },
+  "water": { "voice": "st_boarding_water", "edge": -7.4, "foot": 2, "top": 0.5, "width": 1.8, "rail": 0.9, "way": [[-9.9, -24.4]], "park": [-2.6, 9], "zone": { "dx": -2.6, "dz": [0, 9] }, "walk": { "speed": 4.3 } },
   "snap": { "px": 110, "world": 2.8 },
   "times": { "dockMs": 260, "doorSec": 0.6, "leaveSec": 1.1, "afterSec": 0.4 },
   "night": 0.45,

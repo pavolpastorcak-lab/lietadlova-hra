@@ -24,15 +24,24 @@ function corners(geo) {
 
 const b = (x, z, w2, d2, h) => new THREE.Box3(new THREE.Vector3(x - w2 / 2, 0, z - d2 / 2), new THREE.Vector3(x + w2 / 2, h, z + d2 / 2));
 
+// Domček, maják a lodenica na móle (water.js) namiesto terminálu, veže a hangára.
+function waterBoxes({ house: H, lighthouse: O, boathouse: B }) {
+  return [
+    { id: 'terminal', box: b(H.x, H.z, H.w, H.d + 2, 9), focus: { x: H.x, y: 3, z: H.z + 8, dist: 60, pitch: 0.42 } },
+    { id: 'tower', box: b(O.x, O.z, 9, 9, 20), focus: { x: O.x, y: 9, z: O.z + 2, dist: 50, pitch: 0.34 } },
+    { id: 'hangar', box: b(B.x, B.z, B.w + 2, B.d + 3, 9), focus: { x: B.x - 20, y: 3, z: B.z + 14, dist: 70, pitch: 0.46 } },
+  ];
+}
+
 export class Play {
   constructor(w) {
     this.w = w; this.ray = new THREE.Raycaster(); this.collecting = false;
     const L = w.layout; const { tower: O, hangar: H } = L;
-    this.houses = [
+    this.dry = [
       { id: 'tower', box: b(O.x, O.z, 13, 13, 28), focus: { x: O.x, y: 12, z: O.z + 2, dist: 58, pitch: 0.34 } },
       { id: 'hangar', box: b(H.x, H.z, H.width, H.depth + 3, 12), focus: { x: H.x - 26, y: 3, z: H.z + 15, dist: 86, pitch: 0.46 } },
     ];
-    this.setTerminal(w.place?.terminal);
+    this.setTerminal(w.place?.terminal);   // po ňom je v this.houses všetko
     this.input = new Input(w.canvas, {
       begin: (x, y) => this.begin(x, y),
       collect: (a, c, d, e) => this.collect(a, c, d, e),
@@ -53,11 +62,13 @@ export class Play {
     };
   }
 
-  /** Plocha terminálu na ťuk podľa stupňa (K2): hlavná budova je prvá, krídlo má vlastný kváder. */
-  setTerminal(shape) {
+  /** Plochy budov na ťuk: terminál podľa stupňa (K2), hlavná budova prvá, krídlo má vlastný kváder. pier = letisko na vode. */
+  setTerminal(shape, pier) {
+    this.pier = pier || null;
+    if (pier) { this.houses = waterBoxes(pier); return; }
     const T = this.w.layout.terminal, focus = { x: T.x, y: 4, z: T.z + 6, dist: 66, pitch: 0.42 };
     const mine = terminalBoxes(this.w.layout, shape).map((k) => ({ id: 'terminal', box: b(k.x, k.z, k.w, k.d, k.h), focus }));
-    this.houses = [...mine, ...this.houses.filter((h) => h.id !== 'terminal')];
+    this.houses = [...mine, ...this.dry];
   }
 
   aim(x, y) {
@@ -106,7 +117,7 @@ export class Play {
 
   /** Kam patrí ikona nad terminálom: { tip (bod nad strechou), avoid (lietadlo) } alebo null. */
   iconSpot(at) {
-    const T = this.w.layout.terminal;
+    const T = this.pier?.house || this.w.layout.terminal;
     const tip = this.screen(new THREE.Vector3(T.x + at.x, at.y, T.z + at.z));
     return tip && { tip, avoid: this.planeRect() };
   }

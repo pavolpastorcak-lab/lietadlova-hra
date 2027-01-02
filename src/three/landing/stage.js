@@ -18,7 +18,8 @@ export function createStage(world, cfg, opt) {
   const kind = controlKind(P), hand = cfg.controls[kind];   // knipel alebo barany
   const size = { length: P.length, span: P.wing.span, mid: plane.mid }, at = new THREE.Vector3();
   const kinds = world.fleet.kinds, moves = [];   // moves: prebiehajúce pohyby čísel { i, kind, t }
-  let made = null, ground = 0, pose = null, clock = 0, shot = null, name = '', from = null, since = 0, lean = 0, turned = 0, shown = 0, pad = 0;
+  const padY = () => (hero.wet ? hero.wet.level - 0.14 : 0);
+  let foam = 0, made = null, ground = 0, pose = null, clock = 0, shot = null, name = '', from = null, since = 0, lean = 0, turned = 0, shown = 0, pad = 0;
 
   // Čas dňa, ktorý syn videl na konci letu. Hodiny počas pristátia stoja, potom idú ďalej odtiaľto.
   const setDay = () => {
@@ -43,6 +44,7 @@ export function createStage(world, cfg, opt) {
   const place = (run, speed, dt) => {
     clock += dt;
     const B = cfg.brake, air = AIR.includes(run.phase), on = run.phase === 'roll' ? speed : 0;
+    if (hero.wet && on > 0.15 && (foam += dt) > 0.07) { foam = 0; world.fx.puff(at.set(run.x - P.length * 0.25, 0, runway.z + run.d), 3, 0.8 + on, hero.wet.spray); }   // brázda za plavákmi
     const flare = run.phase === 'flare' ? run.t / run.flareSec : 0, fade = !air ? 0 : 1 - smooth((flare - 0.35) / 0.35);
     hero.pos.set(run.x, ground + run.y + Math.abs(Math.sin(clock * 38)) * B.shake * on, runway.z + run.d);
     Object.assign(hero, { yaw: run.yaw, pitch: run.pitch, bank: run.bank, gearK: P.gearFixed ? 1 : run.gear, engine: air ? 1 : Math.min(1, 0.2 + run.v / 14) });
@@ -113,9 +115,11 @@ export function createStage(world, cfg, opt) {
       hero.calm = true;
       made = {
         flaps: parts.flaps(P, plane.wing, cfg.parts.flapAngle), guide: parts.guide(cfg.guide, runway.z, ground), yoke: control(kind, cfg.controls),
-        sock: parts.sock(cfg.sock, [1, 0.6, 0.12][run.level]), pads: parts.pads(S, cfg.pads, opt.nums), visitor: visitor(opt.other, world.pal, cfg.visitor),
+        sock: parts.sock(cfg.sock, [1, 0.6, 0.12][run.level]), pads: parts.pads(S, cfg.pads, opt.nums),
+        visitor: visitor(opt.other, world.pal, cfg.visitor, hero.wet ? { under: hero.wet.level + 0.06 - ground, sea: { line: hero.wet.level - ground, spray: hero.wet.spray } } : undefined),
       };
-      made.visitor.position.set(S.xs[opt.busy], 0.12, cfg.visitor.z + made.visitor.userData.mid);
+      made.visitor.position.set(S.xs[opt.busy], ground, cfg.visitor.z + made.visitor.userData.mid);
+      made.pads.position.y = padY();   // na vode ležia čísla na hladine
       plane.g.add(made.flaps);
       world.scene.add(made.guide, made.yoke, made.sock, made.pads, made.visitor);
       world.clouds.visible = world.extraTrees.visible = false;   // mraky sú nad kamerou, polovica stromov v hájikoch nechýba
@@ -155,13 +159,13 @@ export function createStage(world, cfg, opt) {
     snap() { from = shot = null; },
     showPads() { shown = 0.01; },
     /** Iné čísla na podložkách (snímky pre architekta), null = tam stojí cudzie lietadlo. */
-    renumber(nums) { const old = made.pads; made.pads = parts.pads(S, cfg.pads, nums); world.scene.add(made.pads); old.removeFromParent(); old.geometry.dispose(); made.pads.visible = false; const k = nums.indexOf(null); if (k >= 0) made.visitor.position.x = S.xs[opt.busy = k]; },
+    renumber(nums) { const old = made.pads; made.pads = parts.pads(S, cfg.pads, nums); made.pads.position.y = padY(); world.scene.add(made.pads); old.removeFromParent(); old.geometry.dispose(); made.pads.visible = false; const k = nums.indexOf(null); if (k >= 0) made.visitor.position.x = S.xs[opt.busy = k]; },
     choose(i) { pad = i; },
     shake(i) { moves.push({ i, kind: 'shake', t: 0 }); },
     pulse(i) { moves.push({ i, kind: 'pulse', t: 0 }); },
     /** Na stojisku i sa rozsvieti poskladané číslo. */
     light(i) { made.pads.userData.light(i); },
-    padPoint(i) { return pose && toGame(pose, toWindow(pose, [S.xs[i], 0.2, S.z])); },
+    padPoint(i) { return pose && toGame(pose, toWindow(pose, [S.xs[i], 0.2 + padY(), S.z])); },
     /** Pixel okna nad lietadlom (smajlíky) alebo pred nosom (odtiaľ vyrastie oblak). */
     above(run, dx, up) { return toWindow(pose, [run.x + dx, ground + run.y + P.gear + P.radius * 2 + up, runway.z + run.d]); },
     /** Najvyšší pixel okna, kam siaha lietadlo (nos alebo zvislá plocha): smajlíky ho nesmú zakryť. */
@@ -169,7 +173,10 @@ export function createStage(world, cfg, opt) {
       const L = P.length, nose = L * (P.wing.at + 0.07), s = Math.sin(run.yaw), c = Math.cos(run.yaw), h = P.gear + P.radius * 2;
       return Math.min(...[[h, nose], [h, 0], [P.gear + P.radius + P.fin.height, nose - L]].map(([y, z]) => toWindow(pose, [run.x + z * s, ground + run.y + y, runway.z + run.d + z * c])[1]));
     },
-    dust(run) { world.fx.puff(at.set(run.x, 0.5, runway.z), 14, 1.7); },
+    dust(run) {   // na vode spŕška po oboch stranách plavákov
+      if (!hero.wet) { world.fx.puff(at.set(run.x, 0.5, runway.z), 14, 1.7); return; }
+      for (const side of [-4.5, 4.5]) world.fx.puff(at.set(run.x - 1.5, 0.6, runway.z + run.d + side), 22, 2.8, hero.wet.spray);
+    },
     confetti(run) { world.fx.confetti(at.set(run.x, 6, runway.z + run.d), 60, 1.15); },
     /** Obrys lietadla v herných px (pre robota). */
     outline(run) {

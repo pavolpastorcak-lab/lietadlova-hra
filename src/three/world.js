@@ -59,6 +59,9 @@ export class World {
     this.traffic = new Traffic(this.layout, this.fleet);
     this.lots = [new Lot(this, this.layout.lots[0])];
     this.lots[0].fill(false);
+    this.land = new THREE.Group();   // čo na vode nie je: autá, parkovisko, kruhy svetla
+    this.land.add(...Object.values(this.fleet.kinds), ...this.lots.map((l) => l.frame), this.pools);
+    this.scene.add(this.land);
     yield;
     this.hero = new Hero(this);
     yield* this.hero.build();
@@ -101,7 +104,9 @@ export class World {
   /** To, čo z miesta nie je geometria. */
   dress() {
     const p = this.place || {};
-    this.play.setTerminal(p.terminal);
+    this.play.setTerminal(p.terminal, p.water && this.layout.pier);
+    this.land.visible = this.radarBox.visible = !p.water;
+    this.hero.rest();
     this.solids = solids(this.play.houses, p);
     this.day.setSky(p.mood, p.fog);
     this.flag?.set(p.flag);

@@ -61,13 +61,13 @@ export async function albumPages(game, check, state) {
   const heard = s.said.at(-1);
   if (s.open) await game.tap(1150, 400);
   check(heard === 'alb_missing' || heard === 'sou_kef', `ťuk na Reykjavík: ${heard}`);
-  // Maldivy (N5): korytnačka je len tieň a namiesto „ešte ho nemáš“ povie, že tam zatiaľ lieta iba hydroplán.
+  // Maldivy (W2a): bez hydroplánu je korytnačka len tieň a namiesto „ešte ho nemáš“ povie, že tam letí hydroplán.
   await until(game, (R) => !R.scene().asking, null, 'predošlá veta dohrala', 20000);   // hlasy sa neprekrývajú
   const turtle = s.cells.find((c) => c.city === 'mle');
   await game.tap(turtle.x, turtle.y);
   await game.pause(300);
   s = await state(game);
-  check(!s.open && s.said.at(-1) === 'need_hydro', `ťuk na tieň korytnačky: ${s.said.at(-1)}`);
+  check(!s.open && s.said.at(-1) === 'need_water', `ťuk na tieň korytnačky: ${s.said.at(-1)}`);
   // Ozdoby za mestá (N6): päť tieňov pri poličkách, ťuk na neznámu povie, že ju ešte nemá.
   await until(game, (R) => !R.scene().asking, null, 'predošlá veta dohrala', 20000);
   const snow = s.gifts.find((g) => g.city === 'kef'), told = s.said.filter((k) => k === 'alb_missing').length;

@@ -64,8 +64,9 @@ export default class Boarding extends Phaser.Scene {
 
     const voices = ['boarding', 'gate'].map((id) => this.stations.find((s) => s.id === id).voice);
     audio.init(data.get('voice'));
-    audio.preload([...voices, ...(ways.ok(this.cfg) ? [this.cfg.bridge.voice] : []), 'sfx_gate', 'sfx_airport']);
-    voiceLocal.preloadLocal([...voices, ...(ways.ok(this.cfg) ? [this.cfg.bridge.voice] : [])], rec.from);
+    const extra = [...(ways.ok(this.cfg) ? [this.cfg.bridge.voice] : []), ...(this.cfg.water ? [this.cfg.water.voice] : [])];
+    audio.preload([...voices, ...extra, 'sfx_gate', 'sfx_airport']);
+    voiceLocal.preloadLocal([...voices, ...extra], rec.from);
     const ambient = audio.loop('sfx_airport');
 
     const off = port3d.onChange((state) => { if (state !== 'ok') this.bail(); });
@@ -114,7 +115,7 @@ export default class Boarding extends Phaser.Scene {
     world.hero.show(Math.max(0, data.get('planes').findIndex((p) => p.id === economy.activePlane().id)));
     world.hero.calm = true;
     const P = this.plane = world.hero.cur.P, cfg = this.cfg;
-    const { way, parts } = this.access(world, P, math.doorOf(P, data.get('port/layout').stand, cfg));
+    const { way, parts } = this.access(world, P, math.doorOf(P, data.get('port/layout').stand, cfg, world.hero.floor));
     this.way = way;
     this.view = new BoardingView(world, { cfg, look: this.look, who: this.who, P, door: this.door, way, parts });
 
@@ -140,6 +141,7 @@ export default class Boarding extends Phaser.Scene {
     this.door = door;
     const s = save.get(), cfg = this.cfg;
     try {
+      if (world.place.water) return { way: ways.gangwayWay(P, door, cfg), parts: null };
       const tier = ways.tierFor({ city: s.location, plane: P.id, save: s, buildCfg: data.get('port/builds'), cfg });
       if (tier) {
         const layout = data.get('port/layout');

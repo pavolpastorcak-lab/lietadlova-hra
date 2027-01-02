@@ -1,0 +1,118 @@
+// Maldivy a voda (W2a): pokazený save nič nestratí, z vody vzlietne len hydroplán, voda nikdy nie je zastávka
+// a móla sedia pod všetkým, čo na nich stojí. Spustenie: node tests/water.test.mjs
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const store = new Map();
+globalThis.localStorage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => { store.set(k, String(v)); }, removeItem: (k) => { store.delete(k); } };
+globalThis.location = { search: '' };
+const warned = [];   // „poškodený save“ by znamenal stratu postupu
+console.warn = (...a) => { warned.push(a.join(' ')); };
+
+const json = (key) => JSON.parse(readFileSync(new URL(`../data/${key}.json`, import.meta.url)));
+const load = (m) => import(`../src/systems/${m}.js`);
+const [data, save, economy, routes, backup] = await Promise.all(['data', 'save', 'economy', 'routes', 'backup'].map(load));
+const { pickLevel } = await import('../src/scenes/apron/pick.js');
+data.collect({ cache: { json: { get: json } } });
+const all = Object.fromEntries(['planes', 'flights', 'economy', 'destinations'].map((k) => [k, data.get(k)]));
+const [, , cervene, hydro] = all.planes, stops = all.economy.trip.maxStops, ids = all.destinations.map((d) => d.id);
+
+// 1) Maldivy sú otvorené, majú typ okolia s vodou a hlasy.
+const mle = data.destination('mle'), places = json('port/places');
+assert.deepEqual([mle.closed, mle.needs, mle.place, mle.needVoice, mle.needVoiceOwned], [undefined, 'water', 'maldivy', 'need_water', 'use_hydro']);
+const water = places.types.maldivy.water;
+assert.ok(water.draft > 0 && water.level < 0);
+for (const key of ['dest_mle', 'land_mle', 'sou_mle', 'need_water', 'use_hydro', 'st_boarding_water', 'st_boarding_water_en', 'st_stand_water', 'st_land_steer_water', 'st_water_only']) {
+  const v = data.get('voice')[key];
+  assert.ok(v, key);
+  assert.ok(readFileSync(new URL(`../assets/audio/${v.file}`, import.meta.url)).length > 1000, `súbor ${v.file}`);
+}
+
+// 2) Zlý save: na vode so suchým lietadlom. S vlastneným hydroplánom sa vyberie on, nič iné sa nemení.
+const base = () => ({ saveVersion: 12, coins: 777, planes: {}, activePlane: 'cervene', owned: ['zelene', 'cervene'], unlocked: ids, location: 'mle', fuel: 9999 });
+const read = (s) => { store.set(save.KEY, JSON.stringify(s)); save.load(all); return save.get(); };
+const due = { from: 'sll', to: 'mle', passengers: 8, smiles: 3, stars: 2 };
+let s = read({ ...base(), owned: ['zelene', 'cervene', 'hydro'], due });
+assert.deepEqual([s.activePlane, s.location, s.coins, s.due], ['hydro', 'mle', 777, due]);
+assert.equal(s.fuel, hydro.range[0].value, 'palivo podľa nádrže hydroplánu');
+
+// Bez hydroplánu: Bratislava; nevyplatený let aj rozletená cesta platia odtiaľ, mince ostávajú.
+const trip = { route: ['bts', 'sll', 'mle', 'dxb', 'lon'], at: 2, plane: 'cervene', passengers: 8, smiles: 3 };
+s = read({ ...base(), due, trip });
+assert.deepEqual([s.location, s.activePlane, s.coins], ['bts', 'cervene', 777]);
+assert.deepEqual(s.due, { ...due, to: 'bts' });
+assert.deepEqual(s.trip, { ...trip, route: ['bts', 'dxb', 'lon'], at: 0 });
+assert.equal(s.fuel, economy.planeRange(cervene));
+s = read({ ...base(), due: { ...due, from: 'bts' } });
+assert.deepEqual([s.location, s.due], ['bts', { ...due, from: 'mle', to: 'bts' }]);
+// Záloha prejde tou istou opravou.
+const file = JSON.stringify({ app: 'lietadla', backupVersion: 1, save: { ...base(), due }, extra: {} });
+assert.deepEqual([backup.read(file, all).save.location, backup.read(file, all).save.due.to], ['bts', 'bts']);
+// Dobrý save na vode ostáva, ako bol.
+s = read({ ...base(), activePlane: 'hydro', owned: ['zelene', 'hydro'], fuel: 2000, due });
+assert.deepEqual([s.location, s.activePlane, s.fuel, s.due], ['mle', 'hydro', 2000, due]);
+
+assert.deepEqual(warned.filter((w) => w.includes('save')), []);
+
+// 3) Na vode sa suché lietadlo nedá vybrať ani kúpiť; kúpa neodpočíta mince.
+s.coins = 100000;
+assert.equal(economy.canUse(hydro), true);
+assert.equal(economy.canUse(cervene), false);
+assert.equal(economy.setActivePlane('zelene'), false);
+assert.equal(economy.buyPlane('cervene'), false);
+assert.deepEqual([s.activePlane, s.coins, s.owned], ['hydro', 100000, ['zelene', 'hydro']]);
+s.location = 'sll';
+assert.equal(economy.setActivePlane('zelene'), true);
+assert.equal(economy.buyPlane('cervene'), true);
+assert.ok(s.coins < 100000 && s.activePlane === 'cervene');
+
+// 4) Voda nie je najbližšie mesto ani zastávka a neuvoľňuje sa na nej.
+for (const plane of all.planes) {
+  for (const from of ids) {
+    for (const r of plane.range) {
+      for (const [to, way] of routes.plan(from, r.value, stops, plane)) {
+        assert.ok(way.slice(1, -1).every((c) => c !== 'mle'), `${plane.id} ${from}>${to}: ${way}`);
+      }
+    }
+  }
+}
+assert.equal(ids.some((from) => routes.legal(from, 'mle', 0, hydro)), false, 'ani ako najbližšie mesto za doletom');
+for (const to of ids) assert.equal(pickLevel('mle', to), null, `uvoľňovanie na vode ${to}`);
+
+// 5) Móla: pod vlajkami, mincami, bránou, cestou k lietadlu aj zaparkovanou lávkou; plaváky na ne nenarazia.
+const layout = json('port/layout'), decks = layout.pier.decks, shape = json('port/models').find((m) => m.id === 'kacica');
+const onDeck = (x, z, r = 0) => [[-r, -r], [r, -r], [-r, r], [r, r]].every(([dx, dz]) => decks.some(([x0, z0, x1, z1]) => x + dx >= x0 && x + dx <= x1 && z + dz >= z0 && z + dz <= z1));
+const arrival = await import('../src/three/arrival/math.js'), pay = json('port/arrival'), quiz = all.economy.quiz.options;
+for (const slot of arrival.flagSlots(shape, layout.stand, pay, quiz)) assert.ok(onDeck(slot.x, slot.z, 0.6), `stožiar ${slot.x},${slot.z}`);
+for (const side of [-1, 1]) for (const [x, , z] of arrival.pileCoins(shape, layout.stand, pay, side, 8)) assert.ok(onDeck(x, z, pay.coins.radius), `minca ${x},${z}`);
+const math = await import('../src/three/boarding/math.js'), ways = await import('../src/three/boarding/way.js'), board = json('port/boarding');
+const door = math.doorOf(shape, layout.stand, board, 0.12 - water.draft), way = ways.gangwayWay(shape, door, board);
+way.path.pts.slice(0, way.path.foot + 1).forEach(([x, , z]) => assert.ok(onDeck(x, z, 0.5), `cestujúci ${x},${z}`));
+for (let i = 0; i < way.path.foot; i++) {   // aj medzi bodmi idú po móle
+  const a = way.path.pts[i], b = way.path.pts[i + 1];
+  for (let k = 0; k <= 1; k += 0.05) assert.ok(onDeck(a[0] + (b[0] - a[0]) * k, a[2] + (b[2] - a[2]) * k, 0.3), `úsek ${i}`);
+}
+assert.ok(onDeck(way.gate.x, way.gate.z, 0.5) && onDeck(way.st.foot + way.park.dx, way.st.z + way.park.dz, 0.4) && onDeck(way.st.end + way.park.dx, way.st.z + way.park.dz, 0.4), 'brána a zaparkovaná lávka');
+assert.ok(onDeck(way.st.foot, way.st.z, 0.5) && way.st.sill > 0.12 && way.st.run > 2, 'lávka má pätu na móle a stúpa k dverám');
+// Plaváky sú ponorené: hladina ich pretína v 35 až 50 % výšky. Státie, nástup, rozbeh, dojazd, prestávka, výplata aj
+// cudzí hydroplán sedia na tej istej výške GROUND − draft.
+const { floatSpan, floatFoam } = await import('../src/three/floats.js');
+const floor = 0.12 - water.draft, [low, high] = floatSpan(shape.floats), under = (water.level - floor - low) / (high - low);
+assert.ok(under >= 0.35 && under <= 0.5, `ponor plaváka ${(under * 100).toFixed(1)} %`);
+const foam = floatFoam(shape, water.level - floor, water.spray), fp = foam.attributes.position, fn = foam.attributes.normal;
+assert.ok(fp.count > 100);
+for (let i = 0; i < fp.count; i++) {   // pena leží na hladine, hľadí hore a nesiaha pod mólo
+  assert.ok(Math.abs(floor + fp.getY(i) - water.level - 0.07) < 1e-5 && fn.getY(i) >= 0, 'pena na hladine');
+  assert.ok(Math.abs(fp.getX(i)) < shape.floats.x + 1.05);
+}
+console.log(`plavák: ${(under * 100).toFixed(1)} % pod hladinou`);
+
+const float = shape.floats, wide = float.x + 1.05, zs = layout.stand.noseZ + shape.length * (shape.wing.at + 0.07);
+const stands = json('port/landing').stands, landing = { ...stands, ...stands.water };
+for (const x of landing.xs) assert.deepEqual(decks.filter(([x0, z0, x1, z1]) => x + landing.half > x0 && x - landing.half < x1 && landing.z + landing.half > z0 && landing.z - landing.half < z1), [], `číslo pri móle ${x} pod mólom`);
+for (const [x, z] of [[layout.stand.x, zs], ...landing.xs.map((x) => [x, landing.z - 1])]) {
+  const hit = decks.filter(([x0, z0, x1, z1]) => x + wide > x0 && x - wide < x1 && z + 1.9 > z0 && z - 5.5 < z1);
+  assert.deepEqual(hit, [], `plaváky v móle pri x ${x}`);
+}
+
+console.log('OK: voda — zlý save bez strát, z vody len hydroplán, voda nie je zastávka.');

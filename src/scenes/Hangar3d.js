@@ -39,7 +39,7 @@ export default class Hangar3d extends Phaser.Scene {
     }, data.get('planes').map((p) => p.id));
 
     audio.init(data.get('voice'));
-    audio.preload(['sfx_upgrade']);
+    audio.preload(['sfx_upgrade', 'st_water_only']);
 
     const off = port3d.onChange((state) => { if (state !== 'ok') this.bail(); });
     const visible = () => { this.last = 0; };

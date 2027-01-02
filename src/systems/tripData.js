@@ -19,6 +19,22 @@ export function cleanTrip(raw, state, { planes, economy, destinations }) {
   return { route: [...route], at, plane, passengers, smiles };
 }
 
+// Suché lietadlo na vode stáť nemôže (pokazený alebo upravený save): vyberie sa vlastnený hydroplán. Keď ho nemá,
+// poloha je Bratislava a nevyplatený úsek i rozletená cesta sa prepíšu tak, aby platili odtiaľ (mince sa nemenia).
+export function leaveWater(out, { planes, destinations }) {
+  const from = out.location;
+  const water = destinations.find((d) => d.id === from)?.needs;
+  if (!water || planes.find((p) => p.id === out.activePlane)?.[water]) return;
+  const able = planes.find((p) => p[water] && out.owned.includes(p.id));
+  if (able) { out.activePlane = able.id; return; }
+  out.location = 'bts';
+  const { due, trip } = out;
+  if (isObj(due) && due.to === from) out.due = { ...due, to: 'bts', from: due.from === 'bts' ? from : due.from };
+  if (isObj(trip) && Array.isArray(trip.route) && trip.route[trip.at] === from) {
+    out.trip = { ...trip, route: ['bts', ...trip.route.slice(trip.at + 1).filter((id) => id !== 'bts')], at: 0 };
+  }
+}
+
 export function cleanDue(raw, state, { planes, economy, destinations }) {
   if (!isObj(raw)) return null;
   const { from, to, passengers, smiles, stars } = raw;

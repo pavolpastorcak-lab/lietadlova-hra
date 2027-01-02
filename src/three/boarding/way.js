@@ -29,8 +29,8 @@ export function tierFor({ city, plane, save, buildCfg, cfg }) {
   return tier >= 1 ? Math.min(3, tier) : 0;
 }
 
-export function stairsWay(P, door, cfg) {
-  const st = math.stairsOf(door, cfg), g = cfg.gate;
+export function stairsWay(P, door, cfg, st = math.stairsOf(door, cfg)) {
+  const g = cfg.gate;
   return {
     kind: 'stairs', tier: 0, voice: null, st, zone: cfg.planes[P.id].zone, park: math.parkOf(P, cfg), dragY: 0,
     gate: g, beacon: [g.x, g.h + 2, g.z + 0.6], gatePoints: [...math.gatePoints(g), math.gateTop(g)],
@@ -38,6 +38,17 @@ export function stairsWay(P, door, cfg) {
     anchor: (off) => [st.end + off.dx, st.sill, st.z + off.dz],   // horný koniec plošiny
     path: math.pathOf(P, door, st, cfg), shot: math.shotPoints(P, door, st, cfg),
   };
+}
+
+// Lávka z móla k hydroplánu (W2a): ťahá sa ako schody, ale päta stojí vždy na móle a cestujúci idú len po ňom.
+// Čísla: boarding.json → water (edge = kraj móla pri lietadle, way = body na móle medzi bránou a lávkou).
+export function gangwayWay(P, door, cfg) {
+  const w = cfg.water, plane = { ...cfg.planes[P.id], park: w.park, zone: w.zone, walk: w.walk, way: w.way.map(([x, z]) => [x - door.x, z - door.z]) };
+  const own = { ...cfg, planes: { ...cfg.planes, [P.id]: plane }, stairs: { ...cfg.stairs, landing: w.top, width: w.width, rail: w.rail } };
+  const st = math.stairsOf(door, own);
+  st.foot = w.edge - w.foot;
+  st.run = st.end - st.landing - st.foot;
+  return { ...stairsWay(P, door, own, st), kind: 'gangway', voice: w.voice };
 }
 
 const turnTo = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;

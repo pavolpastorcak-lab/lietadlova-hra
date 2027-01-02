@@ -2,6 +2,8 @@
 import * as THREE from './three.js';
 import { glossMat, worldMat, planarShadowMat, Lights } from './material.js';
 import { makePlaneParts } from './plane.js';
+import { floatFoam } from './floats.js';
+import { merge } from './geo.js';
 import { makeTrip } from './path.js';
 import { damp, clamp, smooth, lerp, easeOutBack } from './util.js';
 
@@ -42,10 +44,23 @@ export class Hero {
     g.add(bodyMesh, gear, lights.mesh); g.visible = false; g.rotation.order = 'YXZ';
     this.w.scene.add(g, shadow);
     const home = { x: this.w.layout.stand.x, z: this.w.layout.stand.noseZ + k.noseZ };
-    return { P, g, gear, props, shadow, home, door: k.door, lamps: k.lights, wing: k.wing, mid: (k.noseZ + k.tailZ) / 2, trip: null };
+    return { P, g, body: bodyMesh, dry: k.geo, gear, props, shadow, home, door: k.door, lamps: k.lights, wing: k.wing, mid: (k.noseZ + k.tailZ) / 2, trip: null };
   }
 
   get cur() { return this.planes[this.i]; }
+  /** Na vode (place.water) lietadlo sedí ponorené na plavákoch, bez koliesok. */
+  get wet() { return this.w.place?.water || null; }
+  get floor() { return this.wet ? GROUND - this.wet.draft : GROUND; }
+  /** Po prestavbe letiska: stojace lietadlo si sadne na novú výšku a tieň na novú rovinu. */
+  rest() {
+    this.shadowM = shadowMatrix(this.w.day.sun, this.wet ? this.wet.level + 0.08 : 0.2);
+    if (this.state === 'stand' && this.planes.length) this.pos.y = this.floor;
+  }
+  /** Trup s penou okolo plavákov (na vode, kým sa dotýka hladiny): tá istá sieť, žiadne vykreslenie navyše. */
+  afloat(k) {
+    if (k.sea !== this.wet) { k.sea = this.wet; k.foamed = merge([k.dry, floatFoam(k.P, this.wet.level - this.floor, this.wet.spray)]); }
+    return k.foamed;
+  }
   /** Poloha dverí vo svete, keď lietadlo stojí na mieste (kvôli nástupnému rukávu). */
   doorWorld(k = this.cur) {
     return k.P.gearFixed ? null : new THREE.Vector3(k.home.x - k.door.x, GROUND + k.door.y, k.home.z - k.door.z);
@@ -55,7 +70,7 @@ export class Hero {
     this.cur.g.visible = this.cur.shadow.visible = false;
     this.i = i; const k = this.cur;
     k.g.visible = k.shadow.visible = true;
-    this.pos.set(k.home.x, GROUND, k.home.z); this.yaw = Math.PI; this.v = 0; this.bank = this.pitch = 0; this.gearK = 1;
+    this.pos.set(k.home.x, this.floor, k.home.z); this.yaw = Math.PI; this.v = 0; this.bank = this.pitch = 0; this.gearK = 1;
     this.w.onPlane?.();
   }
 
@@ -98,12 +113,14 @@ export class Hero {
     g.rotation.set(-this.pitch, this.yaw, this.bank + Math.sin(this.wave * 14) * this.wave * 0.5);
     g.scale.setScalar(this.pop);
     if (!k.P.gearFixed) { k.gear.visible = this.gearK > 0.04; k.gear.scale.setScalar(Math.max(0.01, this.gearK)); k.gear.position.y = (1 - this.gearK) * k.P.gear * 1.6; }
+    if (k.P.gearFixed) k.gear.visible = !this.wet;
+    if (k.P.floats) k.body.geometry = this.wet && g.position.y < this.floor + 0.12 ? this.afloat(k) : k.dry;
     g.updateMatrixWorld();
     k.shadow.matrix.multiplyMatrices(this.shadowM, g.matrixWorld);
     k.shadow.visible = this.pos.y < 40;
     this.shadowMat.opacity = 0.34 * (1 - 0.75 * this.w.night) * (1 - smooth(4, 40, this.pos.y) * 0.8);
     const r = this.ring; r.visible = this.state === 'stand' && !this.calm;   // calm = pri nástupe neposkakuje a nemá kruh
-    if (r.visible) { r.position.set(this.pos.x, 0.17, this.pos.z + k.mid * -1); r.scale.setScalar(k.P.length * (0.56 + 0.02 * Math.sin(t * 3))); r.material.opacity = 0.5 + 0.25 * Math.sin(t * 3); }
+    if (r.visible) { r.position.set(this.pos.x, this.wet ? this.wet.level + 0.1 : 0.17, this.pos.z + k.mid * -1); r.scale.setScalar(k.P.length * (0.56 + 0.02 * Math.sin(t * 3))); r.material.opacity = 0.5 + 0.25 * Math.sin(t * 3); }
   }
 
   travel(dt, k) {
@@ -128,8 +145,8 @@ export class Hero {
     const up = alt > 7 && !(b3.y < 0 && alt < 24);
     this.gearK = clamp(this.gearK + (up ? -dt : dt) * 0.8, 0, 1);
     if (alt > 1) this.air = true;
-    else if (this.air && alt < 0.15) { this.air = false; this.w.fx.puff(b3.set(this.pos.x, 0.5, this.pos.z), 14, 1.7); }
-    this.pos.y += GROUND;
+    else if (this.air && alt < 0.15) { this.air = false; this.w.fx.puff(b3.set(this.pos.x, 0.5, this.pos.z), 14, 1.7, this.wet?.spray); }   // na vode biela spŕška
+    this.pos.y += this.floor;
     if (this.s >= leg.length) {
       this.s = 0; this.leg++;
       if (this.leg >= k.trip.length) this.arrive(k);
@@ -137,7 +154,7 @@ export class Hero {
   }
 
   arrive(k) {
-    this.state = 'stand'; this.pos.set(k.home.x, GROUND, k.home.z); this.yaw = Math.PI; this.pitch = this.bank = 0;
+    this.state = 'stand'; this.pos.set(k.home.x, this.floor, k.home.z); this.yaw = Math.PI; this.pitch = this.bank = 0;
     this.w.fx.confetti(b3.set(k.home.x, 5, k.home.z), 50, 1.1);
     this.w.bridge?.dock(); this.w.onLanded?.();
   }

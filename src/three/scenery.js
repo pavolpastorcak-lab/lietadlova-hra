@@ -3,7 +3,8 @@
 import * as THREE from './three.js';
 import { Geo } from './geo.js';
 import { worldMat, uniforms, Lights } from './material.js';
-import { makeTerrain } from './terrain.js';
+import { makeTerrain, setTerrain } from './terrain.js';
+import { FLAT, waterSurface, waterThings, waterHouses } from './water.js';
 import { addGround, addStrip } from './ground.js';
 import { tower, radar, hangar } from './buildings.js';
 import { terminalGeo } from './standing.js';
@@ -31,26 +32,35 @@ export function* buildScenery(w) {
   reseed(); // to isté mesto vyzerá zakaždým rovnako
   const mark = landmarkFlat(P.landmark), marks = [...geyserFlats(P.geyser), ...animalFlats(P.animals)];   // pod dominantou, gejzírmi a zvieratami je rovina bez stromov
   const shape = mark || marks.length ? { ...P.shape, ...(mark && { mark }), marks } : P.shape;
+  const wet = P.water && L.pier ? P.water : null;   // letisko na vode (water.js) namiesto krajiny a plôch
   // Zem tieň len prijíma, veci na nej ho aj vrhajú
-  const ground = makeTerrain(L, pal, shape);
-  addGround(ground, L, pal);
-  if (P.shape?.strip) addStrip(ground, P.shape.strip, pal);
-  mesh('ground', ground.build(), false);
+  if (wet) {
+    setTerrain(L, FLAT);
+    mesh('ground', waterSurface(L, pal, wet), false);
+  } else {
+    const ground = makeTerrain(L, pal, shape);
+    addGround(ground, L, pal);
+    if (P.shape?.strip) addStrip(ground, P.shape.strip, pal);
+    mesh('ground', ground.build(), false);
+  }
   yield;
 
   const lights = []; const pools = [];
   const things = new Geo();
-  const houses = addTown(things, L, pal, P.homes);
   const extra = new Geo(); // polovica stromov zvlášť: úsporný režim ju skryje
-  addTrees(things, L, pal, houses, extra, P.trees, [shape?.flat, shape?.mark, ...(shape?.marks || [])], P.shape?.strip);
-  yield;
-  addLamps(things, L, pal, lights, pools);
-  addProps(things, L, pal);
-  runwayLights(things, L, pal, lights);
-  if (P.towers) addTowers(things, pal, P.towers);
-  addLandmark(things, P.landmark);
-  addGeyser(things, P.geyser);
-  addAnimals(things, P.animals);
+  if (wet) waterThings(things, extra, L, pal, wet, lights);
+  else {
+    const houses = addTown(things, L, pal, P.homes);
+    addTrees(things, L, pal, houses, extra, P.trees, [shape?.flat, shape?.mark, ...(shape?.marks || [])], P.shape?.strip);
+    yield;
+    addLamps(things, L, pal, lights, pools);
+    addProps(things, L, pal);
+    runwayLights(things, L, pal, lights);
+    if (P.towers) addTowers(things, pal, P.towers);
+    addLandmark(things, P.landmark);
+    addGeyser(things, P.geyser);
+    addAnimals(things, P.animals);
+  }
   if (P.flag) mast(things, P.flag, pal);
   mesh('things', things.build());
   w.extraTrees = mesh('extra', extra.build());
@@ -58,22 +68,28 @@ export function* buildScenery(w) {
   yield;
 
   const place = (name, geo, p) => { const m = mesh(name, geo); m.position.set(p.x, 0, p.z); return m; };
+  const own = wet ? waterHouses(L, pal, wet) : { terminal: terminalGeo(L, pal, P), tower: tower(L, pal), hangar: hangar(L, pal) };
   w.buildings = {
-    terminal: place('terminal', terminalGeo(L, pal, P), L.terminal),
-    tower: place('tower', tower(L, pal), L.tower),
-    hangar: place('hangar', hangar(L, pal), L.hangar),
+    terminal: place('terminal', own.terminal, L.terminal),
+    tower: place('tower', own.tower, L.tower),
+    hangar: place('hangar', own.hangar, L.hangar),
   };
   yield;
-  if (!w.lights) { // radar, svetlá a kruhy svetla sú všade rovnaké
+  if (!w.lights) { // radar, svetlá pevniny a kruhy svetla sú na všetkých suchých letiskách rovnaké
     w.radar = new THREE.Mesh(radar(pal), worldMat);
     w.radar.position.set(-1.1, 23.2, 0);
-    w.buildings.tower.add(w.radar);
-    lights.push({ x: L.tower.x + 0.9, y: 27.4, z: L.tower.z, color: pal.lightRed, size: 5, day: 0.35, blink: 0.5 });
-    w.lightList = lights; // stavby k nim pridávajú svoje (three/build/layer.js)
-    w.lights = new Lights(lights);
+    w.radarBox = new THREE.Group();   // na vode radar nie je; etapy si zapínajú len sieť w.radar
+    w.radarBox.add(w.radar);
+    w.buildings.tower.add(w.radarBox);
+    const land = wet ? [] : lights, rings = wet ? [] : pools;
+    if (wet) { const unused = new Geo(); addLamps(unused, L, pal, land, rings); runwayLights(unused, L, pal, land); }   // hra sa začala na vode
+    land.push({ x: L.tower.x + 0.9, y: 27.4, z: L.tower.z, color: pal.lightRed, size: 5, day: 0.35, blink: 0.5 });
+    w.landLights = w.lightList = land; // stavby k nim pridávajú svoje (three/build/layer.js)
+    w.lights = new Lights(land);
     scene.add(w.lights.mesh);
-    scene.add(w.pools = lightPools(pools, pal));
+    scene.add(w.pools = lightPools(rings, pal));
   }
+  setLights(w, wet ? lights : w.landLights);
   const sky = clouds(pal);
   if (w.clouds) { w.clouds.geometry.dispose(); w.clouds.geometry = sky; } else {
     scene.add(w.clouds = new THREE.Mesh(sky, new THREE.MeshLambertMaterial({ vertexColors: true, fog: false, emissive: pal.cloud, emissiveIntensity: 0.4 })));
@@ -81,6 +97,16 @@ export function* buildScenery(w) {
   w.clouds.visible = P.clouds !== false;
   // Autá na parkovisku a ceste majú rovnaké farby, nech bola predtým postavená ktorákoľvek krajina.
   if (L.seedAfterScenery) reseed(L.seedAfterScenery);
+}
+
+// Iné body svetiel (voda ↔ pevnina) do tej istej siete.
+function setLights(w, list) {
+  if (w.lightList === list) return;
+  w.lightList = list;
+  const made = new Lights(list);
+  w.lights.mesh.geometry.dispose();
+  w.lights.mesh.geometry = made.mesh.geometry;
+  made.mesh.material.dispose();
 }
 
 function mast(g, f, pal) {

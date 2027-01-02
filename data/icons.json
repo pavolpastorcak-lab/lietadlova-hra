@@ -228,6 +228,12 @@
       ["circle", "$coralDark", 148, 52, 8]
     ] },
 
+    "waterOnly": { "size": [100, 100], "layers": [
+      ["circle", "$bg", 50, 50, 48], ["ring", "$blue", 50, 50, 45.5, 7],
+      ["line", "$sky", 9, "M18 40Q26 31 34 40T50 40T66 40T82 40"],
+      ["line", "$blue", 9, "M18 62Q26 53 34 62T50 62T66 62T82 62"]
+    ] },
+
     "hydroplanLock": { "size": [100, 100], "layers": [
       ["circle", "$bg", 50, 50, 48], ["ring", "$sky", 50, 50, 45.5, 5],
       ["at", 7, 27, 0, 0.57, [

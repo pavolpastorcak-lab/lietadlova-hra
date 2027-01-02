@@ -47,5 +47,6 @@ export function spec(cfg, pal, dest, weather) {
     ...(own.landmark && { landmark: own.landmark }),
     ...(own.geyser && { geyser: own.geyser }),   // Island (N2): three/geyser.js
     ...(own.animals && { animals: own.animals }),   // Keňa (N5): three/animals.js
+    ...(own.water && { water: own.water }),   // letisko na vode (W2): three/water.js
   };
 }

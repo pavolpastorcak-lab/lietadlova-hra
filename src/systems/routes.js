@@ -15,6 +15,7 @@ export function km(a, b) {
   return Math.round((2 * R * Math.asin(Math.sqrt(h))) / 10) * 10;
 }
 
+// Vodné mesto (needs) je len cieľ: nikdy nie je najbližšie mesto ani zastávka, suché trasy ho nevidia.
 // Smie tam lietadlo `plane` (záznam z planes.json) vôbec letieť? `closed` = zatiaľ nikto. `needs` (Maldivy: "water") =
 // len lietadlo s touto vlastnosťou. Inak mesto nie je cieľ, zastávka ani najbližšie mesto. Bez lietadla = obyčajné.
 export function flyable(id, plane) {
@@ -64,6 +65,7 @@ export function plan(from, range, maxStops, plane) {
   for (let legs = 1; legs <= maxStops + 1 && layer.size; legs++) {
     const next = new Map();
     for (const [a, { len, route }] of layer) {
+      if (a !== from && data.destination(a).needs) continue;   // z vodného mesta sa ďalej nepokračuje
       const close = nearest(a, plane);
       for (const b of ids) {
         if (b === from || found.has(b) || layer.has(b) || !(b === close || reachable(a, b, range, plane))) continue;
@@ -82,7 +84,7 @@ export function plan(from, range, maxStops, plane) {
 export function nearest(from, plane) {
   let best = null, bd = Infinity;
   data.get('destinations').forEach((d) => {
-    if (d.id === from || !flyable(d.id, plane)) return;
+    if (d.id === from || d.needs || !flyable(d.id, plane)) return;
     const k = km(from, d.id);
     if (k < bd) { bd = k; best = d.id; }
   });

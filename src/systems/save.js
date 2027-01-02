@@ -1,6 +1,6 @@
 // Uloženie hry v localStorage so saveVersion a migráciami.
 // Poškodený save sa nemaže: odloží sa do lietadla.save.bak a hra začne odznova.
-import { cleanTrip, cleanDue } from './tripData.js';
+import { cleanTrip, cleanDue, leaveWater } from './tripData.js';
 import { cleanAlbum, keepOld } from './albumData.js';
 import { cleanPilot, cleanDecor } from './pilotData.js';
 import { cleanBuild } from './buildData.js';
@@ -86,9 +86,10 @@ export function normalize(s, data) {
   if (!ids.includes(out.activePlane)) out.activePlane = ids[0];
   out.owned = (Array.isArray(out.owned) ? out.owned : []).filter((id) => ids.includes(id));
   if (!out.owned.includes(out.activePlane)) out.owned.push(out.activePlane);
+  if (!data.destinations.some((d) => d.id === out.location)) out.location = 'bts';
+  leaveWater(out, data);   // pred palivom (iné lietadlo = iná nádrž) a pred kontrolou cesty a úseku
   const mx = maxFuel(data, out.planes, data.planes.find((p) => p.id === out.activePlane));
   out.fuel = typeof out.fuel === 'number' ? Math.min(Math.max(0, out.fuel), mx) : mx;
-  if (!data.destinations.some((d) => d.id === out.location)) out.location = 'bts';
   if (!out.bestStars || typeof out.bestStars !== 'object') out.bestStars = {};
   out.trip = cleanTrip(out.trip, out, data);   // pokazený záznam cesty sa zahodí, zvyšok postupu ostane
   out.due = cleanDue(out.due, out, data);

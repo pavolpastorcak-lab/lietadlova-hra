@@ -70,7 +70,7 @@ export function collect(scene) {
   checkItems('destinations', store.destinations, REQUIRED.destinations, errors);
   checkItems('planes', store.planes, REQUIRED.planes, errors);
   (store.destinations || []).forEach((d) => {
-    if (d.needs && !store.voice?.[d.needVoice]) errors.push(`destinations ${d.id}: "needVoice" musí byť hlas z data/voice`);
+    if (d.needs && ![d.needVoice, d.needVoiceOwned || d.needVoice].every((k) => store.voice?.[k])) errors.push(`destinations ${d.id}: "needVoice" a "needVoiceOwned" musia byť hlasy z data/voice`);
     if (d.needs && (!d.needIcon || !(store.planes || []).some((p) => p[d.needs]))) errors.push(`destinations ${d.id}: "needs" potrebuje needIcon a lietadlo s touto vlastnosťou`);
     if (typeof d.lang !== 'string' || !d.lang) errors.push(`destinations ${d.id}: chýba "lang" (jazyk hlásení)`);
     else if (d.lang !== 'sk' && store.voice && !store.voice[`st_checkin_${d.lang}`] && !warnedLang.has(d.lang)) {

@@ -142,3 +142,24 @@ export class Geo {
     return g;
   }
 }
+
+/** Vodorovný trojuholník vo výške y z bodov [x, z], vždy plochou hore (materiály sú jednostranné). */
+export function flatTri(g, a, b, c, y, color) {
+  const up = (b[1] - a[1]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[1] - a[1]) > 0;
+  const p = new THREE.BufferGeometry();
+  p.setAttribute('position', new THREE.Float32BufferAttribute((up ? [a, b, c] : [a, c, b]).flatMap(([x, z]) => [x, y, z]), 3));
+  g.add(p, color);
+}
+
+/** Spojí hotové siete zo skladačky (rovnaké atribúty) do jednej = jedno vykreslenie. */
+export function merge(parts) {
+  const g = new THREE.BufferGeometry();
+  for (const [name, a] of Object.entries(parts[0].attributes)) {
+    const data = new Float32Array(parts.reduce((n, q) => n + q.attributes[name].array.length, 0));
+    let at = 0;
+    for (const q of parts) { data.set(q.attributes[name].array, at); at += q.attributes[name].array.length; }
+    g.setAttribute(name, new THREE.BufferAttribute(data, a.itemSize));
+  }
+  g.computeBoundingSphere();
+  return g;
+}

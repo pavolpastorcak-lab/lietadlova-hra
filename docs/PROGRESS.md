@@ -301,6 +301,14 @@
   - Ručné scenáre z v66: 8 z 11 prešlo. `zmes-a`, `zmes-b-data`, `zmes-b-obrazky` padajú na `nedočkal som sa: otvorené miesto` rovnako aj na čistej v107 (chyba testu mimo W1, neopravená).
   - NEOTESTOVANÉ: tablet (vzhľad a plynulosť hydroplánu, dotyk na štvrtú kartu), skutočné GitHub Pages.
   - **Pre W2:** otvoriť Maldivy = v `data/destinations.json` pri `mle` zmazať `closed` (`needs: "water"` ostáva, `routes.flyable` potom pustí len hydroplán). Zakázať prepnutie na lietadlo bez `water`, keď lietadlo stojí na vodnom mieste (hangár `scenes/hangar/actions.js` aj starý `planePicker.js`, `economy.setActivePlane`). Zapojiť hlas `use_hydro`: do `mle` pridať `needVoiceOwned: "use_hydro"` a vetu do `data/voice/cities.json` (`economy.needVoice` ju povie tomu, kto hydroplán vlastní; vo W1 mu glóbus aj album k Maldivám nepovedia nič). Po otvorení upraviť `tests/hydro.test.mjs` (čaká `closed`) a skontrolovať album.
+- **Úloha W2a: Pristátie na vode, mólo a Maldivy** (balík 8, 2027-01-02, `CACHE_VERSION` v109, save bez zmeny 12)
+  - Syn: s hydroplánom sa dá letieť na Maldivy. Lietadlo pristane medzi bójkami na vode so spŕškou, dopláva k číslovanému mólu, cestujúci idú po móle po lávke, vzlet je z hladiny. Glóbus bez hydroplánu povie, že tam letí hydroplán; s kúpeným, ale nevybraným ho ponúkne.
+  - Rozhodol architekt: W2 rozdelená na W2a a W2b; vodné miesto nie je najbližšie mesto ani zastávka; na vode sa suché lietadlo nedá vybrať ani kúpiť; uvoľňovanie cesty sa vynecháva; z Bratislavy sa na Maldivy dá od doletu 3200; plaváky 35 až 50 % pod hladinou.
+  - Rozhodnuté pri programovaní: `draft` 1,18 (ponor 45,6 %) a pásik peny v sieti trupu (bez vykreslenia navyše); na suchých kartách v hangári je na vode vlnka namiesto ceny; vodné stojiská majú vlastné polohy, aby neboli pod mólom.
+  - Namerané na Maldivách (vykreslenia / trojuholníky, strop 22 / 62 246): mólo 15–16 / 23 148, pristátie 16–18 / do 23 031, nástup 17–18 / do 27 911, vzlet 16 / 23 212, výplata 17 / 26 288, prestávka 13 / 17 632. Suché letiská majú rovnaké vykreslenia aj trojuholníky ako predtým.
+  - Tempo („všetko“): bežný hráč 611 → 643, dobrý 547 → 568, slabý nad 720 ako predtým; ladí sa vo W6.
+  - Pred commitom: 57 testov v Node. Celý robot (`--seed=11`, `--jobs=7`) 94 z 94 za 525,2 s (cieľ 570 s; váhy scenárov = namerané sekundy, nový `voda3d`, snímky na meno `voda`). Prvý beh 92 z 94: `album` a `globus` ešte čakali `need_hydro`, po oprave testov prešiel celý robot znova. Prechody zo zverejnenej v107 (`PRECHOD_ZAKLAD=14a2ef6`) 4 zo 4: `prechod-verzie` (save 11 → 12, zvuky 365 z 365, štart z cache 706 → 706 ms), `v100-stav`, `v100-usek`, `v100-odbavenie`.
+  - NEOTESTOVANÉ: tablet (vzhľad hladiny a plavákov, plynulosť pristátia na vode), nové vety uchom, skutočné GitHub Pages.
 
 ## Ďalšie nápady syna (nerealizované)
 - **v1.5:** počasie počas letu, mraky sa menia z malých bielych na tmavo sivé búrkové (napr. let do Londýna, kde prší).

@@ -13,7 +13,9 @@ const CSS = `
 #hangar .home { position: absolute; display: flex; align-items: center; justify-content: center; pointer-events: auto; touch-action: none; }
 #hangar .card { display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; }
 #hangar .card canvas { display: block; }
-#hangar .card.poor > * { opacity: .45; }
+#hangar .card.poor > *, #hangar .card.dry > * { opacity: .45; }
+#hangar .card.dry > .price { display: none; }
+#hangar .card > .wave { opacity: 1; }
 #hangar .card.active { animation: hgPulse 1.4s ease-in-out infinite; }
 #hangar .card .price { font-size: 28px; }
 #hangar .panel.poor > *, #hangar .buy.poor > * { opacity: .4; }
@@ -115,10 +117,12 @@ function createHangarLayer(art, planes) {
       m.cards.forEach((c, i) => {
         const node = cards[i], thumb = this.thumbs[i];
         node.replaceChildren(thumb);
-        Object.assign(thumb.style, { width: `${art.thumb.w * (c.price === null ? 1 : 0.8)}px`, height: 'auto' });
+        Object.assign(thumb.style, { width: `${art.thumb.w * (c.price === null && !c.dry ? 1 : 0.8)}px`, height: 'auto' });
         if (c.price !== null) priceTag(node, icons, c.price, 26);
         node.classList.toggle('active', c.active);
         node.classList.toggle('poor', c.poor);
+        node.classList.toggle('dry', !!c.dry);
+        if (c.dry) addIcon(node, icons, 'waterOnly', 40).classList.add('wave');   // namiesto ceny: tu sa nedá
         const edge = c.look ? colors.orange : c.active ? colors.greenDark : style.edge;
         Object.assign(node.style, { borderColor: edge, borderWidth: `${c.look || c.active ? 9 : style.edgeWidth}px` });
       });
@@ -135,6 +139,7 @@ function createHangarLayer(art, planes) {
     shake(id) {
       nodeOf(id)?.animate([{ translate: '0' }, { translate: '12px' }, { translate: '-12px' }, { translate: '0' }], { duration: 130, iterations: 3 });
     },
+    hop(id) { nodeOf(id)?.animate([{ translate: '0 0' }, { translate: '0 22px' }, { translate: '0 0' }], { duration: 260, iterations: 2, easing: 'ease-out' }); },
     press(id) { nodeOf(id)?.animate([{ scale: 1 }, { scale: 0.92 }, { scale: 1 }], 140); },
     /** Zvýraznenie kúpeného: nové sedadlá, inak nádrž alebo motor. */
     pulse(kind) {
