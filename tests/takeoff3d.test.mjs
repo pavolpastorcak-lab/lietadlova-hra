@@ -16,7 +16,7 @@ const WINDOWS = [[1280, 800], [1280, 752], [1600, 720], [1024, 900]], DT = 1 / 6
 
 // Lietadlá z modelov: dĺžka, rozpätie a nos od hlavného podvozku (three/plane.js: nos = dĺžka × (krídlo.at + 0,07)).
 const PLANES = models.map((p) => ({ id: p.id, length: p.length, span: p.wing.span, top: p.gear + p.radius + p.fin.height, nose: p.length * (p.wing.at + 0.07) }));
-assert.equal(PLANES.length, 3, 'tri lietadlá');
+assert.equal(PLANES.length, 4, 'štyri lietadlá');
 
 // 1) Dáta: úplné, pokazené spadnú už pri kontrole (vzlietne sa starým vzletom, let ostane).
 flight3d.checkTakeoff(cfg);

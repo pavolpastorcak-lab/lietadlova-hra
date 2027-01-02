@@ -72,7 +72,7 @@ const SEA = { 2: [24, -180, 82], 1: [12, -100, 72], 0: [-4, -52, 50] };   // odz
 
 export function createMarks(parent, icons, flags, cities) {
   const layer = add(parent, 'div', { className: 'gm' });
-  const list = cities.map((d) => build(layer, icons, flags[d.flag], d.geo.lat, d.needs));
+  const list = cities.map((d) => build(layer, icons, flags[d.flag], d.geo.lat, d.needIcon));
   list.forEach((m, i) => { m.node.dataset.id = cities[i].id; });
   let hint = null;
   // Obrázok nad mestom po ťuku; false = práve tam už je. level = [veľká, malá, bodka] výška nad mestom.
@@ -126,7 +126,7 @@ export function createMarks(parent, icons, flags, cities) {
     },
     /** Nádrž nad zamknutým mestom (treba väčší dolet). Vráti false, keď už tam je. */
     tankHint: (i) => hintAt(i, 'tank', 70, [-225, -140, -95]),
-    /** Väčší dopravný prostriedok nad mestom, kam sa letí ním (ikona `needs`: hydroplán), v bublinke. */
+    /** Väčší dopravný prostriedok nad mestom, kam sa letí ním (ikona `needIcon`: hydroplán), v bublinke. */
     needHint(i, name) {
       if (!hintAt(i, name, 170, [-300, -215, -170], { background: '#FFFAF0', borderRadius: '40px', boxShadow: '0 6px 16px #0005' })) return false;
       hint.node.animate([{ transform: 'scale(.4)' }, { transform: 'scale(1.08)' }, { transform: 'scale(1)' }], { duration: 360 });

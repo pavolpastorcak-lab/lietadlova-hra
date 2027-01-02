@@ -114,10 +114,13 @@ export function diff(a, b, path = '') {
   return JSON.stringify(x) === JSON.stringify(y) ? [] : [`${path}: ${show(x)} → ${show(y)}`];
 }
 
-// Jediné rozdiely, ktoré smie urobiť prechod save 6 → 11, a prečo.
+// Prázdny záznam hydroplánu (pribudne pri načítaní) nie je strata ani zmena postupu.
+export const bezHydro = (planes) => Object.fromEntries(Object.entries(planes).filter(([id, p]) => id !== 'hydro' || p.capacity || p.range || p.engine));
+
+// Jediné rozdiely, ktoré smie urobiť prechod save 6 → 12, a prečo.
 const EMPTY_BUILD = { open: {}, got: {}, spots: {} };
 export const MIGRATION = {
-  'saveVersion': 'verzia save 6 → 11',
+  'saveVersion': 'verzia save 6 → 12',
   'terminal': 'nový stupeň terminálu (K2) začína na 0',
   'album': 'nový album suvenírov (S1) začína prázdny',
   'pilot': 'nová úroveň pilota (S2) začína od nuly',
@@ -133,13 +136,15 @@ export function checkMigration(ctx, before, after, what = 'prechod') {
     // Počítadlo času hry smie len rásť (hra medzi oboma odčítaniami bežala); počet letov sa meniť nesmie.
     const sec = /^lietadla\.stats\.(?:days\.[\d-]+|total)\.sec: (\d+) → (\d+)$/.exec(line);
     const counter = /^lietadla\.stats\.(checks|roads): \(nie je\) → 0$/.test(line);
-    const why = sec && +sec[2] >= +sec[1] ? 'čas hrania beží ďalej' : counter ? 'nové počítadlo prehľadu začína od nuly' : key && MIGRATION[key];
+    const hydro = /^lietadla\.save\.planes\.hydro: \(nie je\) → \{"capacity":0,"range":0,"engine":0\}$/.test(line);
+    const why = sec && +sec[2] >= +sec[1] ? 'čas hrania beží ďalej' : counter ? 'nové počítadlo prehľadu začína od nuly'
+      : hydro ? 'nové lietadlo (hydroplán) začína bez vylepšení' : key && MIGRATION[key];
     if (!why) unknown++;
     ctx.log(`    ${why ? 'rozdiel' : 'NEČAKANÝ ROZDIEL'} ${line}${why ? ` (${why})` : ''}`);
   }
   const s = saved(after);
   ctx.check(!unknown, `${what}: celé úložisko porovnané, ${changed.length} rozdielov, z toho neznámych ${unknown}`);
-  ctx.check(s.saveVersion === 11 && s.terminal === 0 && diff(s.album, { visits: {}, kept: {} }).length === 0 && diff(s.pilot, { level: 0, step: 0 }).length === 0
+  ctx.check(s.saveVersion === 12 && s.terminal === 0 && diff(s.album, { visits: {}, kept: {} }).length === 0 && diff(s.pilot, { level: 0, step: 0 }).length === 0
     && diff(s.decor, {}).length === 0 && diff(s.build, EMPTY_BUILD).length === 0,
     `${what}: save verzie ${s.saveVersion}, album, úroveň, ozdoby a stavby od nuly`);
   ctx.check(!after['lietadla.save.bak'], `${what}: žiadny poškodený save v .bak`);

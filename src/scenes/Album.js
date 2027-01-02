@@ -4,6 +4,7 @@
 // Kreslí sa vykresľovačom letiska na jeho plátne (svet je zamknutý), vlajky a hviezdičky sú HTML nad ním.
 import * as data from '../systems/data.js';
 import * as save from '../systems/save.js';
+import * as economy from '../systems/economy.js';
 import * as audio from '../systems/audio.js';
 import * as album from '../systems/album.js';
 import * as album3d from '../systems/album3d.js';
@@ -201,7 +202,7 @@ export default class Album extends Phaser.Scene {
       return;
     }
     const to = data.destination(cell.city);   // Maldivy: sľub „musíme tam doletieť“ by nebol pravda
-    this.miss(cell.city, to?.needs ? to.needVoice : 'alb_missing');
+    this.miss(cell.city, to?.needs ? economy.needVoice(to) : 'alb_missing');
   }
 
   // Ozdoba, ktorú dieťa má (alebo polička ozdôb): povie, čo to je. Hlas sa pri opakovaných ťukoch neprekrýva.
@@ -215,7 +216,7 @@ export default class Album extends Phaser.Scene {
   // Tieň zatrasie a povie, ako ho získať.
   miss(key, voice) {
     this.shake = { city: key, t: 0 };
-    if (this.asking) return;
+    if (this.asking || !voice) return;
     this.asking = true;
     this.say(voice).then(() => { this.asking = false; });
   }

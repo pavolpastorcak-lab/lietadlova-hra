@@ -166,8 +166,20 @@ export async function hangar(game, ctx) {
   const after = await readSave(game);
   ctx.check(same(after, before), 'po obnovení stránky je save rovnaký');
   const prices = await hangarPrices(game);
-  ctx.check(same(prices, { capacity: 500, range: 200, engine: 600, zelene: null, modre: null, cervene: 3500 }) && await coinText(game) === 1900,
+  ctx.check(same(prices, { capacity: 500, range: 200, engine: 600, zelene: null, modre: null, cervene: 3500, hydro: 5000 }) && await coinText(game) === 1900,
     `hangár po obnovení ukazuje ďalšie ceny ${JSON.stringify(prices)}`);
+
+  // Štvrté lietadlo (W1): hydroplán za 5000, ostatné ostanú ako boli.
+  await game.run((R) => { R.mods.save.get().coins = 5200; R.mods.save.save(); R.scene().scene.restart(); });
+  await game.pause(900);
+  if (in3d) await tapSpot('hydro');
+  at = (await hangarSpots(game))[in3d ? 'buy' : 'hydro'];
+  await game.tap(at.x, at.y);
+  await game.tap(at.x, at.y);
+  await game.pause(2000);
+  s = owned(await readSave(game));
+  ctx.check(same(s, { coins: 200, fuel: 2600, plane: 'hydro', owned: ['zelene', 'modre', 'hydro'], zelene: green(1, 1, 1) }),
+    `hydroplán za 5000: mince ${s.coins}, aktívne ${s.plane}, palivo ${s.fuel}, vlastnené ${s.owned.join(', ')}`);
   await drive(game, ctx, { to: 'Map' });
   if (in3d) await entries(game, ctx);
 }
@@ -214,7 +226,7 @@ export async function stareSave(game, ctx) {
     const s = await readSave(game), w = v.chcem;
     const got = { coins: s.coins, location: s.location, zelene: s.planes.zelene, fuel: s.fuel };
     const bak = await game.run(() => localStorage.getItem('lietadla.save.bak'));
-    ctx.check(same(got, w) && s.saveVersion === 11 && s.terminal === 0 && same(s.build, { open: {}, got: {}, spots: {} }) && same(s.album, { visits: {}, kept: {} }) && same(s.pilot, { level: 0, step: 0 }) && same(s.decor, {}) && s.activePlane === 'zelene' && same(s.owned, ['zelene']) && bak === null,
+    ctx.check(same(got, w) && s.saveVersion === 12 && s.terminal === 0 && same(s.build, { open: {}, got: {}, spots: {} }) && same(s.album, { visits: {}, kept: {} }) && same(s.pilot, { level: 0, step: 0 }) && same(s.decor, {}) && s.activePlane === 'zelene' && same(s.owned, ['zelene']) && bak === null,
       `${v.name}: mince ${s.coins}, mesto ${s.location}, dolet ${s.planes.zelene.range}, palivo ${s.fuel}, verzia ${s.saveVersion}${bak === null ? '' : ', odložený ako poškodený'}`);
     ctx.check(s.bestStars['bts-lon'] === 5 && await coinText(game) === w.coins, `${v.name}: rekord ostal a počítadlo ukazuje ${w.coins}`);
     ctx.to = await game.run((R) => R.scene().zones.find((z) => z.state === 'open' && z.d.id !== R.mods.save.get().location).d.id);

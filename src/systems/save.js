@@ -7,7 +7,7 @@ import { cleanBuild } from './buildData.js';
 
 export const KEY = 'lietadla.save';
 const BAK = KEY + '.bak';
-export const SAVE_VERSION = 11;
+export const SAVE_VERSION = 12;
 
 // migrations[n] prevedie save z verzie n na n+1.
 // 1 → 2: poloha lietadla (`location`), lety idú z miesta pristátia.
@@ -20,6 +20,7 @@ export const SAVE_VERSION = 11;
 // 8 → 9: stavby na letisku (`build`), začínajú prázdne.
 // 9 → 10: zapamätané stupne suvenírov (`album.kept`) podľa starých prahov, nové prahy tak nič nezoberú.
 // 10 → 11: postavené stupne väčšieho terminálu (`terminal`), pozri terminal.js.
+// 11 → 12: nič sa nemení. Pribudol hydroplán: staršia hra musí novšiu zálohu odmietnuť, inak by ho potichu zahodila.
 const migrations = [null, (s) => ({ ...s, location: 'bts' }), (s) => {
   const planes = {};
   Object.entries(s.planes || {}).forEach(([id, p]) => {
@@ -29,7 +30,7 @@ const migrations = [null, (s) => ({ ...s, location: 'bts' }), (s) => {
 }, (s) => ({ ...s, fuel: null }),
 (s) => ({ ...s, activePlane: 'zelene', owned: ['zelene'] }), (s) => ({ ...s, trip: null, due: null }),
 (s) => ({ ...s, album: { visits: {} } }), (s) => ({ ...s, pilot: { level: 0, step: 0 }, decor: {} }),
-(s) => ({ ...s, build: cleanBuild() }), (s) => ({ ...s, album: keepOld(s.album) }), (s) => ({ ...s, terminal: 0 })];
+(s) => ({ ...s, build: cleanBuild() }), (s) => ({ ...s, album: keepOld(s.album) }), (s) => ({ ...s, terminal: 0 }), (s) => s];
 
 let state = null;
 

@@ -34,7 +34,7 @@ export function addUpgradePanel(scene, input, { kind, plane, counter, state, onB
     value = Array.from({ length: level }, (_, i) => addIcon(scene, 'chevron', -58 + i * 28, 0, { w: 28 }));
   } else if (range) {
     const here = save.get().location;
-    const opens = data.get('destinations').filter((d) => d.id !== routes.HOME && !d.needs && routes.km(here, d.id) > info.current && routes.km(here, d.id) <= info.next).slice(0, 3);
+    const opens = data.get('destinations').filter((d) => d.id !== routes.HOME && routes.flyable(d.id, plane) && routes.km(here, d.id) > info.current && routes.km(here, d.id) <= info.next).slice(0, 3);
     value = opens.map((d, i) => addSprite(scene, tinyFlag(scene, d.flag), -68 + i * 34, 0, { w: 33 })).filter(Boolean);
   } else {
     value = [txt(-36, '+' + (info.next - info.current), 0)];

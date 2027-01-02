@@ -15,17 +15,20 @@ export function km(a, b) {
   return Math.round((2 * R * Math.asin(Math.sqrt(h))) / 10) * 10;
 }
 
-// Dá sa tam dnes vôbec letieť? Mesto s `needs` (Maldivy: "hydroplan") zatiaľ nie, žiadnym lietadlom: nie je cieľ,
-// zastávka ani najbližšie mesto. V balíku 8 túto podmienku splní vlastnosť lietadla.
-export const flyable = (id) => !data.destination(id)?.needs;
+// Smie tam lietadlo `plane` (záznam z planes.json) vôbec letieť? `closed` = zatiaľ nikto. `needs` (Maldivy: "water") =
+// len lietadlo s touto vlastnosťou. Inak mesto nie je cieľ, zastávka ani najbližšie mesto. Bez lietadla = obyčajné.
+export function flyable(id, plane) {
+  const d = data.destination(id);
+  return !d?.closed && (!d?.needs || !!plane?.[d.needs]);
+}
 
 // Dosiahnuteľné z `from` s doletom `range` (Bratislava vždy).
-export function reachable(from, to, range) {
-  return to === HOME || (flyable(to) && km(from, to) <= range);
+export function reachable(from, to, range, plane) {
+  return to === HOME || (flyable(to, plane) && km(from, to) <= range);
 }
 
 // Úsek, ktorý sa smie letieť: v dolete, domov a do najbližšieho mesta vždy.
-export const legal = (from, to, range) => from !== to && (reachable(from, to, range) || to === nearest(from));
+export const legal = (from, to, range, plane) => from !== to && (reachable(from, to, range, plane) || to === nearest(from, plane));
 
 // Koľko km paliva stojí let: domov nič, inak vzdialenosť, najviac plná nádrž (najbližšie mesto môže byť za doletom).
 export const legCost = (a, b, range) => (b === HOME ? 0 : Math.min(km(a, b), range));
@@ -33,37 +36,37 @@ export const legCost = (a, b, range) => (b === HOME ? 0 : Math.min(km(a, b), ran
 // Koľko km musí byť v nádrži na úsek i uloženej trasy (legCost); null = úsek sa letieť nesmie.
 // ranges = dolety lietadla po dnešný stupeň (posledný platí). Dlhší je len skrátený posledný úsek (treba plnú nádrž),
 // a to len na trase, ktorú plan() pri niektorom z doletov sám ponúkne.
-export function legFuel(route, i, ranges) {
+export function legFuel(route, i, ranges, plane) {
   const a = route[i], b = route[i + 1], range = ranges[ranges.length - 1];
-  if (legal(a, b, range)) return legCost(a, b, range);
+  if (legal(a, b, range, plane)) return legCost(a, b, range);
   const max = data.get('economy').trip.maxStops;
-  return i === 1 && route.length === 3 && offered(route, ranges, max) ? range : null;
+  return i === 1 && route.length === 3 && offered(route, ranges, max, plane) ? range : null;
 }
 
 // Výber mesta sa pýta na ten istý úsek pri každom cieli: výsledok sa pamätá, trasy sa nerátajú dookola.
 const known = new Map();
-function offered(route, ranges, max) {
-  const key = `${route}|${ranges}|${max}`;
-  if (!known.has(key)) known.set(key, ranges.some((r) => String(plan(route[0], r, max).get(route[route.length - 1])) === String(route)));
+function offered(route, ranges, max, plane) {
+  const key = `${route}|${ranges}|${max}|${plane?.id}`;
+  if (!known.has(key)) known.set(key, ranges.some((r) => String(plan(route[0], r, max, plane).get(route[route.length - 1])) === String(route)));
   return known.get(key);
 }
 
 // Dve zastávky a cieľ je najbližšie mesto druhej (posledný krátky skok): druhá sa vynechá a z prvej sa letí rovno do
 // cieľa, aj keď je to ďalej ako dolet (vtedy treba plnú nádrž).
-const skipFree = (way) => (way.length === 4 && nearest(way[2]) === way[3] ? [way[0], way[1], way[3]] : way);
+const skipFree = (way, plane) => (way.length === 4 && nearest(way[2], plane) === way[3] ? [way[0], way[1], way[3]] : way);
 
 // Trasy z mesta `from` do všetkých miest, kam sa dá dostať s najviac `maxStops` zastávkami: Map id → [from, …zastávky, id].
 // Najmenej zastávok, z nich najmenej km, pri zhode poradie v dátach. Po vrstvách: k mestu s n úsekmi vedie najkratšia
 // trasa cez mesto, ktoré je najmenej n − 1 úsekov ďaleko. Hotová trasa prejde ešte cez skipFree.
-export function plan(from, range, maxStops) {
-  const ids = data.get('destinations').filter((d) => !d.needs).map((d) => d.id), found = new Map();
+export function plan(from, range, maxStops, plane) {
+  const ids = data.get('destinations').filter((d) => flyable(d.id, plane)).map((d) => d.id), found = new Map();
   let layer = new Map([[from, { len: 0, route: [from] }]]);
   for (let legs = 1; legs <= maxStops + 1 && layer.size; legs++) {
     const next = new Map();
     for (const [a, { len, route }] of layer) {
-      const close = nearest(a);
+      const close = nearest(a, plane);
       for (const b of ids) {
-        if (b === from || found.has(b) || layer.has(b) || !(b === close || reachable(a, b, range))) continue;
+        if (b === from || found.has(b) || layer.has(b) || !(b === close || reachable(a, b, range, plane))) continue;
         const sum = len + km(a, b);
         if (!next.has(b) || sum < next.get(b).len) next.set(b, { len: sum, route: [...route, b] });
       }
@@ -71,15 +74,15 @@ export function plan(from, range, maxStops) {
     layer = new Map(ids.filter((id) => next.has(id)).map((id) => [id, next.get(id)]));
     layer.forEach((v, id) => found.set(id, v.route));
   }
-  found.forEach((way, id) => found.set(id, skipFree(way)));
+  found.forEach((way, id) => found.set(id, skipFree(way, plane)));
   return found;
 }
 
 // Najbližšie mesto od `from` (iné než `from`); pri rovnosti prvé v dátach.
-export function nearest(from) {
+export function nearest(from, plane) {
   let best = null, bd = Infinity;
   data.get('destinations').forEach((d) => {
-    if (d.id === from || d.needs) return;
+    if (d.id === from || !flyable(d.id, plane)) return;
     const k = km(from, d.id);
     if (k < bd) { bd = k; best = d.id; }
   });

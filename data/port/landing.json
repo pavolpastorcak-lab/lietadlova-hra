@@ -34,7 +34,7 @@
     "tile": { "y": 712, "size": 140, "step": 200, "offsets": [[-8, -7], [8, 6], [-4, -4], [10, 8]] },
     "flySec": 0.45, "litSec": 1.0
   },
-  "visitor": { "z": -1, "shadow": "#5f6a7a", "byPlane": { "zelene": "lastovicka", "modre": "vrabcek", "cervene": "vrabcek" } },
+  "visitor": { "z": -1, "shadow": "#5f6a7a", "byPlane": { "zelene": "lastovicka", "modre": "vrabcek", "cervene": "vrabcek", "hydro": "vrabcek" } },
   "buttons": {
     "size": 190, "left": { "x": 150, "y": 660 }, "right": { "x": 1130, "y": 660 }, "part": { "x": 1130, "y": 410, "size": 160 },
     "base": "#2b3a55", "edge": "#e8eef8", "arrow": "#ffffff", "active": "#ff7a1a", "hint": "#3fbf5a", "metal": "#c9d3e0", "tire": "#111a2b", "accent": "#ffb83d", "hand": "#ffd2a1"

@@ -14,7 +14,7 @@ import { cleanDue } from './tripData.js';
 
 const planeOf = (id) => data.get('planes').find((p) => p.id === id);
 /** Koľko km musí byť v nádrži na ďalší úsek cesty; null = úsek sa letieť nesmie. */
-const legNeed = (t) => routes.legFuel(t.route, t.at, economy.planeRanges(planeOf(t.plane)));
+const legNeed = (t) => routes.legFuel(t.route, t.at, economy.planeRanges(planeOf(t.plane)), planeOf(t.plane));
 
 /** Zahodí cestu (nové odbavenie). Nevyplatený úsek ostáva. */
 export function drop() {
@@ -43,7 +43,7 @@ export function step() {
  *  (0 = netreba tankovať). Pre economy.refuel, aby hráč bez mincí nikdy neuviazol. */
 export function need() {
   const plane = economy.activePlane(), t = current(), here = save.get().location;
-  const near = routes.legCost(here, routes.nearest(here), economy.planeRange(plane));
+  const near = routes.legCost(here, routes.nearest(here, plane), economy.planeRange(plane));
   const km = Math.max(near, t ? legNeed(t) : 0);
   return economy.fuelInfo(plane).fuel >= km ? 0 : km;
 }
@@ -65,7 +65,7 @@ export function state(dest, plane) {
 /** Pre glóbus: ku každému mestu { state, route } (route = null, keď sa tam nedá dostať). Cieľ cesty má uloženú trasu. */
 export function options(plane) {
   const here = save.get().location, t = current();
-  const far = routes.plan(here, economy.planeRange(plane), data.get('economy').trip.maxStops);
+  const far = routes.plan(here, economy.planeRange(plane), data.get('economy').trip.maxStops, plane);
   return data.get('destinations').map((d) => {
     const st = state(d, plane);
     if (t && d.id === t.route[t.route.length - 1]) return { state: st, route: t.route.slice(t.at) };

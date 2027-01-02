@@ -12,7 +12,10 @@ const BASE = process.env.PRECHOD_ZAKLAD || '8a3afab';
 const baseCache = () => `lietadla-${/CACHE_VERSION = '([^']+)'/.exec(readFileSync(join(oldTree(BASE), 'sw.js'), 'utf8'))[1]}`;
 const saveVersion = (root) => Number(/SAVE_VERSION = (\d+)/.exec(readFileSync(join(root, 'src', 'systems', 'save.js'), 'utf8'))[1]);
 // Presné rozdiely, ktoré smie urobiť migrácia medzi verziami save: musia prísť všetky a žiadne iné.
-const MIGRATED = { '10 → 11': ['lietadla.save.saveVersion: 10 → 11', 'lietadla.save.terminal: (nie je) → 0'] };
+export const MIGRATED = {
+  '10 → 11': ['lietadla.save.saveVersion: 10 → 11', 'lietadla.save.terminal: (nie je) → 0'],
+  '11 → 12': ['lietadla.save.saveVersion: 11 → 12', 'lietadla.save.planes.hydro: (nie je) → {"capacity":0,"range":0,"engine":0}'],
+};
 export const baseServer = { cacheControl: 'max-age=600', get root() { return oldTree(BASE); } };
 
 // Čas od obnovenia stránky po letisko (skutočné ms). Prvé meranie je na zahriatie, do mediánu nejde.

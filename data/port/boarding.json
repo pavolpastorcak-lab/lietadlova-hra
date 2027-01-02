@@ -20,6 +20,7 @@
   "planes": {
     "vrabcek": { "doorT": 0.53, "park": [-5.5, 7], "way": [[-7.4, -0.2]], "zone": { "dx": -9, "dz": [-0.5, 8] } },
     "lastovicka": { "park": [-3.5, -3.5], "way": [], "zone": { "dx": -9, "dz": [-6, 1.2] } },
-    "albatros": { "park": [-4.5, -3.5], "way": [], "zone": { "dx": -9, "dz": [-6, 1.2] } }
+    "albatros": { "park": [-4.5, -3.5], "way": [], "zone": { "dx": -9, "dz": [-6, 1.2] } },
+    "kacica": { "park": [-3, 8], "way": [], "walk": { "speed": 4.3 }, "zone": { "dx": -9, "dz": [0, 8] } }
   }
 }

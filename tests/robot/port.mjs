@@ -8,6 +8,7 @@ import { holdCoins } from './parent.mjs';
 import { badgeAirport, badgeHidden } from './pilot.mjs';
 import { planePoint } from './play.mjs';
 import { hangarSpots } from './shop.mjs';
+import { hydroFlat } from './hydro.mjs';
 import { save5 } from './saves.mjs';
 
 const OUT = join(dirname(fileURLToPath(import.meta.url)), 'out');
@@ -280,7 +281,7 @@ export async function bez3d(game, ctx) {
   await game.pause(600);
   const old = await hangarSpots(game);
   ctx.check(await scene(game) === 'Hangar' && !!old.zelene && !!old.cervene && await game.run(() => !document.getElementById('hangar')), 'bez 3D sa otvorí starý hangár s kartami lietadiel');
-  await drive(game, ctx, { to: 'Map' });
+  await hydroFlat(game, ctx);
 
   // Bez 3D je prestávka kreslená; rodič ju skončí podržaním na mieste mincí.
   await game.run((R) => {

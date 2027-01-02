@@ -178,7 +178,7 @@ const leg = await import('../src/scenes/payout/leg.js');
 leg.check(K);
 assert.throws(() => leg.check({ ...K, maxKmh: 0 }), /card\.maxKmh/);
 assert.throws(() => leg.check(undefined), /card\.x/);
-assert.deepEqual(json('planes').map((p) => p.kmh), [300, 830, 900]);
+assert.deepEqual(json('planes').map((p) => p.kmh), [300, 830, 900, 400]);
 const time = (km, kmh) => leg.label(leg.minutes(km, kmh, K));
 assert.deepEqual([time(350, 300), time(350, 900), time(6250, 300), time(6250, 900)], ['1 h 30 min', '45 min', '21 h 10 min', '7 h 15 min']);
 assert.equal(leg.label(120), '2 h');

@@ -20,7 +20,7 @@ export function check(cfg) {
   nums(cfg.flag, 'flag', ['x', 'z', 'mast', 'height']);
   nums(cfg.snap, 'snap', ['px', 'world']);
   nums(cfg.times, 'times', ['dockMs', 'doorSec', 'leaveSec', 'afterSec']);
-  for (const id of ['vrabcek', 'lastovicka', 'albatros']) {
+  for (const id of ['vrabcek', 'lastovicka', 'albatros', 'kacica']) {
     const p = cfg.planes?.[id];
     need(p?.park?.length === 2 && Array.isArray(p.way) && p.zone?.dz?.length === 2, `planes.${id}`);
   }
@@ -62,7 +62,7 @@ export function pathOf(P, door, st, cfg) {
   const way = cfg.planes[P.id].way.map(([dx, dz]) => [door.x + dx, GROUND, door.z + dz]);
   const pts = [[g.x, GROUND, g.z - 1.1], [g.x, GROUND, g.z + 1.4], ...way, [st.foot - 1, GROUND, door.z],
     [st.foot, GROUND, door.z], [st.end - st.landing, st.sill, door.z], [door.x + 0.15, st.sill, door.z]];
-  return { pts, foot: pts.length - 3 };
+  return { pts, foot: pts.length - 3, walk: cfg.planes[P.id].walk };   // walk = vlastné tempo lietadla (dlhšia cesta k dverám)
 }
 
 /** Najdlhší nástup pre n ľudí (s), medzi bodmi z dát priamo úmerne. */
@@ -75,7 +75,8 @@ export function limitFor(n, table) {
 }
 
 /** Časový plán: jeden prejde cestu za one sekúnd, ďalší štartujú po gap. total ≤ limit. */
-export function walkPlan(path, n, walk) {
+export function walkPlan(path, n, base) {
+  const walk = { ...base, ...path.walk };
   const segs = [];
   let length = 0, one = 0;
   for (let i = 0; i + 1 < path.pts.length; i++) {

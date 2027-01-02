@@ -18,7 +18,7 @@ export async function londyn(game, ctx) {
 export async function novaHra(game, ctx) {
   await waitScene(game, 'Map');
   const s = await readSave(game);
-  ctx.check(s.coins === 0 && s.location === 'bts' && s.saveVersion === 11, `nová hra: ${s.coins} mincí v "${s.location}", save verzie ${s.saveVersion}`);
+  ctx.check(s.coins === 0 && s.location === 'bts' && s.saveVersion === 12, `nová hra: ${s.coins} mincí v "${s.location}", save verzie ${s.saveVersion}`);
   const max = await game.run((R) => R.mods.economy.planeRange(R.mods.economy.activePlane()));
   ctx.check(s.fuel === max, `nová hra začína s plnou nádržou (${s.fuel} km)`);
   await game.run((R) => R.listen());

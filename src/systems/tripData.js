@@ -12,7 +12,8 @@ export function cleanTrip(raw, state, { planes, economy, destinations }) {
   if (!Array.isArray(route) || route.length < 3 || new Set(route).size !== route.length) return null;
   if (!route.every((id) => destinations.some((d) => d.id === id))) return null;
   if (!int(at, 0, route.length - 2) || route[at] !== state.location) return null;
-  if (route.slice(at + 1).some((id) => destinations.some((d) => d.id === id && d.needs))) return null;   // tam sa letieť nedá
+  const own = planes.find((p) => p.id === plane);   // pravidlo ako routes.flyable (bez importov)
+  if (route.slice(at + 1).some((id) => destinations.some((d) => d.id === id && (d.closed || (d.needs && !own?.[d.needs]))))) return null;
   if (!state.owned.includes(plane)) return null;
   if (!int(passengers, 1, seats(planes)) || !int(smiles, 0, economy.trip.maxSmiles)) return null;
   return { route: [...route], at, plane, passengers, smiles };

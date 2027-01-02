@@ -152,6 +152,6 @@ export function summary(now) {
 // Navštívené miesta zo save: trasy s rekordom (`from-to`), kde lietadlo stojí a domov.
 export function visited(state, destinations) {
   const seen = new Set(['bts', state.location, ...Object.keys(state.bestStars || {}).flatMap((k) => k.split('-'))]);
-  const open = destinations.filter((d) => !d.needs);   // kam sa zatiaľ nedá letieť, sa neráta
+  const open = destinations.filter((d) => !d.closed);   // kam sa zatiaľ nedá letieť žiadnym lietadlom, sa neráta
   return { count: open.filter((d) => seen.has(d.id)).length, total: open.length };
 }

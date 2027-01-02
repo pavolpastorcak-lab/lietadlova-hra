@@ -2125,7 +2125,7 @@ Id nesmú kolidovať s dnešnými. Názov poličky `fjordy` je len kľúč, text
 - **Voda je pokojná a bezpečná:** žiadne potopenie, búrka ani nebezpečné zviera. Nessie a hroch sú priateľskí.
 - **Hlasy** dodá architekt do `assets-raw/voice-b8/vybrane/`, vyberá Paľo. Úloha na ne nečaká. Hotové z balíka 7: `dest_mle`, `land_mle`, `sou_mle`, `need_hydro`.
 
-## [ ] W1: Hydroplán v hangári, na letisku a v lete (balík 8, Sonnet)
+## [x] W1: Hydroplán v hangári, na letisku a v lete (balík 8, Sonnet)
 **Čo syn uvidí:** v hangári pribudne štvrté lietadlo s plavákmi aj kolesami. Našetrí si naň, kúpi ho, vylepší a lieta s ním do všetkých dnešných miest.
 - **Najprv** rozdeliť `src/systems/data.js` (298 riadkov) bez zmeny správania.
 - Lietadlo ako dáta v `data/planes.json` (`water: true`), model kódom vo vzhľade ostatných, podobný značke hydroplánu, ktorú syn už pozná z glóbusu. Cena okolo 5000, kapacita a vylepšenia podľa tempa, najvyšší dolet aspoň 4000.

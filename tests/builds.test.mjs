@@ -128,7 +128,7 @@ assert.deepEqual(s.build, { open: { lot2: 2 }, got: {}, spots: {} });
 const v8 = { ...save5({ coins: 90, location: 'ath', fuel: 800 }), saveVersion: 8, album: { visits: full('juh') }, pilot: { level: 2, step: 1 }, decor: { lampa: 1 } };
 s = start(v8);
 assert.deepEqual([disk().saveVersion, disk().build, disk().coins, disk().album.visits, disk().decor],
-  [11, { open: {}, got: {}, spots: {} }, 90, v8.album.visits, v8.decor]);
+  [12, { open: {}, got: {}, spots: {} }, 90, v8.album.visits, v8.decor]);
 assert.equal(builds.sync(s, cfg, album), true, 'plná polička zo starého save stavbu odomkne');
 assert.deepEqual(s.build.open, { lights: 1 });
 const file = (x) => JSON.stringify({ app: 'lietadla', backupVersion: 1, save: x, extra: {} });

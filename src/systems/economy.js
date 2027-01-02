@@ -94,7 +94,7 @@ export function planeRange(plane) {
 export const planeRanges = (plane) => plane.range.slice(0, save.get().planes[plane.id].range + 1).map((r) => r.value);
 
 // Dolet sa meria od miesta, kde lietadlo stojí; Bratislava je dosiahnuteľná vždy.
-export const inRange = (dest, plane) => routes.reachable(save.get().location, dest.id, planeRange(plane));
+export const inRange = (dest, plane) => routes.reachable(save.get().location, dest.id, planeRange(plane), plane);
 
 // Palivo: nádrž = dolet lietadla, `save.fuel` v km. Bez paliva sa dá letieť len domov do Bratislavy.
 const fuelCfg = () => data.get('economy').fuel;
@@ -139,10 +139,16 @@ export function consumeFuel(from, to) {
 export function pinState(dest, plane) {
   const here = save.get().location;
   if (dest.id === here) return 'open';
-  if (!routes.flyable(dest.id)) return 'locked';   // Maldivy: treba hydroplán, palivo ani dolet nepomôžu
+  if (!routes.flyable(dest.id, plane)) return 'locked';   // Maldivy: treba hydroplán, palivo ani dolet nepomôžu
   const max = planeRange(plane);
-  if (!routes.legal(here, dest.id, max)) return 'locked';   // najbližšie mesto sa smie aj za doletom (plná nádrž)
+  if (!routes.legal(here, dest.id, max, plane)) return 'locked';   // najbližšie mesto sa smie aj za doletom (plná nádrž)
   return routes.legCost(here, dest.id, max) <= fuelInfo(plane).fuel ? 'open' : 'needFuel';
+}
+
+// Hlas k mestu, kam treba iné lietadlo (Maldivy): kto ho už kúpil, nesmie počuť, že ho nemá. null = ticho.
+export function needVoice(dest) {
+  const have = data.get('planes').some((p) => p[dest.needs] && save.get().owned.includes(p.id));
+  return (have ? dest.needVoiceOwned : dest.needVoice) || null;
 }
 
 export const capacityInfo = (plane) => upgradeInfo(plane, 'capacity');

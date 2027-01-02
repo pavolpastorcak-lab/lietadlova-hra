@@ -58,7 +58,7 @@ export function addSprite(scene, key, x, y, opts = {}) {
 const PLANE_DIR = './assets/sprites/plane/';
 
 export function queuePlaneSprites(scene, planes) {
-  planes.forEach((p) => {
+  planes.filter((p) => !p.art).forEach((p) => {   // s `art` kreslí obrázky kód (ui/planeArt.js)
     Object.values(p.sprites).forEach((key) => {
       if (key) scene.load.image(key, `${PLANE_DIR}${key}.png`);
     });

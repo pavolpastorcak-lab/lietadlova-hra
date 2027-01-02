@@ -3,7 +3,8 @@
   "front": 2,
   "planes": {
     "vrabcek": { "front": 9, "mast": 4.2, "top": 200, "one": { "front": 8, "mast": 4.8, "scale": 1 } },
-    "lastovicka": { "front": 2, "mast": 4.8, "one": { "front": 4, "mast": 4.8, "scale": 1.2 } }
+    "lastovicka": { "front": 2, "mast": 4.8, "one": { "front": 4, "mast": 4.8, "scale": 1.2 } },
+    "kacica": { "front": 9, "mast": 4.2, "top": 200, "one": { "front": 8, "mast": 4.8, "scale": 1 } }
   },
   "flags": {
     "width": 5.1, "height": 3.4, "mast": 6.4, "gap": 1.6, "singleScale": 1.6, "hitW": 150,

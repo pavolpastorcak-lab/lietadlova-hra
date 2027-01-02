@@ -7,7 +7,7 @@ import { drive, flight, readSave, until, waitScene } from './drive.mjs';
 import { NEXT } from './stops.mjs';
 import { select } from './globeRoute.mjs';
 import { confirmFlight } from './globeHands.mjs';
-import { ROOT, checkMigration, diff, old, oldTree, openPort, saved, storage, switchToNew, takeover, version } from './prechodStary.mjs';
+import { bezHydro, ROOT, checkMigration, diff, old, oldTree, openPort, saved, storage, switchToNew, takeover, version } from './prechodStary.mjs';
 import { buildBridge, installed, openPin } from './prechod.mjs';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -36,7 +36,7 @@ async function cleanStart(game, ctx, before) {
   await game.closeApp();
   const v = await openPort(game);
   const after = await storage(game);
-  ctx.check(v === 11, `po zatvorení a otvorení beží čistá nová verzia (save ${v})`);
+  ctx.check(v === 12, `po zatvorení a otvorení beží čistá nová verzia (save ${v})`);
   checkMigration(ctx, before, after, 'po zmesi');
   await flight(game, Object.assign(ctx, { to: await openPin(game) }));
   findings(game, ctx, 'čistý štart');
@@ -106,7 +106,7 @@ const midStart = (part, name) => async (game, ctx) => {
   }
   findings(game, ctx, 'zmes pri štarte');
   const mixed = await storage(game), m = saved(mixed), b = saved(before);
-  ctx.check(m.coins >= b.coins && diff(m.planes, b.planes).length === 0 && !mixed['lietadla.save.bak'], `postup v zmesi ostal (mince ${b.coins} → ${m.coins}, verzia ${m.saveVersion})`);
+  ctx.check(m.coins >= b.coins && diff(bezHydro(m.planes), bezHydro(b.planes)).length === 0 && !mixed['lietadla.save.bak'], `postup v zmesi ostal (mince ${b.coins} → ${m.coins}, verzia ${m.saveVersion})`);
   // Ak zmiešaná stránka save už zmigrovala, porovnanie ide od stavu pred zmesou.
   await cleanStart(game, ctx, m.saveVersion === 6 ? mixed : before);
 };
@@ -125,7 +125,7 @@ async function fill(game) {
 export const played = (lines) => lines.filter((l) => !/^lietadla\.stats\.[\w.-]*sec: /.test(l));
 
 // Skutočný save hraný v bežiacom strome (od v10): lety, album, úroveň, stavba a rozletená cesta v zastávke.
-export async function richSave(game, ctx, version = 11) {
+export async function richSave(game, ctx, version = 12) {
   await fill(game);
   await flight(game, Object.assign(ctx, { to: 'ber' }));
   await fill(game);
@@ -183,7 +183,7 @@ export async function staryKodNovySave(game, ctx) {
   }
   const X = await storage(game);
   toNew();
-  ctx.check(await openPort(game) === 11, 'nová verzia save po v66 znova otvorila');
+  ctx.check(await openPort(game) === 12, 'nová verzia save po v66 znova otvorila');
   const Y = await storage(game);
   const whole = diff(V, Y);
   whole.forEach((l) => ctx.log(`    V (pred v66) → po v66 a znova v novej: ${l}`));
@@ -209,5 +209,5 @@ export async function staryKodNovySave(game, ctx) {
   const end = await readSave(game);
   ctx.log(`    D nameraný dôsledok: album ${Object.keys(end.album.visits).join(', ') || 'prázdny'}, úroveň ${end.pilot.level}, stavby ${Object.keys(end.build.spots).join(', ') || 'žiadne'}, mince ${end.coins} (stará stránka mala ${saved(mine).coins}, nové okno ${saved(Y).coins})`);
   findings(game, ctx, 'stary-save');
-  ctx.check(await version(game) === 11, 'po D sa nová verzia otvorí');
+  ctx.check(await version(game) === 12, 'po D sa nová verzia otvorí');
 }

@@ -41,5 +41,21 @@
       { "t0": 0.13, "t1": 0.68, "n": 23, "angle": 0.95, "r": 0.2 }
     ],
     "door": 0.14, "taxi": 8, "fly": 25, "climb": 46, "bank": 0.36
+  },
+  {
+    "id": "kacica", "control": "wheel", "length": 15, "radius": 1.35, "squash": 1.12, "gear": 2.1, "gearFixed": true,
+    "nose": 0.22, "tail": 0.5, "noseDrop": 0.14, "noseR": 0.55, "tailR": 0.16,
+    "livery": { "body": "#fbfcff", "belly": "#e3eaf4", "stripe": "#ff6b5e", "tail": "#ff6b5e", "wing": "#ffc928", "tip": "#ff6b5e", "engine": "#ffc928" },
+    "beltAngle": 1.75, "tailSwoosh": 0.8,
+    "wing": { "at": 0.36, "y": 1.35, "span": 17, "root": 2.8, "tip": 2.0, "sweep": 0.35, "rise": 0.4, "thick": 0.38 },
+    "strut": true,
+    "stab": { "span": 6, "root": 1.8, "tip": 1.1, "sweep": 0.6, "y": 0.45 },
+    "fin": { "height": 2.9, "root": 2.6, "tip": 1.2, "sweep": 1.6 },
+    "engines": [{ "type": "prop", "nose": true, "r": 1.8 }],
+    "cockpit": { "t0": 0.22, "t1": 0.33, "side": true },
+    "windows": [{ "t0": 0.39, "t1": 0.57, "n": 3, "angle": 1.12, "r": 0.34, "color": "#74c9f2" }],
+    "door": 0.62, "taxi": 7, "fly": 20, "climb": 32, "bank": 0.48,
+    "floats": { "x": 2.15, "squash": 0.75, "deck": 1.2, "wheel": 0.36, "wheels": [3.2, -0.3], "struts": [2.8, -0.2],
+      "hull": [[5.4, 0.05, 1.08], [4.7, 0.46, 0.92], [3.4, 0.63, 0.77], [1.2, 0.66, 0.74], [-0.3, 0.58, 0.76], [-1.2, 0.38, 0.86], [-1.8, 0.1, 0.98]] }
   }
 ]

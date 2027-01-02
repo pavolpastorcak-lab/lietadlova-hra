@@ -14,6 +14,7 @@ import * as clear from '../systems/clear.js';
 import * as flight3d from '../systems/flight3d.js';
 import * as album3d from '../systems/album3d.js';
 import { queuePlaneSprites, queueSprites } from '../systems/sprites.js';
+import { makePlaneArt } from '../ui/planeArt.js';
 
 // Načíta JSON dáta, overí ich a načíta save (predvolené hodnoty berie z dát).
 export default class Preload extends Phaser.Scene {
@@ -72,6 +73,7 @@ export default class Preload extends Phaser.Scene {
       this.scene.start(...startTarget());
     };
     this.span = [0.1, 0.6];
+    makePlaneArt(this, data.get('planes'));
     queuePlaneSprites(this, data.get('planes'));
     queueSprites(this);
     if (!this.load.list.size) { go(); return; }

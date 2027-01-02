@@ -3,6 +3,7 @@
 import * as THREE from './three.js';
 import { Geo } from './geo.js';
 import { lerp, clamp } from './util.js';
+import { floatBody, floatWheels } from './floats.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
@@ -107,7 +108,7 @@ function cabin(g, P, surf, pal) {
         const hex = new THREE.CircleGeometry(w.r, 8);
         hex.scale(0.85, 1.2, 1);
         m.setPosition(at);
-        g.add(hex, pal.glassDark, { matrix: m, glow: 0.95 });
+        g.add(hex, w.color || pal.glassDark, { matrix: m, glow: 0.95 });
       }
     }
   }
@@ -230,6 +231,7 @@ export function makePlaneParts(P, pal, low = false) {
     cabin(g, P, surf, pal);
   }
   const W = wings(g, P, shape);
+  if (P.floats) floatBody(g, P, pal);   // hydroplán: plaváky sú súčasť siete trupu
   const T = tail(g, P, shape);
   const props = [];
   for (const e of P.engines) {
@@ -247,7 +249,7 @@ export function makePlaneParts(P, pal, low = false) {
     }
   }
   const noseGear = shape(P.gearFixed ? 0.16 : 0.13).z;
-  const gear = low ? null : gearGeo(P, pal, noseGear, P.gearFixed ? P.radius * 1.15 : P.radius * 1.15 + 0.4);
+  const gear = low ? null : P.floats ? floatWheels(P, pal) : gearGeo(P, pal, noseGear, P.gearFixed ? P.radius * 1.15 : P.radius * 1.15 + 0.4);
   const tip = W.sec(1).p;
   const lights = [
     { x: tip[0], y: tip[1] + 0.2, z: tip[2] - 0.3, color: pal.lightRed, size: 2.2, day: 0.08 },

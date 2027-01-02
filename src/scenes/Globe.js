@@ -126,7 +126,7 @@ export default class Globe extends Phaser.Scene {
     this.zones.forEach((z, i) => layer.marks.state(i, z.state, z.d.id === this.here));
     // Mesto so zastávkou má pri zhluku nižšiu prednosť než mesto v dolete: glóbus sa otvára rovnako blízko ako predtým.
     // Najbližšie mesto (tam nádrž pustí aj bez mincí) má prednosť ako voľné, aj keď ešte chce palivo: drží si vlajku s kvapkou.
-    const near = routes.nearest(this.here);
+    const near = routes.nearest(this.here, plane);
     const look = (z) => (z.d.id === near ? 'open' : z.state === 'open' && z.route.length > 2 ? 'needFuel' : z.state);
     this.rank = ranks(this.cities, this.zones.map(look), this.hereAt);
   }
@@ -205,12 +205,13 @@ export default class Globe extends Phaser.Scene {
   pick(i, x, y) {
     const { d, state } = this.zones[i];
     if (state !== 'open' || d.id === this.here) this.sel.clear();
-    if (d.needs && state === 'locked') {            // Maldivy: pozvanie, nie zákaz — väčší hydroplán a prečo, bez trasenia
+    if (d.needs && state === 'locked' && !routes.flyable(d.id, economy.activePlane())) {   // Maldivy: pozvanie, nie zákaz — väčší hydroplán a prečo
       layer.marks.bounce(i);
-      if (layer.marks.needHint(i, d.needs)) {
+      if (layer.marks.needHint(i, d.needIcon)) {
         this.hint?.remove(false);
         this.hint = this.time.delayedCall(3600, () => layer.marks.dropHint());
-        audio.play(d.needVoice);
+        const say = economy.needVoice(d);
+        if (say) audio.play(say);
       }
       return;
     }

@@ -58,6 +58,7 @@ import * as stavy from './prechodStavy.mjs';
 import * as zmes from './prechodZmes.mjs';
 import * as vypadok from './prechodVypadok.mjs';
 import { novaStavba } from './novaStavba.mjs';
+import { hydroplan, hydroSave } from './hydro.mjs';
 import { baseServer, prechodVerzie } from './prechodVerzie.mjs';
 import { v100Odbavenie, v100Server, v100Stav, v100Usek } from './prechodV100.mjs';
 import { giftSave, ozdoby } from './albumGifts.mjs';
@@ -195,5 +196,6 @@ export const SCENARIOS = [
   { name: 'v100-stav', byName: true, weight: 100, save: null, sw: true, server: v100Server, limitSec: 600, run: v100Stav },
   { name: 'v100-usek', byName: true, weight: 90, save: null, sw: true, server: v100Server, limitSec: 600, run: v100Usek },
   { name: 'v100-odbavenie', byName: true, weight: 90, save: null, sw: true, server: v100Server, limitSec: 600, run: v100Odbavenie },
+  { name: 'hydroplan', byName: true, weight: 200, save: hydroSave, limitSec: 900, run: hydroplan },
   { name: 'nova-stavba', byName: true, weight: 100, save: null, limitSec: 1500, run: novaStavba },
 ];

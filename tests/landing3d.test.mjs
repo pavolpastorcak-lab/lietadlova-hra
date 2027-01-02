@@ -225,7 +225,7 @@ for (const [w, h] of WINDOWS) for (const p of PLANES) {
 //    prah dráhy viac než knipel a pás v osi je za nimi vidieť aspoň tak ako za knipelom.
 const models = json('port/models'), kinds = models.map(controlKind);
 models.forEach((P) => assert.equal(P.control, controlKind(P), `${P.id}: platný typ riadenia`));
-assert.deepEqual(kinds, ['stick', 'wheel', 'wheelBig']);
+assert.deepEqual(kinds, ['stick', 'wheel', 'wheelBig', 'wheel']);
 for (const bad of [undefined, null, 5, '', 'volant', 'toString', '__proto__']) assert.equal(controlKind({ control: bad }), 'stick', `neznámy typ ${bad} = knipel`);
 const silhouette = (kind, k) => {   // trojuholníky v herných px
   const c = cfg.controls[kind], m = control(kind, cfg.controls);

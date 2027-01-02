@@ -14,5 +14,10 @@
     "model": { "type": "albatros", "livery": { "body": "#d64536", "belly": "#a93226", "stripe": "#ffd23f", "tail": "#c0392b", "wing": "#f4e6e4", "tip": "#ffd23f", "engine": "#c0392b" } }, "sprites": { "side": "plane_cervene_side", "air": "plane_cervene_air", "top": "plane_cervene_top" },
     "capacity": [{ "value": 10, "cost": 0 }, { "value": 12, "cost": 600 }, { "value": 14, "cost": 1200 }],
     "range": [{ "value": 2000, "cost": 0 }, { "value": 2600, "cost": 600 }, { "value": 3200, "cost": 1000 }],
-    "engine": [{ "value": 0.8, "cost": 0 }, { "value": 0.7, "cost": 900 }] }
+    "engine": [{ "value": 0.8, "cost": 0 }, { "value": 0.7, "cost": 900 }] },
+  { "id": "hydro", "kmh": 400, "cost": 5000, "scale": 1.1, "color": "0xff6b5e", "water": true,
+    "model": { "type": "kacica", "livery": { "body": "#fbfcff", "belly": "#e3eaf4", "stripe": "#ff6b5e", "tail": "#ff6b5e", "wing": "#ffc928", "tip": "#ff6b5e", "engine": "#ffc928" } }, "sprites": { "side": "plane_hydro_side", "air": "plane_hydro_air", "top": "plane_hydro_top" }, "art": { "side": "hydroSide", "air": "hydroAir", "top": "hydroTop" },
+    "capacity": [{ "value": 8, "cost": 0 }, { "value": 10, "cost": 700 }, { "value": 12, "cost": 1400 }],
+    "range": [{ "value": 2600, "cost": 0 }, { "value": 3200, "cost": 800 }, { "value": 4000, "cost": 1200 }],
+    "engine": [{ "value": 0.8, "cost": 0 }, { "value": 0.7, "cost": 1000 }] }
 ]

@@ -1,24 +1,38 @@
-// Prechod zo zverejnenej v100 (9b08f6e, save 11) na dnešný priečinok v stavoch, ktoré richSave v prechod-verzie nemá.
+// Prechod zo zverejnenej verzie (PRECHOD_ZAKLAD, predvolene v100 = 9b08f6e; v107 = 14a2ef6) na dnešný priečinok
+// v stavoch, ktoré richSave v prechod-verzie nemá. Čo smie migrácia zmeniť, je v MIGRATED (prechodVerzie.mjs).
 // Ručné, po častiach: --only=v100-stav,v100-usek,v100-odbavenie (bohatý save s cestou v zastávke: prechod-verzie
-// s PRECHOD_ZAKLAD=9b08f6e). v100-stav: plné poličky, stavby, ozdoby, prázdna nádrž v najvzdialenejšom meste,
-// záloha z v100, postavený terminál (oba stupne, porovná sa aj nakreslená sieť). v100-usek: ďalší úsek cesty bol vo v100 zadarmo a dieťa nemá palivo ani mince.
+// s rovnakým PRECHOD_ZAKLAD). v100-stav: plné poličky, stavby, ozdoby, prázdna nádrž v najvzdialenejšom meste,
+// záloha z v100, postavený terminál (oba stupne, porovná sa aj nakreslená sieť). v100-usek: rozletená cesta, dieťa nemá palivo ani mince.
 // v100-odbavenie: rozrobené odbavenie. Všetky dohrávajú bez siete.
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { drive, flight, until, waitScene } from './drive.mjs';
 import { PLAYERS } from './play.mjs';
 import { NEXT, button, press } from './stops.mjs';
-import { NEW_CACHE, cacheNames, diff, goOffline, oldTree, openPort, saved, settled, storage, switchToNew, takeover } from './prechodStary.mjs';
+import { NEW_CACHE, ROOT, cacheNames, diff, goOffline, oldTree, openPort, saved, settled, storage, switchToNew, takeover } from './prechodStary.mjs';
 import { played } from './prechodZmes.mjs';
 import { atPort, record, tapIcon } from './pending.mjs';
+import { MIGRATED } from './prechodVerzie.mjs';
 
-const BASE = '9b08f6e', OLD = 'lietadla-v100';
+const BASE = process.env.PRECHOD_ZAKLAD || '9b08f6e';
 export const v100Server = { cacheControl: 'max-age=600', get root() { return oldTree(BASE); } };
+const source = (root, file) => readFileSync(join(root, ...file.split('/')), 'utf8');
+const oldJson = (name) => JSON.parse(source(oldTree(BASE), `data/${name}.json`));
+const oldCache = () => `lietadla-${/CACHE_VERSION = '([^']+)'/.exec(source(oldTree(BASE), 'sw.js'))[1]}`;
+const oldName = () => oldCache().replace('lietadla-', '');
+const saveVersion = (root) => Number(/SAVE_VERSION = (\d+)/.exec(source(root, 'src/systems/save.js'))[1]);
+const migration = () => MIGRATED[`${saveVersion(oldTree(BASE))} → ${saveVersion(ROOT)}`] || [];
+// Rozdiely nad rámec migrácie (diff samotného save nemá pred sebou „lietadla.save.").
+const unexpected = (lines) => {
+  const allowed = new Set(migration().flatMap((l) => [l, l.replace('lietadla.save.', '')]));
+  return lines.filter((l) => !allowed.has(l));
+};
 
 async function installed(game, ctx) {
   await waitScene(game, 'Port');
-  await settled(game, 'v100 sa nenainštalovala');
-  const names = await cacheNames(game);
-  ctx.check(await openPort(game) === 11 && names.join() === OLD, `beží zverejnená v100 (save 11, cache ${names.join(', ')})`);
+  await settled(game, `${oldName()} sa nenainštalovala`);
+  const names = await cacheNames(game), version = saveVersion(oldTree(BASE));
+  ctx.check(await openPort(game) === version && names.join() === oldCache(), `beží zverejnená ${oldName()} (save ${version}, cache ${names.join(', ')})`);
 }
 
 async function upgrade(game, ctx) {
@@ -29,9 +43,10 @@ async function upgrade(game, ctx) {
   install.release();
   await takeover(game);
   await openPort(game);
-  const names = await cacheNames(game), changed = played(diff(before, await storage(game)));
+  const names = await cacheNames(game), all = played(diff(before, await storage(game))), changed = unexpected(all);
   changed.forEach((l) => ctx.log(`    NEČAKANÝ ROZDIEL ${l}`));
-  ctx.check(names.join() === NEW_CACHE && !changed.length, `po prechode cache ${names.join(', ')}, uložený stav bez zmeny (${changed.length} rozdielov)`);
+  ctx.check(names.join() === NEW_CACHE && !changed.length && migration().every((l) => all.includes(l)),
+    `po prechode cache ${names.join(', ')}, uložený stav: ${all.length - changed.length} rozdielov z migrácie, iných ${changed.length}`);
   return before;
 }
 
@@ -92,6 +107,16 @@ async function drawn(game) {
   });
 }
 
+// Záloha z novej hry tak, ako ju zapíše dnešný kód (bez prehliadača, s úložiskom v pamäti).
+async function newerBackup() {
+  const mem = new Map();
+  globalThis.localStorage = { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, String(v)), removeItem: (k) => mem.delete(k) };
+  const [save, backup] = await Promise.all([import('../../src/systems/save.js'), import('../../src/systems/backup.js')]);
+  const data = Object.fromEntries(['planes', 'economy', 'destinations', 'flights'].map((n) => [n, JSON.parse(source(ROOT, `data/${n}.json`))]));
+  save.load(data);
+  return backup.create().text;
+}
+
 export async function v100Stav(game, ctx) {
   await installed(game, ctx);
   await prepare(game, everything);
@@ -102,12 +127,17 @@ export async function v100Stav(game, ctx) {
     seen[stage] = await drawn(game);
     if (stage === 1) { low = saved(await storage(game)); lowBackup = await withBackup(game, null); }
   }
-  ctx.check(seen[1].terminal !== seen[2].terminal, `v100 kreslí stupeň terminálu 1 (${seen[1].terminal}) a 2 (${seen[2].terminal}) inak`);
+  ctx.check(seen[1].terminal !== seen[2].terminal, `${oldName()} kreslí stupeň terminálu 1 (${seen[1].terminal}) a 2 (${seen[2].terminal}) inak`);
   await move(game, { location: 'uln' });
   const old = saved(await storage(game));
   const backup = await withBackup(game, null);
-  ctx.check(old.location === 'uln' && old.fuel === 0 && old.coins === 0 && Object.keys(old.build.got).length === 7 && Object.keys(old.bestStars).length === 25 && old.terminal === 2,
-    `v100: terminál ${old.terminal}, ${Object.keys(old.album.visits).length} miest v albume, ${Object.keys(old.build.got).length} stavieb, Ulanbátar, nádrž aj mince prázdne`);
+  const builds = oldJson('port/builds').items.length, cities = oldJson('destinations').length - 1;
+  ctx.check(old.location === 'uln' && old.fuel === 0 && old.coins === 0 && Object.keys(old.build.got).length === builds && Object.keys(old.bestStars).length === cities && old.terminal === 2,
+    `${oldName()}: terminál ${old.terminal}, ${Object.keys(old.album.visits).length} miest v albume, ${Object.keys(old.build.got).length} stavieb, Ulanbátar, nádrž aj mince prázdne`);
+  const untouched = await storage(game);
+  const refused = await withBackup(game, await newerBackup());
+  const moved = played(diff(untouched, await storage(game)));
+  ctx.check(refused === 'newer' && !moved.length, `záloha z novej hry sa v ${oldName()} odmietne (${refused}), postup ostal (${moved.length} rozdielov)`);
   await upgrade(game, ctx);
   ctx.check(saved(await storage(game)).terminal === 2, 'po prechode ostal stupeň terminálu 2');
   const shelves = await game.run((R) => {
@@ -115,7 +145,8 @@ export async function v100Stav(game, ctx) {
     return import(new URL('./src/systems/album.js', location.href).href)
       .then((a) => Object.fromEntries(S.collections.map((c) => [c.id, a.shelfTier(save.get().album, c.cities, c.tiers || S.tiers)])));
   });
-  ctx.check(Object.entries(shelves).every(([id, t]) => t === (['atlantik', 'dialky'].includes(id) ? 0 : 3)), `staré poličky ostali zlaté, nové sú prázdne: ${JSON.stringify(shelves)}`);
+  const had = new Set(oldJson('souvenirs').collections.map((c) => c.id));
+  ctx.check(Object.entries(shelves).every(([id, t]) => t === (had.has(id) ? 3 : 0)), `staré poličky ostali zlaté, nové sú prázdne: ${JSON.stringify(shelves)}`);
   await goOffline(game, ctx);
   await openPort(game);
   await waitScene(game, 'Map');   // ťukne na lietadlo; na mieste tlačidla z mapy má letisko album
@@ -129,22 +160,22 @@ export async function v100Stav(game, ctx) {
   const end = saved(await storage(game));
   ctx.check(end.location === near.to && JSON.stringify(end.build) === JSON.stringify(old.build), `bez siete doletel do ${near.to}, stavby a ozdoby na mieste`);
   await openPort(game);
-  ctx.check(await withBackup(game, backup) === true, 'záloha z v100 sa v novej verzii dá obnoviť');
+  ctx.check(await withBackup(game, backup) === true, `záloha z ${oldName()} sa v novej verzii dá obnoviť`);
   await openPort(game);
-  const back = diff(old, saved(await storage(game)));
-  ctx.check(!back.length, `po obnove je save ako vo v100 (${back.join('; ') || 'bez rozdielov'})`);
+  const back = unexpected(diff(old, saved(await storage(game))));
+  ctx.check(!back.length, `po obnove je save ako vo ${oldName()} (${back.join('; ') || 'bez rozdielov'})`);
 
   await move(game, { location: 'bts' });   // ručne v teste: lietadlo domov, nech je vidno stavby z v100
   for (const stage of [2, 1]) {
     if (stage === 1) {
-      ctx.check(await withBackup(game, lowBackup) === true, 'záloha z v100 so stupňom 1 sa dá obnoviť');
+      ctx.check(await withBackup(game, lowBackup) === true, `záloha z ${oldName()} so stupňom 1 sa dá obnoviť`);
       await openPort(game);
-      const other = diff(low, saved(await storage(game)));
-      ctx.check(!other.length && saved(await storage(game)).terminal === 1, `save so stupňom 1 je ako vo v100 (${other.join('; ') || 'bez rozdielov'})`);
+      const other = unexpected(diff(low, saved(await storage(game))));
+      ctx.check(!other.length && saved(await storage(game)).terminal === 1, `save so stupňom 1 je ako vo ${oldName()} (${other.join('; ') || 'bez rozdielov'})`);
     }
     const now = await drawn(game);
-    ctx.check(now.terminal === seen[stage].terminal, `stupeň ${stage}: terminál sa kreslí ako vo v100 (${now.terminal})`);
-    ctx.check(now.things === seen[stage].things, `stupeň ${stage}: stavby a ozdoby na letisku ako vo v100 (${now.things} / v100 ${seen[stage].things})`);
+    ctx.check(now.terminal === seen[stage].terminal, `stupeň ${stage}: terminál sa kreslí ako vo ${oldName()} (${now.terminal})`);
+    ctx.check(now.things === seen[stage].things, `stupeň ${stage}: stavby a ozdoby na letisku ako vo ${oldName()} (${now.things} / ${oldName()} ${seen[stage].things})`);
     if (stage === 2) {
       const out = new URL('./out/', import.meta.url);
       mkdirSync(out, { recursive: true });
@@ -162,7 +193,9 @@ export async function v100Usek(game, ctx) {
   });
   const to = old.trip?.route[2];
   await atPort(game);
-  ctx.check(!!to && to !== 'bts' && (await button(game)).state === 'go', `v100: cesta ${old.trip?.route.join('–')}, ďalší úsek je zadarmo aj s prázdnou nádržou`);
+  // Do v105 bol ďalší úsek cesty zadarmo, od v106 (N7) treba palivo aj na krátky let.
+  const paid = Number(oldName().slice(1)) >= 106;
+  ctx.check(!!to && to !== 'bts' && (await button(game)).state === (paid ? 'fuel' : 'go'), `${oldName()}: cesta ${old.trip?.route.join('–')}, ďalší úsek s prázdnou nádržou ${paid ? 'pýta palivo' : 'je zadarmo'}`);
   await upgrade(game, ctx);
   await goOffline(game, ctx);
   await openPort(game);
@@ -187,7 +220,7 @@ export async function v100Odbavenie(game, ctx) {
   for (let i = 0; i < 80 && ((await record(game))?.done.length || 0) < 2; i++) await PLAYERS.Airport(game);
   await openPort(game, { stoj: '1' });
   const rec = await record(game);
-  ctx.check(rec?.done.length >= 2, `v100: rozrobené odbavenie ${JSON.stringify(rec)}`);
+  ctx.check(rec?.done.length >= 2, `${oldName()}: rozrobené odbavenie ${JSON.stringify(rec)}`);
   await upgrade(game, ctx);
   await goOffline(game, ctx);
   await openPort(game);

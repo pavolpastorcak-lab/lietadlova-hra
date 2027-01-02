@@ -3,7 +3,7 @@
 import { drive, flight, readSave, until, waitScene } from './drive.mjs';
 import { fly, press, refuel, button } from './stops.mjs';
 import { tapIcon, record, atPort } from './pending.mjs';
-import { checkMigration, diff, old, openPort, saved, storage, switchToNew, takeover, version } from './prechodStary.mjs';
+import { bezHydro, checkMigration, diff, old, openPort, saved, storage, switchToNew, takeover, version } from './prechodStary.mjs';
 import { installed, upgrade } from './prechod.mjs';
 
 const flights = (store) => JSON.parse(store['lietadla.stats'] || '{"total":{"flights":0}}').total.flights;
@@ -61,9 +61,9 @@ export async function prechodDlh(game, ctx) {
   await game.pause(500);
   const after = await storage(game), a = saved(after);
   const pay = await game.run((R, due) => R.mods.economy.payout(due.passengers, due.smiles, due.stars, R.mods.routes.flight(due.from, due.to).payMult, false).total, s.due);
-  ctx.check(await version(game) === 11 && a.due === null && a.coins - s.coins === pay, `dlh vyplatila nová verzia: +${a.coins - s.coins} (očakávané ${pay})`);
+  ctx.check(await version(game) === 12 && a.due === null && a.coins - s.coins === pay, `dlh vyplatila nová verzia: +${a.coins - s.coins} (očakávané ${pay})`);
   ctx.check(a.album.visits.ber === 1 && flights(after) === flights(before) + 1, `album 0 → ${a.album.visits.ber}, prehľad +${flights(after) - flights(before)} let`);
-  same(ctx, s, a, ['planes', 'owned', 'activePlane', 'unlocked', 'location', 'fuel'], 'po výplate');
+  same(ctx, s, { ...a, planes: bezHydro(a.planes) }, ['planes', 'owned', 'activePlane', 'unlocked', 'location', 'fuel'], 'po výplate');
   diff(before, after).forEach((l) => ctx.log(`    rozdiel ${l}`));
   await openPort(game);
   const again = await storage(game);

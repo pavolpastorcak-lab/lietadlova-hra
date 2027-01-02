@@ -37,7 +37,7 @@ function current() {
     here: save.get().location, plane: plane.id, capacity,
     stations: ap.stations.map((s) => s.id), maxSmiles: capacity + ap.security.bags,
     open: (to) => { const d = data.destination(to); return !!d && economy.pinState(d, plane) === 'open'; },
-    leg: (way, i) => !!data.destination(way[i + 1]) && routes.legFuel(way, i, economy.planeRanges(plane)) !== null,
+    leg: (way, i) => !!data.destination(way[i + 1]) && routes.legFuel(way, i, economy.planeRanges(plane), plane) !== null,
   };
 }
 

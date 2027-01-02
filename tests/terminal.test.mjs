@@ -83,11 +83,11 @@ const olds = [
 const file = (x) => JSON.stringify({ app: 'lietadla', backupVersion: 1, save: x, extra: {} });
 for (const old of olds) {
   const v = `v${old.saveVersion}`, after = start(old);
-  assert.deepEqual([after.saveVersion, after.terminal, after.coins, after.location, after.fuel, after.bestStars], [11, 0, old.coins, old.location, old.fuel, old.bestStars], v);
+  assert.deepEqual([after.saveVersion, after.terminal, after.coins, after.location, after.fuel, after.bestStars], [12, 0, old.coins, old.location, old.fuel, old.bestStars], v);
   if (old.build) assert.deepEqual([after.pilot, after.album.visits, after.decor, after.build], [old.pilot, old.album.visits, old.decor, old.build], v);
-  assert.equal(disk().saveVersion, 11);
+  assert.equal(disk().saveVersion, 12);
   const read = backup.read(file(old), all);
-  assert.deepEqual([read.ok, read.save.saveVersion, read.save.terminal, read.save.coins], [true, 11, 0, old.coins], `záloha ${v}`);
+  assert.deepEqual([read.ok, read.save.saveVersion, read.save.terminal, read.save.coins], [true, 12, 0, old.coins], `záloha ${v}`);
 }
 // Dieťa s úrovňou nad 6 a mincami: karta je hneď pripravená, kúpa až ťukom.
 s = start(olds[1]);
@@ -105,7 +105,7 @@ assert.deepEqual([save.get().terminal, save.get().coins], [2, 11]);
 for (const bad of [-1, 1.5, 'x', null, {}]) {
   assert.deepEqual(backup.read(file({ ...save.get(), terminal: bad }), all), { ok: false, error: 'damaged' }, JSON.stringify(bad));
 }
-assert.deepEqual(backup.read(file({ ...save.get(), saveVersion: 12 }), all), { ok: false, error: 'newer' });
+assert.deepEqual(backup.read(file({ ...save.get(), saveVersion: 13 }), all), { ok: false, error: 'newer' });
 
 // 6) Tvar: stupne sa líšia, žiadny nemá viac trojuholníkov než základ; plocha na ťuk kryje celú budovu a krídlo.
 const { terminal: shapeGeo, terminalBoxes } = await import('../src/three/terminal.js');
